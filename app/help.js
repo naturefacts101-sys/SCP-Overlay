@@ -531,7 +531,7 @@
             ['Use the top bar', 'Turns bar mode on or off.'],
             ['Show the bar', 'Shrinks the window to the bar now.'],
             ['Leave bar mode', 'The button at the right end of the bar. It turns bar mode off.'],
-            ['Bar buttons', 'Click one to open only that module. Drag a module off the bar to detach it. This works when the bar is locked. The bar uses short names: Watch, Remind, Lists and Saved. Point at a button to see its full name.'],
+            ['Bar buttons', 'Click one to open only that module. Drag a module onto another to reorder; drag it off the bar to detach it. This works when the bar is locked. When the bar is too narrow for all its buttons, they wrap onto more rows and the bar grows taller. The bar uses short names: Watch, Remind, Lists and Saved. Point at a button to see its full name.'],
             ['Lock the bar', 'Stops the seal from moving. Modules still drag off the bar.'],
             ['Drag a window back', 'Move a detached module window onto the bar. The bar shows a drop hint, then the module goes back.'],
           ],

@@ -21,6 +21,7 @@
     barDragMove: (point) => rec('barDragMove', point),
     barDragEnd: () => rec('barDragEnd'),
     setBarAnchor: async (a) => { rec('setBarAnchor', a); return null; },
+    setBarHeight: async (h) => { rec('setBarHeight', Number(h)); return null; },
     barAnchor: async () => ({ x: 10, y: 20, width: 380, height: 70 }),
     copy: async (t) => { window.__copied = t; rec('copy', String(t).slice(0, 40)); return true; },
     exportData: async (p) => { window.__lastExport = p; rec('exportData', { name: p.name, len: String(p.text || '').length }); return { ok: true, name: p.name }; },

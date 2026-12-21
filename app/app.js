@@ -1016,6 +1016,7 @@ function init() {
   renderBarEditor();
   renderBar();
   applyBarView(false);
+  watchBarHeight();
   renderBarPosition();
   renderBarPresets();
   applyHotkey(settings.stopwatch.hotkey, 'stopwatch', false);

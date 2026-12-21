@@ -494,7 +494,11 @@ function createWindow() {
 
 const BAR_HEIGHT = 74;
 const BAR_OPEN_HEIGHT = 480;
+/* Height the renderer needs for the bar strip: one row (74) or more when the
+   module chips wrap. The renderer reports it through overlay:bar-height. */
+let barChromeHeight = BAR_HEIGHT;
 let boundsAnim = null;
+let boundsTarget = null;
 
 function easeOutCubic(t) {
   return 1 - Math.pow(1 - t, 3);
@@ -503,6 +507,7 @@ function easeOutCubic(t) {
 function stopBoundsAnim() {
   clearInterval(boundsAnim);
   boundsAnim = null;
+  boundsTarget = null;
 }
 
 function applyBounds(target, animate) {
@@ -516,21 +521,32 @@ function applyBounds(target, animate) {
   const start = win.getBounds();
   const startedAt = Date.now();
   const duration = 170;
+  boundsTarget = { ...target };
   boundsAnim = setInterval(() => {
     if (!win || win.isDestroyed()) {
       stopBoundsAnim();
       return;
     }
+    const goal = boundsTarget || target;
     const t = Math.min(1, (Date.now() - startedAt) / duration);
     const e = easeOutCubic(t);
     win.setBounds({
-      x: Math.round(start.x + (target.x - start.x) * e),
-      y: Math.round(start.y + (target.y - start.y) * e),
-      width: Math.max(48, Math.round(start.width + (target.width - start.width) * e)),
-      height: Math.max(48, Math.round(start.height + (target.height - start.height) * e)),
+      x: Math.round(start.x + (goal.x - start.x) * e),
+      y: Math.round(start.y + (goal.y - start.y) * e),
+      width: Math.max(48, Math.round(start.width + (goal.width - start.width) * e)),
+      height: Math.max(48, Math.round(start.height + (goal.height - start.height) * e)),
     });
     if (t >= 1) stopBoundsAnim();
   }, 16);
+}
+
+/* A new target while the window is sliding only changes where it lands;
+   the slide keeps going instead of snapping to the new bounds. */
+function retargetBounds(target) {
+  if (!win || win.isDestroyed() || !boundsAnim) return false;
+  boundsTarget = { ...target };
+  programmaticMoveUntil = Date.now() + 340;
+  return true;
 }
 
 /* The mini window keeps a margin round the 54 px seal, so its glow and
@@ -541,8 +557,9 @@ function barGeometry(mode, areaOverride) {
   const area = areaOverride || activeDisplay().workArea;
   const isMini = mode === 'bar-mini';
   const width = isMini ? BAR_MINI_SIZE : Math.max(320, Math.min(660, Math.round(area.width * 0.55)));
-  const openHeight = Math.max(BAR_HEIGHT, Math.min(BAR_OPEN_HEIGHT, area.height - 16));
-  const height = isMini ? BAR_MINI_SIZE : mode === 'bar-open' ? openHeight : BAR_HEIGHT;
+  const barHeight = Math.max(BAR_HEIGHT, Math.min(barChromeHeight, Math.max(BAR_HEIGHT, area.height - 16)));
+  const openHeight = Math.max(barHeight, Math.min(BAR_OPEN_HEIGHT, area.height - 16));
+  const height = isMini ? BAR_MINI_SIZE : mode === 'bar-open' ? openHeight : barHeight;
   if (barAnchor && Number.isFinite(Number(barAnchor.x)) && Number.isFinite(Number(barAnchor.y))) {
     const x = Math.max(area.x - width + 40, Math.min(Math.round(Number(barAnchor.x)), area.x + area.width - 40));
     const y = Math.max(area.y, Math.min(Math.round(Number(barAnchor.y)), area.y + area.height - height));
@@ -1650,6 +1667,18 @@ ipcMain.handle('overlay:bar-anchor', (_event, anchor) => {
   return win && !win.isDestroyed() ? win.getBounds() : null;
 });
 ipcMain.handle('overlay:bar-anchor-get', () => (win && !win.isDestroyed() ? win.getBounds() : null));
+ipcMain.handle('overlay:bar-height', (_event, height) => {
+  const raw = Number(height);
+  if (!Number.isFinite(raw) || raw <= 0) return barWindowBounds();
+  const next = Math.max(BAR_HEIGHT, Math.min(Math.round(raw), 2000));
+  if (next === barChromeHeight) return barWindowBounds();
+  barChromeHeight = next;
+  if (win && !win.isDestroyed() && windowMode === 'bar') {
+    const target = barGeometry('bar');
+    if (!retargetBounds(target)) applyBounds(target, false);
+  }
+  return barWindowBounds();
+});
 ipcMain.handle('overlay:module-config', (_event, id, config) => {
   const key = String(id || '');
   const entry = moduleWins.get(key);

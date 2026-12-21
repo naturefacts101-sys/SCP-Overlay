@@ -1222,7 +1222,7 @@
     if (!main || $('ovFooter')) return;
     const foot = el('div', 'ov-footer');
     foot.id = 'ovFooter';
-    const version = (window.OVERLAY_VERSION || window.APP_VERSION || '2.21.0');
+    const version = (window.OVERLAY_VERSION || window.APP_VERSION || '2.21.1');
     const info = el('span', 'ov-foot-left', `Overlay v${version}`);
     const next = el('span', 'ov-foot-mid', '');
     const copy = makeBarButton('Copy diagnostics', 'Copy a short support summary', async () => {

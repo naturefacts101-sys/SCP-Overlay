@@ -1,7 +1,7 @@
 {
   "name": "overlay-study-tool",
   "productName": "Overlay",
-  "version": "2.21.0",
+  "version": "2.21.1",
   "private": true,
   "description": "A floating study and reminder overlay for your desktop.",
   "main": "electron/main.js",

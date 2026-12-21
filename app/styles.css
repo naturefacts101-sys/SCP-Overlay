@@ -1355,7 +1355,7 @@ input[type="color"] {
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 0 10px;
+  padding: 8px 10px;
   min-width: 0;
   -webkit-app-region: drag;
 }
@@ -1375,25 +1375,17 @@ input[type="color"] {
   cursor: grabbing;
 }
 
-/* Chips keep their full label. If they do not fit, the row scrolls
-   sideways instead of squeezing the labels into cut-off pieces. */
+/* Chips keep their full label. When they do not fit in one row, they wrap
+   onto more rows and the bar window grows to fit them (the renderer reports
+   the height through overlay:bar-height). */
 .bar-mods {
   flex: 1 1 auto;
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 4px;
   min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: thin;
-}
-
-.bar-mods::-webkit-scrollbar {
-  height: 3px;
-}
-
-.bar-mods::-webkit-scrollbar-thumb {
-  background: var(--line);
-  border-radius: 2px;
+  overflow: visible;
 }
 
 .bar-mod {
@@ -1466,8 +1458,9 @@ body.bar-open .app::before {
 body.bar-open .bar-mode {
   order: -1;
   flex: 0 0 auto;
-  height: 58px;
-  padding: 0 8px;
+  height: auto;
+  min-height: 58px;
+  padding: 8px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -1600,7 +1593,7 @@ select,
   font-size: calc(9.5px * var(--fs, 1));
 }
 
-/* Bar chips stop growing at 125% so all seven still fit in the 660px bar. */
+/* Bar chips stop growing at 125% so the bar stays compact. */
 .bar-mod {
   font-size: calc(9.5px * min(var(--fs, 1), 1.25));
 }

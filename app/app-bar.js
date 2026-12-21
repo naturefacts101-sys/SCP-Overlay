@@ -50,7 +50,7 @@ function renderBar() {
     btn.className = `bar-mod${active ? ' active' : ''}`;
     btn.dataset.module = id;
     btn.textContent = barModuleText(id);
-    btn.title = `${meta.label} — click to open, drag left or right to reorder, drag off the bar to detach`;
+    btn.title = `${meta.label} — click to open, drag to reorder, drag off the bar to detach`;
     btn.addEventListener('click', () => {
       if (barDragSuppress) return;
       openModule(id);
@@ -60,6 +60,7 @@ function renderBar() {
   });
   const mini = settings.bar.enabled && settings.bar.collapsed && !settings.bar.open && visible.length === 0;
   document.body.classList.toggle('bar-mini', mini);
+  pushBarHeight();
 }
 
 function updateBarLabels() {
@@ -79,6 +80,56 @@ function updateBarLabels() {
     const text = barModuleText(id);
     if (btn.textContent !== text) btn.textContent = text;
   });
+  pushBarHeight();
+}
+
+/* The bar window can grow to show a second or third row of chips. This is
+   the height the bar strip needs: the wrapped chip rows (or the seal alone
+   when every chip is hidden), the strip padding and the window borders.
+   The shell clamps it to the one-row height when it is smaller. */
+let barHeightSent = 0;
+
+function barStripHeight() {
+  const mode = $('barMode');
+  const host = $('barMods');
+  const seal = $('barSeal');
+  const app = document.querySelector('.app');
+  if (!mode || !host || !seal || !app || mode.hidden) return 0;
+  const style = getComputedStyle(mode);
+  const appStyle = getComputedStyle(app);
+  const padY = (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+  const borderY = (parseFloat(appStyle.borderTopWidth) || 0) + (parseFloat(appStyle.borderBottomWidth) || 0);
+  const tallest = Math.max(host.getBoundingClientRect().height, seal.getBoundingClientRect().height);
+  if (tallest <= 0) return 0;
+  return Math.ceil(tallest + padY + borderY);
+}
+
+/* Send the needed bar height to the desktop shell. It resizes the bar window
+   when one is open and remembers the height for the next bar view. */
+function pushBarHeight() {
+  const height = barStripHeight();
+  if (!height || !OVERLAY || typeof OVERLAY.setBarHeight !== 'function') return;
+  if (height === barHeightSent) return;
+  barHeightSent = height;
+  try {
+    const result = OVERLAY.setBarHeight(height);
+    if (result && typeof result.catch === 'function') {
+      result.catch(() => {
+        barHeightSent = 0;
+      });
+    }
+  } catch (err) {
+    barHeightSent = 0;
+  }
+}
+
+function watchBarHeight() {
+  window.addEventListener('resize', pushBarHeight);
+  const host = $('barMods');
+  if (host && typeof ResizeObserver === 'function') {
+    const observer = new ResizeObserver(() => pushBarHeight());
+    observer.observe(host);
+  }
 }
 
 function moveBarModule(id, step) {
@@ -467,16 +518,24 @@ function beginBarDrag(event, id) {
     });
   };
 
-  /* Drag inside the bar moves a module past its neighbours. */
-  const reorderTo = (clientX) => {
-    if (!host) return;
+  /* Drag inside the bar moves a module past its neighbours. When the chips
+     wrap onto rows, pick the nearest chip in both directions; a pointer
+     below the chip puts the dragged module after it. Once a chip moves
+     under the pointer, wait until the pointer leaves it again, so the
+     nearest chip in the next row cannot pull the order further. */
+  const reorderTo = (clientX, clientY) => {
+    if (!host || !chip) return;
+    const own = chip.getBoundingClientRect();
+    if (clientX >= own.left && clientX <= own.right && clientY >= own.top && clientY <= own.bottom) return;
     const sibs = Array.from(host.children).filter((node) => node !== chip && node.dataset && node.dataset.module);
     if (!sibs.length) return;
     let target = null;
     let best = Infinity;
     sibs.forEach((node) => {
       const rect = node.getBoundingClientRect();
-      const dist = clientX < rect.left ? rect.left - clientX : clientX > rect.right ? clientX - rect.right : 0;
+      const dx = clientX < rect.left ? rect.left - clientX : clientX > rect.right ? clientX - rect.right : 0;
+      const dy = clientY < rect.top ? rect.top - clientY : clientY > rect.bottom ? clientY - rect.bottom : 0;
+      const dist = Math.hypot(dx, dy);
       if (dist < best) {
         best = dist;
         target = node;
@@ -484,7 +543,8 @@ function beginBarDrag(event, id) {
     });
     if (!target || best > 90) return;
     const rect = target.getBoundingClientRect();
-    const after = clientX > rect.left + rect.width / 2;
+    const after =
+      clientY > rect.bottom || (clientY >= rect.top && clientX > rect.left + rect.width / 2);
     const list = settings.bar.modules;
     const from = list.indexOf(id);
     if (from < 0 || list.indexOf(target.dataset.module) < 0) return;
@@ -521,7 +581,7 @@ function beginBarDrag(event, id) {
       return;
     }
     if (outside) return;
-    reorderTo(moveEvent.clientX);
+    reorderTo(moveEvent.clientX, moveEvent.clientY);
   };
   const stop = () => {
     window.removeEventListener('pointermove', onMove);

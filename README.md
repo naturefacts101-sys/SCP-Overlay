@@ -45,9 +45,9 @@ Needs Node.js 20 or newer.
 
 The release workflow in `.github/workflows/release.yml` builds on a Windows runner when you push a version tag that matches `package.json`:
 
-    # bump "version" in package.json (for example 2.21.1), then:
-    git commit -am "Release v2.21.1"
-    git tag v2.21.1
+    # bump "version" in package.json (for example 2.21.2), then:
+    git commit -am "Release v2.21.2"
+    git tag v2.21.2
     git push origin main --tags
 
 The workflow runs the tests, builds the NSIS installer and the portable exe, writes `latest.yml` and uploads them to a GitHub Release.

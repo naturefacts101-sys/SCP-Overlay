@@ -21,6 +21,7 @@ contextBridge.exposeInMainWorld('overlay', {
   barDragMove: (point) => ipcRenderer.send('overlay:bar-drag-move', point || null),
   barDragEnd: () => ipcRenderer.send('overlay:bar-drag-end'),
   setBarAnchor: (anchor) => ipcRenderer.invoke('overlay:bar-anchor', anchor || null),
+  setBarHeight: (height) => ipcRenderer.invoke('overlay:bar-height', Number(height) || 0),
   barAnchor: () => ipcRenderer.invoke('overlay:bar-anchor-get'),
   info: () => ipcRenderer.invoke('overlay:info'),
   copy: (text) => ipcRenderer.invoke('overlay:copy', text),

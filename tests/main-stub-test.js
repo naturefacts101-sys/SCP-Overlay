@@ -263,8 +263,57 @@ const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
   check('bar anchor applied', win.bounds.x === 50 && win.bounds.y === 30 && win.bounds.width === 660 && win.bounds.height === 74, win.bounds);
   await invoke('overlay:bar-anchor', null);
   check('bar anchor cleared centers', win.bounds.x === (1920 - 660) / 2 && win.bounds.y === 8, win.bounds);
+
+  // Bar strip height from the renderer: wrapped chips grow the bar window.
+  await invoke('overlay:bar-height', 116);
+  check('bar height grows for wrapped chips', win.bounds.width === 660 && win.bounds.height === 116 && win.bounds.y === 8, win.bounds);
+  await invoke('overlay:bar-height', 20);
+  check('bar height never drops below one row', win.bounds.height === 74, win.bounds);
+  await invoke('overlay:bar-height', 'abc');
+  check('bad bar height is ignored', win.bounds.height === 74, win.bounds);
+  await invoke('overlay:bar-anchor', { x: 50, y: 1000 });
+  await invoke('overlay:bar-height', 120);
+  check('taller bar keeps its anchor inside the work area', win.bounds.x === 50 && win.bounds.height === 120 && win.bounds.y === 1040 - 120, win.bounds);
+  await invoke('overlay:bar-anchor', null);
+  await invoke('overlay:bar-height', 5000);
+  check('bar height is capped to the work area', win.bounds.height === 1040 - 16, win.bounds);
+  await invoke('overlay:bar-height', 116);
+  invoke('overlay:mode', 'bar-open', false);
+  await invoke('overlay:bar-height', 120);
+  check('bar-open keeps its height while the bar grows', win.bounds.height === 480, win.bounds);
+  invoke('overlay:mode', 'bar-mini', false);
+  check('mini ignores the wrapped bar height', win.bounds.width === 96 && win.bounds.height === 96, win.bounds);
+  invoke('overlay:mode', 'bar', false);
+  check('bar uses the wrapped height after bar-open and mini', win.bounds.width === 660 && win.bounds.height === 120, win.bounds);
+  await invoke('overlay:move', 1);
+  check('wrapped bar height carries to the next monitor', win.bounds.width === 660 && win.bounds.height === 120 && win.bounds.x === 1920 + (1280 - 660) / 2, win.bounds);
+  await invoke('overlay:move', 1);
+  await invoke('overlay:bar-height', 74);
+  check('bar height returns to one row', win.bounds.height === 74 && win.bounds.y === 8, win.bounds);
+
   invoke('overlay:mode', 'card', false);
   check('back to card restores card size', win.bounds.width === 380 && win.bounds.height === 560 && win.isResizable(), win.bounds);
+
+  // A bar-height report during the card-to-bar slide retargets the slide
+  // instead of snapping the window to the end size.
+  invoke('overlay:mode', 'bar', true);
+  await sleep(50);
+  const midSlide = { ...win.bounds };
+  await invoke('overlay:bar-height', 116);
+  check(
+    'height report mid-slide keeps the animation going',
+    win.bounds.width === midSlide.width && win.bounds.height === midSlide.height && midSlide.width < 660 && midSlide.width > 380,
+    { midSlide, now: win.bounds }
+  );
+  await sleep(240);
+  check(
+    'slide lands on the retargeted bar bounds',
+    win.bounds.width === 660 && win.bounds.height === 116 && win.bounds.x === (1920 - 660) / 2 && win.bounds.y === 8,
+    win.bounds
+  );
+  await invoke('overlay:bar-height', 74);
+  invoke('overlay:mode', 'card', false);
+  check('card size returns after the slide test', win.bounds.width === 380 && win.bounds.height === 560, win.bounds);
 
   // ---- Auto / focus ----
   win.setBounds({ x: 400, y: 200, width: 400, height: 400 });
