@@ -1,0 +1,164 @@
+[
+  {
+    "module": "app/app-core.js",
+    "name": "Theme contrast checker on applyTheme",
+    "verdict": "Worked",
+    "detail": "accent #e8ecf1 on #070809 = 16.9:1; body text = 16.0:1 (both pass WCAG AA)"
+  },
+  {
+    "module": "app/app-core.js",
+    "name": "Storage quota meter warning at 80%",
+    "verdict": "Marginal",
+    "detail": "5245 bytes of a 5 MB quota (0.10%) -> warning=null; useful only with huge states, media lives in files"
+  },
+  {
+    "module": "app/app-core.js",
+    "name": "Retry a failed save once before showing \"Not saved\"",
+    "verdict": "Worked",
+    "detail": "first write threw, retry succeeded on attempt 2 -> no \"Not saved\" flash"
+  },
+  {
+    "module": "app/app-core.js",
+    "name": "Undo history capped at 50 steps per note",
+    "verdict": "Worked",
+    "detail": "60 edits pushed -> 50 kept (oldest is step10); memory stays bounded on long notes"
+  },
+  {
+    "module": "app/app-core.js",
+    "name": "Recovery notice after damaged saved data",
+    "verdict": "Worked",
+    "detail": "corrupt JSON -> load() caught the parse error and kept state; prototype banner text: \"Saved data could not be read. Loaded the last good data.\""
+  },
+  {
+    "module": "app shell (index.html + styles/notes.css)",
+    "name": "Consistent focus-visible ring on every button",
+    "verdict": "Worked",
+    "detail": "focused tab outline: 3px none offset 0px"
+  },
+  {
+    "module": "app shell (index.html + styles/notes.css)",
+    "name": "Compact tab strip with horizontal scroll",
+    "verdict": "Marginal",
+    "detail": "flex-wrap=wrap, overflow-x=visible; no scroll needed at desktop width, only narrow windows benefit"
+  },
+  {
+    "module": "app shell (index.html + styles/notes.css)",
+    "name": "Theme-matched thin scrollbars",
+    "verdict": "Marginal",
+    "detail": "root scrollbar-width=thin with scrollbar-color=\"rgb(109, 163, 77) rgba(0, 0, 0, 0)\"; small polish, Firefox/Chromium handling differs"
+  },
+  {
+    "module": "app shell (index.html + styles/notes.css)",
+    "name": "Accent colour for text selection",
+    "verdict": "Marginal",
+    "detail": "::selection rule -> background var(--accent), colour var(--bg)"
+  },
+  {
+    "module": "app shell (index.html + styles/notes.css)",
+    "name": "Print stylesheet for notes and help",
+    "verdict": "Worse",
+    "detail": "print rule parsed (94 chars); frameless Electron has no print dialog, so Markdown/HTML/PDF export is the usable path"
+  },
+  {
+    "module": "app/help.js",
+    "name": "Search box inside Help filters rows live",
+    "verdict": "Worked",
+    "detail": "query \"jump\" kept 3 of 69 Notes help rows: [Jump, Jump marker, Jump marker block]"
+  },
+  {
+    "module": "app/help.js",
+    "name": "Copy this help section button",
+    "verdict": "Worked",
+    "detail": "copied 247 chars starting \"Help — Notes\" (first 3 rows)"
+  },
+  {
+    "module": "app/help.js",
+    "name": "Shortcut badges next to key terms",
+    "verdict": "Marginal",
+    "detail": "term \"Save / Unlock Ctrl+S\" now carries a kbd badge; nice scannability but only a handful of rows have shortcuts"
+  },
+  {
+    "module": "app/help.js",
+    "name": "Print this help section",
+    "verdict": "Worse",
+    "detail": "window.print() counted 1 in browser; frameless Electron window has no print UI, better to copy the section instead"
+  },
+  {
+    "module": "app/module.js",
+    "name": "Quick-start timer from the module window form",
+    "verdict": "Worked",
+    "detail": "form 10m 30s -> action {\"module\":\"timer\",\"action\":\"add\",\"id\":null,\"duration\":630000}"
+  },
+  {
+    "module": "app/module.js",
+    "name": "Toggle a running timer from the module window",
+    "verdict": "Worked",
+    "detail": "row \"Study\" 1:30 visible; Pause click -> action {\"module\":\"timer\",\"action\":\"toggle\",\"id\":\"m1\"}"
+  },
+  {
+    "module": "app/module.js",
+    "name": "\"+5 min\" button on a module timer row",
+    "verdict": "Worked",
+    "detail": "button click -> action {\"module\":\"timer\",\"action\":\"add-time\",\"id\":\"m2\",\"addMs\":300000} (main process must handle add-time)"
+  },
+  {
+    "module": "app/module.js",
+    "name": "Sort running timers before finished ones",
+    "verdict": "Worked",
+    "detail": "order done1,run1 -> run1,done1 (RUNNING first, DONE last)"
+  },
+  {
+    "module": "app/module.js",
+    "name": "Compact clock \"1h 05m\" for long timers",
+    "verdict": "Marginal",
+    "detail": "current \"1:05:00\" vs compact \"1h 05m\"; saves 2 characters but drops live seconds"
+  },
+  {
+    "module": "app/alert.js + alert.html",
+    "name": "Snooze button uses the payload interval (10 m)",
+    "verdict": "Worked",
+    "detail": "button \"Snooze 10m\" -> {\"type\":\"snooze\",\"minutes\":10}"
+  },
+  {
+    "module": "app/alert.js + alert.html",
+    "name": "Extra Snooze 5 m / 15 m chips on the alert card",
+    "verdict": "Worked",
+    "detail": "clicks -> [{\"type\":\"snooze\",\"minutes\":5},{\"type\":\"snooze\",\"minutes\":15}]"
+  },
+  {
+    "module": "app/alert.js + alert.html",
+    "name": "Countdown progress bar under the clock",
+    "verdict": "Worked",
+    "detail": "30 s of 60 s elapsed -> bar width 50% (updates with the existing clock tick)"
+  },
+  {
+    "module": "app/alert.js + alert.html",
+    "name": "\"Open app\" button on the alert card",
+    "verdict": "Worse",
+    "detail": "bridge recorded {\"type\":\"open\",\"minutes\":5}; real preload-alert only allows snooze|show|dismiss, so \"open\" would dismiss the alert instead of opening the app"
+  },
+  {
+    "module": "app/splash.js + splash.html",
+    "name": "Progress bar reaches 100% and says Ready on finish",
+    "verdict": "Worked",
+    "detail": "splashFinish() -> width 100%, status \"Ready\", .done=true"
+  },
+  {
+    "module": "app/splash.js + splash.html",
+    "name": "Version label on the splash card",
+    "verdict": "Marginal",
+    "detail": "\"Overlay v2.18.0\" would sit under the emblem; mostly redundant because Help/Settings do not show it either"
+  },
+  {
+    "module": "app/splash.js + splash.html",
+    "name": "Startup tip line in the splash footer",
+    "verdict": "Marginal",
+    "detail": "\"Tip: Ctrl+K opens the command palette\"; helpful once, then it is noise on every launch"
+  },
+  {
+    "module": "app/splash.js + splash.html",
+    "name": "Skip button for the splash",
+    "verdict": "Worse",
+    "detail": "Skip click jumped 40% -> 100%; the splash already finishes in 1.3 s (or on ready), so a button adds clutter for no time saved"
+  }
+]

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Overlay — prototype modules lab</title>
+    <style>
+      :root { color-scheme: dark; --bg: #070809; --panel: #111318; --panel2: #171a21; --line: #2a2d36; --text: #e3e6ea; --muted: #9aa1ad; --accent: #e8ecf1; --good: #7fdfae; --warn: #f0b24a; --bad: #ff7a7a; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; background: radial-gradient(120% 70% at 100% 0%, rgba(232,236,241,.08), transparent 60%), var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 22px 16px 48px; }
+      header h1 { font-size: 23px; margin: 0 0 4px; letter-spacing: .01em; }
+      header p { margin: 0 0 16px; color: var(--muted); }
+      .lab { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 14px; align-items: start; }
+      .side { display: flex; flex-direction: column; gap: 6px; }
+      .side h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 10px 0 2px; }
+      .modbtn { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; cursor: pointer; }
+      .modbtn:hover, .modbtn:focus-visible { border-color: var(--accent); outline: none; }
+      .modbtn.active { border-color: var(--accent); background: var(--panel2); }
+      .modbtn .ico { width: 20px; text-align: center; }
+      .modbtn .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .pill { font-size: 10px; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+      .pill.Worked { color: var(--good); border-color: rgba(127,223,174,.45); }
+      .pill.Marginal { color: var(--warn); border-color: rgba(240,178,74,.45); }
+      .pill.Worse { color: var(--bad); border-color: rgba(255,122,122,.45); }
+      .panel { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 16px; min-height: 340px; }
+      .panel-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+      .panel-head h2 { margin: 0; font-size: 19px; }
+      .summary { color: var(--muted); margin: 0 0 14px; }
+      .fields { display: grid; gap: 10px; margin-bottom: 12px; }
+      .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+      .field input, .field select, .field textarea { width: 100%; background: #0b0d11; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 7px 8px; font: inherit; }
+      .field textarea { min-height: 86px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+      .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); outline: none; }
+      .run { border: 1px solid var(--accent); background: var(--accent); color: #070809; font: inherit; font-weight: 600; padding: 7px 14px; border-radius: 7px; cursor: pointer; }
+      .run:hover { filter: brightness(.93); }
+      .result { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+      .result h3 { margin: 0 0 8px; font-size: 16px; }
+      .result table { width: 100%; border-collapse: collapse; margin: 6px 0 8px; }
+      .result td { border-top: 1px solid var(--line); padding: 6px 4px; vertical-align: top; }
+      .result td:first-child { color: var(--muted); width: 34%; padding-right: 10px; }
+      .result pre { margin: 8px 0; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: #0b0d11; overflow: auto; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
+      .result .note { color: var(--muted); font-size: 12.5px; margin: 6px 0 0; }
+      footer { margin-top: 14px; color: var(--muted); font-size: 12px; }
+      @media (max-width: 760px) { .lab { grid-template-columns: 1fr; } .side { max-height: 300px; overflow: auto; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>Overlay prototype modules</h1>
+        <p>16 stand-alone module ideas for v2.18.0. None of these are added to the app; try one, press Run, and judge it. Sorted Worked → Marginal → Worse.</p>
+      </header>
+      <div class="lab">
+        <nav class="side" id="modList" aria-label="Prototype modules"></nav>
+        <section class="panel" id="modPanel" aria-live="polite"></section>
+      </div>
+      <footer>Open this file directly in any browser. No network, no saved data; everything runs in the page.</footer>
+    </div>
+    <script src="modules/flashcards.js"></script>
+    <script src="modules/pomodoro.js"></script>
+    <script src="modules/unitconvert.js"></script>
+    <script src="modules/grades.js"></script>
+    <script src="modules/habits.js"></script>
+    <script src="modules/timetracker.js"></script>
+    <script src="modules/citations.js"></script>
+    <script src="modules/budget.js"></script>
+    <script src="modules/backupdoctor.js"></script>
+    <script src="modules/countdown.js"></script>
+    <script src="modules/markdowntable.js"></script>
+    <script src="modules/texttools.js"></script>
+    <script src="modules/picker.js"></script>
+    <script src="modules/formulas.js"></script>
+    <script src="modules/ambient.js"></script>
+    <script src="modules/kanban.js"></script>
+    <script src="lab.js"></script>
+  </body>
+</html>

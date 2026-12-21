@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: file:; font-src 'self' file:; connect-src 'self' file:; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <title>Alert</title>
+    <link rel="stylesheet" href="fade.css" />
+    <link rel="stylesheet" href="red.css" />
+    <style>
+      /* One page, two looks. mode-card shows the notice card; mode-red shows
+         the full-screen RED ALERT. */
+      .red-screen {
+        display: none;
+      }
+      body.mode-red {
+        padding: 0;
+        background: #070102;
+      }
+      body.mode-red .card {
+        display: none;
+      }
+      body.mode-red .red-screen {
+        display: flex;
+      }
+    </style>
+  </head>
+  <body class="mode-card">
+    <div class="card" id="alertCard">
+      <div class="stripe top" aria-hidden="true"></div>
+
+      <header class="head">
+        <span class="seal" aria-hidden="true">
+          <svg viewBox="3 3 129 129" width="20" height="20">
+            <circle cx="67.7" cy="71.5" r="33" fill="none" stroke="currentColor" stroke-width="6" />
+            <path d="m51.9 11.9h31.7l3.07 11.4.944.391c19.4 8.03 32 26.9 32 47.9 0 2.26-.149 4.53-.445 6.77l-.133 1.01 8.37 8.37-15.8 27.4-11.4-3.06-.809.623c-9.06 6.95-20.2 10.7-31.6 10.7-11.4 6e-5-22.5-3.77-31.6-10.7l-.81-.623-11.4 3.06-15.8-27.4 8.37-8.37-.133-1.01c-.296-2.25-.445-4.51-.445-6.77.000141-21 12.6-39.9 32-47.9l.944-.391z" fill="none" stroke="currentColor" stroke-width="4" />
+            <g fill="currentColor">
+              <path d="m64.7 30.6v24h-5.08l8.08 14 8.08-14h-5.08l-.000265-24h-5.99" />
+              <path d="m64.7 30.6v24h-5.08l8.08 14 8.08-14h-5.08l-.000265-24h-5.99" transform="rotate(120 67.7 71.5)" />
+              <path d="m64.7 30.6v24h-5.08l8.08 14 8.08-14h-5.08l-.000265-24h-5.99" transform="rotate(240 67.7 71.5)" />
+            </g>
+          </svg>
+        </span>
+        <span class="eyebrow">FOUNDATION NOTICE</span>
+        <span class="tag" id="fadeTag">TIMER</span>
+      </header>
+
+      <main class="body">
+        <div class="kicker" id="fadePhase">STAND BY</div>
+        <div class="clock" id="fadeClock">T-00:30</div>
+        <p class="note" id="fadeNote">Time is up.</p>
+        <div class="actions" id="fadeActions" hidden>
+          <button class="btn primary" id="fadeDismiss" type="button">Dismiss</button>
+          <button class="btn" id="fadeSnooze" type="button">Snooze</button>
+          <button class="btn ghost" id="fadeShow" type="button">Open overlay</button>
+        </div>
+      </main>
+
+      <div class="stripe bottom" aria-hidden="true"></div>
+    </div>
+
+    <div class="red-screen" id="redScreen">
+      <div class="red-hazard top" aria-hidden="true"></div>
+      <div class="red-seal" aria-hidden="true">
+        <svg viewBox="3 3 129 129">
+          <circle cx="67.7" cy="71.5" r="33" fill="none" stroke="currentColor" stroke-width="6" />
+          <path d="m51.9 11.9h31.7l3.07 11.4.944.391c19.4 8.03 32 26.9 32 47.9 0 2.26-.149 4.53-.445 6.77l-.133 1.01 8.37 8.37-15.8 27.4-11.4-3.06-.809.623c-9.06 6.95-20.2 10.7-31.6 10.7-11.4 6e-5-22.5-3.77-31.6-10.7l-.81-.623-11.4 3.06-15.8-27.4 8.37-8.37-.133-1.01c-.296-2.25-.445-4.51-.445-6.77.000141-21 12.6-39.9 32-47.9l.944-.391z" fill="none" stroke="currentColor" stroke-width="4" />
+          <g fill="currentColor">
+            <path d="m64.7 30.6v24h-5.08l8.08 14 8.08-14h-5.08l-.000265-24h-5.99" />
+            <path d="m64.7 30.6v24h-5.08l8.08 14 8.08-14h-5.08l-.000265-24h-5.99" transform="rotate(120 67.7 71.5)" />
+            <path d="m64.7 30.6v24h-5.08l8.08 14 8.08-14h-5.08l-.000265-24h-5.99" transform="rotate(240 67.7 71.5)" />
+          </g>
+        </svg>
+      </div>
+      <div class="red-content">
+        <div class="red-kicker" id="redKicker">SCP FOUNDATION · CONTAINMENT ALERT</div>
+        <div class="red-title" id="redTitle">ALERT</div>
+        <div class="red-note" id="redNote">Time is up.</div>
+        <div class="red-actions">
+          <button class="btn primary" id="redDismiss" type="button">Dismiss</button>
+          <button class="btn" id="redSnooze" type="button">Snooze 5m</button>
+          <button class="btn ghost" id="redShow" type="button">Open overlay</button>
+        </div>
+      </div>
+      <div class="red-hazard bottom" aria-hidden="true"></div>
+    </div>
+
+    <script src="alert.js"></script>
+  </body>
+</html>

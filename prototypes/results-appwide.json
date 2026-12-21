@@ -1,0 +1,302 @@
+[
+  {
+    "module": "App-wide",
+    "name": "Alt+1…9 switches tabs from anywhere",
+    "verdict": "Marginal",
+    "detail": "Alt+4 switched timer -> reminders; conflicts with browser/OS Alt+number tab switching on some systems"
+  },
+  {
+    "module": "App-wide",
+    "name": "Running timer count badge on the Timer tab",
+    "verdict": "Worked",
+    "detail": "badge showed \"1\" on #tab-timer (1 running timer)"
+  },
+  {
+    "module": "App-wide",
+    "name": "Version label in the footer",
+    "verdict": "Worked",
+    "detail": "footer label rendered \"v2.18.0\""
+  },
+  {
+    "module": "App-wide",
+    "name": "Live clock in the title bar",
+    "verdict": "Worked",
+    "detail": "clock chip \"02:07 PM\" appended to .dragbar without pushing window controls"
+  },
+  {
+    "module": "App-wide",
+    "name": "Distraction-free focus mode (F9 hides chrome)",
+    "verdict": "Marginal",
+    "detail": "main 659 -> 769 px on F9, restored on second press; hidden controls are hard to rediscover"
+  },
+  {
+    "module": "App-wide",
+    "name": "Recently visited tabs strip (last 3)",
+    "verdict": "Marginal",
+    "detail": "after calc -> stats -> notes trackers hold [calc, stats, notes]; small gain over Ctrl+K and fixed tabs"
+  },
+  {
+    "module": "App-wide",
+    "name": "Next-event countdown chip in the footer",
+    "verdict": "Worked",
+    "detail": "with one 90 s timer the chip reads \"Next: 1:30\""
+  },
+  {
+    "module": "App-wide",
+    "name": "Command palette includes folder pages",
+    "verdict": "Worked",
+    "detail": "query \"hidden\" matches folder \"Hidden\"; action can call openFolderPage(\"f2\")"
+  },
+  {
+    "module": "App-wide",
+    "name": "Brief \"Saved\" pulse after each autosave",
+    "verdict": "Marginal",
+    "detail": "save() call flashed \"Saved\" once; notes already autosave, so the pulse is mostly reassurance"
+  },
+  {
+    "module": "App-wide",
+    "name": "Quick theme reset chip when accent changes",
+    "verdict": "Marginal",
+    "detail": "accent #e8ecf1 -> #ffb347 -> reset #e8ecf1; Settings already has Reset colors"
+  },
+  {
+    "module": "App-wide",
+    "name": "Global search across notes, checklists and folders",
+    "verdict": "Worked",
+    "detail": "query \"boss\": notes [Boss Guide], checklists 0, folders 0"
+  },
+  {
+    "module": "App-wide",
+    "name": "Storage usage meter (localStorage + state JSON)",
+    "verdict": "Worked",
+    "detail": "current overlay-state-v3 is 5242 bytes (5.1 KB)"
+  },
+  {
+    "module": "App-wide",
+    "name": "Data health check (broken folders, empty ids)",
+    "verdict": "Worked",
+    "detail": "detected broken folder link=proto_bad, empty title=proto_bad, duplicate ids=0"
+  },
+  {
+    "module": "App-wide",
+    "name": "Download state.json from Settings (plain data export)",
+    "verdict": "Marginal",
+    "detail": "payload 5339 chars, valid JSON; backup/export already covers this for most users"
+  },
+  {
+    "module": "App-wide",
+    "name": "Import preview summary before merging",
+    "verdict": "Worked",
+    "detail": "preview would read: notes 2, timers 1, lists 1"
+  },
+  {
+    "module": "App-wide",
+    "name": "Last backup age in the footer",
+    "verdict": "Worked",
+    "detail": "saved mock backup manual-mock-1.json -> latest is 0 s old (\"just now\")"
+  },
+  {
+    "module": "App-wide",
+    "name": "Auto-lock notes after 10 idle minutes",
+    "verdict": "Marginal",
+    "detail": "locking n1 -> locked=1; read-only is safe but a reader could be locked out mid-study"
+  },
+  {
+    "module": "App-wide",
+    "name": "Titlebar Do-not-disturb button mutes sounds",
+    "verdict": "Worked",
+    "detail": "one click set sounds.alert and sounds.reminder to \"none\" (was default), then restored; persisted via save()"
+  },
+  {
+    "module": "App-wide",
+    "name": "Let users reorder main tabs",
+    "verdict": "Worse",
+    "detail": "Notes moved before Reminders in the DOM; saved bar presets, tab indices and hotkeys would all need re-mapping"
+  },
+  {
+    "module": "App-wide",
+    "name": "Timer-finished confetti overlay",
+    "verdict": "Worse",
+    "detail": "24 animated pieces planned for timer finish; distracting during study and needs reduced-motion handling"
+  },
+  {
+    "module": "App-wide",
+    "name": "Relative day labels on note cards (\"Today\")",
+    "verdict": "Worked",
+    "detail": "updatedAt today -> Today instead of a full date"
+  },
+  {
+    "module": "App-wide",
+    "name": "\"Linked from\" backlinks section in a note",
+    "verdict": "Worked",
+    "detail": "a temp note linking n1 twice -> 1 source note found for a backlinks list"
+  },
+  {
+    "module": "App-wide",
+    "name": "Date token @today inside checklists",
+    "verdict": "Marginal",
+    "detail": "\"Review notes @today\" -> \"Review notes 2026-12-18\"; helpful, but dates in titles become stale when the list is reused"
+  },
+  {
+    "module": "App-wide",
+    "name": "Palette quick-capture: \"note: buy milk\"",
+    "verdict": "Worked",
+    "detail": "\"note: buy milk\" -> normalized new note \"buy milk\" (not added to state in this prototype)"
+  },
+  {
+    "module": "App-wide",
+    "name": "Manual drag order for notes inside a folder",
+    "verdict": "Marginal",
+    "detail": "C moved to front -> C,A,B; needs a new order field and breaks updatedAt sorting unless a sort mode is added"
+  },
+  {
+    "module": "App-wide",
+    "name": "Total notes word count on the Stats tab",
+    "verdict": "Worked",
+    "detail": "2 notes hold 178 words total"
+  },
+  {
+    "module": "App-wide",
+    "name": "Emoji prefix in folder names",
+    "verdict": "Marginal",
+    "detail": "folder \"Guides\" shown as \"🎯 Guides\"; colour dots already solve scanning and emoji break narrow tree rows"
+  },
+  {
+    "module": "App-wide",
+    "name": "Near-duplicate note detector",
+    "verdict": "Marginal",
+    "detail": "Boss Guide vs Boss guide v2 -> similarity 100%; nice helper but false positives need a merge review UI"
+  },
+  {
+    "module": "App-wide",
+    "name": "Checklist progress bar in the Checklist tab",
+    "verdict": "Worked",
+    "detail": "active list \"New checklist\": 0/0 (0%)"
+  },
+  {
+    "module": "App-wide",
+    "name": "\"+1 min\" button on a running timer",
+    "verdict": "Worked",
+    "detail": "endsAt +60 s and duration 60 -> 120 s; one tap handles a timer that needs a little more time"
+  },
+  {
+    "module": "App-wide",
+    "name": "Settings search box filters visible setting rows",
+    "verdict": "Worked",
+    "detail": "query \"fullscreen\" kept 3 of 10 UI setting rows"
+  },
+  {
+    "module": "App-wide",
+    "name": "Export settings-only JSON",
+    "verdict": "Worked",
+    "detail": "1448 chars; carries theme, UI, sound and notes prefs without any notes or timers"
+  },
+  {
+    "module": "App-wide",
+    "name": "Settings import rejects unknown / prototype keys",
+    "verdict": "Worked",
+    "detail": "kept keys [ui, theme]; own __proto__ key=false, Object.prototype clean, unknown sections dropped"
+  },
+  {
+    "module": "App-wide",
+    "name": "Shortcut keys listed in tab tooltips",
+    "verdict": "Worked",
+    "detail": "first 3 tabs get \"Timer (Alt+1)\" style tooltips; discoverability improves if Alt hotkeys exist"
+  },
+  {
+    "module": "App-wide",
+    "name": "High-contrast mode via full-page invert filter",
+    "verdict": "Worse",
+    "detail": "invert(1) hue-rotate(180deg) applied; inverts images and folder colours and fights the theme variables"
+  },
+  {
+    "module": "App-wide",
+    "name": "A− / A+ quick text-size buttons in the footer",
+    "verdict": "Marginal",
+    "detail": "scale 1 -> 1.1 -> 1; Settings already has a scale slider and Reset"
+  },
+  {
+    "module": "App-wide",
+    "name": "Reduced-motion quick switch in the title bar",
+    "verdict": "Marginal",
+    "detail": "motion true -> false set nt-motion-off=true (restored); Settings → UI already owns this switch"
+  },
+  {
+    "module": "App-wide",
+    "name": "Unbacked-up dot on the Backups hub card",
+    "verdict": "Worked",
+    "detail": "mock backup list has 1 backup -> hub card badge \"OK\" (would show \"!\" when none exist)"
+  },
+  {
+    "module": "App-wide",
+    "name": "Reset colors shows a confirmation toast",
+    "verdict": "Marginal",
+    "detail": "toast text \"Colors reset to default.\"; small reassurance but the colour change itself is already visible"
+  },
+  {
+    "module": "App-wide",
+    "name": "Stack up to 3 status messages instead of replacing",
+    "verdict": "Marginal",
+    "detail": "4 messages -> queue [Saved. | Exported. | Moved.]; keeps context but adds a second place to look for errors"
+  },
+  {
+    "module": "App-wide",
+    "name": "Global error toast (in addition to error log)",
+    "verdict": "Worked",
+    "detail": "prototype toast: \"Something went wrong. Details are in Settings → Backups → Error log.\"; renderer errors are currently only written to the log"
+  },
+  {
+    "module": "App-wide",
+    "name": "Copy diagnostics button",
+    "verdict": "Worked",
+    "detail": "diagnostics copied to mock clipboard: Overlay 2.18.0 | notes=2, folders=2, lists=1 | errors=0"
+  },
+  {
+    "module": "App-wide",
+    "name": "Auto-dismiss informational toasts after 3.5 s",
+    "verdict": "Marginal",
+    "detail": "prototype toast removed after 120 ms test timer (3.5 s planned); good for hints, bad for filenames (use only transient kinds)"
+  },
+  {
+    "module": "App-wide",
+    "name": "Offline banner for lost network",
+    "verdict": "Worse",
+    "detail": "offline event showed banner=true; the app is local-first and has no network features, so the banner is noise"
+  },
+  {
+    "module": "App-wide",
+    "name": "Update-available banner",
+    "verdict": "Worse",
+    "detail": "version compare works (2.19.0 > 2.18.0) but there is no update feed or download URL in the app"
+  },
+  {
+    "module": "App-wide",
+    "name": "24-hour backup reminder",
+    "verdict": "Worked",
+    "detail": "latest backup from earlier mock test is recent -> overdue=false; empty list would show \"Back up now\""
+  },
+  {
+    "module": "App-wide",
+    "name": "Window title shows running timer count",
+    "verdict": "Worked",
+    "detail": "document.title set to \"(2) Overlay\" when 2 timers run; Electron window title and taskbar hover would show it"
+  },
+  {
+    "module": "App-wide",
+    "name": "Palette quick-capture with \">\" prefix",
+    "verdict": "Marginal",
+    "detail": "\"> revise chapter 3\" -> captured text \"revise chapter 3\"; overlaps the \"note:\" prefix prototype, pick one"
+  },
+  {
+    "module": "App-wide",
+    "name": "Print the current note",
+    "verdict": "Worse",
+    "detail": "window.print exists in browsers but a frameless Electron window has no print UI; PDF/Markdown/ZIP export is better"
+  },
+  {
+    "module": "App-wide",
+    "name": "Export Stats as CSV",
+    "verdict": "Worked",
+    "detail": "4 rows (59 chars): \"Metric\",\"Value\" | \"Notes\",\"2\" | \"Folders\",\"2\" | \"Checklists\",\"1\""
+  }
+]

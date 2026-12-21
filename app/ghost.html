@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Overlay</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'" />
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: transparent;
+        overflow: hidden;
+      }
+
+      body {
+        display: grid;
+        place-items: center;
+      }
+
+      #ghostLabel {
+        max-width: 100%;
+        box-sizing: border-box;
+        padding: 7px 10px;
+        border: 1px dashed #e8ecf1;
+        border-radius: 2px;
+        background: rgba(7, 8, 9, 0.9);
+        color: #e8ecf1;
+        font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+        font-size: 10px;
+        line-height: 1.1;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        user-select: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="ghostLabel"></div>
+  </body>
+</html>

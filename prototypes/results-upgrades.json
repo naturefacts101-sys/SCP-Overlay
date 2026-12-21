@@ -1,0 +1,324 @@
+[
+  {
+    "key": "P2",
+    "name": "Relative date tokens + insert-date menu",
+    "ok": true,
+    "detail": "Review notes 2026-12-19 and 2026-12-20; lab 2026-12-26; Today / Tomorrow / Next week insert tokens that stay current on reuse",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P3",
+    "name": "Manual note sort mode",
+    "ok": true,
+    "detail": "manual order [c,a] with pinned B first -> bcad; updatedAt mode -> bdac; new notes go last",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P4",
+    "name": "Exact duplicate finder in Data health check",
+    "ok": true,
+    "detail": "exact normalized title+body pair n1+n2 flagged; similar \"v2\" note not flagged",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P5",
+    "name": "Follow the OS reduced-motion setting",
+    "ok": true,
+    "detail": "pref system + OS reduce -> on; OS normal -> off; manual reduce/full still wins",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P6",
+    "name": "Calc function autocomplete with signature",
+    "ok": true,
+    "detail": "med -> median (median(a, b, ...)); fac -> factorial (factorial(n)); no popup after a number",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P7",
+    "name": "Fold/expand all checklist zones",
+    "ok": true,
+    "detail": "Fold all -> 3/3 zones folded, z1 total 2, z2 total 1, all 3 items kept; Expand all restores; totals unchanged",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P8",
+    "name": "Reminder text filter at 6+ reminders",
+    "ok": true,
+    "detail": "hidden for 5 reminders, shown at 6; query \"essay\" keeps 2 of 6",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P9",
+    "name": "RED ALERT repeat cap with Stop control",
+    "ok": true,
+    "detail": "rings at 0, 2 and 4 min, then stops; manual Stop clears the pending ring and blocks later rings",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P10",
+    "name": "Undo chip for settings sliders",
+    "ok": true,
+    "detail": "scale 1 -> 1.2 -> 1.4, Undo -> 1.2 -> 1; scoped to slider, no Ctrl+Z clash",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P11",
+    "name": "Unknown date fallback on note cards",
+    "ok": true,
+    "detail": "not-a-date -> \"Unknown date\"; empty -> \"Unknown date\"; valid date unchanged",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P12",
+    "name": "Tiered fuzzy palette matching",
+    "ok": true,
+    "detail": "obn -> Open big Notes view; \"note\" -> direct matches before fuzzy, positions [0,5,9]",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P13",
+    "name": "30-day note trash with restore and purge",
+    "ok": true,
+    "detail": "delete hides note+image; kept 1 ms before 30 days, purged at 30 days; restore brings both back",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P14",
+    "name": "Lock/unlock all notes in the current folder",
+    "ok": true,
+    "detail": "folder f1 covers child folders f2/f3 only; Cancel changes 0; Lock all changes 2, Unlock all changes 3",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P15",
+    "name": "Shift+click block arrow to move to top/bottom",
+    "ok": true,
+    "detail": "c at index 2 -> top = cabd; b at index 1 -> bottom = acdb; edge click is a no-op",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P16",
+    "name": "Divider colour presets",
+    "ok": true,
+    "detail": "tone danger kept; unknown tone falls back to accent; thickness clamps to 1..32",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P17",
+    "name": "Selection word count in the status bar",
+    "ok": true,
+    "detail": "\"Use the scanner\" -> 3 words; empty -> 0; replaces floating bubble with status text",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P18",
+    "name": "Small lazy card cover thumbnail",
+    "ok": true,
+    "detail": "picks first available image (img2), skips unavailable img1; hidden in compact density",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P19",
+    "name": "Reorder sibling folders without moving subtrees",
+    "ok": true,
+    "detail": "moving f3 up -> roots f1,f3,f2; child c1 stays under f2; edge moves at top/bottom keep f1,f2,f3",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P20",
+    "name": "Drawing grid with optional 16 px snap",
+    "ok": true,
+    "detail": "grid 16 px: 9 -> 16, 27 -> 32; snap off keeps raw point; coordinates never go below 0",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P21",
+    "name": "Web graph SVG export with links, labels and legend",
+    "ok": true,
+    "detail": "valid SVG: 2 nodes, 1 link, 1 legend entry, labels escaped (415 chars)",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P22",
+    "name": "Colour-blind-safe cluster palette (Okabe-Ito)",
+    "ok": true,
+    "detail": "8 fixed hues, min RGB distance 67; cycles only after 8; labels stay visible",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P23",
+    "name": "Compact scrollable tab strip at narrow widths",
+    "ok": true,
+    "detail": "1100 px -> fits; 360 px -> scroll (overflows by 60 px); 600 px at 170% -> scroll, no wrap",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P24",
+    "name": "Contrast-safe selection colours",
+    "ok": true,
+    "detail": "#ffe45c -> #070809 (15.8:1); #1a237e -> #ffffff (13.2:1)",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P25",
+    "name": "Auto-render key combos as kbd badges in Help",
+    "ok": true,
+    "detail": "CTRL+ALT+M, F11 and CTRL+S get kbd badges; plain text and HTML are escaped/untouched",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P26",
+    "name": "Calc aliases: mean, factorial, tofixed",
+    "ok": true,
+    "detail": "mean(2,4,6)=4; factorial(6)=720; tofixed(1/3,2)=0.33; aliases rewrite to avg/fact/round",
+    "basis": "Calls app module: Tools.evalExpr"
+  },
+  {
+    "key": "P27",
+    "name": "Reciprocal trig: sec, csc, cot with guards",
+    "ok": true,
+    "detail": "sec(0)=1, csc(90)=1, cot(45)=1; sec(90), csc(0) and cot(0) return null",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P28",
+    "name": "One-variable linear equation solver",
+    "ok": true,
+    "detail": "2x=10 -> x=5; 2x+3=11 -> x=4; -x/2+1=4 -> x=-6; x+2=2x-5 -> x=7; quadratic/no-solution/bad input rejected",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P29",
+    "name": "Natural-language double and triple phrases",
+    "ok": true,
+    "detail": "double 12=24; triple 7=21; twice 9=18; \"DOUBLE 5+1\"=11 (binds the number, then adds); bare words left alone",
+    "basis": "Calls app module: Tools.evalExpr"
+  },
+  {
+    "key": "P30",
+    "name": "Checklist item due dates with overdue badges",
+    "ok": true,
+    "detail": "valid YYYY-MM-DD kept, bad dates dropped; Overdue / Today / Tomorrow / in 7 days; done hides badge",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P31",
+    "name": "New list from a saved copy with ticks cleared",
+    "ok": true,
+    "detail": "saved copy keeps zones/colours/items, clears all ticks, gets new ids; original saved copy is untouched",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P32",
+    "name": "Definition list syntax",
+    "ok": true,
+    "detail": "Term + \": definition\" -> <dl><dt>/<dd>; multiple definitions per term; HTML escaped",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P33",
+    "name": "Single-tilde strikethrough with strict boundaries",
+    "ok": true,
+    "detail": "~gone~ -> ~~gone~~; spaces, unpaired tildes, code spans and existing ~~strike~~ are untouched",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P34",
+    "name": "Deflate-raw ZIP compression with store fallback",
+    "ok": true,
+    "detail": "24 notes: store 45088 bytes vs deflate 4312 bytes (90% smaller); unzip -t reports no errors",
+    "basis": "Calls app module: OverlayZip.crc32 + real unzip"
+  },
+  {
+    "key": "P35",
+    "name": "Keyed alert dedupe (identical payloads only)",
+    "ok": true,
+    "detail": "same timer payload at +200 ms skipped; a different timer at +200 ms still shows; same timer after 500 ms shows again",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P36",
+    "name": "Clamp ghost label inside the monitor work area",
+    "ok": true,
+    "detail": "right edge 1900 -> 1800 on 1920 px; negative monitor edge clamps at -1920/0; over-wide label shrinks to 320 px",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P37",
+    "name": "Days-until badges on upcoming reminders",
+    "ok": true,
+    "detail": "upcoming only: Today first, then two \"in 7 days\"; past and done reminders hidden",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P38",
+    "name": "Paste CSV or TSV into the Table dialog",
+    "ok": true,
+    "detail": "quoted comma, escaped quotes and quoted newline stay in one cell; TSV auto-detected; ragged row padded; 3x2 CSV -> 4 Markdown lines",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P39",
+    "name": "Reading-time estimate beside the word count",
+    "ok": true,
+    "detail": "0 words -> 0 min; 3 words -> 1 min; 200 words -> 1 min; 201 -> 2 min; 450 -> 3 min",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "P40",
+    "name": "Searchable formula reference with Insert to Calc",
+    "ok": true,
+    "detail": "search \"area\" -> 3 formulas; all 8 expressions evaluate correctly with sample values; insert keeps variables as placeholders",
+    "basis": "Calls app module: Tools.evalExpr"
+  },
+  {
+    "key": "X1",
+    "name": "True high-contrast theme through CSS variables",
+    "ok": true,
+    "detail": "all core pairs >= 7:1 (text 21.0:1, muted 12.4:1, accent 16.4:1, accent text 16.4:1); no invert filter, images keep their colours",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "X2",
+    "name": "Open app button with validated open action",
+    "ok": true,
+    "detail": "open passes allowlist, hides the alert and focuses the main window; unknown types still fall back to dismiss; minutes clamp 1..120",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "X3",
+    "name": "Number base converter separate from arithmetic",
+    "ok": true,
+    "detail": "255 -> FF / 11111111; 0b1010 -> 10; 0xFF -> 255; -10 -> -A; 0o17 -> 15; invalid digits and overflow rejected",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "X4",
+    "name": "All notes as one plain-text file",
+    "ok": true,
+    "detail": "one file, 2 titled notes, underline heading + separator; markdown marks stripped; empty note skipped (124 chars)",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "X5",
+    "name": "Procedural focus noise (Web Audio, no asset files)",
+    "ok": true,
+    "detail": "3 sources created (filter on rain), only >0 channels start, Stop stops 3; levels clamp 0..100; one audio graph, no files",
+    "basis": "Standalone logic prototype"
+  },
+  {
+    "key": "X6",
+    "name": "One-shot random roll (stable in calc history)",
+    "ok": true,
+    "detail": "injected RNG rolls 2, 6 in 1..6; history stores the literal value so redraw stays fixed; random operators stay out of expressions",
+    "basis": "Calls app module: Tools.evalExpr (random guard)"
+  },
+  {
+    "key": "X7",
+    "name": "Checklist board view reusing checklist data",
+    "ok": true,
+    "detail": "reuses checkAction add-item/toggle-item/zone/move-item; undone 2 + done 1; 2 zone lanes and item moves between them; no second storage",
+    "basis": "Calls app module: ToolsCore.checkAction"
+  }
+]

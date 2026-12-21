@@ -1,0 +1,278 @@
+[
+  {
+    "module": "app/notes-core.js",
+    "name": "Note templates (Meeting / Study guide / Bug report)",
+    "verdict": "Worked",
+    "detail": "template \"Study guide\" -> normalized note with blocks [text,text,marker]"
+  },
+  {
+    "module": "app/notes-core.js",
+    "name": "Duplicate folder with all its notes",
+    "verdict": "Worked",
+    "detail": "folder Guides + 2 notes -> copy folder + 2 copied notes with remapped folder ids"
+  },
+  {
+    "module": "app/notes-core.js",
+    "name": "Trash bin keeps deleted notes for 30 days",
+    "verdict": "Marginal",
+    "detail": "deleted \"Boss Guide\" stored until 2027-01-17; the 8 s Undo delete bar already covers the common case"
+  },
+  {
+    "module": "app/notes-core.js",
+    "name": "Word-count target progress per note",
+    "verdict": "Worked",
+    "detail": "121 words (120 body + title) of 300 -> 40%; targetWords needs a shared normalizer field to persist"
+  },
+  {
+    "module": "app/notes-core.js",
+    "name": "Auto-tag notes from #hashtags in the text",
+    "verdict": "Worked",
+    "detail": "tags found: #boss, #wave5 (duplicate #boss collapsed)"
+  },
+  {
+    "module": "app/notes-core.js",
+    "name": "Lock all notes button",
+    "verdict": "Marginal",
+    "detail": "2 notes would lock in one click; easy to do by accident and needs an Unlock all partner"
+  },
+  {
+    "module": "app/notes-blocks.js",
+    "name": "Callout block type",
+    "verdict": "Worked",
+    "detail": "normalizeNoteBlock(callout) currently returns null; prototype wrapper keeps tone=warn and text; needs Shared + renderer + CSS"
+  },
+  {
+    "module": "app/notes-blocks.js",
+    "name": "Collapse very long text blocks (\"Show 7 more lines\")",
+    "verdict": "Worked",
+    "detail": "12 lines -> 5 shown + \"Show 7 more lines\" toggle"
+  },
+  {
+    "module": "app/notes-blocks.js",
+    "name": "Duplicate block button in the hover bar",
+    "verdict": "Worked",
+    "detail": "duplicated text block with fresh id copy_b; paste into blocks after the original"
+  },
+  {
+    "module": "app/notes-blocks.js",
+    "name": "Word count badge on a text block hover bar",
+    "verdict": "Worked",
+    "detail": "\"Use the scanner on wave 5 and dodge left.\" -> 9 words"
+  },
+  {
+    "module": "app/notes-blocks.js",
+    "name": "Move block to top / bottom buttons",
+    "verdict": "Marginal",
+    "detail": "c moved to top -> c,a,b,d; ↑↓ already move one step at a time, top/bottom is a small extra"
+  },
+  {
+    "module": "app/notes-blocks.js",
+    "name": "Coloured horizontal line",
+    "verdict": "Marginal",
+    "detail": "normalizeNoteBlock keeps thickness=4 but drops color; needs schema + CSS variable"
+  },
+  {
+    "module": "app/notes-text.js",
+    "name": "Enter continues a Markdown list item",
+    "verdict": "Worked",
+    "detail": "Enter after \"- milk\" -> \"- milk\\n- \""
+  },
+  {
+    "module": "app/notes-text.js",
+    "name": "Tab indents a list line",
+    "verdict": "Worked",
+    "detail": "Tab at column 0 -> \"  - child\""
+  },
+  {
+    "module": "app/notes-text.js",
+    "name": "Insert current date button",
+    "verdict": "Marginal",
+    "detail": "\"Date: 2026-12-18\"; handy, but literal dates go stale in repeated notes"
+  },
+  {
+    "module": "app/notes-text.js",
+    "name": "Selection word count popup",
+    "verdict": "Marginal",
+    "detail": "\"Use the scanner\" -> 3 words in a floating bubble; minor"
+  },
+  {
+    "module": "app/notes-text.js",
+    "name": "Auto-close brackets and quotes while typing",
+    "verdict": "Marginal",
+    "detail": "\"sum\" + \"(\" -> \"sum()\" caret 4; can fight IMEs and pasted Markdown"
+  },
+  {
+    "module": "app/notes-text.js",
+    "name": "Find and replace inside the open note",
+    "verdict": "Worked",
+    "detail": "2 title-case matches replaced across block 1; lowercase \"wave 5\" in block 2 needs a case-insensitive option"
+  },
+  {
+    "module": "app/notes-tools.js",
+    "name": "Link preview shows the target note title while typing",
+    "verdict": "Worked",
+    "detail": "typing \"Boss Guide\" resolves to note n1 before Insert link"
+  },
+  {
+    "module": "app/notes-tools.js",
+    "name": "Export the open note as a standalone HTML page",
+    "verdict": "Worked",
+    "detail": "HTML export 202 chars with h1 + strong; useful for sharing/printing, style sheet still needed"
+  },
+  {
+    "module": "app/notes-tools.js",
+    "name": "Table generator header-row toggle",
+    "verdict": "Worked",
+    "detail": "2x1 table: with header 3 lines, without 2 lines"
+  },
+  {
+    "module": "app/notes-tools.js",
+    "name": "Numbered tree list option",
+    "verdict": "Marginal",
+    "detail": "1. Step one |   2. Step two; nested numbering restarts look odd, bullets already cover trees"
+  },
+  {
+    "module": "app/notes-tools.js",
+    "name": "Search inside the Markdown cheat sheet",
+    "verdict": "Marginal",
+    "detail": "query \"jump\" -> 1 of 5 entries; the sheet is only ~8 rows, so search adds little"
+  },
+  {
+    "module": "app/notes-ui.js",
+    "name": "Folder chip title shows note count",
+    "verdict": "Worked",
+    "detail": "chip title \"Guides (2)\" (includes notes in the Hidden child folder)"
+  },
+  {
+    "module": "app/notes-ui.js",
+    "name": "Card folder path split into clickable breadcrumb parts",
+    "verdict": "Marginal",
+    "detail": "path splits into [Guides > Hidden]; more click targets under a single card meta line"
+  },
+  {
+    "module": "app/notes-ui.js",
+    "name": "Empty folder page shows a \"New note here\" call to action",
+    "verdict": "Worked",
+    "detail": "current folders all have notes; logic returns CTA for a 0-note folder"
+  },
+  {
+    "module": "app/notes-ui.js",
+    "name": "Reopen the last note in Big view after reload",
+    "verdict": "Worked",
+    "detail": "stored id n2 -> beginNoteEdit restored \"Second Note\" as the open note"
+  },
+  {
+    "module": "app/notes-ui.js",
+    "name": "Card cover thumbnail from the first image in the note",
+    "verdict": "Marginal",
+    "detail": "first media id \"img_1\" found -> thumbnail source; would make compact cards taller and needs async hydrate"
+  },
+  {
+    "module": "app/notes-ui.js",
+    "name": "Reorder folders by dragging within the tree",
+    "verdict": "Marginal",
+    "detail": "folders f1,f2 -> f2,f1; needs a manual order field and must move parents with children"
+  },
+  {
+    "module": "app/notes-media-ui.js",
+    "name": "Image alt-text prompt on insert",
+    "verdict": "Worked",
+    "detail": "![Boss arena map](overlay:media/img_1)"
+  },
+  {
+    "module": "app/notes-media-ui.js",
+    "name": "Auto-compress images over 1 MB on insert",
+    "verdict": "Marginal",
+    "detail": "estimated 1172 KB -> auto plan JPEG q=0.78; risky for crisp text screenshots, so ask first"
+  },
+  {
+    "module": "app/notes-media-ui.js",
+    "name": "Crop aspect-ratio presets (1:1 / 16:9)",
+    "verdict": "Worked",
+    "detail": "1000x800 -> 1:1 crop 800x800 at (100,0)"
+  },
+  {
+    "module": "app/notes-media-ui.js",
+    "name": "Rotate an image 90° clockwise",
+    "verdict": "Worked",
+    "detail": "1200x800 -> 800x1200; crop box and drawing layer would transform with it"
+  },
+  {
+    "module": "app/notes-media-ui.js",
+    "name": "Drawing grid background toggle",
+    "verdict": "Marginal",
+    "detail": "class with-grid toggled on the prototype pad; needs a CSS grid and coordinate snapping rules to be useful"
+  },
+  {
+    "module": "app/notes-media-ui.js",
+    "name": "Caption under an image",
+    "verdict": "Worked",
+    "detail": "<figure><img src=\"overlay:media/img_1\" alt=\"\"><figcaption>Wave 5 &lt;map&gt;</figcaption></figu... (HTML escaped)"
+  },
+  {
+    "module": "app/notes-web.js",
+    "name": "Filter web view by top-level folder",
+    "verdict": "Worked",
+    "detail": "graph has 1 group(s); filter key f1 -> \"Guides\" with 2 notes"
+  },
+  {
+    "module": "app/notes-web.js",
+    "name": "Click a cluster label to open its folder page",
+    "verdict": "Worked",
+    "detail": "cluster \"Guides\" maps to folder id f1 -> openFolderPage(\"f1\")"
+  },
+  {
+    "module": "app/notes-web.js",
+    "name": "Node size scales with backlink count",
+    "verdict": "Worked",
+    "detail": "2 link(s) in graph; n1 degree=2 -> radius 11 px vs unlinked 7 px"
+  },
+  {
+    "module": "app/notes-web.js",
+    "name": "Orphan-only cleanup filter",
+    "verdict": "Marginal",
+    "detail": "orphans: [p_orphan] of 3 notes; useful cleanup, but an extra graph mode toggle for a rare task"
+  },
+  {
+    "module": "app/notes-web.js",
+    "name": "Export the web graph as SVG",
+    "verdict": "Marginal",
+    "detail": "SVG 132 chars, 2 nodes, 1 cluster(s); links and labels still need to be added"
+  },
+  {
+    "module": "app/notes-web.js",
+    "name": "Colour-blind-safe cluster palette",
+    "verdict": "Marginal",
+    "detail": "fixed hues [206, 27, 175, 55, 300, 130] are distinct; current generated hues can land close together, but users already identify clusters by label"
+  },
+  {
+    "module": "app/notes-lab.js",
+    "name": "Token coverage readout for the lab line",
+    "verdict": "Worked",
+    "detail": "7 tokens, kinds: bold, plain, highlight, link, code"
+  },
+  {
+    "module": "app/notes-lab.js",
+    "name": "Insert the lab sample into a real note",
+    "verdict": "Worked",
+    "detail": "10 sample lines -> 1 text block (499 chars) ready for a new note"
+  },
+  {
+    "module": "app/notes-lab.js",
+    "name": "Copy rendered preview HTML",
+    "verdict": "Worked",
+    "detail": "<strong>bold</strong> and <em>em</em> and <code>code</code>"
+  },
+  {
+    "module": "app/notes-lab.js",
+    "name": "Save one lab line as a new note block",
+    "verdict": "Marginal",
+    "detail": "line \"# Practice questions\" saved as a text block with the \"# \" prefix kept so it renders as a heading; trivially doable by copy/paste already"
+  },
+  {
+    "module": "app/notes-lab.js",
+    "name": "Word count in the lab status bar",
+    "verdict": "Marginal",
+    "detail": "10 sample lines hold 75 words; tiny gain in a preview test tool"
+  }
+]

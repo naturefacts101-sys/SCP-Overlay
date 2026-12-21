@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: file:; font-src 'self' file:; connect-src 'self' file:; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <title>Overlay</title>
+    <link rel="icon" href="assets/icon.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="tools.css" />
+    <link rel="stylesheet" href="notes.css" />
+    <link rel="stylesheet" href="red.css" />
+    <link rel="stylesheet" href="overhaul.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="dragbar">
+        <div class="brand">
+          <span class="seal" aria-hidden="true">
+            <svg viewBox="3 3 129 129" width="20" height="20">
+              <circle cx="67.7" cy="71.5" r="33" fill="none" stroke="currentColor" stroke-width="6" />
+              <path d="m51.9 11.9h31.7l3.07 11.4.944.391c19.4 8.03 32 26.9 32 47.9 0 2.26-.149 4.53-.445 6.77l-.133 1.01 8.37 8.37-15.8 27.4-11.4-3.06-.809.623c-9.06 6.95-20.2 10.7-31.6 10.7-11.4 6e-5-22.5-3.77-31.6-10.7l-.81-.623-11.4 3.06-15.8-27.4 8.37-8.37-.133-1.01c-.296-2.25-.445-4.51-.445-6.77.000141-21 12.6-39.9 32-47.9l.944-.391z" fill="none" stroke="currentColor" stroke-width="4" />
+              <g fill="currentColor">
+                <path d="m64.7 30.6v24h-5.08l8.08 14 8.08-14h-5.08l-.000265-24h-5.99" />
+                <path d="m64.7 30.6v24h-5.08l8.08 14 8.08-14h-5.08l-.000265-24h-5.99" transform="rotate(120 67.7 71.5)" />
+                <path d="m64.7 30.6v24h-5.08l8.08 14 8.08-14h-5.08l-.000265-24h-5.99" transform="rotate(240 67.7 71.5)" />
+              </g>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">OVERLAY</span>
+            <span class="brand-sub">SCP // AUX-04</span>
+          </span>
+          <span class="badge" id="displayBadge" title="Monitor">1</span>
+        </div>
+        <div class="drag-space" aria-hidden="true"></div>
+        <div class="win-controls">
+          <button class="icon-btn help-ico" id="helpBtn" type="button" data-help="window" title="What does everything do?" aria-label="Help for the window buttons">?</button>
+          <button class="icon-btn" id="settingsBtn" type="button" title="Settings" aria-label="Settings">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3.1" />
+              <path d="M19.1 14.6a1.5 1.5 0 0 0 .3 1.7l.1.1a1.9 1.9 0 1 1-2.7 2.7l-.1-.1a1.5 1.5 0 0 0-1.7-.3 1.5 1.5 0 0 0-.9 1.4V21a1.9 1.9 0 1 1-3.8 0v-.2a1.5 1.5 0 0 0-.9-1.4 1.5 1.5 0 0 0-1.7.3l-.1.1a1.9 1.9 0 1 1-2.7-2.7l.1-.1a1.5 1.5 0 0 0 .3-1.7 1.5 1.5 0 0 0-1.4-.9H3a1.9 1.9 0 1 1 0-3.8h.2a1.5 1.5 0 0 0 1.4-.9 1.5 1.5 0 0 0-.3-1.7l-.1-.1a1.9 1.9 0 1 1 2.7-2.7l.1.1a1.5 1.5 0 0 0 1.7.3h.1a1.5 1.5 0 0 0 .9-1.4V3a1.9 1.9 0 1 1 3.8 0v.2a1.5 1.5 0 0 0 .9 1.4 1.5 1.5 0 0 0 1.7-.3l.1-.1a1.9 1.9 0 1 1 2.7 2.7l-.1.1a1.5 1.5 0 0 0-.3 1.7v.1a1.5 1.5 0 0 0 1.4.9h.2a1.9 1.9 0 1 1 0 3.8h-.2a1.5 1.5 0 0 0-1.4.9z" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="barBtn" type="button" title="Show the bar" aria-label="Show the bar" hidden>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="4" rx="1" />
+              <rect x="6" y="11" width="12" height="9" rx="1" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="monPrev" type="button" title="Move to previous monitor">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 6l-6 6 6 6" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="monNext" type="button" title="Move to next monitor">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 6l6 6-6 6" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="pinBtn" type="button" title="Keep on top" aria-pressed="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 3h6l-1 6 4 3v2H6v-2l4-3-1-6z" />
+              <path d="M12 14v7" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="fullBtn" type="button" title="Fullscreen (F11)" aria-label="Fullscreen" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="minBtn" type="button" title="Minimize">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M5 12h14" />
+            </svg>
+          </button>
+          <div class="close-wrap">
+            <button class="icon-btn danger" id="closeBtn" type="button" title="Close" aria-haspopup="menu" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+            <div class="close-menu" id="closeMenu" role="menu" hidden>
+              <button type="button" role="menuitem" data-close="background">Run in background</button>
+              <button type="button" role="menuitem" data-close="quit" class="danger">Close completely</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <nav class="tabs" id="toolTabs" role="tablist" aria-label="Tools">
+        <button class="tab active" id="tab-timer" role="tab" data-tab="timer" aria-selected="true" aria-controls="panel-timer" title="Timer">Timer</button>
+        <button class="tab" id="tab-alarm" role="tab" data-tab="alarm" aria-selected="false" aria-controls="panel-alarm" title="Alarm">Alarm</button>
+        <button class="tab" id="tab-stopwatch" role="tab" data-tab="stopwatch" aria-selected="false" aria-controls="panel-stopwatch" title="Stopwatch">Stopwatch</button>
+        <button class="tab" id="tab-reminders" role="tab" data-tab="reminders" aria-selected="false" aria-controls="panel-reminders" title="Reminders">Reminders</button>
+        <button class="tab" id="tab-calc" role="tab" data-tab="calc" aria-selected="false" aria-controls="panel-calc" title="Calc">Calc</button>
+        <button class="tab" id="tab-check" role="tab" data-tab="check" aria-selected="false" aria-controls="panel-check" title="Checklist">Checklist</button>
+        <button class="tab" id="tab-savedcheck" role="tab" data-tab="savedcheck" aria-selected="false" aria-controls="panel-savedcheck" title="Saved lists">Saved lists</button>
+        <button class="tab" id="tab-notes" role="tab" data-tab="notes" aria-selected="false" aria-controls="panel-notes" title="Notes">Notes</button>
+        <button class="tab" id="tab-study" role="tab" data-tab="study" aria-selected="false" aria-controls="panel-study" title="Study tools">Study</button>
+        <button class="tab" id="tab-stats" role="tab" data-tab="stats" aria-selected="false" aria-controls="panel-stats" title="Stats">Stats</button>
+      </nav>
+
+      <div class="settings-bar" id="settingsBar" hidden>
+        <button class="back-btn" id="settingsBack" type="button">‹ Back</button>
+        <span class="settings-name" id="settingsName">Settings</span>
+      </div>
+
+      <main class="main">
+        <section class="panel" id="panel-hub" role="tabpanel" aria-label="Settings" hidden>
+          <div class="panel-head">
+            <div class="panel-title">Settings</div>
+            <div class="panel-sub">Pick a section. Every change saves on this device.</div>
+            <button class="panel-help" type="button" data-help="hub" title="Help for this tab" aria-label="Help for Settings">?</button>
+          </div>
+          <div class="hub-grid">
+            <button class="hub-card" type="button" data-tab="sound">
+              <span class="hub-name">Sound</span>
+              <span class="hub-desc">Alert sounds, length, hover and click ticks</span>
+            </button>
+            <button class="hub-card" type="button" data-tab="tones">
+              <span class="hub-name">Tones</span>
+              <span class="hub-desc">Build and save your own alert tones</span>
+            </button>
+            <button class="hub-card" type="button" data-tab="alerts">
+              <span class="hub-name">Alerts</span>
+              <span class="hub-desc">Urgency, popup card and fade-in timing</span>
+            </button>
+            <button class="hub-card" type="button" data-tab="ui">
+              <span class="hub-name">UI</span>
+              <span class="hub-desc">Text size, transparency, colors and backups</span>
+            </button>
+            <button class="hub-card" type="button" data-tab="backups">
+              <span class="hub-name">Backups</span>
+              <span class="hub-desc">Saved copies, the keep count and the error log</span>
+            </button>
+            <button class="hub-card" type="button" data-tab="focus">
+              <span class="hub-name">Focus</span>
+              <span class="hub-desc">Hide, dim or click-through when the pointer leaves</span>
+            </button>
+            <button class="hub-card" type="button" data-tab="bar">
+              <span class="hub-name">Bar</span>
+              <span class="hub-desc">Top bar mode and its modules</span>
+            </button>
+          </div>
+        </section>
+        <section class="panel" id="panel-timer" role="tabpanel" aria-labelledby="tab-timer">
+          <div class="panel-head">
+            <div class="panel-title">Timer</div>
+            <div class="panel-sub">Each timer runs on its own. Set the urgency and the sound for each timer.</div>
+            <button class="panel-help" type="button" data-help="timer" title="Help for this tab" aria-label="Help for Timer">?</button>
+          </div>
+
+          <div class="preset-wrap">
+            <div class="presets" id="presetBar" role="group" aria-label="Timer presets"></div>
+            <button class="link-btn" id="presetEditToggle" type="button">Edit presets</button>
+          </div>
+          <div class="preset-editor" id="presetEditor" hidden>
+            <div id="presetEditorList"></div>
+            <div class="row">
+              <input id="presetNewName" type="text" maxlength="20" placeholder="Name (e.g. 10 MIN)" aria-label="New preset name" />
+              <input id="presetNewMin" type="number" min="1" max="1439" step="1" placeholder="Min" aria-label="New preset minutes" />
+              <button class="btn slim" id="presetAdd" type="button">Add</button>
+            </div>
+            <p class="setting-hint" id="presetStatus">Up to 8 presets. Type minutes from 1 to 1439.</p>
+          </div>
+          <div class="mini-label">Duration</div>
+          <div class="duration">
+            <label><input id="timerHours" type="number" min="0" max="23" value="0" aria-label="Timer hours" /><span>H</span></label>
+            <label><input id="timerMinutes" type="number" min="0" max="59" value="25" aria-label="Timer minutes" /><span>M</span></label>
+            <label><input id="timerSeconds" type="number" min="0" max="59" value="0" aria-label="Timer seconds" /><span>S</span></label>
+            <button class="set-btn" id="timerSet" type="button">SET</button>
+          </div>
+          <div class="mini-label">Alert note</div>
+          <input id="timerNote" type="text" maxlength="80" placeholder="Get ready for X / X is out of the oven" aria-label="Timer note" />
+          <div class="row3">
+            <select id="timerUrgency" aria-label="Urgency for the next timer"></select>
+            <select id="timerSound" aria-label="Sound for the next timer"></select>
+            <select id="timerRepeat" aria-label="Repeat count for the next timer"><option value="1">Once</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option><option value="5">5×</option><option value="6">6×</option><option value="7">7×</option><option value="8">8×</option><option value="9">9×</option><option value="10">10×</option><option value="11">11×</option><option value="12">12×</option><option value="13">13×</option><option value="14">14×</option><option value="15">15×</option><option value="16">16×</option><option value="17">17×</option><option value="18">18×</option><option value="19">19×</option><option value="20">20×</option></select>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="timerStart" type="button">Start timer</button>
+            <button class="btn" id="timerReset" type="button">Clear finished</button>
+          </div>
+          <p class="field-error" id="timerStatus" hidden></p>
+
+          <div class="list-head">
+            <span class="mini-label">Timers</span>
+            <span class="range-val" id="timerCount">0</span>
+          </div>
+          <input class="filter-input" id="filterTimers" type="search" maxlength="60" placeholder="Search timers…" aria-label="Search timers" />
+          <ul class="list timer-list" id="timerList"></ul>
+          <p class="empty" id="timerEmpty">No timers yet. Set a duration and start one.</p>
+
+          <div class="group">
+            <div class="group-title">Quick timer</div>
+            <div class="hotkey-row">
+              <button class="btn" id="quickHotkeyBtn" type="button">Ctrl+Alt+T</button>
+              <button class="btn" id="quickHotkeyReset" type="button">Reset</button>
+            </div>
+            <p class="setting-hint" id="quickHotkeyStatus">Press this key in any app to start a quick timer.</p>
+            <label class="field">
+              <span class="mini-label">Quick timer length</span>
+              <div class="inline-input">
+                <input id="quickMinutes" type="number" min="1" max="180" step="1" value="5" aria-label="Quick timer minutes" />
+                <span>minutes</span>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-alarm" role="tabpanel" aria-labelledby="tab-alarm" hidden>
+          <div class="panel-tools"><button class="panel-help" type="button" data-help="alarm" title="Help for this tab" aria-label="Help for Alarms">?</button></div>
+          <form class="stack" id="alarmForm">
+            <div class="row">
+              <input id="alarmTime" type="time" value="08:00" required aria-label="Alarm time" />
+              <input id="alarmLabel" type="text" placeholder="Name (optional)" maxlength="40" aria-label="Alarm name" />
+            </div>
+            <input id="alarmNote" type="text" placeholder="Note shown on alert (optional)" maxlength="80" aria-label="Alarm note" />
+            <div class="chips" id="alarmDays" role="group" aria-label="Repeat days. Leave all off for every day.">
+              <button type="button" data-day="1" aria-pressed="false">Mon</button>
+              <button type="button" data-day="2" aria-pressed="false">Tue</button>
+              <button type="button" data-day="3" aria-pressed="false">Wed</button>
+              <button type="button" data-day="4" aria-pressed="false">Thu</button>
+              <button type="button" data-day="5" aria-pressed="false">Fri</button>
+              <button type="button" data-day="6" aria-pressed="false">Sat</button>
+              <button type="button" data-day="0" aria-pressed="false">Sun</button>
+            </div>
+            <p class="setting-hint">Repeat days. Leave all off to make it every day.</p>
+            <div class="row2">
+              <select id="alarmUrgency" aria-label="Urgency for new alarms"></select>
+              <select id="alarmSound" aria-label="Sound for new alarms"></select>
+            </div>
+            <p class="field-error" id="alarmStatus" hidden></p>
+            <button class="btn primary" type="submit">Add alarm</button>
+          </form>
+          <input class="filter-input" id="filterAlarms" type="search" maxlength="60" placeholder="Search alarms…" aria-label="Search alarms" />
+          <ul class="list" id="alarmList"></ul>
+          <p class="empty" id="alarmEmpty">No alarms. Add one above.</p>
+        </section>
+
+        <section class="panel" id="panel-stopwatch" role="tabpanel" aria-labelledby="tab-stopwatch" hidden>
+          <div class="panel-tools"><button class="panel-help" type="button" data-help="stopwatch" title="Help for this tab" aria-label="Help for Stopwatch">?</button></div>
+          <div class="readout">
+            <div class="big" id="swText">00:00.00</div>
+            <div class="sub" id="swSub">READY</div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="swStart" type="button">Start</button>
+            <button class="btn" id="swLap" type="button" disabled>Lap</button>
+            <button class="btn" id="swReset" type="button" disabled>Reset</button>
+          </div>
+          <p class="hint">Reset saves the run to history.</p>
+          <div class="list-head"><span class="mini-label">Laps</span><button class="link-btn" id="copyLaps" type="button" hidden>Copy</button></div>
+          <div class="lap-stats" id="lapStats" hidden></div>
+          <ul class="list" id="lapList"></ul>
+          <p class="empty" id="lapEmpty">No laps.</p>
+          <div class="list-head">
+            <span class="mini-label">History · last 30</span>
+            <button class="link-btn" id="clearHistory" type="button">Clear</button>
+          </div>
+          <ul class="list" id="historyList"></ul>
+          <p class="empty" id="historyEmpty">No saved runs.</p>
+
+          <div class="group">
+            <div class="group-title">Behavior</div>
+            <label class="field">
+              <span class="mini-label">When the stopwatch starts</span>
+              <select id="swOnStart" aria-label="Stopwatch start behavior">
+                <option value="nothing">Do nothing</option>
+                <option value="minimize">Minimize the overlay</option>
+                <option value="passthrough">Make the overlay click-through</option>
+              </select>
+            </label>
+            <div class="field">
+              <span class="mini-label">Start / stop hotkey</span>
+              <div class="hotkey-row">
+                <button class="btn" id="hotkeyBtn" type="button">Ctrl+Alt+S</button>
+                <button class="btn" id="hotkeyReset" type="button">Reset</button>
+              </div>
+              <p class="setting-hint" id="hotkeyStatus">Works when the overlay is minimized or click-through.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-reminders" role="tabpanel" aria-labelledby="tab-reminders" hidden>
+          <div class="panel-tools"><button class="panel-help" type="button" data-help="reminders" title="Help for this tab" aria-label="Help for Reminders">?</button></div>
+          <form class="stack" id="reminderForm">
+            <input id="reminderText" type="text" placeholder="What should I remember?" maxlength="120" required aria-label="Reminder text" />
+            <div class="row">
+              <input id="reminderDue" type="datetime-local" aria-label="Reminder date and time" />
+              <select id="reminderRepeat" aria-label="Repeat">
+                <option value="none">Does not repeat</option>
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="biweekly">Every 2 weeks</option>
+                <option value="monthly">Monthly</option>
+                <option value="custom">Custom…</option>
+              </select>
+            </div>
+            <select id="reminderDelivery" aria-label="Delivery">
+              <option value="time">Deliver at the set time</option>
+              <option value="return">Deliver after first PC interaction</option>
+            </select>
+            <div class="row2">
+              <select id="reminderUrgency" aria-label="Urgency for new reminders"></select>
+              <select id="reminderSound" aria-label="Sound for new reminders"></select>
+            </div>
+            <div class="custom" id="customRepeat" hidden>
+              <div class="mini-label">Days of the week</div>
+              <div class="chips" id="weekdayPicker">
+                <button type="button" data-day="1">Mon</button>
+                <button type="button" data-day="2">Tue</button>
+                <button type="button" data-day="3">Wed</button>
+                <button type="button" data-day="4">Thu</button>
+                <button type="button" data-day="5">Fri</button>
+                <button type="button" data-day="6">Sat</button>
+                <button type="button" data-day="0">Sun</button>
+              </div>
+              <div class="chips tools">
+                <button type="button" data-preset="friday">Every Fri</button>
+                <button type="button" data-preset="wedthu">Wed + Thu</button>
+                <button type="button" data-preset="weekdays">Mon–Fri</button>
+                <button type="button" data-preset="weekends">Weekend</button>
+              </div>
+              <div class="mini-label" id="monthCaption">Days of the month</div>
+              <div class="calendar" id="monthPicker"></div>
+            </div>
+            <p class="field-error" id="reminderError" hidden></p>
+            <button class="btn primary" type="submit">Add reminder</button>
+          </form>
+          <input class="filter-input" id="filterReminders" type="search" maxlength="60" placeholder="Search reminders…" aria-label="Search reminders" />
+          <ul class="list" id="reminderList"></ul>
+          <p class="empty" id="reminderEmpty">No reminders yet.</p>
+
+          <div class="group">
+            <div class="group-title">Away mode</div>
+            <label class="field">
+              <span class="mini-label">Away after no input for</span>
+              <div class="inline-input">
+                <input id="awayHours" type="number" min="1" max="24" step="1" value="4" aria-label="Away threshold in hours" />
+                <span>hours</span>
+              </div>
+            </label>
+            <p class="setting-hint" id="idleStatus">Active.</p>
+            <p class="setting-hint">Reminders set to "after first PC interaction" wait until you come back.</p>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-sound" role="tabpanel" aria-labelledby="tab-sound" hidden>
+          <div class="panel-head">
+            <div class="panel-title">Sound</div>
+            <div class="panel-sub">The main sound for the whole overlay.</div>
+            <button class="panel-help" type="button" data-help="sound" title="Help for this tab" aria-label="Help for Sound">?</button>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Interface</div>
+            <div class="setting-row">
+              <div class="grow">
+                <div class="setting-name">Hover sounds</div>
+                <div class="setting-hint">A quiet tick when the pointer moves over a control.</div>
+              </div>
+              <button class="switch" id="hoverSounds" type="button" role="switch" aria-pressed="true" aria-label="Hover sounds"><span></span></button>
+            </div>
+            <div class="setting-row">
+              <div class="grow">
+                <div class="setting-name">Click sounds</div>
+                <div class="setting-hint">A short tick when you press a button or tab.</div>
+              </div>
+              <button class="switch" id="clickSounds" type="button" role="switch" aria-pressed="true" aria-label="Click sounds"><span></span></button>
+            </div>
+            <p class="setting-hint">Each one turns off on its own. Alerts keep their sound.</p>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Alerts</div>
+            <label class="field">
+              <span class="mini-label">Alert sound length</span>
+              <div class="inline-input">
+                <input id="alertSeconds" type="number" min="5" max="600" step="5" value="60" aria-label="Alert sound length in seconds" />
+                <span>seconds</span>
+              </div>
+            </label>
+            <p class="setting-hint">The alert plays until this ends or you dismiss it.</p>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Alert sounds</div>
+            <label class="field">
+              <span class="mini-label">Timer and alarm</span>
+              <select id="alertSoundSelect" aria-label="Timer and alarm sound"></select>
+            </label>
+            <label class="field">
+              <span class="mini-label">Reminder</span>
+              <select id="reminderSoundSelect" aria-label="Reminder sound"></select>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-tones" role="tabpanel" aria-labelledby="tab-tones" hidden>
+          <div class="panel-head">
+            <div class="panel-title">Tones</div>
+            <div class="panel-sub">Build your own alarm sound, then pick it in Sound.</div>
+            <button class="panel-help" type="button" data-help="tones" title="Help for this tab" aria-label="Help for Tones">?</button>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Build a tone</div>
+            <div class="melody" id="melodySteps"></div>
+            <div class="row3">
+              <select id="melodyWave" aria-label="Tone type">
+                <option value="sine" selected>Soft</option>
+                <option value="square">Square</option>
+                <option value="triangle">Warm</option>
+                <option value="sawtooth">Sharp</option>
+              </select>
+              <select id="melodySpeed" aria-label="Tone speed">
+                <option value="0.12">Fast</option>
+                <option value="0.2" selected>Med</option>
+                <option value="0.32">Slow</option>
+              </select>
+              <input id="melodyName" type="text" maxlength="24" placeholder="Tone name" aria-label="Tone name" />
+            </div>
+            <div class="actions tight">
+              <button class="btn" id="melodyPreview" type="button">Preview</button>
+              <button class="btn primary" id="melodySave" type="button">Save tone</button>
+            </div>
+            <p class="setting-hint" id="soundStatus">Pick notes, then save the tone.</p>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Saved tones</div>
+            <ul class="list" id="customSoundList"></ul>
+            <p class="empty" id="customSoundEmpty">No saved tones.</p>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-alerts" role="tabpanel" aria-labelledby="tab-alerts" hidden>
+          <div class="panel-head">
+            <div class="panel-title">Alerts</div>
+            <div class="panel-sub">How strong each alert is, and the popup card.</div>
+            <button class="panel-help" type="button" data-help="alerts" title="Help for this tab" aria-label="Help for Alerts">?</button>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Urgency</div>
+            <label class="field">
+              <span class="mini-label">Timer</span>
+              <select id="urgencyTimer" aria-label="Timer urgency">
+                <option value="mild">Mild · popup and normal sound</option>
+                <option value="alert">Alert · red outline and louder sound</option>
+                <option value="red">RED ALERT · full screen</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="mini-label">Alarm</span>
+              <select id="urgencyAlarm" aria-label="Alarm urgency">
+                <option value="mild">Mild · popup and normal sound</option>
+                <option value="alert">Alert · red outline and louder sound</option>
+                <option value="red">RED ALERT · full screen</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="mini-label">Reminder</span>
+              <select id="urgencyReminder" aria-label="Reminder urgency">
+                <option value="mild">Mild · popup and normal sound</option>
+                <option value="alert">Alert · red outline and louder sound</option>
+                <option value="red">RED ALERT · full screen</option>
+              </select>
+            </label>
+            <div class="actions tight">
+              <button class="btn" id="urgencyTest" type="button">Test the timer alarm</button>
+            </div>
+            <p class="setting-hint">Alert adds a red edge and a louder tone. RED ALERT flashes the screen red, shows the SCP seal, scrolling hazard lines and your note in big text.</p>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Popup card</div>
+            <div class="setting-row">
+              <div class="grow">
+                <div class="setting-name">Show a popup when time is up</div>
+                <div class="setting-hint">A small card fades in on screen. It works when the overlay is hidden.</div>
+              </div>
+              <button class="switch" id="popupToggle" type="button" role="switch" aria-pressed="true" aria-label="Show a popup card"><span></span></button>
+            </div>
+            <div class="actions tight">
+              <button class="btn" id="previewAlert" type="button">Preview card</button>
+            </div>
+            <p class="setting-hint">Dismiss closes the card. Snooze brings the alert back later.</p>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Quiet hours</div>
+            <div class="setting-row">
+              <div class="grow">
+                <div class="setting-name">Silence alerts during quiet hours</div>
+                <div class="setting-hint">Alerts stay silent and show in the app only. No popup card, fade card or red screen opens.</div>
+              </div>
+              <button class="switch" id="quietToggle" type="button" role="switch" aria-pressed="false" aria-label="Quiet hours"><span></span></button>
+            </div>
+            <div class="row2">
+              <label class="field"><span class="mini-label">From</span><input id="quietStart" type="time" value="22:00" aria-label="Quiet hours start" /></label>
+              <label class="field"><span class="mini-label">To</span><input id="quietEnd" type="time" value="07:00" aria-label="Quiet hours end" /></label>
+            </div>
+            <p class="setting-hint" id="quietStatus">Off. Alerts play at full volume at any hour.</p>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Timer</div>
+            <div class="setting-row">
+              <div class="grow">
+                <div class="setting-name">Fade in before the end</div>
+                <div class="setting-hint">The card shows up early and fades in slowly.</div>
+              </div>
+              <button class="switch" id="fadeTimerToggle" type="button" role="switch" aria-pressed="true" aria-label="Fade in before the timer ends"><span></span></button>
+            </div>
+            <label class="field">
+              <span class="mini-label">Start fading in</span>
+              <div class="inline-input">
+                <input id="fadeTimerLead" type="number" min="5" max="600" step="5" value="30" aria-label="Timer fade-in seconds" />
+                <span>seconds before</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Alarm</div>
+            <div class="setting-row">
+              <div class="grow">
+                <div class="setting-name">Fade in before the end</div>
+                <div class="setting-hint">The card shows up early and fades in slowly.</div>
+              </div>
+              <button class="switch" id="fadeAlarmToggle" type="button" role="switch" aria-pressed="true" aria-label="Fade in before an alarm rings"><span></span></button>
+            </div>
+            <label class="field">
+              <span class="mini-label">Start fading in</span>
+              <div class="inline-input">
+                <input id="fadeAlarmLead" type="number" min="5" max="600" step="5" value="30" aria-label="Alarm fade-in seconds" />
+                <span>seconds before</span>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-ui" role="tabpanel" aria-labelledby="tab-ui" hidden>
+          <div class="panel-head">
+            <div class="panel-title">UI</div>
+            <div class="panel-sub">Text size, transparency, colors and backups.</div>
+            <button class="panel-help" type="button" data-help="ui" title="Help for this tab" aria-label="Help for UI">?</button>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Text size</div>
+            <label class="field">
+              <span class="mini-label">Size</span>
+              <div class="range-row">
+                <input id="fontScale" type="range" min="80" max="170" step="5" value="100" aria-label="Text size in percent" />
+                <span class="range-val" id="fontScaleVal">100%</span>
+              </div>
+            </label>
+            <div class="actions tight">
+              <button class="btn" id="fontReset" type="button">Reset to 100%</button>
+            </div>
+            <p class="setting-hint">Pick any size from 80% to 170%. It changes the text inside this app.</p>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Motion</div>
+            <div class="setting-row">
+              <div class="grow">
+                <div class="setting-name">Animate the bar</div>
+                <div class="setting-hint">The window slides between the bar and the open card.</div>
+              </div>
+              <button class="switch" id="motionToggle" type="button" role="switch" aria-pressed="true" aria-label="Animate the bar"><span></span></button>
+            </div>
+            <div class="setting-row">
+              <div class="grow">
+                <div class="setting-name">Follow the system motion setting</div>
+                <div class="setting-hint" id="motionSystemHint">Bar and hide animations turn off when your system asks for less motion.</div>
+              </div>
+              <button class="switch" id="followMotionToggle" type="button" role="switch" aria-pressed="true" aria-label="Follow the system motion setting"><span></span></button>
+            </div>
+            <label class="field">
+              <span class="mini-label">Hide animation</span>
+              <select id="hideAnim" aria-label="Hide animation">
+                <option value="suck">SCP seal pulls it in</option>
+                <option value="fade">Fade out</option>
+                <option value="shrink">Shrink away</option>
+                <option value="none">No animation</option>
+              </select>
+            </label>
+            <div class="actions tight">
+              <button class="btn" id="hideAnimTest" type="button">Preview the hide</button>
+            </div>
+            <p class="setting-hint">Plays before the overlay hides when the pointer leaves.</p>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Window</div>
+            <div class="setting-row">
+              <div class="grow">
+                <div class="setting-name">Start in fullscreen</div>
+                <div class="setting-hint">Open Overlay in fullscreen when the app starts. Press F11 or Esc to leave.</div>
+              </div>
+              <button class="switch" id="startFsToggle" type="button" role="switch" aria-pressed="false" aria-label="Start in fullscreen"><span></span></button>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Transparency</div>
+            <label class="field">
+              <span class="mini-label">Background opacity</span>
+              <div class="range-row">
+                <input id="uiOpacity" type="range" min="40" max="100" step="2" value="100" aria-label="Background opacity" />
+                <span class="range-val" id="uiOpacityVal">100%</span>
+              </div>
+            </label>
+            <p class="setting-hint">Lower values let the desktop show through the overlay.</p>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Colors</div>
+            <div class="theme-presets" id="themePresets" role="group" aria-label="Theme presets"></div>
+            <div class="color-grid">
+              <label class="color-field"><span class="mini-label">Accent</span><input id="colorAccent" type="color" value="#e8ecf1" /></label>
+              <label class="color-field"><span class="mini-label">Background</span><input id="colorBackground" type="color" value="#070809" /></label>
+              <label class="color-field"><span class="mini-label">Text</span><input id="colorText" type="color" value="#e3e6ea" /></label>
+            </div>
+            <button class="btn" id="colorReset" type="button">Reset colors</button>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Your data</div>
+            <div class="actions tight">
+              <button class="btn" id="exportData" type="button">Export backup</button>
+              <button class="btn" id="importData" type="button">Import backup</button>
+              <button class="btn" id="mergeData" type="button">Merge backup</button>
+            </div>
+            <p class="setting-hint" id="dataStatus">Export makes a JSON file of your data and settings. Import replaces all current data with a backup. Merge adds new items from a backup and keeps your settings.</p>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-focus" role="tabpanel" aria-labelledby="tab-focus" hidden>
+          <div class="panel-head">
+            <div class="panel-title">Focus</div>
+            <div class="panel-sub">What the overlay does when the pointer leaves it.</div>
+            <button class="panel-help" type="button" data-help="focus" title="Help for this tab" aria-label="Help for Focus">?</button>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Settings for</div>
+            <div class="seg seg-2" id="focusMode" role="group" aria-label="Which window mode these settings use">
+              <button type="button" data-focus="card" class="on">Main overlay</button>
+              <button type="button" data-focus="bar">Bar mode</button>
+            </div>
+            <p class="setting-hint">Each mode keeps its own settings. The main overlay can dim while the bar hides, for example.</p>
+          </div>
+
+          <div class="group">
+            <div class="group-title">When the pointer leaves</div>
+            <div class="seg seg-wrap" id="autoAction" role="group" aria-label="Action when the pointer leaves">
+              <button type="button" data-action="off" class="on">Off</button>
+              <button type="button" data-action="dim">Dim</button>
+              <button type="button" data-action="click">Click-through</button>
+              <button type="button" data-action="minimize">Minimize</button>
+              <button type="button" data-action="hide">Hide</button>
+            </div>
+            <p class="setting-hint">Dim makes the window see-through and stops clicks. Click-through only stops clicks.</p>
+            <label class="field">
+              <span class="mini-label">Wait before it acts</span>
+              <div class="range-row">
+                <input id="autoDelay" type="range" min="1" max="60" step="1" value="3" aria-label="Wait before the overlay acts" />
+                <span class="range-val" id="autoDelayVal">3 s</span>
+                <button class="btn slim" id="autoDelayCustom" type="button">Custom</button>
+              </div>
+            </label>
+            <div class="inline-input custom-delay" id="autoDelayCustomRow" hidden>
+              <input id="autoDelayExact" type="number" min="0.5" max="3600" step="0.5" value="3" aria-label="Exact wait in seconds" />
+              <span>seconds (0.5 to 3600)</span>
+              <button class="btn slim" id="autoDelayApply" type="button">Set</button>
+            </div>
+            <p class="setting-hint" id="autoStatus">Off. The overlay stays as it is.</p>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Dim amount</div>
+            <div class="setting-row">
+              <div class="grow">
+                <div class="setting-name">Come back when I hover</div>
+                <div class="setting-hint">Move the pointer over the overlay to make it full again. Turn this off to keep it dim until you use the restore keybind.</div>
+              </div>
+              <button class="switch" id="dimRestoreToggle" type="button" role="switch" aria-pressed="true" aria-label="Come back when I hover"><span></span></button>
+            </div>
+            <div class="seg seg-2" id="dimMode" role="group" aria-label="How far to dim">
+              <button type="button" data-dim="to" class="on">Dim to</button>
+              <button type="button" data-dim="by">Dim by</button>
+            </div>
+            <label class="field">
+              <span class="mini-label">Dim to</span>
+              <div class="range-row">
+                <input id="dimTo" type="range" min="5" max="100" step="5" value="24" aria-label="Dim to this opacity" />
+                <span class="range-val" id="dimToVal">24%</span>
+              </div>
+            </label>
+            <label class="field">
+              <span class="mini-label">Dim by</span>
+              <div class="range-row">
+                <input id="dimBy" type="range" min="5" max="95" step="5" value="60" aria-label="Dim by this amount" />
+                <span class="range-val" id="dimByVal">60%</span>
+              </div>
+            </label>
+            <p class="setting-hint">“Dim to” sets the window to that opacity. “Dim by” lowers the current opacity by that amount. Pick one with Dim to / Dim by.</p>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Bring it back</div>
+            <div class="field">
+              <span class="mini-label">Restore keybind</span>
+              <div class="hotkey-row">
+                <button class="btn" id="focusHotkeyBtn" type="button">Ctrl+Alt+O</button>
+                <button class="btn" id="focusHotkeyReset" type="button">Reset</button>
+              </div>
+              <p class="setting-hint" id="focusHotkeyStatus">Brings the overlay back to full and lets you click it.</p>
+            </div>
+            <div class="actions tight">
+              <button class="btn" id="focusTest" type="button">Try the action now</button>
+            </div>
+            <p class="setting-hint">The tray menu also has "Bring back to full".</p>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-bar" role="tabpanel" aria-labelledby="tab-bar" hidden>
+          <div class="panel-head">
+            <div class="panel-title">Bar</div>
+            <div class="panel-sub">Turn the app into a thin bar at the top of the screen.</div>
+            <button class="panel-help" type="button" data-help="bar" title="Help for this tab" aria-label="Help for Bar">?</button>
+          </div>
+
+          <div class="sub-tabs" role="tablist" aria-label="Bar settings pages">
+            <button class="sub-tab on" id="barTabLayout" type="button" role="tab" aria-selected="true">Layout</button>
+            <button class="sub-tab" id="barTabPresets" type="button" role="tab" aria-selected="false">Presets</button>
+          </div>
+
+          <div class="bar-page" id="barPageLayout">
+          <div class="group">
+            <div class="group-title">Bar mode</div>
+            <div class="setting-row">
+              <div class="grow">
+                <div class="setting-name">Use the top bar</div>
+                <div class="setting-hint">Shows the bar modules you pick as buttons.</div>
+              </div>
+              <button class="switch" id="barModeToggle" type="button" role="switch" aria-pressed="false" aria-label="Use the top bar"><span></span></button>
+            </div>
+            <div class="actions tight">
+              <button class="btn" id="barShowNow" type="button">Show the bar</button>
+            </div>
+            <p class="setting-hint" id="barHint">Click a bar button to open only that module. The bar stays on top. Drag a module off the bar to detach it.</p>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Seal and position</div>
+            <div class="setting-row">
+              <div class="grow">
+                <div class="setting-name">Lock the bar</div>
+                <div class="setting-hint">Stops the seal from moving. Set the position with the numbers below.</div>
+              </div>
+              <button class="switch" id="barLockToggle" type="button" role="switch" aria-pressed="false" aria-label="Lock the bar"><span></span></button>
+            </div>
+            <div class="bar-pos">
+              <label>X <input id="barPosX" type="number" step="1" placeholder="centred" aria-label="Bar X position" /></label>
+              <label>Y <input id="barPosY" type="number" step="1" placeholder="top" aria-label="Bar Y position" /></label>
+              <div class="actions tight">
+                <button class="btn" id="barPosApply" type="button">Move</button>
+                <button class="btn" id="barPosCenter" type="button">Center</button>
+              </div>
+            </div>
+            <p class="setting-hint" id="barPosHint">The bar is centred at the top.</p>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Modules in the bar</div>
+            <div class="setting-row">
+              <div class="grow">
+                <div class="setting-name">Hide idle modules</div>
+                <div class="setting-hint">A module shows on the bar only when it has something active, such as a running timer or a pending reminder. Drag a module left or right on the bar to reorder it.</div>
+              </div>
+              <button class="switch" id="barHideIdleToggle" type="button" role="switch" aria-pressed="true" aria-label="Hide idle bar modules"><span></span></button>
+            </div>
+            <div class="bar-editor" id="barActive"></div>
+            <p class="empty" id="barActiveEmpty" hidden>No modules. Add one below.</p>
+            <p class="setting-hint">Use ‹ › to move a module left or right. The bar keeps this order.</p>
+            <div class="mini-label">Add a module</div>
+            <div class="bar-editor add" id="barAvailable"></div>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Detached modules</div>
+            <p class="setting-hint">Drag a module off the bar to give it its own window and its own settings. These buttons do the same.</p>
+            <div class="actions tight">
+              <button class="btn" id="returnAll" type="button">Return all</button>
+            </div>
+            <div class="bar-editor" id="detachButtons"></div>
+            <div id="detachedSettings"></div>
+            <p class="empty" id="detachedEmpty">No detached modules. The bar holds every module.</p>
+            <p class="setting-hint">Each detached window has a gear button. Use it to change that window's opacity and focus action.</p>
+          </div>
+          </div>
+
+          <div class="bar-page" id="barPagePresets" hidden>
+            <div class="group">
+              <div class="group-title">Saved bar presets</div>
+              <p class="setting-hint">A preset keeps the set of modules on the bar, not their windows. Save the bar you have now, then load it later.</p>
+              <div class="calc-add">
+                <input class="tool-input" id="barPresetName" type="text" maxlength="40" placeholder="Preset name" aria-label="Bar preset name" />
+                <button class="btn" id="barPresetSave" type="button">Save preset</button>
+              </div>
+              <ul class="saved-list" id="barPresetList"></ul>
+              <p class="setting-hint" id="barPresetStatus">No preset is loaded.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-calc" role="tabpanel" aria-labelledby="tab-calc" hidden>
+          <div class="panel-head">
+            <div class="panel-title">Calc</div>
+            <div class="panel-sub">Do the math, give it a note, then add it to the sheet. Totals group by note.</div>
+            <button class="panel-help" type="button" data-help="calc" title="Help for this tab" aria-label="Help for Calc">?</button>
+          </div>
+          <div id="calcBody"></div>
+        </section>
+
+        <section class="panel" id="panel-check" role="tabpanel" aria-labelledby="tab-check" hidden>
+          <div class="panel-head">
+            <div class="panel-title">Checklist</div>
+            <div class="panel-sub">A simple checklist, or a crafting tree with raw materials. Every list saves on this device.</div>
+            <button class="panel-help" type="button" data-help="check" title="Help for this tab" aria-label="Help for Checklist">?</button>
+          </div>
+          <div id="checkBody"></div>
+        </section>
+
+        <section class="panel" id="panel-savedcheck" role="tabpanel" aria-labelledby="tab-savedcheck" hidden>
+          <div class="panel-head">
+            <div class="panel-title">Saved lists</div>
+            <div class="panel-sub">Clean checklists with no edit buttons. Tick items off as you go.</div>
+            <button class="panel-help" type="button" data-help="check" title="Help for Saved lists" aria-label="Help for Saved lists">?</button>
+          </div>
+          <input class="filter-input" id="filterSaved" type="search" maxlength="60" placeholder="Search saved lists…" aria-label="Search saved lists" />
+          <div id="savedCheckBody"></div>
+        </section>
+
+        <section class="panel" id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" hidden>
+          <div class="panel-head">
+            <div class="panel-title">Notes</div>
+            <div class="panel-sub">Folders, Markdown notes, images, links and a web view.</div>
+            <button class="panel-help" type="button" data-help="notes" title="Help for this tab" aria-label="Help for Notes">?</button>
+          </div>
+          <div id="notesCardHost" class="notes-card-host"></div>
+        </section>
+
+        <section class="panel" id="panel-study" role="tabpanel" aria-labelledby="tab-study" hidden>
+          <div class="panel-head">
+            <div class="panel-title">Study</div>
+            <div class="panel-sub">Flashcards, planners, converters, citations and other study helpers. Results stay on this device.</div>
+          </div>
+          <div id="studyBody"></div>
+        </section>
+
+        <section class="panel" id="panel-stats" role="tabpanel" aria-labelledby="tab-stats" hidden>
+          <div class="panel-head">
+            <div class="panel-title">Stats</div>
+            <div class="panel-sub">A live summary of your timers, focus runs, lists and notes.</div>
+            <button class="panel-help" type="button" data-help="stats" title="Help for this tab" aria-label="Help for Stats">?</button>
+          </div>
+          <div class="readout stats-readout">
+            <div class="mini-label">Focus time saved in history</div>
+            <div class="big" id="statsTotal">00:00:00</div>
+            <div class="sub" id="statsSub">No saved runs yet</div>
+          </div>
+          <div class="stats-grid" id="statsBody"></div>
+          <p class="hint">Counts update as you use the app. Press Ctrl+K for the command palette.</p>
+        </section>
+
+        <section class="panel" id="panel-backups" role="tabpanel" aria-labelledby="tab-backups" hidden>
+          <div class="panel-head">
+            <div class="panel-title">Backups</div>
+            <div class="panel-sub">Saved copies of your data, the keep count and the error log.</div>
+            <button class="panel-help" type="button" data-help="backups" title="Help for this tab" aria-label="Help for Backups">?</button>
+          </div>
+          <div class="group">
+            <div class="group-title">Automatic backups</div>
+            <p class="setting-hint">A backup is saved at most once every 10 minutes when data changes. You can also back up now.</p>
+            <label class="field">
+              <span class="mini-label">Backups to keep</span>
+              <div class="inline-input">
+                <input id="backupKeep" type="number" min="1" max="20" step="1" value="5" aria-label="Backups to keep" />
+                <span>files (1–20)</span>
+              </div>
+            </label>
+            <div class="actions tight">
+              <button class="btn primary" id="backupNow" type="button">Back up now</button>
+              <button class="btn" id="backupOpen" type="button">Open folder</button>
+            </div>
+            <p class="setting-hint" id="backupStatus">Loading backups…</p>
+            <p class="setting-hint" id="backupAgeHint"></p>
+            <p class="setting-hint" id="backupDirHint"></p>
+          </div>
+          <div class="group">
+            <div class="group-title">Saved backups</div>
+            <ul class="list" id="backupList"></ul>
+            <p class="empty" id="backupEmpty" hidden>No backups yet. Use "Back up now" to make one.</p>
+          </div>
+          <div class="group">
+            <div class="group-title">Error log</div>
+            <div class="actions tight">
+              <button class="btn" id="logRefresh" type="button">Refresh log</button>
+              <button class="btn" id="logCopy" type="button">Copy log</button>
+              <button class="btn" id="logClear" type="button">Clear log</button>
+            </div>
+            <pre class="log-view" id="logView">Open Refresh log to read it.</pre>
+            <p class="setting-hint">Errors from this app only. Old lines drop off after 20,000 characters.</p>
+          </div>
+        </section>
+      </main>
+
+      <div class="notes-big" id="notesBig" hidden></div>
+
+      <div class="bar-mode" id="barMode" hidden>
+        <button class="bar-seal" id="barSeal" type="button" title="Bar modules" aria-label="Open the bar settings">
+          <svg viewBox="3 3 129 129" width="18" height="18">
+            <circle cx="67.7" cy="71.5" r="33" fill="none" stroke="currentColor" stroke-width="6" />
+            <path d="m51.9 11.9h31.7l3.07 11.4.944.391c19.4 8.03 32 26.9 32 47.9 0 2.26-.149 4.53-.445 6.77l-.133 1.01 8.37 8.37-15.8 27.4-11.4-3.06-.809.623c-9.06 6.95-20.2 10.7-31.6 10.7-11.4 6e-5-22.5-3.77-31.6-10.7l-.81-.623-11.4 3.06-15.8-27.4 8.37-8.37-.133-1.01c-.296-2.25-.445-4.51-.445-6.77.000141-21 12.6-39.9 32-47.9l.944-.391z" fill="none" stroke="currentColor" stroke-width="4" />
+            <g fill="currentColor">
+              <path d="m64.7 30.6v24h-5.08l8.08 14 8.08-14h-5.08l-.000265-24h-5.99" />
+              <path d="m64.7 30.6v24h-5.08l8.08 14 8.08-14h-5.08l-.000265-24h-5.99" transform="rotate(120 67.7 71.5)" />
+              <path d="m64.7 30.6v24h-5.08l8.08 14 8.08-14h-5.08l-.000265-24h-5.99" transform="rotate(240 67.7 71.5)" />
+            </g>
+          </svg>
+        </button>
+        <nav class="bar-mods" id="barMods" aria-label="Bar modules"></nav>
+        <button class="bar-gear" id="barSettings" type="button" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3.1" />
+            <path d="M19.1 14.6a1.5 1.5 0 0 0 .3 1.7l.1.1a1.9 1.9 0 1 1-2.7 2.7l-.1-.1a1.5 1.5 0 0 0-1.7-.3 1.5 1.5 0 0 0-.9 1.4V21a1.9 1.9 0 1 1-3.8 0v-.2a1.5 1.5 0 0 0-.9-1.4 1.5 1.5 0 0 0-1.7.3l-.1.1a1.9 1.9 0 1 1-2.7-2.7l.1-.1a1.5 1.5 0 0 0 .3-1.7 1.5 1.5 0 0 0-1.4-.9H3a1.9 1.9 0 1 1 0-3.8h.2a1.5 1.5 0 0 0 1.4-.9 1.5 1.5 0 0 0-.3-1.7l-.1-.1a1.9 1.9 0 1 1 2.7-2.7l.1.1a1.5 1.5 0 0 0 1.7.3h.1a1.5 1.5 0 0 0 .9-1.4V3a1.9 1.9 0 1 1 3.8 0v.2a1.5 1.5 0 0 0 .9 1.4 1.5 1.5 0 0 0 1.7-.3l.1-.1a1.9 1.9 0 1 1 2.7 2.7l-.1.1a1.5 1.5 0 0 0-.3 1.7v.1a1.5 1.5 0 0 0 1.4.9h.2a1.9 1.9 0 1 1 0 3.8h-.2a1.5 1.5 0 0 0-1.4.9z" />
+          </svg>
+        </button>
+        <button class="bar-exit" id="barModeExit" type="button" title="Leave bar mode" aria-label="Leave bar mode">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+          </svg>
+        </button>
+      </div>
+
+      <footer class="foot">
+        <span class="foot-left">SECURE · CONTAIN · PROTECT</span>
+        <span id="footHint">CTRL+ALT+M SHOW / HIDE · CTRL+K COMMANDS</span>
+      </footer>
+
+      <div class="hide-seal" id="hideSeal" aria-hidden="true">
+        <svg viewBox="3 3 129 129">
+          <circle cx="67.7" cy="71.5" r="33" fill="none" stroke="currentColor" stroke-width="6" />
+          <path d="m51.9 11.9h31.7l3.07 11.4.944.391c19.4 8.03 32 26.9 32 47.9 0 2.26-.149 4.53-.445 6.77l-.133 1.01 8.37 8.37-15.8 27.4-11.4-3.06-.809.623c-9.06 6.95-20.2 10.7-31.6 10.7-11.4 6e-5-22.5-3.77-31.6-10.7l-.81-.623-11.4 3.06-15.8-27.4 8.37-8.37-.133-1.01c-.296-2.25-.445-4.51-.445-6.77.000141-21 12.6-39.9 32-47.9l.944-.391z" fill="none" stroke="currentColor" stroke-width="4" />
+          <g fill="currentColor">
+            <path d="m64.7 30.6v24h-5.08l8.08 14 8.08-14h-5.08l-.000265-24h-5.99" />
+            <path d="m64.7 30.6v24h-5.08l8.08 14 8.08-14h-5.08l-.000265-24h-5.99" transform="rotate(120 67.7 71.5)" />
+            <path d="m64.7 30.6v24h-5.08l8.08 14 8.08-14h-5.08l-.000265-24h-5.99" transform="rotate(240 67.7 71.5)" />
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="red-screen" id="redScreen" aria-hidden="true">
+      <div class="red-hazard top" aria-hidden="true"></div>
+      <div class="red-seal" aria-hidden="true">
+        <svg viewBox="3 3 129 129">
+          <circle cx="67.7" cy="71.5" r="33" fill="none" stroke="currentColor" stroke-width="6" />
+          <path d="m51.9 11.9h31.7l3.07 11.4.944.391c19.4 8.03 32 26.9 32 47.9 0 2.26-.149 4.53-.445 6.77l-.133 1.01 8.37 8.37-15.8 27.4-11.4-3.06-.809.623c-9.06 6.95-20.2 10.7-31.6 10.7-11.4 6e-5-22.5-3.77-31.6-10.7l-.81-.623-11.4 3.06-15.8-27.4 8.37-8.37-.133-1.01c-.296-2.25-.445-4.51-.445-6.77.000141-21 12.6-39.9 32-47.9l.944-.391z" fill="none" stroke="currentColor" stroke-width="4" />
+          <g fill="currentColor">
+            <path d="m64.7 30.6v24h-5.08l8.08 14 8.08-14h-5.08l-.000265-24h-5.99" />
+            <path d="m64.7 30.6v24h-5.08l8.08 14 8.08-14h-5.08l-.000265-24h-5.99" transform="rotate(120 67.7 71.5)" />
+            <path d="m64.7 30.6v24h-5.08l8.08 14 8.08-14h-5.08l-.000265-24h-5.99" transform="rotate(240 67.7 71.5)" />
+          </g>
+        </svg>
+      </div>
+      <div class="red-content">
+        <div class="red-kicker">SCP FOUNDATION · CONTAINMENT ALERT</div>
+        <div class="red-title" id="redTitle">TIMER FINISHED</div>
+        <div class="red-note" id="redNote">Time is up.</div>
+      </div>
+      <div class="red-hazard bottom" aria-hidden="true"></div>
+    </div>
+
+    <div class="ringing" id="ringing" role="dialog" aria-modal="true" aria-labelledby="ringTitle" hidden>
+      <div class="ring-card">
+        <div class="ring-head">
+          <span class="ring-seal" aria-hidden="true">
+            <svg viewBox="3 3 129 129" width="24" height="24">
+              <circle cx="67.7" cy="71.5" r="33" fill="none" stroke="currentColor" stroke-width="6" />
+              <path d="m51.9 11.9h31.7l3.07 11.4.944.391c19.4 8.03 32 26.9 32 47.9 0 2.26-.149 4.53-.445 6.77l-.133 1.01 8.37 8.37-15.8 27.4-11.4-3.06-.809.623c-9.06 6.95-20.2 10.7-31.6 10.7-11.4 6e-5-22.5-3.77-31.6-10.7l-.81-.623-11.4 3.06-15.8-27.4 8.37-8.37-.133-1.01c-.296-2.25-.445-4.51-.445-6.77.000141-21 12.6-39.9 32-47.9l.944-.391z" fill="none" stroke="currentColor" stroke-width="4" />
+              <g fill="currentColor">
+                <path d="m64.7 30.6v24h-5.08l8.08 14 8.08-14h-5.08l-.000265-24h-5.99" />
+                <path d="m64.7 30.6v24h-5.08l8.08 14 8.08-14h-5.08l-.000265-24h-5.99" transform="rotate(120 67.7 71.5)" />
+                <path d="m64.7 30.6v24h-5.08l8.08 14 8.08-14h-5.08l-.000265-24h-5.99" transform="rotate(240 67.7 71.5)" />
+              </g>
+            </svg>
+          </span>
+          <span class="ring-tag">FOUNDATION ALERT</span>
+        </div>
+        <h2 id="ringTitle">Timer finished</h2>
+        <p id="ringMsg">Time is up.</p>
+        <div class="ring-actions">
+          <button class="btn" id="snooze5" type="button">Snooze 5m</button>
+          <button class="btn" id="snooze15" type="button">Snooze 15m</button>
+          <button class="btn" id="ringStopRepeat" type="button" hidden>Stop repeating</button>
+        </div>
+        <button class="btn primary" id="ringClose" type="button">Dismiss</button>
+      </div>
+    </div>
+
+    <div class="palette-backdrop" id="cmdPalette" hidden>
+      <div class="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+        <input class="palette-input" id="cmdInput" type="text" maxlength="60" placeholder="Type a command or a name…" aria-label="Search commands" autocomplete="off" spellcheck="false" />
+        <ul class="palette-list" id="cmdList" role="listbox" aria-label="Commands"></ul>
+        <div class="palette-foot"><span>↑ ↓ pick</span><span>Enter run</span><span>Esc close</span></div>
+      </div>
+    </div>
+
+    <script src="shared.js"></script>
+    <script src="overhaul-core.js"></script>
+    <script src="tools.js"></script>
+    <script src="tools-check.js"></script>
+    <script src="tools-calc-ui.js"></script>
+    <script src="tools-check-ui.js"></script>
+    <script src="app-core.js"></script>
+    <script src="app-alerts.js"></script>
+    <script src="app-tools.js"></script>
+    <script src="app-bar.js"></script>
+    <script src="app-settings.js"></script>
+    <script src="notes-md.js"></script>
+    <script src="notes-zip.js"></script>
+    <script src="notes-lab.js"></script>
+    <script src="notes-core.js"></script>
+    <script src="notes-web.js"></script>
+    <script src="notes-text.js"></script>
+    <script src="notes-blocks.js"></script>
+    <script src="notes-ui.js"></script>
+    <script src="notes-tools.js"></script>
+    <script src="notes-media-ui.js"></script>
+    <script src="app-notes.js"></script>
+    <script src="app-backups.js"></script>
+    <script src="app-stats.js"></script>
+    <script src="app-palette.js"></script>
+    <script src="help.js"></script>
+    <script src="overhaul-ui.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

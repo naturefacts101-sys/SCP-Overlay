@@ -1,0 +1,1438 @@
+/* Shared styles for the arithmetic and checklist modules. */
+
+.tool-input,
+.calc-input,
+.chk-title,
+.chk-header,
+.chk-note,
+.game-row input {
+  min-width: 0;
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--bg) 78%, var(--text));
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: calc(10px * var(--fs, 1));
+  color-scheme: dark;
+}
+
+.calc-input:focus,
+.tool-input:focus,
+.chk-title:focus,
+.chk-header:focus,
+.chk-note:focus,
+.game-row input:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.tool-btn,
+.mini-btn {
+  flex: 0 0 auto;
+  padding: 7px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: calc(8.5px * var(--fs, 1));
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tool-btn:hover,
+.mini-btn:hover {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.tool-btn.primary {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.tool-btn.danger {
+  border-color: color-mix(in srgb, #e05555 55%, transparent);
+  color: #ff9a9a;
+  background: transparent;
+}
+
+.mini-btn {
+  padding: 3px 6px;
+  font-size: calc(7.5px * var(--fs, 1));
+}
+
+.tool-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0 4px;
+  font-family: var(--mono);
+  font-size: calc(8px * var(--fs, 1));
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text) 55%, transparent);
+}
+
+.tool-empty {
+  margin: 4px 0;
+  padding: 7px 6px;
+  border: 1px dashed color-mix(in srgb, var(--text) 16%, transparent);
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: calc(8.5px * var(--fs, 1));
+  color: color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+.tool-hint,
+.tool-note {
+  margin: 5px 0;
+  font-family: var(--mono);
+  font-size: calc(8px * var(--fs, 1));
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--text) 52%, transparent);
+}
+
+.tool-error {
+  margin: 4px 0;
+  font-family: var(--mono);
+  font-size: calc(8.5px * var(--fs, 1));
+  color: #ff9a9a;
+}
+
+.calc,
+.chk {
+  display: grid;
+  gap: 2px;
+}
+
+.calc-display {
+  display: grid;
+  gap: 5px;
+  padding: 9px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--bg) 70%, var(--text));
+}
+
+.calc-out {
+  font-family: var(--mono);
+  font-size: calc(26px * var(--fs, 1));
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -1px;
+  text-align: right;
+  color: var(--accent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.calc-out.bad {
+  color: #ff8a8a;
+}
+
+.calc-pad {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  margin: 6px 0;
+}
+
+.calc-pad button {
+  padding: 9px 0;
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--bg) 80%, var(--text));
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: calc(11px * var(--fs, 1));
+  cursor: pointer;
+}
+
+.calc-pad button:hover {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.calc-pad button.eq {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--accent);
+}
+
+.calc-add {
+  display: flex;
+  gap: 5px;
+  margin: 4px 0;
+}
+
+.calc-lines,
+.chk-items,
+.chk-raw ul,
+.saved-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 3px;
+}
+
+.calc-lines > li,
+.chk-items > li,
+.chk-raw ul > li,
+.saved-list > li {
+  min-width: 0;
+}
+
+.calc-line,
+.saved-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px;
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  border-left: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--bg) 82%, var(--text));
+}
+
+.calc-line-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.calc-line-expr {
+  font-family: var(--mono);
+  font-size: calc(9.5px * var(--fs, 1));
+  color: color-mix(in srgb, var(--text) 80%, transparent);
+  word-break: break-word;
+}
+
+.calc-line-expr b {
+  color: var(--accent);
+}
+
+.calc-line-label {
+  font-family: var(--mono);
+  font-size: calc(7.5px * var(--fs, 1));
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text) 50%, transparent);
+}
+
+.calc-x {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: color-mix(in srgb, var(--text) 50%, transparent);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.calc-x:hover {
+  border-color: color-mix(in srgb, #e05555 55%, transparent);
+  color: #ff9a9a;
+}
+
+.calc-totals {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.calc-totals .tool-head {
+  margin: 0 0 3px;
+}
+
+.calc-totals ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+
+.calc-totals li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: calc(9px * var(--fs, 1));
+  color: color-mix(in srgb, var(--text) 75%, transparent);
+}
+
+.calc-totals b {
+  color: var(--accent);
+}
+
+.saved-row .saved-name {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: calc(9px * var(--fs, 1));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saved-row .saved-meta {
+  font-family: var(--mono);
+  font-size: calc(7.5px * var(--fs, 1));
+  color: color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+.game-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 4px 0;
+}
+
+.calc-out-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.calc-out-row .calc-out {
+  flex: 1;
+  min-width: 0;
+}
+
+.calc-head-btns {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.calc-vars {
+  display: grid;
+  gap: 3px;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calc-var-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 58px 20px 20px;
+  align-items: center;
+  gap: 4px;
+}
+
+.calc-var-in {
+  padding: 4px 5px;
+  font-size: calc(9px * var(--fs, 1));
+}
+
+.calc-var-value {
+  font-family: var(--mono);
+  font-size: calc(9px * var(--fs, 1));
+  text-align: right;
+  color: var(--accent);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calc-plan {
+  display: grid;
+  gap: 5px;
+  margin: 4px 0 2px;
+  padding: 7px 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+.calc-build {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.calc-build input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+
+.calc-build-num {
+  flex: 0 0 58px;
+  width: 58px;
+  padding: 3px 4px;
+  font-size: calc(9px * var(--fs, 1));
+  text-align: right;
+}
+
+.calc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.calc-chip {
+  padding: 3px 6px;
+  border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+  border-radius: 2px;
+  background: transparent;
+  color: color-mix(in srgb, var(--text) 62%, transparent);
+  font-family: var(--mono);
+  font-size: calc(8px * var(--fs, 1));
+  cursor: pointer;
+}
+
+.calc-chip:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--text);
+}
+
+.calc-chip.on {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+
+.calc-plan-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+}
+
+.calc-plan-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: calc(8.5px * var(--fs, 1));
+  color: color-mix(in srgb, var(--text) 76%, transparent);
+}
+
+.calc-plan-list b {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-plan-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  font-family: var(--mono);
+  font-size: calc(8.5px * var(--fs, 1));
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text) 62%, transparent);
+}
+
+.calc-plan-total b {
+  color: var(--accent);
+  font-size: calc(10px * var(--fs, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-preview {
+  margin: 6px 0;
+  padding: 6px 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.calc-preview .tool-head {
+  margin: 0 0 4px;
+}
+
+.calc-preview ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.calc-preview li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: calc(9px * var(--fs, 1));
+  color: color-mix(in srgb, var(--text) 78%, transparent);
+}
+
+.calc-preview li span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.calc-preview li b {
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+
+.calc-preview li.bad b {
+  color: #ff9a9a;
+}
+
+.ench-ladder {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(68px * var(--fs, 1)), 1fr));
+  gap: 3px;
+  margin: 5px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ench-ladder li {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  padding: 3px 5px;
+  border: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  border-radius: 2px;
+  font-family: var(--mono);
+  font-size: calc(8px * var(--fs, 1));
+  color: color-mix(in srgb, var(--text) 60%, transparent);
+}
+
+.ench-ladder li span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ench-ladder li b {
+  flex: 0 0 auto;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.game-row label {
+  display: grid;
+  gap: 3px;
+  font-family: var(--mono);
+  font-size: calc(7.5px * var(--fs, 1));
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text) 50%, transparent);
+}
+
+.game-row.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Calculator mode switch */
+
+.calc-mode {
+  display: flex;
+  margin: 0 0 8px;
+  border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.calc-mode button {
+  flex: 1;
+  padding: 5px 8px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: color-mix(in srgb, var(--text) 55%, transparent);
+  font-family: var(--mono);
+  font-size: calc(8.5px * var(--fs, 1));
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.calc-mode button + button {
+  border-left: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+}
+
+.calc-mode button:hover {
+  color: var(--text);
+}
+
+.calc-mode button.on {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+
+/* Nested game tools */
+
+.calc-nest {
+  margin: 6px 0 2px;
+  border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+
+.calc-nest summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  list-style: none;
+  font-family: var(--mono);
+  font-size: calc(8.5px * var(--fs, 1));
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text) 68%, transparent);
+  cursor: pointer;
+}
+
+.calc-nest summary::-webkit-details-marker {
+  display: none;
+}
+
+.calc-nest summary::before {
+  content: "▸";
+  color: var(--accent);
+  font-size: 9px;
+}
+
+.calc-nest[open] summary::before {
+  content: "▾";
+}
+
+.calc-nest summary:hover {
+  color: var(--accent);
+}
+
+.calc-nest-hint {
+  margin-left: auto;
+  font-size: calc(7.5px * var(--fs, 1));
+  letter-spacing: 0.4px;
+  text-transform: none;
+  color: color-mix(in srgb, var(--text) 40%, transparent);
+}
+
+.calc-nest-body {
+  display: grid;
+  gap: 4px;
+  padding: 6px 8px 9px;
+  border-top: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+.calc-nest-body .tool-head {
+  margin: 5px 0 0;
+}
+
+/* ---------- Checklist ---------- */
+
+.chk-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+.chk-tabs::-webkit-scrollbar {
+  height: 4px;
+}
+
+.chk-tabs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.chk-tabs-row .chk-tabs {
+  flex: 1 1 140px;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.chk-tabs-row .chk-new {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 4px;
+}
+
+.chk-tabs-row .chk-new .tool-btn {
+  white-space: nowrap;
+  font-size: calc(8px * var(--fs, 1));
+  padding: 6px 7px;
+}
+
+.chk-tabs-row .chk-list-select {
+  flex: 1 1 140px;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  margin-bottom: 0;
+  font-size: calc(8px * var(--fs, 1));
+  padding: 6px 4px;
+}
+
+.chk-tabs-row .chk-template {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: 46%;
+  margin-bottom: 0;
+  font-size: calc(8px * var(--fs, 1));
+  padding: 6px 4px;
+}
+
+.chk-tab {
+  flex: 0 0 auto;
+  max-width: 150px;
+  padding: 6px 8px;
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  border-radius: 2px 2px 0 0;
+  background: transparent;
+  color: color-mix(in srgb, var(--text) 55%, transparent);
+  font-family: var(--mono);
+  font-size: calc(8px * var(--fs, 1));
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.chk-tab.on {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+
+.chk-doc {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+  border-radius: 2px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 21px, color-mix(in srgb, var(--text) 6%, transparent) 21px 22px),
+    color-mix(in srgb, var(--bg) 84%, var(--text));
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.chk-title {
+  padding: 4px 2px;
+  border: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 0;
+  background: transparent;
+  font-size: calc(14px * var(--fs, 1));
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.chk-header {
+  padding: 3px 2px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-size: calc(8.5px * var(--fs, 1));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text) 62%, transparent);
+}
+
+.chk-note {
+  padding: 5px 2px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--sans, ui-sans-serif, system-ui, sans-serif);
+  font-size: calc(10px * var(--fs, 1));
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--text) 70%, transparent);
+  resize: vertical;
+}
+
+.chk-progress {
+  font-family: var(--mono);
+  font-size: calc(8px * var(--fs, 1));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text) 48%, transparent);
+}
+
+.chk-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 2px;
+  font-size: calc(10.5px * var(--fs, 1));
+}
+
+.chk-item > span {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.chk-item.done > span {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+.chk-box {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid color-mix(in srgb, var(--text) 30%, transparent);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--bg);
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.chk-box.on {
+  border-color: #59a97d;
+  background: #59a97d;
+  color: #071009;
+}
+
+.chk-mini {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+  border-radius: 2px;
+  background: transparent;
+  color: color-mix(in srgb, var(--text) 55%, transparent);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.chk-mini:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--text);
+}
+
+.chk-mini.danger:hover {
+  border-color: color-mix(in srgb, #e05555 55%, transparent);
+  color: #ff9a9a;
+}
+
+.chk-inline {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.chk-inline .qty {
+  flex: 0 0 62px;
+  width: 62px;
+}
+
+.chk-targets {
+  display: grid;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.chk-node {
+  padding-left: calc(var(--depth, 0) * 11px);
+}
+
+.chk-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 0;
+  border-bottom: 1px dotted color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.chk-arrow {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: color-mix(in srgb, var(--accent) 70%, transparent);
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.chk-arrow.off,
+.chk-arrow:disabled {
+  color: color-mix(in srgb, var(--text) 30%, transparent);
+  cursor: default;
+}
+
+.chk-name {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(10.5px * var(--fs, 1));
+  word-break: break-word;
+  cursor: pointer;
+}
+
+.chk-name.done {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+.chk-qty {
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: calc(8.5px * var(--fs, 1));
+  color: var(--accent);
+}
+
+.chk-kids {
+  border-left: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  margin-left: 8px;
+  padding-left: 4px;
+}
+
+.chk-raw {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.chk-raw .tool-head {
+  margin: 0 0 3px;
+}
+
+.chk-raw li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: calc(10px * var(--fs, 1));
+}
+
+.chk-raw li span {
+  flex: 1;
+  min-width: 0;
+}
+
+.chk-raw li span.done {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+.chk-raw li b {
+  font-family: var(--mono);
+  font-size: calc(9.5px * var(--fs, 1));
+  color: var(--accent);
+}
+
+.chk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.chk-saved {
+  margin-top: 8px;
+}
+
+.chk-saved summary {
+  font-family: var(--mono);
+  font-size: calc(8px * var(--fs, 1));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text) 55%, transparent);
+  cursor: pointer;
+}
+
+.chk-saved .saved-list {
+  margin-top: 5px;
+}
+
+/* ---------- Checklist zones ---------- */
+
+.chk-zone {
+  --zone: color-mix(in srgb, var(--text) 40%, transparent);
+  margin-top: 8px;
+  padding: 6px 8px 8px;
+  border: 1px solid color-mix(in srgb, var(--zone) 42%, transparent);
+  border-left: 4px solid var(--zone);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--zone) 9%, transparent);
+}
+
+.chk-zone.zone-yellow { --zone: #e5c04a; }
+.chk-zone.zone-blue { --zone: #5aa2e6; }
+.chk-zone.zone-green { --zone: #59a97d; }
+.chk-zone.zone-red { --zone: #e06a6a; }
+.chk-zone.zone-purple { --zone: #ac8ae0; }
+.chk-zone.zone-orange { --zone: #e39a52; }
+.chk-zone.zone-teal { --zone: #4fbfb4; }
+
+.chk-zone-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chk-zone-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--zone);
+}
+
+.chk-zone-title {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 1px;
+  border: none;
+  border-bottom: 1px dotted color-mix(in srgb, var(--zone) 55%, transparent);
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--sans, ui-sans-serif, system-ui, sans-serif);
+  font-size: calc(11px * var(--fs, 1));
+  font-weight: 600;
+  color: var(--text);
+}
+
+.chk-zone-count {
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: calc(8px * var(--fs, 1));
+  color: color-mix(in srgb, var(--text) 50%, transparent);
+}
+
+.chk-zone-tools {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 3px;
+}
+
+.chk-zone-color {
+  padding: 2px 4px;
+  border: 1px solid color-mix(in srgb, var(--zone) 45%, transparent);
+  border-radius: 2px;
+  background: transparent;
+  color: color-mix(in srgb, var(--text) 70%, transparent);
+  font-family: var(--mono);
+  font-size: calc(8px * var(--fs, 1));
+  cursor: pointer;
+}
+
+.chk-zone-note {
+  width: 100%;
+  min-height: 38px;
+  margin-top: 4px;
+  padding: 4px 2px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--sans, ui-sans-serif, system-ui, sans-serif);
+  font-size: calc(9.5px * var(--fs, 1));
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--text) 72%, transparent);
+  resize: vertical;
+}
+
+.chk-zone .chk-items {
+  margin-top: 4px;
+}
+
+.chk-zone-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-top: 10px;
+  padding-top: 6px;
+  border-top: 1px dotted color-mix(in srgb, var(--text) 16%, transparent);
+}
+
+.chk-zone-bar-title {
+  font-family: var(--mono);
+  font-size: calc(8px * var(--fs, 1));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text) 48%, transparent);
+}
+
+.chk-order {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-left: auto;
+}
+
+.chk-order-btn {
+  padding: 4px 6px;
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  border-radius: 2px;
+  background: transparent;
+  color: color-mix(in srgb, var(--text) 55%, transparent);
+  font-family: var(--mono);
+  font-size: calc(7.5px * var(--fs, 1));
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.chk-order-btn:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.chk-order-btn.on {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* ---------- Help card ---------- */
+
+.help-back {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.62);
+}
+
+.help-card {
+  width: min(540px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--bg) 92%, var(--text));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.help-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.help-title {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: calc(10.5px * var(--fs, 1));
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.help-x {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: color-mix(in srgb, var(--text) 60%, transparent);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.help-x:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--text);
+}
+
+.help-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 10px 12px 14px;
+  user-select: text;
+}
+
+.help-sub {
+  margin: 0 0 8px;
+  font-size: calc(10px * var(--fs, 1));
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--text) 62%, transparent);
+}
+
+.help-group {
+  margin-top: 10px;
+}
+
+.help-group:first-of-type {
+  margin-top: 4px;
+}
+
+.help-gtitle {
+  padding-bottom: 3px;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 12%, transparent);
+  font-family: var(--mono);
+  font-size: calc(8px * var(--fs, 1));
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text) 50%, transparent);
+}
+
+.help-list {
+  margin: 5px 0 0;
+  display: grid;
+  gap: 5px;
+}
+
+.help-list dt {
+  font-family: var(--mono);
+  font-size: calc(9px * var(--fs, 1));
+  color: var(--accent);
+}
+
+.help-list dd {
+  margin: 1px 0 0;
+  font-size: calc(9.5px * var(--fs, 1));
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--text) 74%, transparent);
+}
+
+/* ---------- Roomier game tool inputs ---------- */
+
+.calc-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 8px;
+}
+
+.calc-field {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: calc(7.5px * var(--fs, 1));
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text) 50%, transparent);
+}
+
+.calc-field.wide {
+  grid-column: 1 / -1;
+}
+
+.calc-field input {
+  width: 100%;
+  min-width: 0;
+}
+
+.tool-note.warn {
+  padding-left: 6px;
+  border-left: 2px solid #f0b46a;
+  color: #f0b46a;
+}
+
+/* Simple mode keeps its own short line list. */
+
+.calc-mode + .calc-display {
+  margin-top: 0;
+}
+
+/* ---------- Zone colours, drag and fold ---------- */
+
+.chk-zone-grip {
+  flex: 0 0 auto;
+  padding: 0 1px;
+  color: color-mix(in srgb, var(--zone) 70%, transparent);
+  font-size: 11px;
+  line-height: 1;
+  cursor: grab;
+  user-select: none;
+}
+
+.chk-zone-grip:active {
+  cursor: grabbing;
+}
+
+.chk-zone-tools {
+  align-items: center;
+  gap: 5px;
+}
+
+.chk-zone-tools .chk-zone-pick {
+  flex: 0 0 22px;
+  width: 22px;
+  min-width: 22px;
+  max-width: 22px;
+  height: 19px;
+  padding: 1px;
+  border: 1px solid color-mix(in srgb, var(--zone) 45%, transparent);
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.chk-zone-tools .chk-zone-color {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 86px;
+  max-width: 120px;
+}
+
+.chk-zone-pick::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.chk-zone-pick::-webkit-color-swatch {
+  border: none;
+  border-radius: 1px;
+}
+
+.chk-zone.folded {
+  padding-bottom: 6px;
+}
+
+.chk-zone.drop-over {
+  outline: 1px dashed var(--zone);
+  outline-offset: 2px;
+  background: color-mix(in srgb, var(--zone) 18%, transparent);
+}
+
+.chk-zone-head.drop-before {
+  box-shadow: 0 -2px 0 var(--zone);
+}
+
+.chk-zone.dragging {
+  opacity: 0.55;
+}
+
+.chk-item[data-role="chkItem"] {
+  cursor: grab;
+}
+
+.chk-item.dragging {
+  opacity: 0.5;
+}
+
+.chk-zone-bar.drop-over {
+  border-top-color: var(--accent);
+}
+
+.chk-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 5px 6px;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  font-family: var(--mono);
+  font-size: calc(8.5px * var(--fs, 1));
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--text) 72%, transparent);
+}
+
+/* ---------- Saved list, clean view ---------- */
+
+.saved-clean-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.saved-clean-head > div {
+  flex: 1 1 130px;
+  min-width: 0;
+}
+
+.saved-clean-head .chk-progress {
+  flex: 0 0 auto;
+}
+
+.saved-clean-title {
+  font-size: calc(14px * var(--fs, 1));
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  overflow-wrap: anywhere;
+}
+
+.saved-clean-header {
+  margin-top: 2px;
+  font-family: var(--mono);
+  font-size: calc(8.5px * var(--fs, 1));
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text) 62%, transparent);
+}
+
+.chk-clean .chk-zone-name {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(11px * var(--fs, 1));
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.chk-clean .chk-zone-readnote {
+  margin: 3px 0 0;
+  font-size: calc(9.5px * var(--fs, 1));
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--text) 70%, transparent);
+  white-space: pre-wrap;
+}
+
+.chk-read-node {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0 3px calc(var(--depth, 0) * 12px);
+  border-bottom: 1px dotted color-mix(in srgb, var(--text) 14%, transparent);
+  font-size: calc(10.5px * var(--fs, 1));
+}
+
+.chk-read-node span {
+  flex: 1;
+  min-width: 0;
+}
+
+.chk-read-node b {
+  font-family: var(--mono);
+  font-size: calc(8.5px * var(--fs, 1));
+  color: var(--accent);
+}

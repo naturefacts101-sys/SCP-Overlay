@@ -1,0 +1,722 @@
+[
+  {
+    "module": "app/shared.js",
+    "name": "Plural helper for counts and status lines",
+    "verdict": "Worked",
+    "detail": "1 note / 2 notes"
+  },
+  {
+    "module": "app/shared.js",
+    "name": "Word count helper on a normalized note",
+    "verdict": "Worked",
+    "detail": "\"Boss plan Use the **scanner** on wave 5.\" -> 8 words"
+  },
+  {
+    "module": "app/shared.js",
+    "name": "Readable text colour helper for custom folder colours",
+    "verdict": "Worked",
+    "detail": "#7fdfae -> #070809; #1d1e20 -> #ffffff; invalid red -> undefined (callers use palette colours only)"
+  },
+  {
+    "module": "app/shared.js",
+    "name": "Relative day label helper for cards and backup lists",
+    "verdict": "Worked",
+    "detail": "Today / Yesterday / 2 days ago"
+  },
+  {
+    "module": "app/shared.js",
+    "name": "Prototype-pollution-safe import merge for stats",
+    "verdict": "Worked",
+    "detail": "merged notes=4, timers=2; Object.prototype clean"
+  },
+  {
+    "module": "app/shared.js",
+    "name": "Folder depth helper and five-level warning",
+    "verdict": "Worked",
+    "detail": "6 folders kept; deepest=6, warning starts at depth > 5 (f5)"
+  },
+  {
+    "module": "app/shared.js",
+    "name": "Clock label helper for normalized timer presets",
+    "verdict": "Worked",
+    "detail": "25 min preset -> 25:00; negative duration clamped to 1000 ms"
+  },
+  {
+    "module": "app/shared.js",
+    "name": "Backup keep clamp helper for a settings slider",
+    "verdict": "Worked",
+    "detail": "inputs 0, 3.6, 999, x -> 1, 4, 20, 5"
+  },
+  {
+    "module": "app/shared.js",
+    "name": "Oversized note text guard through normalizeNote",
+    "verdict": "Worked",
+    "detail": "200000 chars in -> 100000 chars kept"
+  },
+  {
+    "module": "app/shared.js",
+    "name": "Safe folder id helper rejects prototype keys",
+    "verdict": "Worked",
+    "detail": "__proto__ -> 6a0b9dbe..., constructor -> 1f0393c7..., folder_1 kept"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "gcd(48,18)",
+    "verdict": "Worked",
+    "detail": "gcd(48,18) -> 6"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "gcd(0,5) edge case",
+    "verdict": "Worked",
+    "detail": "gcd(0,5) -> 5"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "lcm(4,6)",
+    "verdict": "Worked",
+    "detail": "lcm(4,6) -> 12"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "median(1,9,5,3)",
+    "verdict": "Worked",
+    "detail": "median(1,9,5,3) -> 4"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "mode(4,4,5,6,4)",
+    "verdict": "Worked",
+    "detail": "mode(4,4,5,6,4) -> 4"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "variance(2,4,4,4,5,5,7,9)",
+    "verdict": "Worked",
+    "detail": "variance(2,4,4,4,5,5,7,9) -> 4"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "stddev(2,4,4,4,5,5,7,9)",
+    "verdict": "Worked",
+    "detail": "stddev(2,4,4,4,5,5,7,9) -> 2"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "hypot(3,4)",
+    "verdict": "Worked",
+    "detail": "hypot(3,4) -> 5"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "root(27,3)",
+    "verdict": "Worked",
+    "detail": "root(27,3) -> 3"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "deg(pi)",
+    "verdict": "Worked",
+    "detail": "deg(pi) -> 180"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "rad(180)",
+    "verdict": "Worked",
+    "detail": "rad(180) -> 3.141593"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "clamp(15,0,10)",
+    "verdict": "Worked",
+    "detail": "clamp(15,0,10) -> 10"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "roundup(3.14159,2)",
+    "verdict": "Worked",
+    "detail": "roundup(3.14159,2) -> 3.15"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "rounddown(3.149,2)",
+    "verdict": "Worked",
+    "detail": "rounddown(3.149,2) -> 3.14"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "frac(3.75)",
+    "verdict": "Worked",
+    "detail": "frac(3.75) -> 0.75"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "isprime(97)",
+    "verdict": "Worked",
+    "detail": "isprime(97) -> 1"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "isprime(1)",
+    "verdict": "Worked",
+    "detail": "isprime(1) -> 0"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "fib(10)",
+    "verdict": "Worked",
+    "detail": "fib(10) -> 55"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "fib(0)",
+    "verdict": "Worked",
+    "detail": "fib(0) -> 0"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "sq(7)",
+    "verdict": "Worked",
+    "detail": "sq(7) -> 49"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "cube(3)",
+    "verdict": "Worked",
+    "detail": "cube(3) -> 27"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "sind(30)",
+    "verdict": "Worked",
+    "detail": "sind(30) -> 0.5"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "cosd(60)",
+    "verdict": "Worked",
+    "detail": "cosd(60) -> 0.5"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "tand(45)",
+    "verdict": "Worked",
+    "detail": "tand(45) -> 1"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "log1p(0)",
+    "verdict": "Worked",
+    "detail": "log1p(0) -> 0"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "recip(4)",
+    "verdict": "Worked",
+    "detail": "recip(4) -> 0.25"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "recip(0) guard",
+    "verdict": "Worked",
+    "detail": "recip(0) -> null (guarded)"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "bitand(12,10)",
+    "verdict": "Worked",
+    "detail": "bitand(12,10) -> 8"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "bitor(12,10)",
+    "verdict": "Worked",
+    "detail": "bitor(12,10) -> 14"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "bitxor(12,10)",
+    "verdict": "Worked",
+    "detail": "bitxor(12,10) -> 6"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "shl(1,4)",
+    "verdict": "Worked",
+    "detail": "shl(1,4) -> 16"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "shr(16,2)",
+    "verdict": "Worked",
+    "detail": "shr(16,2) -> 4"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "percentile(50, 1..5)",
+    "verdict": "Worked",
+    "detail": "percentile(50,1,2,3,4,5) -> 3"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "sumrange(1,5) Gaussian sum",
+    "verdict": "Worked",
+    "detail": "sumrange(1,5) -> 15"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "mean(2,4,6) duplicate alias",
+    "verdict": "Marginal",
+    "detail": "mean(2,4,6) -> 4"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "factorial(6) duplicate alias",
+    "verdict": "Marginal",
+    "detail": "factorial(6) -> 720"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "tofixed(1/3,2) duplicate of round()",
+    "verdict": "Marginal",
+    "detail": "tofixed(1/3,2) -> 0.33"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "sec(0) rare reciprocal trig",
+    "verdict": "Marginal",
+    "detail": "sec(0) -> 1"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "rand() zero-argument random",
+    "verdict": "Worse",
+    "detail": "two calls -> 0.895927 and 0.531603; every recalculation changes the value"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "hex(255) returning a string inside numeric calc",
+    "verdict": "Worse",
+    "detail": "hex(255) -> null; hex(255)+1 -> null (string leaks into arithmetic)"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "randint(1,6) unseeded dice",
+    "verdict": "Worse",
+    "detail": "6 rolls -> 3, 4, 4, 3, 1, 5; changes on every render and cannot be undone"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "solveLinear(\"2x=10\")",
+    "verdict": "Marginal",
+    "detail": "2x=10 -> x=5; needs a new rewrite step before evalExpr (static parseAssign returns null)"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "Natural language \"15% of 200\"",
+    "verdict": "Worked",
+    "detail": "\"15% of 200\" -> (15/100*200) -> 30"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "Natural language \"20% off 80\"",
+    "verdict": "Worked",
+    "detail": "\"20% off 80\" -> (80*(1-20/100)) -> 64"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "Natural language \"20% on 50\"",
+    "verdict": "Worked",
+    "detail": "\"20% on 50\" -> (50*(1+20/100)) -> 60"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "Natural language \"half of 80\"",
+    "verdict": "Worked",
+    "detail": "\"half of 80\" -> (80/2) -> 40"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "Natural language \"double 12\"",
+    "verdict": "Marginal",
+    "detail": "\"double 12\" -> (12*2) -> 24"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "Natural language \"triple 7\"",
+    "verdict": "Marginal",
+    "detail": "\"triple 7\" -> (7*3) -> 21"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "Prefix \"sqrt 16\" without brackets",
+    "verdict": "Worked",
+    "detail": "\"sqrt 16\" -> sqrt(16) -> 4; raw input returns null"
+  },
+  {
+    "module": "app/tools.js (arithmetic)",
+    "name": "roundsig(123456,3) significant figures",
+    "verdict": "Worked",
+    "detail": "roundsig(123456,3) -> 123000"
+  },
+  {
+    "module": "app/tools-check.js",
+    "name": "Reorder items up/down inside a list",
+    "verdict": "Worked",
+    "detail": "Tent,Rope,Stove -> move Stove up -> Tent,Stove,Rope; top boundary kept"
+  },
+  {
+    "module": "app/tools-check.js",
+    "name": "Progress percentage helper (done/total)",
+    "verdict": "Worked",
+    "detail": "2 of 4 done -> 50%"
+  },
+  {
+    "module": "app/tools-check.js",
+    "name": "Checklist search filter helper",
+    "verdict": "Worked",
+    "detail": "\"tent\" matches Tent poles / Tent pegs"
+  },
+  {
+    "module": "app/tools-check.js",
+    "name": "Checklist export as Markdown checkboxes",
+    "verdict": "Worked",
+    "detail": "# Camp |  | - [x] Tent | - [ ] Rope | - [ ] Stove"
+  },
+  {
+    "module": "app/tools-check.js",
+    "name": "Auto-clear ticks only when the whole list is done",
+    "verdict": "Worked",
+    "detail": "1 of 2 done: ticks kept; 2 of 2 done: both ticks cleared"
+  },
+  {
+    "module": "app/tools-check.js",
+    "name": "Bulk add from pasted plain-text lines",
+    "verdict": "Worked",
+    "detail": "4 non-empty lines -> 3 unique items (Milk, Eggs, Bread)"
+  },
+  {
+    "module": "app/tools-check.js",
+    "name": "Duplicate one item with a new id",
+    "verdict": "Worked",
+    "detail": "Milk -> Milk / Milk (copy) with fresh id"
+  },
+  {
+    "module": "app/tools-check.js",
+    "name": "Collapse zone helper keeps items but hides children",
+    "verdict": "Marginal",
+    "detail": "root Camp keeps 1 child (Wood), 1 hidden when folded (UI state only)"
+  },
+  {
+    "module": "app/tools-check.js",
+    "name": "Due-date badge on checklist items",
+    "verdict": "Marginal",
+    "detail": "in-memory due=2026-12-20; normalizeCheck drops unknown item.due, so it needs a shared schema change"
+  },
+  {
+    "module": "app/tools-check.js",
+    "name": "Save the open list as a custom template",
+    "verdict": "Marginal",
+    "detail": "snapshot {\"title\":\"Lab\",\"items\":[\"Goggles\",\"Gloves\"],\"zones\":[]}; built-in CHECK_TEMPLATES is a frozen list of 4, so this needs storage + UI"
+  },
+  {
+    "module": "app/notes-md.js",
+    "name": "Callout blocks (> [!note] / [!warning])",
+    "verdict": "Worked",
+    "detail": "current: plain blockquote; prototype: <div class=\"md-callout md-callout-note\"><p class=\"md-p\">Remember this</p></div>"
+  },
+  {
+    "module": "app/notes-md.js",
+    "name": "Task list progress summary (\"2/3 done\")",
+    "verdict": "Worked",
+    "detail": "2/3 tasks done (67%)"
+  },
+  {
+    "module": "app/notes-md.js",
+    "name": "Table column alignment from :---: separators",
+    "verdict": "Worked",
+    "detail": "alignment parsed left,right; table HTML already renders text-align:left / text-align:right (1 table rendered)"
+  },
+  {
+    "module": "app/notes-md.js",
+    "name": "Stable heading slugs and linked TOC",
+    "verdict": "Worked",
+    "detail": "- [Boss guide](#boss-guide) | - [Boss guide](#boss-guide-2) | - [Tips & tricks](#tips-tricks)"
+  },
+  {
+    "module": "app/notes-md.js",
+    "name": "Wiki links with heading anchor ([[Note#Section]])",
+    "verdict": "Worked",
+    "detail": "current renders missing; prototype resolves base \"Second\" to n2 plus anchor #details"
+  },
+  {
+    "module": "app/notes-md.js",
+    "name": "Footnotes [^1] collected at the end",
+    "verdict": "Worked",
+    "detail": "2 references to footnote 1; definition \"Bring the scanner.\""
+  },
+  {
+    "module": "app/notes-md.js",
+    "name": "Definition list syntax (Term then \": definition\")",
+    "verdict": "Marginal",
+    "detail": "current outputs paragraphs; prototype <dl><dt>Infestation</dt><dd>A wave of bugs.</dd></dl>"
+  },
+  {
+    "module": "app/notes-md.js",
+    "name": "Single-tilde strikethrough (~text~)",
+    "verdict": "Marginal",
+    "detail": "current: <p class=\"md-p\">~gone~</p>; prototype pre-rewrite: <p class=\"md-p\"><del>gone</del></p>"
+  },
+  {
+    "module": "app/notes-md.js",
+    "name": "Extra highlight colour ==red|alert==",
+    "verdict": "Worse",
+    "detail": "current output: <p class=\"md-p\"><mark class=\"hl hl-yellow\">red|alert</mark></p> (five colours exist; a sixth needs CSS + export rules for small gain)"
+  },
+  {
+    "module": "app/notes-md.js",
+    "name": "Emoji shortcode :smile:",
+    "verdict": "Worse",
+    "detail": "current: <p class=\"md-p\">:smile:</p>; prototype: <p class=\"md-p\">😄</p> (adds a whole shortcode table for minor value)"
+  },
+  {
+    "module": "app/notes-md.js",
+    "name": "DOI auto-link (doi:10.1000/xyz)",
+    "verdict": "Worked",
+    "detail": "current: <p class=\"md-p\">See doi:10.1000/xyz</p>; prototype: <p class=\"md-p\">See <a class=\"nt-link-ext\" href=\"https://doi.org/10.1000/xyz\">doi:10.1000/xyz</a></p>"
+  },
+  {
+    "module": "app/notes-md.js",
+    "name": "Abbreviation syntax (*[HTML]: Hyper Text Markup Language)",
+    "verdict": "Marginal",
+    "detail": "1 definition parsed; prototype body  class=\"md-p\">Use <abbr title=\"Hyper Text Markup Language\">HTML</abbr>.</p>"
+  },
+  {
+    "module": "app/notes-zip.js",
+    "name": "Deduplicate identical images by content hash",
+    "verdict": "Worked",
+    "detail": "two ids with the same PNG bytes -> 2 assets now; hash map -> 1 shared asset"
+  },
+  {
+    "module": "app/notes-zip.js",
+    "name": "Windows reserved file names (CON, COM1)",
+    "verdict": "Worked",
+    "detail": "safeSeg prefixes reserved names -> _CON and _COM1; Console is unchanged (Console)"
+  },
+  {
+    "module": "app/notes-zip.js",
+    "name": "Root README.md landing page with TOC",
+    "verdict": "Worked",
+    "detail": "added README.md (10 entries total, ZIP 2378 bytes) linking index.md"
+  },
+  {
+    "module": "app/notes-zip.js",
+    "name": "notes.csv index for spreadsheets",
+    "verdict": "Worked",
+    "detail": "3 note rows + header (144 chars)"
+  },
+  {
+    "module": "app/notes-zip.js",
+    "name": "Plain .txt copy beside every .md note",
+    "verdict": "Worse",
+    "detail": "+3 duplicate text files, +30% body bytes and two copies to keep in sync"
+  },
+  {
+    "module": "app/notes-zip.js",
+    "name": "Optional overlay-data.json snapshot inside the bundle",
+    "verdict": "Marginal",
+    "detail": "snapshot entry ~400 chars in the sample; duplicates backup feature and packs private data into shared bundles"
+  },
+  {
+    "module": "app/notes-zip.js",
+    "name": "Split very large exports by size cap",
+    "verdict": "Marginal",
+    "detail": "cap 1600 bytes -> 2 parts (1421 + 578 bytes) for 9 entries"
+  },
+  {
+    "module": "app/notes-zip.js",
+    "name": "Folder colour metadata (folder.json)",
+    "verdict": "Marginal",
+    "detail": "1 module entry for Child ({\"color\":\"#7fdfae\"}); ZIP readers do not use it (only the app would)"
+  },
+  {
+    "module": "app/notes-zip.js",
+    "name": "Deflate compression instead of store-only",
+    "verdict": "Marginal",
+    "detail": "5148 bytes stored vs 524 deflated (90% smaller); needs a browser deflate path or ZIP method 8 writer"
+  },
+  {
+    "module": "app/notes-zip.js",
+    "name": "assets/manifest.md listing image files",
+    "verdict": "Marginal",
+    "detail": "manifest lines: 2 (- assets/img_1.png (24 bytes) | - assets/img_2.png (24 bytes))"
+  },
+  {
+    "module": "electron/media.js",
+    "name": "Content-addressed image ids (dedupe on disk)",
+    "verdict": "Worked",
+    "detail": "proto_1 + proto_2 -> 2 files; hash ids -> 1 file (img_6cf6d451e28e0a5f)"
+  },
+  {
+    "module": "electron/media.js",
+    "name": "Orphan media cleanup helper",
+    "verdict": "Worked",
+    "detail": "used=proto_1; orphan found: proto_2 (would delete 1 of 2)"
+  },
+  {
+    "module": "electron/media.js",
+    "name": "Total media storage size helper",
+    "verdict": "Worked",
+    "detail": "2 files, 16 bytes on disk (0.02 KB)"
+  },
+  {
+    "module": "electron/media.js",
+    "name": "Export one media item as a data URL",
+    "verdict": "Worked",
+    "detail": "read proto_1 -> data:image/png;base64,iVBORw0K... (34 chars)"
+  },
+  {
+    "module": "electron/media.js",
+    "name": "Magic-byte image sniffing for uploads",
+    "verdict": "Worked",
+    "detail": "PNG/JPEG/unknown sniffed from first bytes"
+  },
+  {
+    "module": "electron/media.js",
+    "name": "Sidecar manifest.json for fast gallery listing",
+    "verdict": "Marginal",
+    "detail": "manifest 119 chars for 2 files; listing already reads the small folder quickly"
+  },
+  {
+    "module": "electron/backups.js",
+    "name": "Human-readable backup summary (size, reason, age)",
+    "verdict": "Worked",
+    "detail": "manual · undefined B · 2026-12-18 | auto · undefined B · 2026-12-18"
+  },
+  {
+    "module": "electron/backups.js",
+    "name": "Checksum helper detects a changed backup file",
+    "verdict": "Worked",
+    "detail": "manual-2026-12-18T21-13-07-926Z.json: aef8cad2e600 before, c9c6c901d668 after 1 byte change"
+  },
+  {
+    "module": "electron/backups.js",
+    "name": "Prune preview never removes the newest backup",
+    "verdict": "Worked",
+    "detail": "keep=2, list=2, would remove 0; newest manual-2026-12-18T21... safe"
+  },
+  {
+    "module": "electron/backups.js",
+    "name": "Filter backups by reason (auto / manual / before-import)",
+    "verdict": "Marginal",
+    "detail": "2 backups: 1 manual, 1 auto"
+  },
+  {
+    "module": "electron/backups.js",
+    "name": "Portable base64 backup export (single text string)",
+    "verdict": "Marginal",
+    "detail": "24 base64 chars for a one-file backup; duplicates the existing JSON export/import path"
+  },
+  {
+    "module": "electron/main.js",
+    "name": "Clamp restored window bounds onto a visible display",
+    "verdict": "Worked",
+    "detail": "off-screen 5000,5000 2000x1400 -> 3000,864 1280x984 inside work area"
+  },
+  {
+    "module": "electron/main.js",
+    "name": "ZIP magic and base64 validation before export (mirror)",
+    "verdict": "Worked",
+    "detail": "PK header + base64 accepted; plain text and junk rejected"
+  },
+  {
+    "module": "electron/main.js",
+    "name": "Remember last export folder for the next save dialog",
+    "verdict": "Worked",
+    "detail": "after saving /tmp/exports/a.zip, next default is /tmp/exports/b.md"
+  },
+  {
+    "module": "electron/main.js",
+    "name": "Single-instance lock reminder message",
+    "verdict": "Marginal",
+    "detail": "second launch blocked; focus-existing branch still requires a real Electron run"
+  },
+  {
+    "module": "electron/main.js",
+    "name": "Clamp card size to the work area on small displays",
+    "verdict": "Worked",
+    "detail": "1120x760 on an 800x600 work area -> 760x560"
+  },
+  {
+    "module": "electron/alerts.js",
+    "name": "Snooze buttons from the alert payload",
+    "verdict": "Worked",
+    "detail": "preset minutes: 1, 5, 15, 30, 60, 120 (all inside the 1–120 limit)"
+  },
+  {
+    "module": "electron/alerts.js",
+    "name": "Alert note cap and ellipsis helper",
+    "verdict": "Worked",
+    "detail": "1300 chars -> 1200 chars ending with …"
+  },
+  {
+    "module": "electron/alerts.js",
+    "name": "Join alert tags from reminder, timer and alarm",
+    "verdict": "Worked",
+    "detail": "[timer, study, timer] -> \"timer + study\""
+  },
+  {
+    "module": "electron/alerts.js",
+    "name": "Debounce repeated alert shows within 500 ms",
+    "verdict": "Marginal",
+    "detail": "1000 ms shown, 1200 ms skipped, 1600 ms shown; could hide a real second alert"
+  },
+  {
+    "module": "electron/ghost.js",
+    "name": "Ghost label width formula with 92–220 px clamp",
+    "verdict": "Worked",
+    "detail": "Timer -> 92 px; Checklist -> 101 px; long -> 220 px"
+  },
+  {
+    "module": "electron/ghost.js",
+    "name": "Keep the ghost label on screen near the right edge",
+    "verdict": "Marginal",
+    "detail": "x=1900 with 120 px label on 1920 px screen -> 1800; negative x -> 0"
+  },
+  {
+    "module": "electron/ghost.js",
+    "name": "Shorten long labels with an ellipsis",
+    "verdict": "Marginal",
+    "detail": "\"Saved lists and extra long module name\" -> \"Saved lists and extra l…\""
+  },
+  {
+    "module": "electron/ghost.js",
+    "name": "Ghost cursor vertical offset with DPI scale",
+    "verdict": "Worse",
+    "detail": "y=500, scale 1 -> 456; scale 2 -> 446; two offsets for a 34 px label add extra rules for little gain"
+  },
+  {
+    "module": "electron/preload*.js",
+    "name": "Channel audit: every invoked channel exists in preload files",
+    "verdict": "Worked",
+    "detail": "62 unique invoke/send channels found, including overlay:export-file and overlay:copy"
+  },
+  {
+    "module": "electron/preload*.js",
+    "name": "Clipboard copy guard accepts strings only",
+    "verdict": "Worked",
+    "detail": "strings pass (capped at 2 MB); objects become empty text"
+  },
+  {
+    "module": "electron/preload*.js",
+    "name": "Drag point validation rejects NaN coordinates",
+    "verdict": "Worked",
+    "detail": "valid point passes; NaN and null rejected before IPC"
+  },
+  {
+    "module": "electron/preload*.js",
+    "name": "Expose a read-only app version to the window",
+    "verdict": "Marginal",
+    "detail": "defineProperty keeps version 2.18.0 and throws on assignment; needs preload + IPC wiring"
+  }
+]

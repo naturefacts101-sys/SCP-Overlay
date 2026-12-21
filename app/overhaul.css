@@ -1,0 +1,781 @@
+/* Overlay 2.19 additions: focus ring, high contrast, study tools, callouts,
+   notes bar, trash/search dialogs and small polish. */
+
+/* W102: one clear focus ring on every control. */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent, #e8ecf1) !important;
+  outline-offset: 2px !important;
+}
+
+/* P23: the tab strip scrolls sideways when space is tight. */
+.tabs {
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex-wrap: nowrap;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+.tab {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* X1: true high contrast theme (no filter, images stay the same). */
+body.ov-high-contrast {
+  --bg: #000000;
+  --panel: #000000;
+  --panel-2: #0d0d0d;
+  --line: #ffffff;
+  --line-soft: #8a8a8a;
+  --text: #ffffff;
+  --muted: #e8e8e8;
+  --dim: #c9c9c9;
+  --accent: #ffe600;
+  --accent-2: #ffffff;
+  --accent-soft: #333300;
+  --accent-line: #ffe600;
+  --accent-strong: #ffe600;
+  --accent-glow: transparent;
+  --accent-contrast: #000000;
+  --ok: #55ff88;
+  --danger: #ff6b6b;
+  --warn: #ffd000;
+}
+body.ov-high-contrast .app {
+  background: #000 !important;
+}
+body.ov-high-contrast .btn,
+body.ov-high-contrast .tab,
+body.ov-high-contrast input,
+body.ov-high-contrast select,
+body.ov-high-contrast textarea {
+  border-color: #ffffff !important;
+}
+
+/* P5: follow the OS reduce-motion setting as a floor. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Motion off from the setting or from the system (Follow the system motion setting). */
+html.nt-motion-off *,
+html.nt-motion-off *::before,
+html.nt-motion-off *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Busy state while a restore or import runs. */
+body.ov-busy {
+  cursor: progress;
+}
+body.ov-busy button {
+  pointer-events: none;
+  opacity: 0.65;
+}
+
+/* Do-not-disturb titlebar button. */
+body.ov-dnd .win-controls #ovDndBtn {
+  color: var(--warn, #c99632);
+  border-color: var(--warn, #c99632);
+}
+
+/* Toast. */
+.ov-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 46px;
+  transform: translateX(-50%);
+  z-index: 90;
+  max-width: min(92vw, 460px);
+  padding: 9px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--panel-2, #151a1f);
+  color: var(--text);
+  font-size: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+.ov-toast.good {
+  border-color: var(--ok);
+}
+.ov-toast.bad {
+  border-color: var(--danger);
+}
+
+/* Footer. */
+.ov-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-top: 1px solid var(--line-soft);
+  background: var(--panel);
+  font-size: 11px;
+  color: var(--muted);
+}
+.ov-foot-left {
+  font-weight: 600;
+  color: var(--text);
+}
+.ov-foot-mid {
+  flex: 1 1 auto;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ov-footer .btn {
+  padding: 2px 8px;
+  font-size: 11px;
+}
+body.bar:not(.bar-open) .ov-footer {
+  display: none;
+}
+
+/* Focus mode (F9): hide extra chrome, keep the note and tabs usable. */
+body.ov-focus-mode .win-controls .icon-btn:not(#fullBtn):not(#minBtn),
+body.ov-focus-mode .panel-sub,
+body.ov-focus-mode .ov-notes-bar,
+body.ov-focus-mode .ov-footer {
+  display: none !important;
+}
+body.ov-focus-mode .app {
+  border-color: var(--accent-line);
+}
+
+/* Notes toolbar (inside the Notes panel, above the card host). */
+.ov-notes-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 0 0 8px;
+  align-items: center;
+}
+.ov-notes-bar .btn {
+  padding: 3px 8px;
+  font-size: 11px;
+}
+.ov-words-btn {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Selection tools. */
+.ov-selbar {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel-2, #151a1f);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  max-width: 94vw;
+  flex-wrap: wrap;
+}
+.ov-sel-count {
+  font-size: 11px;
+  color: var(--muted);
+  padding: 0 4px;
+}
+
+/* Study tab. */
+.ov-study-layout {
+  display: grid;
+  grid-template-columns: minmax(150px, 200px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.ov-study-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ov-study-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.ov-study-tab:hover {
+  background: var(--accent-soft);
+}
+.ov-study-tab.active {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+.ov-study-tab b {
+  display: block;
+  font-size: 12px;
+}
+.ov-study-tab small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+}
+.ov-study-ico {
+  width: 22px;
+  text-align: center;
+  flex: 0 0 auto;
+}
+.ov-study-pane {
+  min-width: 0;
+}
+.ov-study-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0;
+}
+.ov-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ov-field label {
+  font-size: 11px;
+  color: var(--muted);
+}
+.ov-field input,
+.ov-field select,
+.ov-field textarea {
+  width: 100%;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 6px 8px;
+}
+.ov-field textarea {
+  resize: vertical;
+  min-height: 64px;
+}
+.ov-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.ov-study-out {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+.ov-study-headline {
+  font-weight: 700;
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+.ov-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6px 0;
+  font-size: 12px;
+}
+.ov-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: top;
+  word-break: break-word;
+}
+.ov-table td:first-child {
+  color: var(--muted);
+}
+.ov-card-progress {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.ov-flashcard {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  background: var(--panel);
+  min-height: 90px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ov-flash-front {
+  font-size: 15px;
+  font-weight: 600;
+}
+.ov-flash-back {
+  font-size: 13px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+  color: var(--text);
+}
+.ov-noise {
+  margin-top: 12px;
+}
+@media (max-width: 520px) {
+  .ov-study-layout {
+    grid-template-columns: 1fr;
+  }
+  .ov-study-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .ov-study-tab {
+    flex: 0 0 auto;
+  }
+}
+
+/* Dialogs: lists, trash, search. */
+.ov-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 8px;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.ov-row-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  padding: 7px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+}
+.ov-row-btn:hover {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+.ov-row-btn span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.ov-trash-row,
+.ov-dupe-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: var(--panel-2);
+}
+.ov-trash-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 140px;
+}
+.ov-muted {
+  color: var(--muted);
+  font-size: 11px;
+}
+.ov-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  margin: 6px 0;
+}
+.ov-search-input {
+  width: 100%;
+  margin: 6px 0;
+  font: inherit;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 9px;
+}
+.ov-search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 48vh;
+  overflow-y: auto;
+}
+.ov-result-head {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.ov-list .btn {
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+/* Note callouts and line tones. */
+.nt-callout {
+  border-left: 4px solid var(--accent, #e8ecf1);
+  border-radius: 6px;
+  padding: 6px 8px;
+  background: rgba(232, 236, 241, 0.06);
+  margin: 2px 0;
+}
+.nt-callout-note {
+  border-left-color: var(--accent, #8fa8ff);
+  background: rgba(120, 150, 255, 0.08);
+}
+.nt-callout-tip {
+  border-left-color: var(--ok, #59a97d);
+  background: rgba(89, 169, 125, 0.1);
+}
+.nt-callout-warning {
+  border-left-color: var(--warn, #c99632);
+  background: rgba(201, 150, 50, 0.11);
+}
+.nt-callout-danger {
+  border-left-color: var(--danger, #e05555);
+  background: rgba(224, 85, 85, 0.11);
+}
+.nt-callout .nt-text-block {
+  margin: 0;
+}
+.nt-bselect {
+  font: inherit;
+  font-size: 11px;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 4px;
+  max-width: 92px;
+}
+.nt-divider {
+  border-radius: 3px;
+}
+.nt-tone-accent {
+  background: var(--accent, #e8ecf1);
+}
+.nt-tone-muted {
+  background: var(--dim, #626a73);
+}
+.nt-tone-success {
+  background: var(--ok, #59a97d);
+}
+.nt-tone-warning {
+  background: var(--warn, #c99632);
+}
+.nt-tone-danger {
+  background: var(--danger, #e05555);
+}
+.nt-vline.nt-tone-accent {
+  background: var(--accent, #e8ecf1);
+}
+.nt-vline.nt-tone-muted {
+  background: var(--dim, #626a73);
+}
+.nt-vline.nt-tone-success {
+  background: var(--ok, #59a97d);
+}
+.nt-vline.nt-tone-warning {
+  background: var(--warn, #c99632);
+}
+.nt-vline.nt-tone-danger {
+  background: var(--danger, #e05555);
+}
+
+/* Reminder day badges and kbd badges. */
+.item-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--text);
+  vertical-align: middle;
+}
+.kbd-badge {
+  display: inline-block;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--panel-2);
+  font-family: var(--mono, monospace);
+  font-size: 0.9em;
+  color: var(--text);
+}
+
+/* P24: selection colours follow the theme accent (set by JS when present). */
+::selection {
+  background: var(--ov-sel-bg, var(--accent));
+  color: var(--ov-sel-fg, var(--accent-contrast, #070809));
+}
+
+/* Markdown callouts in rendered notes and exported HTML. */
+.md-callout {
+  border-left: 4px solid var(--accent);
+  border-radius: 6px;
+  padding: 6px 10px;
+  margin: 6px 0;
+  background: rgba(232, 236, 241, 0.06);
+}
+.md-callout-title {
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.md-callout-tip {
+  border-left-color: var(--ok);
+}
+.md-callout-warning {
+  border-left-color: var(--warn);
+}
+.md-callout-danger {
+  border-left-color: var(--danger);
+}
+
+/* Calc additions: autocomplete, tape, base converter, CSV paste. */
+.calc-suggest {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 4px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel-2);
+  padding: 3px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+.calc-suggest-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  padding: 4px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.calc-suggest-item:hover {
+  background: var(--accent-soft);
+}
+.calc-suggest-item span {
+  color: var(--muted);
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+}
+.calc-tape {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 140px;
+  overflow-y: auto;
+}
+.calc-tape li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+}
+.calc-tape-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  border: 1px solid var(--line-soft);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+  cursor: pointer;
+}
+.ov-csv-paste {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0;
+}
+.ov-csv-paste textarea {
+  resize: vertical;
+}
+.ov-focus-exit { position: fixed; right: 12px; bottom: 12px; z-index: 9999; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+.ov-big-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+
+/* ---------- Settings search (2.20) ---------- */
+.ov-settings-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.ov-settings-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ov-settings-count {
+  flex: 0 0 auto;
+  font-family: var(--mono, monospace);
+  font-size: 10px;
+  color: var(--muted, #8b939c);
+  white-space: nowrap;
+}
+
+/* ---------- Help search and copy (2.20) ---------- */
+.help-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+.help-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--line, #272d34);
+  border-radius: 3px;
+  background: var(--panel, #101317);
+  color: var(--text, #e3e6ea);
+  font: inherit;
+}
+.help-count {
+  flex: 0 0 auto;
+  font-family: var(--mono, monospace);
+  font-size: 9.5px;
+  color: var(--muted, #8b939c);
+  white-space: nowrap;
+}
+.help-none {
+  margin: 8px 0 0;
+  color: var(--muted, #8b939c);
+}
+.help-list [hidden],
+.help-group[hidden],
+.help-sub[hidden] {
+  display: none;
+}
+.help-copy {
+  flex: 0 0 auto;
+  height: 22px;
+  padding: 0 8px;
+  line-height: 20px;
+}
+
+/* ---------- Note card cover thumbnail (2.20) ---------- */
+.nt-card-cover {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 1px solid var(--line-soft, #1b2026);
+  background: var(--panel-2, #151a1f);
+}
+body.nt-compact .nt-card-cover {
+  display: none;
+}
+
+/* ---------- File drop hint (2.20) ---------- */
+.ov-drop-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: min(420px, calc(100vw - 24px));
+  padding: 10px 14px;
+  border: 1px dashed var(--accent-line, rgba(232, 236, 241, 0.42));
+  border-radius: 6px;
+  background: rgba(10, 12, 15, 0.94);
+  color: var(--text, #e3e6ea);
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.ov-drop-hint[hidden] {
+  display: none;
+}
+.ov-drop-hint span {
+  color: var(--muted, #8b939c);
+  font-size: 11px;
+}
+
+/* ---------- Web view filter (2.20) ---------- */
+.nt-web-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono, monospace);
+  font-size: 9.5px;
+  color: var(--muted, #8b939c);
+}
+.nt-web-filter select {
+  max-width: 150px;
+  padding: 2px 5px;
+  border: 1px solid var(--line, #272d34);
+  border-radius: 3px;
+  background: var(--panel, #101317);
+  color: var(--text, #e3e6ea);
+  font: inherit;
+}
+
+/* ---------- Backup age warning (2.20) ---------- */
+#backupAgeHint.bad {
+  color: var(--warn, #c99632);
+}
+
+/* ---------- Updates box (2.21) ---------- */
+#ovUpdateGroup .ov-update-status {
+  min-height: 15px;
+  margin: 0 0 8px;
+}
+#ovUpdateGroup[data-update-state="error"] .ov-update-status {
+  color: var(--warn, #c99632);
+}
+#ovUpdateGroup .ov-row-actions {
+  flex-wrap: wrap;
+  gap: 6px;
+}

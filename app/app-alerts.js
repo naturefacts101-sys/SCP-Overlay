@@ -1,0 +1,456 @@
+'use strict';
+
+/* ---------- Sound ---------- */
+
+let audio = null;
+let soundToken = 0;
+let notifyInterval = null;
+let notifyClearTimer = null;
+let lastHoverAt = 0;
+let redRepeat = null;
+
+function unlockAudio() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audio) audio = new Ctx();
+    if (audio.state === 'suspended') audio.resume().catch(() => {});
+  } catch (err) {
+    /* no audio, no problem */
+  }
+}
+
+function playNote(freq, duration = 0.15, gainValue = 0.1, wave = 'sine') {
+  if (!freq || !audio) return;
+  if (document.body && document.body.classList.contains('ov-dnd')) return;
+  const at = audio.currentTime;
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  osc.type = WAVES.includes(wave) ? wave : 'sine';
+  osc.frequency.setValueAtTime(freq, at);
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.exponentialRampToValueAtTime(gainValue, at + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+  osc.connect(gain).connect(audio.destination);
+  osc.start(at);
+  osc.stop(at + duration + 0.02);
+}
+
+function playMelody(notes, speed, options = {}) {
+  unlockAudio();
+  const wave = WAVES.includes(options.wave) ? options.wave : 'sine';
+  const untilMs = Number(options.untilMs) || 0;
+  const gain = clamp(Number(options.gain) || 0.11, 0.01, 0.3);
+  const pace = clamp(Number(options.pace) || 1, 0.4, 2);
+  const token = ++soundToken;
+  const step = clamp(Number(speed) || 0.2, 0.08, 1) * pace;
+  const loop = () => {
+    if (token !== soundToken) return;
+    if (untilMs && Date.now() >= untilMs) return;
+    notes.forEach((note, index) => {
+      const freq = typeof note === 'number' ? note : NOTE_FREQ[note];
+      if (!freq) return;
+      setTimeout(() => {
+        if (token === soundToken) playNote(freq, step * 0.85, gain, wave);
+      }, index * step * 1000);
+    });
+    if (!untilMs) return;
+    setTimeout(() => {
+      if (token === soundToken && Date.now() < untilMs) loop();
+    }, notes.length * step * 1000 + 250);
+  };
+  loop();
+}
+
+function stopAlert() {
+  soundToken += 1;
+  clearInterval(notifyInterval);
+  clearTimeout(notifyClearTimer);
+  notifyInterval = null;
+  notifyClearTimer = null;
+}
+
+function resolvedMelody(kind, soundId) {
+  const id = soundId || (kind === 'reminder' ? settings.sounds.reminder : settings.sounds.alert);
+  if (Object.prototype.hasOwnProperty.call(BUILTIN_MELODIES, id)) return BUILTIN_MELODIES[id];
+  const custom = settings.sounds.custom.find((sound) => sound.id === id);
+  return custom
+    ? { name: custom.name, speed: custom.speed, notes: custom.notes, wave: custom.wave || 'sine' }
+    : BUILTIN_MELODIES.default;
+}
+
+function notify(title, body) {
+  try {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification(title, { body, silent: true });
+    }
+  } catch (err) {
+    /* notifications are optional */
+  }
+}
+
+function askNotifications() {
+  if (!('Notification' in window)) return;
+  if (Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+}
+
+function startAlertSound(kind, title, message, urgency = 'mild', soundId = '') {
+  if (inQuietHours()) {
+    stopAlert();
+    return;
+  }
+  stopAlert();
+  const melody = resolvedMelody(kind, soundId);
+  const tone = URGENCY_SOUND[urgency] || URGENCY_SOUND.mild;
+  const lengthMs = clamp(Number(settings.sounds.alertSeconds) || 60, 5, 600) * 1000;
+  playMelody(melody.notes, melody.speed, {
+    wave: melody.wave,
+    untilMs: Date.now() + lengthMs,
+    gain: tone.gain,
+    pace: tone.pace,
+  });
+  notify(title, message);
+  notifyInterval = setInterval(() => notify(title, message), tone.notifyMs);
+  notifyClearTimer = setTimeout(stopAlert, lengthMs);
+}
+
+function hoverSound() {
+  if (inQuietHours()) return;
+  if (!settings.sounds.hover) return;
+  if (autoRuntime && autoRuntime.active) return;
+  if (swPassthrough) return;
+  const now = performance.now();
+  if (now - lastHoverAt < 55) return;
+  lastHoverAt = now;
+  unlockAudio();
+  /* A small random shift keeps the tick from sounding like one flat beep. */
+  const pitch = 1160 + Math.random() * 300;
+  const gain = 0.014 + Math.random() * 0.012;
+  const long = Math.random() < 0.25;
+  playNote(pitch, long ? 0.048 : 0.03, gain, Math.random() < 0.2 ? 'triangle' : 'sine');
+}
+
+function clickSound() {
+  if (inQuietHours()) return;
+  if (!settings.sounds.click) return;
+  unlockAudio();
+  playNote(610 + Math.random() * 150, 0.045 + Math.random() * 0.015, 0.028 + Math.random() * 0.014, Math.random() < 0.5 ? 'triangle' : 'sine');
+}
+
+/* ---------- Ring dialog ---------- */
+
+function alertUrgency(kind, source) {
+  if (source && URGENCY_LEVELS.includes(source.urgency)) return source.urgency;
+  if (kind === 'reminder') return settings.urgency.reminder;
+  if (source && source.type === 'alarm') return settings.urgency.alarm;
+  return settings.urgency.timer;
+}
+
+function alertTag(kind, tag) {
+  if (tag) return tag;
+  if (kind === 'reminder') return 'REMINDER';
+  if (kind === 'alarm') return 'ALARM';
+  return 'TIMER';
+}
+
+function startRedScreen(info) {
+  if ($('redTitle')) $('redTitle').textContent = info.title || 'ALERT';
+  if ($('redNote')) $('redNote').textContent = info.message || 'Time is up.';
+  document.body.classList.add('red-alert');
+  if (OVERLAY && OVERLAY.redAlert) {
+    OVERLAY.redAlert({
+      title: info.title || 'ALERT',
+      note: info.message || 'Time is up.',
+      tag: info.tag || 'SCP FOUNDATION · CONTAINMENT ALERT',
+      snoozeMinutes: 5,
+    }).catch(() => {});
+  }
+}
+
+function stopRedScreen() {
+  document.body.classList.remove('red-alert');
+  if (OVERLAY && OVERLAY.stopRedAlert) OVERLAY.stopRedAlert();
+}
+
+/* ---------- RED ALERT repeat (up to 3 rings, 2 minutes apart) ---------- */
+
+function stopRedRepeat() {
+  if (redRepeat && redRepeat.timer) clearTimeout(redRepeat.timer);
+  redRepeat = null;
+  const btn = $('ringStopRepeat');
+  if (btn) btn.hidden = true;
+}
+
+function scheduleRedRepeat(title, message, kind, source) {
+  if (redRepeat && redRepeat.timer) clearTimeout(redRepeat.timer);
+  const times = window.OverlayOverhaul && typeof OverlayOverhaul.redAlertTimes === 'function'
+    ? OverlayOverhaul.redAlertTimes(Date.now(), 120000, 3)
+    : [Date.now(), Date.now() + 120000, Date.now() + 240000];
+  const slot = { times, index: 1, timer: null };
+  const arm = () => {
+    if (redRepeat !== slot || slot.index >= slot.times.length) return;
+    const wait = Math.max(0, slot.times[slot.index] - Date.now());
+    slot.timer = setTimeout(() => {
+      if (redRepeat !== slot) return;
+      slot.index += 1;
+      if (!ringOpen || !currentAlert || currentAlert.urgency !== 'red') {
+        stopRedRepeat();
+        return;
+      }
+      startAlertSound(kind, title, message, 'red', source && source.sound);
+      startRedScreen({ title, message, tag: alertTag(kind) });
+      /* After the third ring there is nothing left to repeat. */
+      if (slot.index >= slot.times.length) stopRedRepeat();
+      else arm();
+    }, wait);
+  };
+  redRepeat = slot;
+  arm();
+  const btn = $('ringStopRepeat');
+  if (btn) btn.hidden = false;
+}
+
+function openAlert(title, message, kind, source) {
+  pauseAuto(true);
+  ringOpen = true;
+  const urgency = alertUrgency(kind, source);
+  currentAlert = { title, message, kind, urgency, source: source || null };
+  $('ringTitle').textContent = title;
+  $('ringMsg').textContent = message;
+  $('ringing').dataset.urgency = urgency;
+  $('ringing').hidden = false;
+  $('ringClose').focus();
+  startAlertSound(kind, title, message, urgency, source && source.sound);
+  if (urgency === 'red' && !inQuietHours()) {
+    startRedScreen({ title, message, tag: alertTag(kind) });
+    scheduleRedRepeat(title, message, kind, source);
+  } else {
+    stopRedScreen();
+    stopRedRepeat();
+  }
+}
+
+function raiseAlert(title, message, usingFade, kind = 'alert', source = null, tag = '') {
+  /* Keyed dedupe: the exact same alert within 500 ms is shown once. */
+  if (window.OverlayOverhaul && typeof OverlayOverhaul.createAlertDedupe === 'function') {
+    if (!window.__ovAlertDedupe) window.__ovAlertDedupe = OverlayOverhaul.createAlertDedupe(500);
+    if (!window.__ovAlertDedupe.shouldShow({ title, message, kind, source: source || null, tag })) return;
+  }
+  const urgency = alertUrgency(kind, source);
+  lastAlert = { title, message, kind, source: source || null, tag, urgency };
+  /* Quiet hours: no sound and no extra windows. The in-app ring holds the notice. */
+  if (inQuietHours()) {
+    if (ringOpen) {
+      pendingRings.push({ title, message, kind, source });
+      return;
+    }
+    openAlert(title, message, kind, source);
+    return;
+  }
+  if (usingFade && urgency !== 'red') {
+    startAlertSound(kind, title, message, urgency, source && source.sound);
+    return;
+  }
+  if (urgency === 'red' && OVERLAY && OVERLAY.stopFade) OVERLAY.stopFade();
+  if (urgency !== 'red' && settings.alerts.popup && OVERLAY && OVERLAY.showAlert) {
+    startAlertSound(kind, title, message, urgency, source && source.sound);
+    OVERLAY.showAlert({
+      title,
+      tag: alertTag(kind, tag),
+      note: message,
+      urgency,
+      snoozeMinutes: 5,
+      palette: currentPalette(),
+    }).catch(() => {});
+    return;
+  }
+  if (ringOpen) {
+    pendingRings.push({ title, message, kind, source });
+    notify(title, message);
+    return;
+  }
+  openAlert(title, message, kind, source);
+}
+
+function closeRing() {
+  pauseAuto(false);
+  ringOpen = false;
+  currentAlert = null;
+  lastAlert = null;
+  $('ringing').hidden = true;
+  stopRedRepeat();
+  stopRedScreen();
+  stopAlert();
+  const next = pendingRings.shift();
+  if (next) setTimeout(() => { if (!ringOpen) openAlert(next.title, next.message, next.kind, next.source); }, 250);
+}
+
+function dismissRing() {
+  if (ringOpen) closeRing();
+}
+
+function snoozeCurrent(minutes) {
+  const alert = currentAlert || lastAlert;
+  if (!alert) return;
+  if (alert.source && alert.source.type === 'test') {
+    /* A test alert has no timer or reminder to snooze. */
+    lastAlert = null;
+    if (ringOpen) closeRing();
+    return;
+  }
+  const at = Date.now() + minutes * 60000;
+  if (alert.source && alert.source.type === 'reminder') {
+    const reminder = state.reminders.find((item) => item.id === alert.source.id);
+    if (reminder) {
+      reminder.nextDue = new Date(at).toISOString();
+      reminder.notified = false;
+    }
+    save();
+    renderReminders();
+  } else if (alert.source && alert.source.type === 'timer') {
+    const item = findTimer(alert.source.id);
+    if (item) {
+      item.duration = minutes * 60000;
+      item.remaining = item.duration;
+      item.endsAt = at;
+      item.running = true;
+      item.fadeArmed = false;
+    } else if (state.timers.length < MAX_TIMERS) {
+      state.timers.push(
+        normalizeTimer({ id: uid(), duration: minutes * 60000, endsAt: at, running: true, note: alert.message, urgency: '', sound: '' })
+      );
+    }
+    save();
+    renderTimers();
+  } else {
+    state.snoozes.push({
+      id: uid(),
+      at: new Date(at).toISOString(),
+      title: alert.title,
+      message: alert.message,
+      kind: alert.kind,
+      tag: alert.tag || '',
+      urgency: alert.urgency || '',
+      sound: alert.source && alert.source.sound ? alert.source.sound : '',
+    });
+    state.snoozes = state.snoozes.slice(-MAX_SNOOZES);
+    save();
+  }
+  lastAlert = null;
+  if (ringOpen) closeRing();
+}
+
+function checkSnoozes() {
+  const now = Date.now();
+  const due = state.snoozes.filter((snooze) => new Date(snooze.at).getTime() <= now);
+  if (!due.length) return;
+  state.snoozes = state.snoozes.filter((snooze) => new Date(snooze.at).getTime() > now);
+  save();
+  due.forEach((snooze) =>
+    raiseAlert(
+      snooze.title,
+      snooze.message,
+      false,
+      snooze.kind === 'reminder' ? 'reminder' : 'alert',
+      snooze.urgency ? { type: 'snooze', urgency: snooze.urgency, sound: snooze.sound || '' } : null,
+      snooze.tag || ''
+    )
+  );
+}
+
+/* ---------- Fade alerts ---------- */
+
+function fadeLeadMs(kind) {
+  if (!OVERLAY) return 0;
+  const config = settings.alerts[kind];
+  if (!config || !config.enabled) return 0;
+  return clamp(Number(config.leadSeconds) || 30, 5, 600) * 1000;
+}
+
+function cancelFade(kind, id) {
+  if (fadeKind !== kind) return;
+  if (id && fadeAlarmId && fadeAlarmId !== id) return;
+  fadeKind = null;
+  fadeAlarmId = null;
+  if (OVERLAY && OVERLAY.stopFade) OVERLAY.stopFade();
+}
+
+function maybeFadeTimer() {
+  const lead = fadeLeadMs('timer');
+  if (!lead || fadeKind || ringOpen || inQuietHours()) return;
+  const now = Date.now();
+  const candidate = state.timers.find((item) => {
+    if (!item.running || item.fadeArmed) return false;
+    const left = item.endsAt - now;
+    if (left <= 0 || left > lead) return false;
+    return alertUrgency('alert', item) !== 'red';
+  });
+  if (!candidate) return;
+  candidate.fadeArmed = true;
+  fadeKind = 'timer';
+  fadeAlarmId = candidate.id;
+  const note = candidate.note || (candidate.duration >= 60000 ? `Your ${fmtClock(candidate.duration)} timer is done.` : 'Your timer is done.');
+  OVERLAY.startFade({
+    title: 'Timer',
+    tag: fmtClock(candidate.duration),
+    note,
+    endsAt: candidate.endsAt,
+    leadMs: candidate.endsAt - now,
+    urgency: alertUrgency('alert', candidate),
+    palette: currentPalette(),
+  }).catch(() => {
+    candidate.fadeArmed = false;
+    fadeKind = null;
+    fadeAlarmId = null;
+  });
+}
+
+function nextAlarmMs(alarm) {
+  const match = /^(\d{2}):(\d{2})$/.exec(alarm.time || '');
+  if (!match) return Infinity;
+  const date = new Date();
+  date.setHours(Number(match[1]), Number(match[2]), 0, 0);
+  if (date.getTime() <= Date.now()) date.setDate(date.getDate() + 1);
+  if (Array.isArray(alarm.days) && alarm.days.length) {
+    let guard = 0;
+    while (!alarm.days.includes(date.getDay()) && guard < 8) {
+      date.setDate(date.getDate() + 1);
+      guard += 1;
+    }
+    if (guard >= 8) return Infinity;
+  }
+  return date.getTime();
+}
+
+function maybeFadeAlarms() {
+  const lead = fadeLeadMs('alarm');
+  if (!lead || fadeKind || ringOpen || inQuietHours()) return;
+  const now = Date.now();
+  state.alarms.forEach((alarm) => {
+    if (!alarm.enabled) return;
+    const at = nextAlarmMs(alarm);
+    const left = at - now;
+    if (left <= 0 || left > lead) return;
+    if (alertUrgency('alert', { type: 'alarm', urgency: alarm.urgency }) === 'red') return;
+    const key = new Date(at).toISOString();
+    if (alarm.fadeSlot === key) return;
+    alarm.fadeSlot = key;
+    save();
+    fadeKind = 'alarm';
+    fadeAlarmId = alarm.id;
+    const note = alarm.note || alarm.label || `It is ${prettyTime(alarm.time)}`;
+    OVERLAY.startFade({
+      title: 'Alarm',
+      tag: prettyTime(alarm.time),
+      note,
+      endsAt: at,
+      leadMs: left,
+      urgency: alertUrgency('alert', { type: 'alarm', urgency: alarm.urgency }),
+      palette: currentPalette(),
+    }).catch(() => {
+      alarm.fadeSlot = null;
+      fadeKind = null;
+      fadeAlarmId = null;
+    });
+  });
+}

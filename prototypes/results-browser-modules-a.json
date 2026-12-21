@@ -1,0 +1,362 @@
+[
+  {
+    "module": "app/tools-calc-ui.js",
+    "name": "History tape keeps lines after Clear",
+    "verdict": "Worked",
+    "detail": "3 lines evaluated; after Clear entries=0, tape keeps [2+2 = 4 | 3*3 = 9 | 10/4 = 2.5]"
+  },
+  {
+    "module": "app/tools-calc-ui.js",
+    "name": "Expression suggestions while typing",
+    "verdict": "Marginal",
+    "detail": "prefix \"2\" -> [2+2, 200+10%, 25*4]; duplicates history which already sits below"
+  },
+  {
+    "module": "app/tools-calc-ui.js",
+    "name": "Quick percent keys (+10% / −10%)",
+    "verdict": "Marginal",
+    "detail": "200 +10% -> 220; 200 −10% -> 180; the \"%\" operator already covers this in 5 keystrokes"
+  },
+  {
+    "module": "app/tools-calc-ui.js",
+    "name": "Copy variable table as CSV",
+    "verdict": "Worked",
+    "detail": "name,value | a,12 | b,24"
+  },
+  {
+    "module": "app/tools-calc-ui.js",
+    "name": "Search saved calc sheets",
+    "verdict": "Worked",
+    "detail": "query \"plan\" -> [Enchant plan] of 4 sheets"
+  },
+  {
+    "module": "app/tools-calc-ui.js",
+    "name": "Mode toggle shortcut (Alt+M) between simple/depth",
+    "verdict": "Worked",
+    "detail": "calc.mode depth -> simple -> depth via calcAction"
+  },
+  {
+    "module": "app/tools-check-ui.js",
+    "name": "Item count badges in checklist tab/list menu",
+    "verdict": "Worked",
+    "detail": "New checklist (0) | New checklist (2)"
+  },
+  {
+    "module": "app/tools-check-ui.js",
+    "name": "Filter checklist lists by name",
+    "verdict": "Worked",
+    "detail": "query \"camp\" -> [Camping, Camp packing]"
+  },
+  {
+    "module": "app/tools-check-ui.js",
+    "name": "Move an item into a zone from the keyboard",
+    "verdict": "Worked",
+    "detail": "Milk.zone = \"z1\" -> 1 item in zone Cold"
+  },
+  {
+    "module": "app/tools-check-ui.js",
+    "name": "Confirm before deleting a list that has items",
+    "verdict": "Worked",
+    "detail": "list with 1 item -> confirm=true; empty list -> confirm=false"
+  },
+  {
+    "module": "app/tools-check-ui.js",
+    "name": "Fold all zones button",
+    "verdict": "Marginal",
+    "detail": "root folded (open=false), raw materials still total Wood=2"
+  },
+  {
+    "module": "app/tools-check-ui.js",
+    "name": "Show computed raw totals in the tree header",
+    "verdict": "Worked",
+    "detail": "1 Plank -> Wood 2, Glue 3 shown as header totals"
+  },
+  {
+    "module": "app/app-tools.js",
+    "name": "Timer repeat progress label (\"Round 2 of 3\")",
+    "verdict": "Worked",
+    "detail": "Round 2 of 3 (repeats=3, repeatIndex=2)"
+  },
+  {
+    "module": "app/app-tools.js",
+    "name": "Duplicate last timer",
+    "verdict": "Worked",
+    "detail": "clone keeps 25:00 duration, repeats 2, note Study; resets running=false"
+  },
+  {
+    "module": "app/app-tools.js",
+    "name": "Alarm \"next rings in\" label",
+    "verdict": "Worked",
+    "detail": "alarm at 17:33 from now -> next ring in 120 min; weekday prototype Fri 10:00 + Monday 08:00 -> Mon Dec 21 2026"
+  },
+  {
+    "module": "app/app-tools.js",
+    "name": "Stopwatch lap average and fastest/slowest split",
+    "verdict": "Worked",
+    "detail": "splits 60s/80s/90s -> avg 76.7s, fastest 60s, slowest 90s"
+  },
+  {
+    "module": "app/app-tools.js",
+    "name": "Reminder text filter",
+    "verdict": "Marginal",
+    "detail": "query \"essay\" -> 2 of 3 reminders; reasonable once the reminder list grows past ~10"
+  },
+  {
+    "module": "app/app-tools.js",
+    "name": "Timer presets auto-save the last custom duration",
+    "verdict": "Worked",
+    "detail": "45:00 input -> auto preset \"45 MIN\""
+  },
+  {
+    "module": "app/app-alerts.js",
+    "name": "Weekday-aware next alarm time",
+    "verdict": "Worked",
+    "detail": "Friday 10:00 with Monday 08:00 alarm -> next ring Mon Dec 21 2026 08:00"
+  },
+  {
+    "module": "app/app-alerts.js",
+    "name": "Fade lead time per alert kind",
+    "verdict": "Worked",
+    "detail": "timer=0ms, alarm=0ms, reminder=0ms"
+  },
+  {
+    "module": "app/app-alerts.js",
+    "name": "Silence one alert kind for 1 hour",
+    "verdict": "Worked",
+    "detail": "timer muted until +60 min; alarm still allowed (mute check passes for timer, fails for alarm)"
+  },
+  {
+    "module": "app/app-alerts.js",
+    "name": "Urgent alert repeats every 2 minutes until dismissed",
+    "verdict": "Marginal",
+    "detail": "nag schedule T+0m, T+2m, T+4m; needs a visible stop control or it becomes annoying"
+  },
+  {
+    "module": "app/app-alerts.js",
+    "name": "Notification permission status in Sound settings",
+    "verdict": "Worked",
+    "detail": "Notification.permission=\"default\" -> \"Not asked yet\""
+  },
+  {
+    "module": "app/app-alerts.js",
+    "name": "Preview custom melody when picked",
+    "verdict": "Marginal",
+    "detail": "AudioContext available=true (real sound playback was not exercised in headless browser)"
+  },
+  {
+    "module": "app/app-bar.js",
+    "name": "Auto-hide bar modules that have nothing active",
+    "verdict": "Worked",
+    "detail": "with no running timers/alarms/reminders -> 0 of 7 module chips shown"
+  },
+  {
+    "module": "app/app-bar.js",
+    "name": "Show running timer mm:ss in the bar chip",
+    "verdict": "Worked",
+    "detail": "125 s left -> \"2:05\" for the bar module chip"
+  },
+  {
+    "module": "app/app-bar.js",
+    "name": "Due reminder count badge on the bar",
+    "verdict": "Worked",
+    "detail": "3 reminders -> 1 due within 24 h (badge \"1\")"
+  },
+  {
+    "module": "app/app-bar.js",
+    "name": "Drag-reorder bar modules",
+    "verdict": "Worked",
+    "detail": "moving calc to front -> [calc, timer, alarm, check]; saved in settings.bar.modules"
+  },
+  {
+    "module": "app/app-bar.js",
+    "name": "Bar opacity quick slider",
+    "verdict": "Marginal",
+    "detail": "values clamp to 0.2, 0.55, 1; bar opacity is only in detached settings and presets, easy to misplace"
+  },
+  {
+    "module": "app/app-bar.js",
+    "name": "Double-click empty bar area toggles collapse",
+    "verdict": "Marginal",
+    "detail": "bar.collapsed=false is the state to toggle; conflicts with dragging empty bar space (the main bar drag area)"
+  },
+  {
+    "module": "app/app-settings.js",
+    "name": "Reset only the UI section to defaults",
+    "verdict": "Worked",
+    "detail": "partial reset restored scale 1, opacity 1, motion true, hideAnim suck, startFullscreen false"
+  },
+  {
+    "module": "app/app-settings.js",
+    "name": "Undo a settings slider change (Ctrl+Z in settings)",
+    "verdict": "Marginal",
+    "detail": "scale 1 -> 1.2 -> 1.4, undo -> 1.2; needs focus scoping so Ctrl+Z does not clash with note undo"
+  },
+  {
+    "module": "app/app-settings.js",
+    "name": "Quiet-hours indicator in the title bar",
+    "verdict": "Worked",
+    "detail": "quiet 22:00–07:00: 23:30=true, 06:30=true, 12:00=false"
+  },
+  {
+    "module": "app/app-settings.js",
+    "name": "Inline conflict warning when a hotkey is rejected",
+    "verdict": "Worked",
+    "detail": "mock setHotkey: Control+Alt+M -> false (show inline warning), Control+Alt+T -> true"
+  },
+  {
+    "module": "app/app-settings.js",
+    "name": "Bar module Select all / None buttons",
+    "verdict": "Worked",
+    "detail": "Select all -> 7 modules; some -> 4 of 7"
+  },
+  {
+    "module": "app/app-settings.js",
+    "name": "Notes button size preview swatch",
+    "verdict": "Marginal",
+    "detail": "small:12px, medium:14px, large:16px; preview is nice but the live Notes view already updates immediately when the select changes"
+  },
+  {
+    "module": "app/app-notes.js",
+    "name": "Invalid note date falls back to \"Unknown date\"",
+    "verdict": "Marginal",
+    "detail": "noteDate(\"not-a-date\") -> \"\"; replacing empty with \"Unknown date\" is clearer on old/imported notes"
+  },
+  {
+    "module": "app/app-notes.js",
+    "name": "Filter text survives tab switches (session only)",
+    "verdict": "Worked",
+    "detail": "filter \"boss\" still set after timer -> notes; cleared with setNoteFilter(\"\")"
+  },
+  {
+    "module": "app/app-notes.js",
+    "name": "Open note resets web view and folder page",
+    "verdict": "Worked",
+    "detail": "beginNoteEdit(\"n1\") cleared webView, folder page, line edit; activeNoteId=n1"
+  },
+  {
+    "module": "app/app-notes.js",
+    "name": "Deep link to a note by id (startup/route)",
+    "verdict": "Marginal",
+    "detail": "beginNoteEdit(\"n2\") opens \"Second Note\" from any tab; needs URL/CLI wiring to be a real deep link"
+  },
+  {
+    "module": "app/app-backups.js",
+    "name": "Filter backups by reason",
+    "verdict": "Worked",
+    "detail": "2 mock backups -> manual 1, auto 1"
+  },
+  {
+    "module": "app/app-backups.js",
+    "name": "Human-readable backup size helper",
+    "verdict": "Worked",
+    "detail": "512 -> 512 B; 2048 -> 2.0 KB; 1572864 -> 1.5 MB"
+  },
+  {
+    "module": "app/app-backups.js",
+    "name": "Delete all old backups button",
+    "verdict": "Marginal",
+    "detail": "deleted 2 mock backups -> 0 left; destructive bulk action needs a typed/confirm guard"
+  },
+  {
+    "module": "app/app-backups.js",
+    "name": "Copy error log button",
+    "verdict": "Worked",
+    "detail": "copied \"[2026-12-17T00:00:00.000Z] [app] startup: mock log...\""
+  },
+  {
+    "module": "app/app-backups.js",
+    "name": "Restore preview shows time and note count",
+    "verdict": "Worked",
+    "detail": "preview line: 2026-12-18 12:00 · 3 notes, 1 timers"
+  },
+  {
+    "module": "app/app-stats.js",
+    "name": "7-day activity sparkline from saved stopwatch runs",
+    "verdict": "Worked",
+    "detail": "7 bars (hours): [2, 1, 3, 0, 2, 1, 1]"
+  },
+  {
+    "module": "app/app-stats.js",
+    "name": "Notes per folder row in Library card",
+    "verdict": "Worked",
+    "detail": "Guides=1, Hidden=1, unfiled=0"
+  },
+  {
+    "module": "app/app-stats.js",
+    "name": "Copy stats summary as text",
+    "verdict": "Worked",
+    "detail": "Overlay stats | Notes: 2 | Folders: 2 | Checklists: 1 | Stopwatch saved time: 00:00:00"
+  },
+  {
+    "module": "app/app-stats.js",
+    "name": "Saved-run day streak helper",
+    "verdict": "Worked",
+    "detail": "runs today, yesterday and 2 days ago -> streak 3 days"
+  },
+  {
+    "module": "app/app-stats.js",
+    "name": "Hide zero rows toggle",
+    "verdict": "Marginal",
+    "detail": "3 rows -> 1 after hiding zeros (keeps \"0\" visible for counters people track)"
+  },
+  {
+    "module": "app/app-palette.js",
+    "name": "Initials/fuzzy match in palette",
+    "verdict": "Marginal",
+    "detail": "query \"obn\" -> [Open big Notes view] of 26 commands; helpful, but ranking fuzzy hits is extra tuning"
+  },
+  {
+    "module": "app/app-palette.js",
+    "name": "Inline calculator in the palette (\"2+2\")",
+    "verdict": "Worked",
+    "detail": "palette query \"200+10%\" evaluates to 220 with a Copy action"
+  },
+  {
+    "module": "app/app-palette.js",
+    "name": "Recent commands at the top of the palette",
+    "verdict": "Worked",
+    "detail": "prepended [New note, Back up now] -> 28 items"
+  },
+  {
+    "module": "app/app-palette.js",
+    "name": "Result count in the palette footer",
+    "verdict": "Marginal",
+    "detail": "26 palette items for current state; a count is mildly useful but adds footer noise"
+  },
+  {
+    "module": "app/app-palette.js",
+    "name": "Search note body text in the palette",
+    "verdict": "Worked",
+    "detail": "query \"scanner\": title match=false, body match=true; palette currently searches titles only"
+  },
+  {
+    "module": "app/app.js",
+    "name": "Flush pending state when the window hides",
+    "verdict": "Worked",
+    "detail": "visibilitychange(hidden) -> save() called 1 time; protects the last keystroke before close"
+  },
+  {
+    "module": "app/app.js",
+    "name": "Drop-file overlay instead of silent block",
+    "verdict": "Worked",
+    "detail": "dragover prevented=true, overlay shown=true, hidden again on dragleave"
+  },
+  {
+    "module": "app/app.js",
+    "name": "Export file name includes version",
+    "verdict": "Worked",
+    "detail": "overlay-backup-2.18.0-2026-12-18.json"
+  },
+  {
+    "module": "app/app.js",
+    "name": "Busy state while restoring a backup",
+    "verdict": "Worked",
+    "detail": "restore button disabled + \"Restoring…\" until the async restore resolves; prevents double restore"
+  },
+  {
+    "module": "app/app.js",
+    "name": "Debounce saves for rapid slider input",
+    "verdict": "Marginal",
+    "detail": "3 rapid changes queued into 1 pending save; useful, but synchronous save already passes tests and closing mid-debounce needs a flush"
+  }
+]
