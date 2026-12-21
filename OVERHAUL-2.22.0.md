@@ -140,4 +140,19 @@ Previous ledgers: 174 added, 73 not added. This round adds **60**; **13** are sk
 
 ## Release result
 
-Pending. This section is filled after the tag, Release workflow and asset checks complete.
+- Release: https://github.com/naturefacts101-sys/SCP-Overlay/releases/tag/v2.22.0 (published 2026-12-21T07:35:00Z)
+- Tag: `v2.22.0` (annotated, tag object `9a8838511470701a961a8bfd0a376cc32d788b1c`) -> commit `bccecc2d0594fdf7d35c85b7ba2b8f0fb74864fb` on `main`
+- Sync run `50752101828` (sync-2220): success. Release run `50752261511` (Release): success, started 07:33:36Z, finished 07:35:14Z.
+- Remote `main` tree `3816e58db5c0a9b1dd25fe37092e939cc3bdd923` equals the local release tree. The temporary sync workflow removed itself.
+
+| Asset | Bytes | SHA-256 |
+|---|---:|---|
+| Overlay-Setup-2.22.0.exe | 80,760,143 | 7751655baeeac07d79cdb2f21b8f8b8a350163825536e76b12a629434ca1871d |
+| Overlay-Portable-2.22.0.exe | 80,523,203 | 2c6352fdbe598ba81cb6531ca4062b47fe3be708c1d0d37a0efd55a8630816d5 |
+| Overlay-Setup-2.22.0.exe.blockmap | 86,310 | 2d41af221c93cf89df795b00baf9d3b48a493c97cd8b767b7716f4a34e184ce7 |
+| latest.yml | 345 | 19e688e914f1e45e6ebf83c4073a0c0ac2f222858e18ba28b30796b54dfdfa5e |
+
+- Asset checks: all four files were downloaded from the release. Each SHA-256 matches the GitHub asset digest. `latest.yml` has `version: 2.22.0`, `path: Overlay-Setup-2.22.0.exe`, `size: 80760143` and `releaseDate: 2026-12-21T07:35:05.088Z`.
+- Installer check: `7za` extracted `Overlay-Setup-2.22.0.exe`. `resources/app-update.yml` points to `naturefacts101-sys/SCP-Overlay`. `resources/app.asar` `package.json` is `2.22.0` and `APP_VERSION_FALLBACK` is `2.22.0`. The packed `app/` and `electron/` files contain the new UI strings and functions (`Retry download`, `overlay_update_log`, `overlay_update_dismissed`, `refreshTimerStatus`, `initTabShortcuts`, `initBarBulk`, `refreshQuietChip`, `uiSectionReset`, `resetSliderUndo`, `drawnIconsToggle`, `ovUpdateNotice`, `panel-update`, `Sent to checklist`, `joinAlertTags`, `COPY_LIMIT = 200000`).
+- Updater check: the `electron-updater` `NsisUpdater` harness ran with the extracted `resources` folder and a Windows platform stub. From `2.21.1` it reported `checking, available:2.22.0` (file `Overlay-Setup-2.22.0.exe`, size 80760143). From `2.22.0` it reported `checking, not-available:2.22.0`.
+- Not checked: real Windows install, in-place update download and install, code signing, SmartScreen and the real Electron window. This VM is Linux and cannot run the Windows build.
