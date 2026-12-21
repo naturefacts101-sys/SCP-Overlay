@@ -1,0 +1,50 @@
+name: Release
+
+# Push a tag like v2.21.0 to build, sign (when a certificate is set) and publish
+# the Windows installer. The app's updater reads this GitHub Release.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out the tagged source
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Check that the tag matches package.json
+        shell: bash
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          if [ "${GITHUB_REF_NAME}" != "v${VER}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match package.json version ${VER}."
+            exit 1
+          fi
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      # Code signing is optional. Add repository secrets CSC_LINK (base64 of a
+      # .pfx certificate, or a URL to one) and CSC_KEY_PASSWORD to sign the app
+      # and the installer. With no secret the build is unsigned and still works;
+      # Windows SmartScreen shows a warning until the app has a reputation.
+      - name: Build, sign and publish the release
+        run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
