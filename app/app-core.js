@@ -103,7 +103,7 @@ const NOTE_FREQ = {
 };
 const WAVES = ['sine', 'square', 'triangle', 'sawtooth'];
 const TOOL_TABS = ['timer', 'alarm', 'stopwatch', 'reminders', 'calc', 'check', 'savedcheck', 'notes', 'study', 'stats'];
-const SETTINGS_TABS = ['sound', 'tones', 'alerts', 'ui', 'focus', 'bar', 'backups'];
+const SETTINGS_TABS = ['sound', 'tones', 'alerts', 'ui', 'update', 'focus', 'bar', 'backups'];
 const TABS = [...TOOL_TABS, ...SETTINGS_TABS, 'hub'];
 const TAB_ALIASES = {
   settings: 'hub',
@@ -119,6 +119,7 @@ const TAB_ALIASES = {
   modules: 'study',
   tools: 'study',
   studymodules: 'study',
+  updates: 'update',
 };
 const MODULES = [
   { id: 'timer', label: 'Timer' },
@@ -130,7 +131,7 @@ const MODULES = [
   { id: 'savedcheck', label: 'Saved lists' },
 ];
 const BAR_SHORT = { timer: 'Timer', alarm: 'Alarm', stopwatch: 'Watch', reminders: 'Remind', calc: 'Calc', check: 'Lists', savedcheck: 'Saved' };
-const SECTION_TITLES = { hub: 'Settings', sound: 'Sound', tones: 'Tones', alerts: 'Alerts', ui: 'UI', focus: 'Focus', bar: 'Bar', backups: 'Backups', calc: 'Calc', check: 'Checklist', savedcheck: 'Saved lists', notes: 'Notes', study: 'Study' };
+const SECTION_TITLES = { hub: 'Settings', sound: 'Sound', tones: 'Tones', alerts: 'Alerts', ui: 'UI', update: 'Update', focus: 'Focus', bar: 'Bar', backups: 'Backups', calc: 'Calc', check: 'Checklist', savedcheck: 'Saved lists', notes: 'Notes', study: 'Study' };
 const AUTO_HOTKEY = 'Control+Alt+O';
 const URGENCY_SOUND = {
   mild: { gain: 0.11, pace: 1, notifyMs: 25000 },
@@ -177,7 +178,7 @@ const state = {
     stopwatch: { onStart: 'nothing', hotkey: 'Control+Alt+S' },
     quick: normalizeQuick(null),
     theme: { ...DEFAULT_THEME },
-    ui: { scale: 1, opacity: 1, motion: true, followSystemMotion: true, hideAnim: 'suck', startFullscreen: false, highContrast: false },
+    ui: { scale: 1, opacity: 1, motion: true, followSystemMotion: true, hideAnim: 'suck', startFullscreen: false, highContrast: false, drawnIcons: true },
     focus: { mode: 'card', card: defaultFocusProfile(), bar: defaultFocusProfile(), hotkey: AUTO_HOTKEY },
     bar: { enabled: false, collapsed: false, open: null, modules: MODULES.map((module) => module.id), detached: {}, locked: false, anchor: null, presets: [], hideIdle: true },
     urgency: { timer: 'mild', alarm: 'mild', reminder: 'mild' },
@@ -785,6 +786,7 @@ function finalizeState() {
   settings.ui.followSystemMotion = settings.ui.followSystemMotion !== false;
   settings.ui.hideAnim = HIDE_ANIMS.includes(settings.ui.hideAnim) ? settings.ui.hideAnim : 'suck';
   settings.ui.startFullscreen = settings.ui.startFullscreen === true;
+  settings.ui.drawnIcons = settings.ui.drawnIcons !== false;
 
   settings.focus.mode = settings.focus.mode === 'bar' ? 'bar' : 'card';
   settings.focus.card = normalizeFocusProfile(settings.focus.card);

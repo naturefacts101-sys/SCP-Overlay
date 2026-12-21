@@ -288,7 +288,11 @@ function renderOneBlock(note, block, cpath, index, depth, locked) {
   };
 
   if (block.type === 'text') {
-    if (!locked) tag(Number(block.size) ? `Text · ${NOTE_TEXT_SIZE_LABELS[clamp(Math.round(Number(block.size) || 0), -1, 2) + 1]}` : 'Text');
+    if (!locked) {
+      tag(Number(block.size) ? `Text · ${NOTE_TEXT_SIZE_LABELS[clamp(Math.round(Number(block.size) || 0), -1, 2) + 1]}` : 'Text');
+      const words = typeof NotesMd !== 'undefined' && NotesMd.countWords ? NotesMd.countWords(block.text) : 0;
+      if (words) tag(`${words} ${words === 1 ? 'word' : 'words'}`);
+    }
     renderTextBlock(content, note, block, locked);
   } else if (block.type === 'callout') {
     if (!locked) {
@@ -338,7 +342,7 @@ function renderOneBlock(note, block, cpath, index, depth, locked) {
       input.className = 'nt-marker-input';
       input.maxLength = 80;
       input.value = block.label === 'Marker' ? '' : String(block.label || '');
-      input.placeholder = 'Marker name (for example: Hidden thing)';
+      input.placeholder = 'Marker name';
       input.setAttribute('aria-label', 'Jump marker name');
       let before = null;
       let startValue = input.value;
@@ -374,11 +378,11 @@ function renderOneBlock(note, block, cpath, index, depth, locked) {
         }
       });
       cardEl.append(input);
-      const copyLink = tinyBtn('Copy link', 'Copy a jump link to this marker. Paste it in the text, then change the words before the link.', () => {
+      const copyLink = tinyBtn('Copy link', 'Copy a jump link for this marker', () => {
         const label = String(block.label || '').trim() || 'Marker';
         const safeLabel = label.replace(/[\[\]\n]/g, '').slice(0, 60) || 'Jump here';
         copyNoteText(`[${safeLabel}](overlay:jump/${block.id})`).then((ok) => {
-          setNotesStatus(ok ? `Copied jump link to "${label}". Paste it in text, then edit the words in brackets.` : 'Could not copy the link.', ok ? 'good' : 'bad');
+          setNotesStatus(ok ? `Copied jump link to "${label}".` : 'Could not copy the link.', ok ? 'good' : 'bad');
         });
       });
       cardEl.append(copyLink);
@@ -389,11 +393,15 @@ function renderOneBlock(note, block, cpath, index, depth, locked) {
       tag('Image');
       bar.append(tinyBtn('Text beside', 'Put a text box to the right of this image', () => textBesideBlock(note, cpath, index)));
       bar.append(tinyBtn('Crop', 'Crop this image', () => openCropModal(note, block)));
+      bar.append(tinyBtn('Rotate', 'Rotate this image 90° clockwise', () => rotateImageBlock(note, block)));
+      bar.append(tinyBtn(block.alt ? 'Alt ✓' : 'Alt', 'Set or change the image description (alt text)', () => openAltPrompt(note, block)));
       bar.append(tinyBtn(block.drawId ? 'Draw on top ✓' : 'Draw on top', 'Draw over this image', () => openImageDrawModal(note, block)));
     }
     const wrap = document.createElement('div');
     wrap.className = 'nt-image';
     wrap.style.width = `${block.width}%`;
+    const box = document.createElement('div');
+    box.className = 'nt-image-box';
     const canvas = document.createElement('canvas');
     canvas.className = 'nt-img-canvas';
     canvas.dataset.media = block.mediaId;
@@ -401,13 +409,36 @@ function renderOneBlock(note, block, cpath, index, depth, locked) {
     canvas.dataset.crop = block.crop ? JSON.stringify(block.crop) : '';
     canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', block.name || block.alt || 'Note image');
-    wrap.append(canvas);
+    box.append(canvas);
     if (!locked) {
       const handle = document.createElement('div');
       handle.className = 'nt-resize-handle';
       handle.title = 'Drag to resize';
       handle.addEventListener('pointerdown', (event) => startImageResize(event, wrap, note, block));
-      wrap.append(handle);
+      box.append(handle);
+    }
+    wrap.append(box);
+    if (locked) {
+      if (block.caption) {
+        const cap = document.createElement('div');
+        cap.className = 'nt-image-cap nt-image-cap-read';
+        cap.textContent = block.caption;
+        wrap.append(cap);
+      }
+    } else {
+      const cap = document.createElement('input');
+      cap.type = 'text';
+      cap.className = 'nt-image-cap';
+      cap.maxLength = 200;
+      cap.value = block.caption || '';
+      cap.placeholder = 'Caption';
+      cap.setAttribute('aria-label', 'Image caption');
+      cap.title = 'Caption under the image';
+      cap.addEventListener('input', () => {
+        block.caption = cap.value.slice(0, 200);
+        save();
+      });
+      wrap.append(cap);
     }
     content.append(wrap);
   } else if (block.type === 'drawing') {
@@ -725,61 +756,61 @@ const NOTE_CHIPS = [
   {
     type: 'text',
     label: 'Text box',
-    title: 'Text box: drag it into the note, or click to add one at the end',
+    title: 'Drag into the note, or click to add a text box at the end',
     icon: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2.5" y="3.5" width="11" height="9" rx="1"/><path d="M5 6.5h6M5 9.5h4"/></svg>',
   },
   {
     type: 'heading',
     label: 'Heading',
-    title: 'Heading: drag it into the note, or click to add a heading text box (# Heading)',
+    title: 'Drag into the note, or click to add a heading at the end (# Heading)',
     icon: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 3.5v9M12 3.5v9M4 8h8"/></svg>',
   },
   {
     type: 'image',
     label: 'Image',
-    title: 'Image: drag it into the note, or click to pick a file',
+    title: 'Drag into the note, or click to pick an image file',
     icon: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2.5" y="3.5" width="11" height="9" rx="1"/><circle cx="6" cy="6.5" r="1"/><path d="M3.5 11l3-3 2.5 2.5 1.5-1.5 2 2"/></svg>',
   },
   {
     type: 'drawing',
     label: 'Drawing',
-    title: 'Drawing pad: drag it into the note, or click to add and draw',
+    title: 'Drag into the note, or click to add and draw',
     icon: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3 12.5l1-3 7-7 2 2-7 7-3 1z"/><path d="M9.5 3.5l2 2"/></svg>',
   },
   {
     type: 'marker',
     label: 'Jump marker',
-    title: 'Jump marker: add a point inside this note that jump links can go to. Give it a name in the box.',
+    title: 'Add a named point that jump links can go to',
     icon: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2.5v11"/><path d="M4 3h7.5l-1.8 2.6L11.5 8H4"/></svg>',
   },
   {
     type: 'callout',
     label: 'Callout',
-    title: 'Callout: drag it into the note, or click to add a note, tip, warning or danger box',
+    title: 'Drag into the note, or click to add a callout box at the end',
     icon: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2.5" y="3.5" width="11" height="9" rx="2"/><path d="M5 7h6M5 10h4"/></svg>',
   },
   {
     type: 'divider',
     label: 'H line',
-    title: 'Horizontal separator: drag it between blocks, or click to add one at the end',
+    title: 'Drag between blocks, or click to add a horizontal line at the end',
     icon: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 8h12"/></svg>',
   },
   {
     type: 'vsep',
     label: 'V line',
-    title: 'Vertical separator: click to make a two-column split with a line, or drag it onto a Row. Drop chips into the columns, and drag the line left or right to change the column widths.',
+    title: 'Click to split the note into two columns with a line, or drag onto a Row. Drag the line to change column widths.',
     icon: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 2v12"/></svg>',
   },
   {
     type: 'zone',
     label: 'Zone',
-    title: 'Coloured zone: drag it into the note, or click to add one at the end',
+    title: 'Drag into the note, or click to add a coloured zone at the end',
     icon: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2.5" y="3.5" width="11" height="9" rx="1" fill="currentColor" fill-opacity=".22"/><rect x="2.5" y="3.5" width="11" height="9" rx="1"/></svg>',
   },
   {
     type: 'row',
     label: 'Row',
-    title: 'Row of columns: drag it into the note, or click to add one at the end. Drop chips or use + Add block in each column.',
+    title: 'Drag into the note, or click to add a row of columns at the end',
     icon: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2.5" y="3.5" width="4.5" height="9" rx="1"/><rect x="9" y="3.5" width="4.5" height="9" rx="1"/></svg>',
   },
 ];
@@ -998,5 +1029,9 @@ async function handleDroppedImages(note, files, cpath, atIndex) {
     setNotesStatus(added === 1 ? 'Image added.' : `${added} images added.`, 'good');
     renderNotes();
     revealNoteBlock(lastId);
+    if (added === 1 && lastId && typeof openAltPrompt === 'function') {
+      const addedBlock = findBlockById(note.blocks, lastId);
+      if (addedBlock) openAltPrompt(note, addedBlock);
+    }
   }
 }

@@ -17,9 +17,18 @@
     return list.kind === 'tree' ? (list.nodes || []).length : (list.items || []).length;
   }
 
+    function listIconHtml(kind) {
+    const tree = kind === 'tree';
+    const drawn = !(window.OverlayOverhaulUI && typeof window.OverlayOverhaulUI.iconsDrawn === 'function') || window.OverlayOverhaulUI.iconsDrawn();
+    if (drawn && window.OverlayOverhaul && typeof window.OverlayOverhaul.iconHtml === 'function') {
+      return `<span class="chk-tab-ico" aria-hidden="true">${window.OverlayOverhaul.iconHtml(tree ? 'tree' : 'checklist', true, '')}</span>`;
+    }
+    return tree ? '⛓ ' : '☑ ';
+  }
+
   function listTabHtml(list, current) {
     const title = list.title || 'Untitled';
-    return `<button type="button" class="chk-tab${list.id === current ? ' on' : ''}" data-act="select" data-id="${esc(list.id)}" title="${esc(title)} (${listCount(list)}) ">${list.kind === 'tree' ? '⛓ ' : '☑ '}${esc(title)} <span class="chk-tab-count">${listCount(list)}</span></button>`;
+    return `<button type="button" class="chk-tab${list.id === current ? ' on' : ''}" data-act="select" data-id="${esc(list.id)}" title="${esc(title)} (${listCount(list)})">${listIconHtml(list.kind)}${esc(title)} <span class="chk-tab-count">${listCount(list)}</span></button>`;
   }
 
   function listPickerHtml(check) {
@@ -77,9 +86,10 @@
   function rawHtml(list) {
     const raw = rawMaterials(list.nodes);
     if (!raw.length) return '';
+    const totalsText = raw.map((item) => `${item.name} ×${fmtNum(item.total, 2)}`).join(' · ');
     return `
       <div class="chk-raw">
-        <div class="tool-head"><span>Raw materials</span></div>
+        <div class="tool-head"><span>Raw materials</span><span class="chk-raw-totals" title="${esc(totalsText)}">${esc(totalsText)}</span></div>
         <ul>${raw
           .map(
             (item) => `<li>

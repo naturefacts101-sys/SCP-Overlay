@@ -7,8 +7,40 @@ const path = require('path');
 
 const GHOST_HEIGHT = 34;
 
+/* Label width grows with the text and stays between 92 and 220 px. */
+function ghostWidth(label) {
+  return Math.min(220, Math.max(92, Math.round(36 + String(label == null ? '' : label).length * 7.2)));
+}
+
+/* Keep the ghost label inside a work area, even on monitors with negative coordinates. */
+function clampGhostRect(x, y, width, height, workArea) {
+  const area = workArea && typeof workArea === 'object' ? workArea : null;
+  const w = Math.max(1, Math.round(Number(width) || 0));
+  const h = Math.max(1, Math.round(Number(height) || 0));
+  const px = Math.round(Number(x) || 0);
+  const py = Math.round(Number(y) || 0);
+  if (!area || !(Number(area.width) > 0) || !(Number(area.height) > 0)) return { x: px, y: py, width: w, height: h };
+  const ax = Math.round(Number(area.x) || 0);
+  const ay = Math.round(Number(area.y) || 0);
+  const aw = Math.round(Number(area.width));
+  const ah = Math.round(Number(area.height));
+  const finalW = Math.min(w, aw);
+  const finalH = Math.min(h, ah);
+  const minX = ax;
+  const minY = ay;
+  const maxX = ax + aw - finalW;
+  const maxY = ay + ah - finalH;
+  return {
+    x: Math.min(maxX, Math.max(minX, px)),
+    y: Math.min(maxY, Math.max(minY, py)),
+    width: finalW,
+    height: finalH,
+  };
+}
+
 function createGhost(deps) {
   const { BrowserWindow } = deps;
+  const workAreaAt = typeof deps.workAreaAt === 'function' ? deps.workAreaAt : () => null;
   const preload = path.join(__dirname, 'preload-ghost.js');
   const page = path.join(__dirname, '..', 'app', 'ghost.html');
 
@@ -19,7 +51,7 @@ function createGhost(deps) {
   let barGhostPoint = { x: 0, y: 0 };
 
   function barGhostWidth(label) {
-    return Math.min(220, Math.max(92, Math.round(36 + String(label).length * 7.2)));
+    return ghostWidth(label);
   }
 
   function place(point) {
@@ -28,13 +60,15 @@ function createGhost(deps) {
     const y = Math.round(Number(point && point.y));
     if (!Number.isFinite(x) || !Number.isFinite(y)) return;
     const width = barGhostWidth(barGhostLabel);
+    let area = null;
     try {
-      barGhost.setBounds({
-        x: Math.round(x - width / 2),
-        y: Math.round(y - GHOST_HEIGHT / 2),
-        width,
-        height: GHOST_HEIGHT,
-      });
+      area = workAreaAt({ x, y });
+    } catch (err) {
+      area = null;
+    }
+    const rect = clampGhostRect(x - width / 2, y - GHOST_HEIGHT / 2, width, GHOST_HEIGHT, area);
+    try {
+      barGhost.setBounds(rect);
     } catch (err) {
       /* the ghost is closing */
     }
@@ -130,4 +164,4 @@ function createGhost(deps) {
   return { show, move, hide, destroy };
 }
 
-module.exports = { createGhost };
+module.exports = { createGhost, ghostWidth, clampGhostRect, GHOST_HEIGHT };

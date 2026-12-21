@@ -9,7 +9,7 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined' && !window.
       hint = document.createElement('div');
       hint.className = 'ov-drop-hint';
       hint.hidden = true;
-      hint.innerHTML = '<b>Drop files here</b><span>In a note, images and text files are added to it. On the Notes list, a file makes a new note.</span>';
+      hint.innerHTML = '<b>Drop files here</b><span>Images and text files go into the open note, or make a new note.</span>';
       document.body.appendChild(hint);
     }
     return hint;
@@ -153,7 +153,7 @@ function folderChipHtml(folder, selected, big, path) {
   const count = folderNoteCount(folder.id);
   const arrow = kids ? `<span class="nt-fchip-arrow${open ? ' open' : ''}" aria-hidden="true">▸</span>` : '';
   const dot = folder.color ? `<span class="nt-fchip-dot" style="background:${esc(folder.color)}" aria-hidden="true"></span>` : '';
-  const chip = `<button class="nt-fchip${big ? ' big' : ''}${on ? ' on' : ''}" type="button" data-chip-select="${esc(folder.id)}" aria-pressed="${on}" title="${esc(folderPath(folder.id))}. Ctrl+click or Ctrl+Enter to open the folder page.">${arrow}${dot}<span class="nt-fchip-name">${esc(folder.name)}</span>${count ? `<span class="nt-fchip-n">${count}</span>` : ''}</button>`;
+  const chip = `<button class="nt-fchip${big ? ' big' : ''}${on ? ' on' : ''}" type="button" data-chip-select="${esc(folder.id)}" aria-pressed="${on}" title="${esc(folderPath(folder.id))}${count ? ` (${count})` : ''}. Ctrl+click or Ctrl+Enter to open the folder page.">${arrow}${dot}<span class="nt-fchip-name">${esc(folder.name)}</span>${count ? `<span class="nt-fchip-n">${count}</span>` : ''}</button>`;
   return `<span class="nt-fchip-wrap">${chip}<button class="nt-fchip-add" type="button" data-chip-add="${esc(folder.id)}" title="New note in ${esc(folder.name)}" aria-label="New note in ${esc(folder.name)}">+</button></span>`;
 }
 
@@ -368,12 +368,14 @@ function renderCardList() {
       const folder = note.folderId ? folderById(note.folderId) : null;
       const leaf = folder ? folder.name : '';
       const cover = firstNoteImageId(note);
+      const tags = noteTags(note);
       return `
       <li class="nt-card-item${notesUi.activeNoteId === note.id ? ' active' : ''}" data-note-open="${esc(note.id)}">
         ${cover ? `<img class="nt-card-cover" data-media="${esc(cover)}" alt="" loading="lazy" />` : ''}
         <div class="nt-card-main">
           <div class="nt-card-title">${note.pinned ? '★ ' : ''}${note.locked ? '▣ ' : ''}${highlightMatch(noteTitle(note), q)}</div>
           <div class="nt-card-snippet">${highlightMatch(noteSnippet(note), q)}</div>
+          ${tags.length ? `<div class="nt-card-tags">${tags.map((tag) => `<span class="nt-card-tag">#${esc(tag)}</span>`).join('')}</div>` : ''}
           <div class="nt-card-meta">${path && note.folderId ? `<button class="nt-card-path-btn" type="button" data-card-path="${esc(note.folderId)}" title="${esc(path)}. Click to show notes in this folder.">${esc(leaf)}</button> · ` : ''}${esc(noteDate(note.updatedAt))}${note.locked ? ' · Saved' : ''}</div>
         </div>
         <div class="nt-card-acts">
@@ -1293,7 +1295,10 @@ function bindNoteEditor(root, note, big) {
     titleInput.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') {
         event.preventDefault();
-        titleInput.blur();
+        /* Enter in the title moves into the first text block. */
+        const first = Array.isArray(note.blocks) ? note.blocks.find((item) => item && item.type === 'text') : null;
+        if (first && !note.locked) startLineEdit(note, first.id, 0);
+        else titleInput.blur();
       }
     });
   }

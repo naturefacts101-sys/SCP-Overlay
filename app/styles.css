@@ -1653,11 +1653,105 @@ select,
 }
 
 .timer-row {
-  align-items: flex-start;
+  align-items: stretch;
+  flex-wrap: wrap;
+  row-gap: 6px;
 }
 
 .timer-row.running {
   border-left-color: var(--accent);
+}
+
+.timer-main {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+/* Labelled actions sit in one wrapping row under the timer info. */
+.timer-actions {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.row-btn {
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: calc(8.5px * var(--fs, 1));
+  letter-spacing: 0.4px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.row-btn:hover {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.row-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.row-btn.danger {
+  color: var(--danger, #ff9a9a);
+  border-color: rgba(224, 85, 85, 0.4);
+}
+
+/* Urgency and sound stay folded so a closed row stays slim. */
+.row-opts {
+  margin-top: 5px;
+}
+
+.row-opts > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  font-family: var(--mono);
+  font-size: calc(8px * var(--fs, 1));
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.row-opts > summary::-webkit-details-marker {
+  display: none;
+}
+
+.row-opts > summary::before {
+  content: '▸';
+  font-size: 8px;
+}
+
+.row-opts[open] > summary::before {
+  content: '▾';
+}
+
+.row-opts > summary:hover,
+.row-opts > summary:focus-visible {
+  color: var(--text);
+}
+
+.row-opts[open] .item-config {
+  margin-top: 5px;
+}
+
+.calc-sheet-filter {
+  max-width: 130px;
+  padding: 3px 6px;
+  font-size: 8.5px;
 }
 
 .timer-line {

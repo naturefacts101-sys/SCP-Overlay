@@ -3,7 +3,11 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const Module = require('module');
+const vm = require('vm');
 const { EventEmitter } = require('events');
+const { capAlertNote, clampSnooze, snoozePresets, joinAlertTags } = require('../electron/alerts.js');
+const { ghostWidth, clampGhostRect } = require('../electron/ghost.js');
+const { sniffImage, createMedia } = require('../electron/media.js');
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'ov-backup-'));
 const results = [];
@@ -18,6 +22,9 @@ const displays = [
 ];
 const cursor = { x: 960, y: 520 };
 const settings = { idle: 0, saveDialog: null, openDialog: null, reducedMotion: false };
+/* A real 1x1 transparent PNG, so media saves pass the magic-byte check. */
+const PNG_B64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+const PNG_URL = `data:image/png;base64,${PNG_B64}`;
 
 class FakeWC extends EventEmitter {
   constructor(win) { super(); this.win = win; this.sent = []; this.destroyed = false; }
@@ -120,6 +127,10 @@ const fakeElectron = {
       const cx = b.x + b.width / 2;
       const cy = b.y + b.height / 2;
       return displays.find((d) => cx >= d.bounds.x && cx < d.bounds.x + d.bounds.width && cy >= d.bounds.y && cy < d.bounds.y + d.bounds.height) || displays[0];
+    },
+    getDisplayNearestPoint: (p) => {
+      const pt = p || { x: 0, y: 0 };
+      return displays.find((d) => pt.x >= d.bounds.x && pt.x < d.bounds.x + d.bounds.width && pt.y >= d.bounds.y && pt.y < d.bounds.y + d.bounds.height) || displays[0];
     },
     getCursorScreenPoint: () => ({ ...cursor }),
   },
@@ -236,6 +247,64 @@ const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
 
   await invoke('overlay:copy', 'x'.repeat(250000));
   check('copy capped at 200000', fakeElectron.clipboard.last.length === 200000, fakeElectron.clipboard.last.length);
+  await invoke('overlay:copy', { a: 1 });
+  check('copy ignores non-string input', fakeElectron.clipboard.last === '', fakeElectron.clipboard.last);
+
+  /* ---- Preload guards: clipboard text, drag points, channel audit ---- */
+  const preloadCalls = [];
+  let preloadApi = null;
+  const preloadCtx = {
+    require: (name) =>
+      name === 'electron'
+        ? {
+            contextBridge: { exposeInMainWorld: (key, api) => { if (key === 'overlay') preloadApi = api; } },
+            ipcRenderer: {
+              invoke: (channel, ...args) => { preloadCalls.push({ channel, args }); return Promise.resolve(null); },
+              send: (channel, ...args) => { preloadCalls.push({ channel, args }); },
+              on: () => {},
+              removeListener: () => {},
+            },
+          }
+        : origLoad.call(Module, name),
+    window: {},
+    document: {},
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(process.cwd(), 'electron', 'preload.js'), 'utf8'), preloadCtx, { filename: 'preload.js' });
+  const lastCall = () => preloadCalls[preloadCalls.length - 1];
+  preloadApi.copy({ a: 1 });
+  check('preload copy drops non-strings', lastCall().channel === 'overlay:copy' && lastCall().args[0] === '', lastCall());
+  preloadApi.copy('x'.repeat(2500000));
+  check('preload copy caps strings at 200000', lastCall().args[0].length === 200000, lastCall().args[0].length);
+  preloadApi.dragStart({ x: NaN, y: 5 });
+  check('preload rejects NaN drag points', lastCall().channel === 'overlay:drag-start' && lastCall().args[0] === null, lastCall());
+  preloadApi.barDragStart('Timer', { x: null, y: 1 });
+  check('preload rejects null drag points on bar drag', lastCall().channel === 'overlay:bar-drag-start' && lastCall().args[0].label === 'Timer' && lastCall().args[0].point === null, lastCall());
+  preloadApi.barDragMove({ x: '10', y: '20' });
+  check('preload passes finite drag points', JSON.stringify(lastCall().args[0]) === JSON.stringify({ x: 10, y: 20 }), lastCall());
+  const exposedKeys = new Set(Object.keys(preloadApi));
+  const missingKeys = new Set();
+  fs.readdirSync(path.join(process.cwd(), 'app')).filter((f) => f.endsWith('.js')).forEach((file) => {
+    const text = fs.readFileSync(path.join(process.cwd(), 'app', file), 'utf8');
+    for (const match of text.matchAll(/\bOVERLAY\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
+      if (!exposedKeys.has(match[1])) missingKeys.add(`${file}:${match[1]}`);
+    }
+    for (const match of text.matchAll(/\bOVERLAY\.updates\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
+      if (!['status', 'check', 'download', 'install', 'onStatus'].includes(match[1])) missingKeys.add(`${file}:updates.${match[1]}`);
+    }
+  });
+  check('every OVERLAY method used by the app exists in preload', missingKeys.size === 0, Array.from(missingKeys));
+  const preloadChannels = new Set();
+  fs.readdirSync(path.join(process.cwd(), 'electron')).filter((f) => /^preload.*\.js$/.test(f)).forEach((file) => {
+    const text = fs.readFileSync(path.join(process.cwd(), 'electron', file), 'utf8');
+    for (const match of text.matchAll(/'((?:overlay|alert|module):[a-z-]+)'/g)) preloadChannels.add(match[1]);
+  });
+  const mainText = fs
+    .readdirSync(path.join(process.cwd(), 'electron'))
+    .filter((f) => f.endsWith('.js') && !/^preload/.test(f))
+    .map((f) => fs.readFileSync(path.join(process.cwd(), 'electron', f), 'utf8'))
+    .join('\n');
+  const unhandled = Array.from(preloadChannels).filter((ch) => !mainText.includes(`'${ch}'`));
+  check('every preload channel is known to the main process', unhandled.length === 0, unhandled);
 
   // Card move to next monitor
   invoke('overlay:mode', 'card', false);
@@ -361,16 +430,91 @@ const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
   send('overlay:auto-pause', false);
   await invoke('overlay:auto', { card: { action: 'off', delayMs: 500 }, bar: { action: 'off', delayMs: 500 } });
 
+  // ---- Alert helpers ----
+  check('capAlertNote keeps short notes and caps long ones with an ellipsis', capAlertNote('Time is up.') === 'Time is up.' && capAlertNote('x'.repeat(2000)) === `${'x'.repeat(1199)}…` && capAlertNote('x'.repeat(2000)).length === 1200);
+  check('snooze presets skip the main interval', snoozePresets(10).join(',') === '5,15' && snoozePresets(5).join(',') === '15' && snoozePresets(15).join(',') === '5' && clampSnooze(999) === 120 && clampSnooze(-3) === 1);
+  check('joinAlertTags removes duplicates', joinAlertTags(['timer', 'study', 'timer']) === 'timer + study' && joinAlertTags([' ', null]) === '' && joinAlertTags('alarm') === 'alarm');
+
+  /* Alert card script in a small fake DOM: snooze chips and the progress bar. */
+  const cardEls = {};
+  const makeCardEl = (id) => {
+    if (!cardEls[id]) {
+      const node = {
+        id,
+        textContent: '',
+        hidden: false,
+        className: '',
+        style: {},
+        dataset: {},
+        children: [],
+        attrs: {},
+        listeners: {},
+        classList: { add() {}, remove() {}, toggle() {} },
+        setAttribute(k, v) { this.attrs[k] = v; },
+        addEventListener(t, f) { this.listeners[t] = f; },
+        append(n) { n.parentNode = this; n.parentElement = this; this.children.push(n); },
+        insertBefore(n, ref) { n.parentNode = this; n.parentElement = this; const i = this.children.indexOf(ref); this.children.splice(i < 0 ? this.children.length : i, 0, n); },
+        contains() { return true; },
+        remove() { const p = this.parentElement; if (p) p.children = p.children.filter((c) => c !== this); },
+        querySelectorAll(sel) { return sel === '[data-extra-snooze]' ? this.children.filter((c) => c.dataset && c.dataset.extraSnooze) : []; },
+        focus() {},
+      };
+      cardEls[id] = node;
+    }
+    return cardEls[id];
+  };
+  const fadeActions = makeCardEl('fadeActions');
+  const redActions = makeCardEl('redActions');
+  makeCardEl('fadeSnooze').parentElement = fadeActions;
+  makeCardEl('redSnooze').parentElement = redActions;
+  fadeActions.children = [makeCardEl('fadeDismiss'), makeCardEl('fadeSnooze'), makeCardEl('fadeShow')];
+  redActions.children = [makeCardEl('redDismiss'), makeCardEl('redSnooze'), makeCardEl('redShow')];
+  let cardOnContent = null;
+  const cardSent = [];
+  const newCardNode = () => ({ dataset: {}, style: {}, children: [], parentElement: null, className: '', textContent: '', listeners: {}, addEventListener(t, f) { this.listeners[t] = f; }, remove() { const p = this.parentElement; if (p) p.children = p.children.filter((c) => c !== this); } });
+  vm.runInNewContext(
+    fs.readFileSync(path.join(process.cwd(), 'app', 'alert.js'), 'utf8'),
+    {
+      document: {
+        getElementById: makeCardEl,
+        createElement: newCardNode,
+        body: { classList: { toggle() {} }, dataset: {} },
+        documentElement: { style: { setProperty() {} } },
+        activeElement: null,
+      },
+      window: { alertBridge: { onContent: (cb) => { cardOnContent = cb; }, action: (type, minutes) => cardSent.push([type, minutes]) } },
+      setInterval: () => 1,
+      clearInterval: () => {},
+    },
+    { filename: 'alert.js' }
+  );
+  const cardExtras = () => fadeActions.children.filter((c) => c.dataset.extraSnooze).map((c) => c.textContent).join('|');
+  cardOnContent({ title: 'Timer finished', note: 'Tea is ready', tag: 'TIMER', urgency: 'alert', snoozeMinutes: 10, mode: 'lead', endsAt: Date.now() + 9000, leadMs: 10000, palette: { accent: '#e8ecf1' } });
+  check('alert card uses the payload snooze and adds 5m and 15m chips', cardEls.fadeSnooze.textContent === 'Snooze 10m' && cardEls.redSnooze.textContent === 'Snooze 10m' && cardExtras() === 'Snooze 5m|Snooze 15m', cardExtras());
+  fadeActions.children.find((c) => c.dataset.extraSnooze === '15').listeners.click();
+  redActions.children.find((c) => c.dataset.extraSnooze === '5').listeners.click();
+  makeCardEl('fadeSnooze').listeners.click();
+  check('alert card snooze clicks send their own minutes', JSON.stringify(cardSent) === JSON.stringify([['snooze', 15], ['snooze', 5], ['snooze', 10]]), cardSent);
+  check('alert card progress bar shows during a timed fade', cardEls.fadeProgress.hidden === false && /%$/.test(cardEls.fadeProgressFill.style.width), cardEls.fadeProgressFill.style.width);
+  cardOnContent({ title: 'Done', note: 'n', mode: 'done', leadMs: 0, endsAt: Date.now(), snoozeMinutes: 5 });
+  check('alert card hides the progress bar on the done card and swaps presets', cardEls.fadeProgress.hidden === true && cardEls.fadeActions.hidden === false && cardExtras() === 'Snooze 15m', { hidden: cardEls.fadeProgress.hidden, extras: cardExtras() });
+  cardOnContent({ title: 'RED', note: 'n', mode: 'red', urgency: 'red', snoozeMinutes: 5, endsAt: Date.now() + 5000, leadMs: 5000 });
+  check('red alert hides the card progress bar and keeps extra snooze chips', cardEls.fadeProgress.hidden === true && redActions.children.filter((c) => c.dataset.extraSnooze).map((c) => c.textContent).join('|') === 'Snooze 15m', redActions.children.map((c) => c.textContent));
+
   // ---- Unified alert window: fade card, done card, RED ALERT ----
   await invoke('overlay:alert', { title: 'Ti'.repeat(300), tag: 'Ta'.repeat(100), note: 'No'.repeat(2000), urgency: 'alert', palette: { accent: '#e8ecf1' }, snoozeMinutes: 999, leadMs: 9999999, fadeMs: 1 });
   const alertWin = FakeWindow.all.find((w) => w.loaded && /alert\.html$/.test(w.loaded.file));
   check('alert window created and shown', alertWin && alertWin.visible && alertWin.ignoreMouse === true, alertWin && { vis: alertWin.visible, im: alertWin.ignoreMouse });
   const fadeContent = alertWin && lastSent(alertWin, 'alert:content');
   check('alert title/tag/note capped', fadeContent && fadeContent.title.length === 120 && fadeContent.tag.length === 60 && fadeContent.note.length === 1200, fadeContent && { t: fadeContent.title.length, g: fadeContent.tag.length, n: fadeContent.note.length });
+  check('long alert note ends with an ellipsis', fadeContent && fadeContent.note.endsWith('…'), fadeContent && fadeContent.note.slice(-4));
   check('alert snooze minutes clamped 120', fadeContent && fadeContent.snoozeMinutes === 120, fadeContent && fadeContent.snoozeMinutes);
   check('alert lead clamped 600000', fadeContent && fadeContent.leadMs === 600000, fadeContent && fadeContent.leadMs);
   check('alert mode lead for a fade start', fadeContent && fadeContent.mode === 'lead');
   check('alert palette sanitized', fadeContent && fadeContent.palette && fadeContent.palette.accent === '#e8ecf1' && !('evil' in fadeContent.palette));
+  await invoke('overlay:alert', { title: 'Tags', tag: 'ignored', tags: ['timer', 'study', 'Timer', ''], note: 'n', urgency: 'mild', leadMs: 0 });
+  const tagContent = lastSent(alertWin, 'alert:content');
+  check('alert tags array joins without duplicates', tagContent && tagContent.tag === 'timer + study', tagContent && tagContent.tag);
   check('alert bounds within display A', alertWin && alertWin.bounds.width <= 480 && alertWin.bounds.x >= 0 && alertWin.bounds.y >= 0, alertWin && alertWin.bounds);
   const alertCount = FakeWindow.all.filter((w) => w.loaded && /alert\.html$/.test(w.loaded.file)).length;
   send('alert:action', 'snooze', -10);
@@ -389,7 +533,7 @@ const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
   check('red alert reuses the one alert window', FakeWindow.all.filter((w) => w.loaded && /alert\.html$/.test(w.loaded.file)).length === alertCount, alertCount);
   const redContent = lastSent(alertWin, 'alert:content');
   check('red alert fills the display and takes focus', alertWin.visible && alertWin.bounds.width === 1920 && alertWin.bounds.height === 1080 && alertWin.focused, alertWin.bounds);
-  check('red alert content capped and mode red', redContent && redContent.title.length === 120 && redContent.note.length === 1200 && redContent.tag.length === 60 && redContent.snoozeMinutes === 5 && redContent.mode === 'red', redContent && { t: redContent.title.length, n: redContent.note.length, g: redContent.tag.length, mode: redContent.mode });
+  check('red alert content capped and mode red', redContent && redContent.title.length === 120 && redContent.note.length === 1200 && redContent.note.endsWith('…') && redContent.tag.length === 60 && redContent.snoozeMinutes === 5 && redContent.mode === 'red', redContent && { t: redContent.title.length, n: redContent.note.length, g: redContent.tag.length, mode: redContent.mode });
   send('overlay:fade-stop');
   check('fade-stop does not hide a red alert', alertWin.visible === true);
   send('alert:action', 'dismiss', 5);
@@ -401,6 +545,11 @@ const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
   const text = JSON.stringify({ format: 'overlay-backup', state: { tab: 'timer' } });
   let reply = await invoke('overlay:export-data', { text, name: 'overlay-backup-2026-12-17.json' });
   check('export writes file', reply.ok === true && reply.name === 'my backup.json' && fs.readFileSync(backupPath, 'utf8') === text, reply);
+  check('backup export name adds the app version and date', settings.lastSaveOptions && settings.lastSaveOptions.defaultPath === 'overlay-backup-2.8.0-2026-12-17.json', settings.lastSaveOptions && settings.lastSaveOptions.defaultPath);
+  settings.saveDialog = { canceled: true };
+  reply = await invoke('overlay:export-data', { text: '{}' });
+  const autoBackupName = settings.lastSaveOptions && settings.lastSaveOptions.defaultPath;
+  check('backup export without a name uses version and today', reply.canceled === true && autoBackupName === path.join(TMP, `overlay-backup-2.8.0-${new Date().toISOString().slice(0, 10)}.json`), autoBackupName);
   reply = await invoke('overlay:export-data', { text: 'x' + 'y'.repeat(8 * 1024 * 1024), name: 'a.json' });
   check('export rejects too big', reply.ok === false && reply.error === 'too-big', reply);
   settings.saveDialog = { canceled: false, filePath: path.join(TMP, 'sanitized.json') };
@@ -433,18 +582,28 @@ const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
 
   // ---- Notes: media files, links, big view, export/import with media, backups with media ----
   const mediaDir = path.join(TMP, 'userData', 'media');
-  let mres = await invoke('overlay:media-save', 'img-1', 'data:image/png;base64,AAAA');
-  check('media save writes png file', mres.ok === true && fs.existsSync(path.join(mediaDir, 'img-1.png')), mres);
+  check(
+    'image magic bytes are sniffed',
+    sniffImage(Buffer.from(PNG_B64, 'base64')) === 'png' &&
+      sniffImage(Buffer.from([0xff, 0xd8, 0xff, 0xe0])) === 'jpg' &&
+      sniffImage(Buffer.from('GIF89a', 'ascii')) === 'gif' &&
+      sniffImage(Buffer.from('RIFF0000WEBP', 'ascii')) === 'webp' &&
+      sniffImage(Buffer.from('AAAA', 'ascii')) === '',
+    'sniff'
+  );
+  let mres = await invoke('overlay:media-save', 'img-1', PNG_URL);
+  check('media save writes png file', mres.ok === true && mres.ext === 'png' && fs.existsSync(path.join(mediaDir, 'img-1.png')), mres);
   mres = await invoke('overlay:media-load', 'img-1');
-  check('media load returns data url', mres.ok === true && mres.dataUrl === 'data:image/png;base64,AAAA', mres);
-  check('media save rejects bad id', (await invoke('overlay:media-save', '../x', 'data:image/png;base64,AAAA')).ok === false);
+  check('media load returns data url', mres.ok === true && mres.dataUrl === PNG_URL, mres);
+  check('media save rejects bad id', (await invoke('overlay:media-save', '../x', PNG_URL)).ok === false);
   check('media save rejects bad type', (await invoke('overlay:media-save', 'img-bad', 'data:text/html;base64,AAAA')).ok === false);
+  check('media save rejects bytes that are not an image', (await invoke('overlay:media-save', 'img-junk', 'data:image/png;base64,AAAA')).ok === false);
   check('media load missing file', (await invoke('overlay:media-load', 'nope')).ok === false);
-  await invoke('overlay:media-save', 'draw-1', 'data:image/png;base64,BBBB');
+  await invoke('overlay:media-save', 'draw-1', PNG_URL);
   check('media delete removes file', (await invoke('overlay:media-delete', 'draw-1')).ok === true && !fs.existsSync(path.join(mediaDir, 'draw-1.png')) && (await invoke('overlay:media-load', 'draw-1')).ok === false);
-  await invoke('overlay:media-save', 'keep-1', 'data:image/png;base64,AAAA');
-  await invoke('overlay:media-save', 'orphan-1', 'data:image/png;base64,BBBB');
-  await invoke('overlay:media-save', 'orphan-2', 'data:image/png;base64,CCCC');
+  await invoke('overlay:media-save', 'keep-1', PNG_URL);
+  await invoke('overlay:media-save', 'orphan-1', PNG_URL);
+  await invoke('overlay:media-save', 'orphan-2', PNG_URL);
   let cleanRes = await invoke('overlay:media-cleanup', ['keep-1', 'img-1']);
   check(
     'media-cleanup removes unused files and keeps used ones',
@@ -453,6 +612,12 @@ const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
   );
   cleanRes = await invoke('overlay:media-cleanup', ['keep-1', 'img-1']);
   check('media-cleanup with no orphans removes zero', cleanRes.ok === true && cleanRes.removed === 0 && cleanRes.orphans.length === 0, cleanRes);
+  const mediaTotal = createMedia({ dir: mediaDir }).totalSize();
+  check('media total size counts files and bytes', mediaTotal.ok === true && mediaTotal.files === 2 && mediaTotal.bytes > 0, mediaTotal);
+  const jpgB64 = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]).toString('base64');
+  const sniffSave = await invoke('overlay:media-save', 'sniff-jpg', `data:image/png;base64,${jpgB64}`);
+  check('media save uses the bytes for the file type', sniffSave.ok === true && sniffSave.ext === 'jpg' && fs.existsSync(path.join(mediaDir, 'sniff-jpg.jpg')), sniffSave);
+  await invoke('overlay:media-delete', 'sniff-jpg');
 
   settings.opened = [];
   let linkRes = await invoke('overlay:open-link', { url: 'https://example.com/a', browser: 'default' });
@@ -586,9 +751,9 @@ const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
   const mediaExportPath = path.join(TMP, 'notes-media-export.json');
   const notesText = JSON.stringify({ format: 'overlay-backup', version: 1, state: { tab: 'notes', notes: [], noteFolders: [] } });
   settings.saveDialog = { canceled: false, filePath: mediaExportPath };
-  reply = await invoke('overlay:export-data', { text: notesText, name: 'overlay-backup.json', media: { 'img-1': 'data:image/png;base64,AAAA' } });
+  reply = await invoke('overlay:export-data', { text: notesText, name: 'overlay-backup.json', media: { 'img-1': PNG_URL } });
   const mediaEnv = JSON.parse(fs.readFileSync(mediaExportPath, 'utf8'));
-  check('export merges media map into envelope', reply.ok === true && mediaEnv.media && mediaEnv.media['img-1'] === 'data:image/png;base64,AAAA' && mediaEnv.state.tab === 'notes', reply);
+  check('export merges media map into envelope', reply.ok === true && mediaEnv.media && mediaEnv.media['img-1'] === PNG_URL && mediaEnv.state.tab === 'notes', reply);
   settings.saveDialog = { canceled: false, filePath: path.join(TMP, 'notes-media-big.json') };
   reply = await invoke('overlay:export-data', { text: notesText, name: 'big.json', media: { 'img-1': 'data:image/png;base64,' + 'A'.repeat(8 * 1024 * 1024) } });
   check('export with media passes the old 8 MB limit', reply.ok === true && fs.existsSync(path.join(TMP, 'notes-media-big.json')), reply);
@@ -604,6 +769,14 @@ const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
   check('import without media still rejects over 8 MB', reply.ok === false && reply.error === 'too-big', reply);
 
   // ---- Drag ghost window ----
+  check('ghost label width clamps 92..220 px', ghostWidth('Timer') === 92 && ghostWidth('Checklist') === 101 && ghostWidth('T'.repeat(40)) === 220, [ghostWidth('Timer'), ghostWidth('Checklist'), ghostWidth('T'.repeat(40))]);
+  check(
+    'clampGhostRect keeps the label on screen, also on negative monitors',
+    JSON.stringify(clampGhostRect(1900, 5, 120, 34, { x: 0, y: 0, width: 1920, height: 1040 })) === JSON.stringify({ x: 1800, y: 5, width: 120, height: 34 }) &&
+      JSON.stringify(clampGhostRect(-1930, -20, 120, 34, { x: -1920, y: 0, width: 1920, height: 1040 })) === JSON.stringify({ x: -1920, y: 0, width: 120, height: 34 }) &&
+      clampGhostRect(10, 10, 300, 34, { x: 0, y: 0, width: 200, height: 100 }).width === 200,
+    'clamp'
+  );
   send('overlay:bar-drag-start', { label: 'Timer', point: { x: 300, y: 20 } });
   const ghostWin = FakeWindow.all.find((w) => w.loaded && /ghost\.html$/.test(w.loaded.file));
   check('drag ghost window created on first drag', Boolean(ghostWin), FakeWindow.all.map((w) => w.loaded && w.loaded.file));
@@ -616,6 +789,11 @@ const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
     check('drag ghost hides on drop', ghostWin.visible === false);
     send('overlay:bar-drag-move', { x: 500, y: 50 });
     check('drag ghost stays hidden after drop', ghostWin.bounds.x === 400 - 46, ghostWin.bounds);
+    send('overlay:bar-drag-start', { label: 'Timer', point: { x: 1910, y: 20 } });
+    check('drag ghost clamps inside the work area near the right edge', ghostWin.visible === true && ghostWin.bounds.x === 1920 - 92 && ghostWin.bounds.width === 92, ghostWin.bounds);
+    send('overlay:bar-drag-move', { x: 1915, y: 1035 });
+    check('drag ghost clamps at the bottom edge', ghostWin.bounds.y === 1040 - 34, ghostWin.bounds);
+    send('overlay:bar-drag-end');
   }
 
   // ---- Automatic backups and error log ----
@@ -668,7 +846,7 @@ const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
   check('backup folder open reports ok', (await invoke('overlay:backup-open')).ok === true);
 
   // ---- Notes backups with media files ----
-  await invoke('overlay:media-save', 'img-1', 'data:image/png;base64,AAAA');
+  await invoke('overlay:media-save', 'img-1', PNG_URL);
   const notesBackup = await invoke('overlay:backup-save', {
     text: JSON.stringify({ tab: 'notes', notes: [{ id: 'n1', title: 'T', blocks: [{ id: 'b1', type: 'image', mediaId: 'img-1' }] }] }),
     reason: 'manual',
@@ -683,7 +861,7 @@ const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
   check('backup read does not touch live media before confirm', got.ok === true && JSON.parse(got.text).state.notes[0].id === 'n1' && mres.ok === false, { got: got.ok, mres });
   const restoreMedia = await invoke('overlay:backup-restore-media', notesBackup.name);
   mres = await invoke('overlay:media-load', 'img-1');
-  check('backup restore-media brings images back', restoreMedia.ok === true && restoreMedia.restored >= 1 && mres.ok === true && mres.dataUrl === 'data:image/png;base64,AAAA', { restoreMedia, mres });
+  check('backup restore-media brings images back', restoreMedia.ok === true && restoreMedia.restored >= 1 && mres.ok === true && mres.dataUrl === PNG_URL, { restoreMedia, mres });
   const listed = await invoke('overlay:backup-list');
   check('backup list shows media folder', listed.items.some((item) => item.name === notesBackup.name && item.media === true), listed.items.map((i) => [i.name, i.media]));
   await invoke('overlay:backup-delete', notesBackup.name);

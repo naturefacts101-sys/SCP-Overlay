@@ -6,6 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const Shared = require('../app/shared.js');
 
 const REASONS = ['auto', 'manual', 'before-import', 'before-restore'];
@@ -368,4 +369,47 @@ function createBackups(options) {
   };
 }
 
-module.exports = { createBackups };
+/* ---------- Backup helpers ---------- */
+
+/* SHA-256 of a backup file; a changed file gets a new checksum. */
+function fileChecksum(file) {
+  try {
+    return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+  } catch (err) {
+    return '';
+  }
+}
+
+function formatBackupSize(bytes) {
+  const n = Math.max(0, Number(bytes) || 0);
+  if (n < 1024) return `${Math.round(n)} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  if (n < 1024 * 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+  return `${(n / (1024 * 1024 * 1024)).toFixed(1)} GB`;
+}
+
+function backupAgeLabel(savedAt, now) {
+  const then = Date.parse(String(savedAt || ''));
+  if (!Number.isFinite(then)) return '';
+  const at = Number.isFinite(Number(now)) ? Number(now) : Date.now();
+  const seconds = Math.max(0, Math.floor((at - then) / 1000));
+  if (seconds < 60) return 'just now';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} h ago`;
+  return `${Math.floor(hours / 24)} d ago`;
+}
+
+const REASON_LABELS = { auto: 'auto', manual: 'manual', 'before-import': 'before import', 'before-restore': 'before restore' };
+
+/* One line for a backup list row, for example "1.5 KB · manual · 2 h ago". */
+function summarizeBackup(item, now) {
+  const entry = item && typeof item === 'object' ? item : {};
+  const parts = [formatBackupSize(entry.size), REASON_LABELS[entry.reason] || 'manual'];
+  const age = backupAgeLabel(entry.savedAt, now);
+  if (age) parts.push(age);
+  return parts.join(' · ');
+}
+
+module.exports = { createBackups, fileChecksum, formatBackupSize, backupAgeLabel, summarizeBackup };

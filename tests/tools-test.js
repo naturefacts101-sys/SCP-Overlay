@@ -236,6 +236,48 @@ check('number words: variables and equations', [T.evalExpr('half of x', { x: 4 }
 check('number words: reserved variable names', [T.parseAssign('half = 5'), T.parseAssign('ten = 2'), T.parseAssign('one = 3'), T.parseAssign('a = 3')], [null, null, null, { name: 'a', expr: '3' }]);
 check('number words: plain text stays invalid', [T.evalExpr('hello'), T.evalExpr('someone + 1'), T.evalExpr('clock'), T.evalExpr('10 + behalf of 50')], [null, null, null, null]);
 
+/* ---------- 2.22.0 fixes, timer helpers and UI text ---------- */
+const planCalc = T.blankCalc();
+T.calcAction(planCalc, { action: 'add', expr: 'a = 12' });
+T.calcAction(planCalc, { action: 'add', expr: 'b = 30' });
+T.calcAction(planCalc, { action: 'toggle-cost', name: 'a' });
+T.calcAction(planCalc, { action: 'toggle-cost', name: 'b' });
+T.calcAction(planCalc, { action: 'build-count', count: 3 });
+const planState = T.blankCheck();
+const planMade = T.planToList(planState, T.buildPlan(planCalc));
+const planList = T.activeList(planState);
+check('planToList sends to a checklist', [planMade.ok, planList.title, planList.items.map((i) => i.text)], [true, 'Build × 3', ['a × 36', 'b × 90']]);
+check('planToList explains empty plan', T.planToList(planState, { count: 1, rows: [] }), { ok: false, error: 'Pick at least one cost first.' });
+
+const copyChk = T.blankCheck();
+T.checkAction(copyChk, { action: 'patch', fields: { title: 'Weekend errands' } });
+const sc1 = T.checkAction(copyChk, { action: 'save-copy' });
+const sc2 = T.checkAction(copyChk, { action: 'save-copy' });
+const sc3 = T.checkAction(copyChk, { action: 'save-clean' });
+const sc4 = T.checkAction(copyChk, { action: 'save-clean' });
+check('saved copies get distinct names', [sc1.name, sc2.name, sc3.name, sc4.name], ['Weekend errands copy', 'Weekend errands copy 2', 'Weekend errands', 'Weekend errands copy 3']);
+check('savedCopyName clamps long names', T.savedCopyName('x'.repeat(80), [{ name: `${'x'.repeat(52)} copy` }], true).length <= 60, true);
+
+const emptyCalcHtml = T.calcHtml(T.blankCalc());
+check('calc empty output is 0', /data-role="out">0</.test(emptyCalcHtml), true);
+check('calc has no sample placeholder', emptyCalcHtml.includes('1+1+5'), false);
+check('calc copy disabled when empty', /data-act="copy-result" disabled/.test(emptyCalcHtml), true);
+const varCalc = T.blankCalc();
+T.calcAction(varCalc, { action: 'add', expr: 'a = 12' });
+const varHtml = T.calcHtml(varCalc);
+check('calc variable CSV button', varHtml.includes('data-act="copy-vars"'), true);
+T.calcAction(varCalc, { action: 'add', expr: 'a*2' });
+T.calcAction(varCalc, { action: 'save', name: 'Enchant plan' });
+const sheetHtml = T.calcHtml(varCalc);
+check('calc saved sheet search input', sheetHtml.includes('data-role="sheetFilter"') && sheetHtml.includes('data-sheet="Enchant plan"'), true);
+
+const treeHtmlChk = T.blankCheck();
+T.checkAction(treeHtmlChk, { action: 'new-tree' });
+const plankRes = T.checkAction(treeHtmlChk, { action: 'add-node', name: 'Plank', qty: 1, parentId: null });
+T.checkAction(treeHtmlChk, { action: 'add-node', name: 'Wood', qty: 2, parentId: plankRes.id });
+const treeHtml = T.checklistHtml(treeHtmlChk);
+check('tree header shows raw totals', treeHtml.includes('chk-raw-totals') && treeHtml.includes('Wood ×2'), true);
+
 const failed = results.filter((r) => !r.ok);
 console.log('TOOLS TESTS: ' + (results.length - failed.length) + '/' + results.length + ' passed');
 failed.forEach((r) => console.log('FAIL: ' + r.name + ' got ' + JSON.stringify(r.got) + ' want ' + JSON.stringify(r.want)));

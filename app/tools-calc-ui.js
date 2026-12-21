@@ -16,6 +16,10 @@
   /* W28: the tape keeps the last 40 lines even after Clear. */
   const calcTape = [];
 
+  /* UI-only filters and the live binding used by the Alt+M shortcut. */
+  let sheetFilter = '';
+  let calcBinding = null;
+
   const KEYS = [
     ['C', 'clear'], ['⌫', 'back'], ['(', 'ins:('], [')', 'ins:)'], ['^', 'ins:^'],
     ['7', 'ins:7'], ['8', 'ins:8'], ['9', 'ins:9'], ['÷', 'ins:/'], ['%', 'ins:%'],
@@ -46,10 +50,13 @@
         (group) => `<li><span>${esc(group.label)}</span><b>${esc(fmtNum(group.total, 3))}</b></li>`
       )
       .join('');
-    const sheets = calc.sheets
+    const sheetQuery = sheetFilter.trim().toLowerCase();
+    const shownSheets = calc.sheets.filter((sheet) => !sheetQuery || String(sheet.name || '').toLowerCase().includes(sheetQuery));
+    const sheetEmptyText = !calc.sheets.length ? 'No saved sheets.' : shownSheets.length ? '' : `No sheets match "${sheetFilter.trim()}".`;
+    const sheets = shownSheets
       .map(
         (sheet) => `
-        <li class="saved-row" data-id="${esc(sheet.id)}">
+        <li class="saved-row" data-sheet="${esc(sheet.name)}" data-id="${esc(sheet.id)}">
           <span class="saved-name">${esc(sheet.name)}</span>
           <span class="saved-meta">${sheet.entries.length} lines</span>
           <button type="button" class="mini-btn" data-act="load-sheet" data-id="${esc(sheet.id)}">Load</button>
@@ -89,8 +96,8 @@
       .join('');
     const ladderHead = spare > 0 ? `Excess: ${fmtNum(spare)} level ${from} book${spare === 1 ? '' : 's'} makes up to level ${spareLadder.level}.` : 'No books left over yet.';
     const modeHtml = `<div class="calc-mode" role="group" aria-label="Calculator mode">
-        <button type="button" class="${mode === 'simple' ? 'on' : ''}" data-act="calc-mode" data-mode="simple" aria-pressed="${mode === 'simple'}">Simple</button>
-        <button type="button" class="${mode === 'depth' ? 'on' : ''}" data-act="calc-mode" data-mode="depth" aria-pressed="${mode === 'depth'}">In depth</button>
+        <button type="button" class="${mode === 'simple' ? 'on' : ''}" data-act="calc-mode" data-mode="simple" aria-pressed="${mode === 'simple'}" title="Simple mode (Alt+M toggles)">Simple</button>
+        <button type="button" class="${mode === 'depth' ? 'on' : ''}" data-act="calc-mode" data-mode="depth" aria-pressed="${mode === 'depth'}" title="In depth mode (Alt+M toggles)">In depth</button>
       </div>`;
     const scope = varScope(calc);
     const vars = calc.vars
@@ -137,29 +144,34 @@
         </div>`
       : '';
 
+    const exprText = String(draft.calc.expr || '').trim();
+    const outValue = draft.calc.result === null || draft.calc.result === undefined ? null : draft.calc.result;
+    const outText = !exprText ? '0' : outValue === null ? '—' : esc(fmtNum(outValue));
+    const canCopy = Boolean(exprText) && outValue !== null;
+
     return `
       ${modeHtml}
       <div class="calc-display">
-        <input class="calc-input" data-role="expr" type="text" spellcheck="false" autocomplete="off" placeholder="1+1+5" value="${esc(draft.calc.expr)}" aria-label="Expression" />
+        <input class="calc-input" data-role="expr" type="text" spellcheck="false" autocomplete="off" value="${esc(draft.calc.expr)}" aria-label="Expression" />
         <div class="calc-suggest" data-role="calcSuggest" hidden></div>
         <div class="calc-out-row">
-          <output class="calc-out" data-role="out">${draft.calc.result === null ? '—' : esc(fmtNum(draft.calc.result))}</output>
-          <button type="button" class="mini-btn" data-act="copy-result">Copy</button>
+          <output class="calc-out${outValue === null && exprText ? ' bad' : ''}" data-role="out">${outText}</output>
+          <button type="button" class="mini-btn" data-act="copy-result"${canCopy ? '' : ' disabled'} title="${canCopy ? 'Copy the answer' : 'Nothing to copy yet'}">Copy</button>
         </div>
       </div>
       <div class="calc-pad">
         ${KEYS.map(([label, act]) => `<button type="button" data-key="${esc(act)}"${act === 'equals' ? ' class="eq"' : ''}>${esc(label)}</button>`).join('')}
       </div>
-      <p class="tool-hint">^ is a power, mod is the rest, % is percent (200 - 10% = 180), n! is factorial. Words work too: half of fifty, quarter of 80, fifteen percent of 200, 5 times 3.${depth ? ' Type a = 12 to save a variable. Paste many lines at once to see them first.' : ' Simple mode keeps its own lines. Press = or Enter to save a line. Pick In depth for variables, sheets and game tools.'}</p>
+      <p class="tool-hint">^ power · mod remainder · % percent · n! factorial · words like "half of fifty" work.${depth ? ' Type a = 12 to save a variable. Paste several lines at once to preview them.' : ' Press = or Enter to save a line. Pick In depth for variables and sheets.'}</p>
       ${depth ? `
       <div class="calc-add">
-        <input class="tool-input" data-role="label" type="text" maxlength="40" placeholder="Note / unit (Pipes needed)" value="${esc(draft.calc.label)}" aria-label="Note for this line" />
+        <input class="tool-input" data-role="label" type="text" maxlength="40" placeholder="Note (optional)" value="${esc(draft.calc.label)}" aria-label="Note for this line" />
         <button type="button" class="tool-btn primary" data-act="add">Add to sheet</button>
       </div>
       <p class="tool-error" data-role="error"${draft.calc.error ? '' : ' hidden'}>${esc(draft.calc.error)}</p>
       ${previewHtml}
 
-      <div class="tool-head"><span>Variables</span></div>
+      <div class="tool-head"><span>Variables</span>${calc.vars.length ? '<button type="button" class="mini-btn" data-act="copy-vars" title="Copy the variable table as CSV">Copy CSV</button>' : ''}</div>
       <ul class="calc-vars">${vars || '<li class="tool-empty">No variables. Type a = 12, then press Add.</li>'}</ul>
 
       <div class="tool-head"><span>Build plan</span><span>Per building: ${esc(fmtNum(plan.unit, 3))}</span></div>
@@ -186,8 +198,8 @@
         <input class="tool-input" data-role="sheetName" type="text" maxlength="40" placeholder="Sheet name" value="${esc(draft.calc.sheetName)}" aria-label="Sheet name" />
         <button type="button" class="tool-btn" data-act="save">Save sheet</button>
       </div>
-      <div class="tool-head"><span>Saved sheets</span></div>
-      <ul class="saved-list">${sheets || '<li class="tool-empty">No saved sheets.</li>'}</ul>
+      <div class="tool-head"><span>Saved sheets</span>${calc.sheets.length ? `<input class="tool-input calc-sheet-filter" data-role="sheetFilter" type="search" maxlength="40" placeholder="Search sheets…" aria-label="Search saved sheets" value="${esc(sheetFilter)}" />` : ''}</div>
+      <ul class="saved-list calc-sheets">${sheets || `<li class="tool-empty" data-role="sheetEmpty"${sheetEmptyText ? '' : ' hidden'}>${esc(sheetEmptyText || 'No saved sheets.')}</li>`}</ul>
 
       <details class="calc-nest" data-role="gameNest"${calc.gameOpen ? ' open' : ''}>
         <summary><span>Game tools</span><span class="calc-nest-hint">stacks · enchant ladder</span></summary>
@@ -198,7 +210,7 @@
           </div>
           <p class="tool-note" data-role="stackOut">${stack ? `${stack.stacks} stacks + ${stack.rest} (${stack.size} per stack)` : 'Set a stack size.'}</p>
 
-          <div class="tool-head"><span>Enchant ladder</span><span>No level limit</span></div>
+          <div class="tool-head"><span>Enchant ladder</span></div>
           <div class="calc-fields">
             <label class="calc-field">Make level <input type="number" min="1" max="200" data-role="enchantLevel" value="${need.level}" /></label>
             <label class="calc-field">Start level <input type="number" min="1" max="200" data-role="enchantFrom" value="${from}" /></label>
@@ -225,7 +237,7 @@
         <summary><span>Base converter</span><span class="calc-nest-hint">0x / 0b / 0o</span></summary>
         <div class="calc-nest-body">
           <label class="calc-field wide">Number <input class="tool-input" data-role="baseInput" type="text" spellcheck="false" autocomplete="off" placeholder="255 or 0xFF or 0b1010" aria-label="Number to convert" /></label>
-          <p class="tool-note" data-role="baseOut">Type a decimal, 0x hex, 0b binary or 0o octal number.</p>
+          <p class="tool-note" data-role="baseOut">Accepts 255, 0xFF, 0b1010 or 0o17.</p>
         </div>
       </details>
       ${calcTape.length ? `<details class="calc-nest" open><summary><span>History tape</span><span class="calc-nest-hint">${calcTape.length} kept after Clear</span></summary><div class="calc-nest-body"><ul class="calc-tape">${calcTape.map((item, i) => `<li><button type="button" class="calc-tape-btn" data-tape="${i}" title="Put this expression back">${esc(item.expr)}</button><b>${esc(fmtNum(item.value))}</b></li>`).join('')}</ul></div></details>` : ''}`;
@@ -251,6 +263,7 @@
 
     const input = host.querySelector('[data-role="expr"]');
     const out = host.querySelector('[data-role="out"]');
+    const copyResult = host.querySelector('[data-act="copy-result"]');
     const suggest = host.querySelector('[data-role="calcSuggest"]');
     const label = host.querySelector('[data-role="label"]');
     const sheetName = host.querySelector('[data-role="sheetName"]');
@@ -281,8 +294,13 @@
       const value = assign ? evalExpr(assign.expr, scope) : evalExpr(text, scope);
       draft.calc.expr = text;
       draft.calc.result = value;
-      out.textContent = value === null ? '—' : assign ? `${assign.name} = ${fmtNum(value)}` : fmtNum(value);
-      out.classList.toggle('bad', value === null && text.trim() !== '');
+      const empty = text.trim() === '';
+      out.textContent = value === null ? (empty ? '0' : '—') : assign ? `${assign.name} = ${fmtNum(value)}` : fmtNum(value);
+      out.classList.toggle('bad', value === null && !empty);
+      if (copyResult) {
+        copyResult.disabled = value === null;
+        copyResult.title = value === null ? 'Nothing to copy yet' : 'Copy the answer';
+      }
       if (suggest) {
         const items = window.OverlayOverhaul && typeof OverlayOverhaul.calcSuggestions === 'function' ? OverlayOverhaul.calcSuggestions(text) : [];
         suggest.innerHTML = '';
@@ -316,7 +334,7 @@
     if (baseInput && baseOut) {
       const showBase = () => {
         if (!baseInput.value.trim()) {
-          baseOut.textContent = 'Type a decimal, 0x hex, 0b binary or 0o octal number.';
+          baseOut.textContent = 'Accepts 255, 0xFF, 0b1010 or 0o17.';
           return;
         }
         const res = window.OverlayOverhaul && typeof OverlayOverhaul.baseConvertText === 'function' ? OverlayOverhaul.baseConvertText(baseInput.value) : { ok: false, error: 'Converter is not loaded.' };
@@ -357,7 +375,12 @@
       input.value = '';
       draft.calc.expr = '';
       draft.calc.result = null;
-      out.textContent = '—';
+      out.textContent = '0';
+      out.classList.remove('bad');
+      if (copyResult) {
+        copyResult.disabled = true;
+        copyResult.title = 'Nothing to copy yet';
+      }
       ensure();
       return true;
     };
@@ -472,13 +495,46 @@
         btn.textContent = old;
       }, 1200);
     };
-    const copyResult = host.querySelector('[data-act="copy-result"]');
     if (copyResult) {
       copyResult.addEventListener('click', (event) => {
         const value = draft.calc.result;
-        copyText(value === null || value === undefined ? '' : String(value)).then((ok) => {
+        if (value === null || value === undefined || !input.value.trim()) return;
+        copyText(String(value)).then((ok) => {
           flash(event.currentTarget, ok ? 'Copied' : 'Copy');
         });
+      });
+    }
+    const copyVars = host.querySelector('[data-act="copy-vars"]');
+    if (copyVars) {
+      copyVars.addEventListener('click', (event) => {
+        const scope = varScope(calc);
+        const rows = calc.vars.map((item) => ({ name: item.name, value: scope[item.name] === undefined ? '' : scope[item.name] }));
+        const csv = window.OverlayOverhaul && typeof window.OverlayOverhaul.variablesCsv === 'function'
+          ? window.OverlayOverhaul.variablesCsv(rows)
+          : ['name,value', ...rows.map((row) => `${row.name},${row.value}`)].join('\n');
+        copyText(csv).then((ok) => {
+          flash(event.currentTarget, ok ? 'Copied' : 'Copy CSV');
+          const ui = window.OverlayOverhaulUI;
+          if (ok && ui && typeof ui.toast === 'function') ui.toast('Variables copied as CSV.', 'good');
+        });
+      });
+    }
+    const sheetFilterInput = host.querySelector('[data-role="sheetFilter"]');
+    if (sheetFilterInput) {
+      sheetFilterInput.addEventListener('input', () => {
+        sheetFilter = sheetFilterInput.value.slice(0, 40);
+        const q = sheetFilter.trim().toLowerCase();
+        let shownCount = 0;
+        host.querySelectorAll('.saved-row[data-sheet]').forEach((row) => {
+          const hit = !q || String(row.dataset.sheet || '').toLowerCase().includes(q);
+          row.hidden = !hit;
+          if (hit) shownCount += 1;
+        });
+        const none = host.querySelector('[data-role="sheetEmpty"]');
+        if (none) {
+          none.hidden = shownCount > 0 || !calc.sheets.length;
+          if (calc.sheets.length && !shownCount) none.textContent = `No sheets match "${sheetFilter.trim()}".`;
+        }
       });
     }
     const copySheet = host.querySelector('[data-act="copy-sheet"]');
@@ -769,15 +825,40 @@
           ensure();
           return;
         }
-        planBtn.textContent = 'Sent to Lists';
+        planBtn.textContent = 'Sent to checklist';
         setTimeout(() => {
           if (planBtn.isConnected) planBtn.textContent = 'Send to a checklist';
         }, 1200);
       });
     }
 
+    /* The main Calc panel keeps the binding so Alt+M can toggle the mode. */
+    if (host.id === 'calcBody') calcBinding = { host, calc, handlers };
     if (input.value.trim()) showValue();
   }
+
+  /* Alt+M flips between Simple and In depth while the Calc tab is open. */
+  function onCalcKeydown(event) {
+    if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
+    if (String(event.key || '').toLowerCase() !== 'm') return;
+    if (!calcBinding) return;
+    const panel = document.getElementById('panel-calc');
+    if (!panel || panel.hidden) return;
+    if (document.querySelector('.nt-back, .palette-backdrop:not([hidden])')) return;
+    event.preventDefault();
+    const { calc, handlers } = calcBinding;
+    const next = calc.mode === 'simple' ? 'depth' : 'simple';
+    draft.calc.expr = '';
+    draft.calc.result = null;
+    draft.calc.preview = [];
+    draft.calc.error = '';
+    const result = handlers && handlers.action ? handlers.action({ action: 'calc-mode', mode: next }) : calcAction(calc, { action: 'calc-mode', mode: next });
+    if (result && result.error) draft.calc.error = result.error;
+    if (handlers && handlers.rerender) handlers.rerender();
+    const ui = window.OverlayOverhaulUI;
+    if (ui && typeof ui.toast === 'function') ui.toast(next === 'simple' ? 'Simple mode.' : 'In depth mode.', '');
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('keydown', onCalcKeydown);
 
   function renderCalc(host, calc, handlers) {
     if (!host) return;

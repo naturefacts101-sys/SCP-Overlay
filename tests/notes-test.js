@@ -6,6 +6,7 @@
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
+const vm = require('vm');
 const Shared = require('../app/shared.js');
 const Md = require('../app/notes-md.js');
 const Zip = require('../app/notes-zip.js');
@@ -213,6 +214,12 @@ const check = (name, cond, detail) => {
     oneMd
   );
   check('missing image exports a clear note', Md.blocksToMarkdown([{ type: 'image', mediaId: 'gone', name: 'Gone' }], () => '').includes('Image: Gone'));
+  const capBlock = Shared.normalizeNoteBlock({ id: 'img-cap', type: 'image', mediaId: 'media1', caption: '  Wave 5 <map>  ' });
+  const longCap = Shared.normalizeNoteBlock({ id: 'img-cap2', type: 'image', mediaId: 'media1', caption: 'x'.repeat(260) });
+  check('image caption is kept, trimmed and capped', capBlock && capBlock.caption === 'Wave 5 <map>' && longCap && longCap.caption.length === 200, capBlock && capBlock.caption);
+  const capMd = Md.blocksToMarkdown([{ type: 'image', mediaId: 'media1', name: 'Shot', caption: 'Wave 5 <map>' }], () => 'data:image/png;base64,AAAA');
+  check('markdown export keeps the image caption', capMd.includes('![Shot](data:image/png;base64,AAAA)') && capMd.includes('Wave 5 <map>'), capMd);
+  check('readableTextColor picks dark or light ink', Shared.readableTextColor('#7fdfae') === '#070809' && Shared.readableTextColor('#1d1e20') === '#ffffff' && Shared.readableTextColor('red') === undefined);
 })();
 
 /* ---------- v2.18: jump links, markers, TOC, folder export, settings ---------- */
@@ -431,6 +438,71 @@ const check = (name, cond, detail) => {
   check('zip count in name is opt-in for all notes', allCount.fileName === 'overlay-notes-3-2026-12-18.zip', allCount.fileName);
 })();
 
+/* ---------- v2.22: word meta label, table header toggle, image crop/rotate helpers, lab readout ---------- */
+
+(() => {
+  check('md countWords splits on white space', Md.countWords('  one two\nthree ') === 3 && Md.countWords('') === 0, Md.countWords('  one two\nthree '));
+  check(
+    'md wordMetaLabel adds reading time',
+    Md.wordMetaLabel(23, 1) === '23 words · 1 min read' && Md.wordMetaLabel(1, 1) === '1 word · 1 min read' && Md.wordMetaLabel(0, 0) === '0 words · 0 min read',
+    Md.wordMetaLabel(23, 1)
+  );
+
+  const withHead = Md.tableMarkdown([['Name', 'Score'], ['Ada', '95']], { header: true, cols: 2 });
+  check('md tableMarkdown keeps the header row', withHead === '| Name | Score |\n| --- | --- |\n| Ada | 95 |', withHead);
+  const noHead = Md.tableMarkdown([['Ada', '95'], ['Grace', '91']], { header: false, cols: 2 });
+  check('md tableMarkdown without a header keeps all rows as data', noHead === '|   |   |\n| --- | --- |\n| Ada | 95 |\n| Grace | 91 |', noHead);
+  check('md tableMarkdown pads short rows and cleans pipes', Md.tableMarkdown([['A|B']], { header: true, cols: 2 }) === '| A/B |   |\n| --- | --- |', Md.tableMarkdown([['A|B']], { header: true, cols: 2 }));
+
+  const altMd = Md.blocksToMarkdown([{ id: 'b1', type: 'image', mediaId: 'img_1', name: 'photo.png', alt: 'A dark hallway' }], () => 'overlay:media/img_1');
+  check('md image export uses alt text when set', altMd === '![A dark hallway](overlay:media/img_1)', altMd);
+  const noAltMd = Md.blocksToMarkdown([{ id: 'b1', type: 'image', mediaId: 'img_1', name: 'photo.png', alt: '' }], () => 'overlay:media/img_1');
+  check('md image export falls back to the file name', noAltMd === '![photo.png](overlay:media/img_1)', noAltMd);
+
+  /* The text, media and lab UI files keep their helpers at top level; load them without a DOM. */
+  const pureCtx = { console, Math, JSON, Number, String, Array, Object, Set, Map, RegExp, Error };
+  pureCtx.window = pureCtx;
+  pureCtx.NotesMd = Md;
+  vm.createContext(pureCtx);
+  ['app/notes-text.js', 'app/notes-media-ui.js', 'app/notes-lab.js'].forEach((file) => {
+    vm.runInContext(fs.readFileSync(file, 'utf8'), pureCtx, { filename: file });
+  });
+
+  const six = ['a', 'b', 'c', 'd', 'e', 'f'].join('\n');
+  const twelve = Array.from({ length: 12 }, (_, i) => `line ${i + 1}`).join('\n');
+  check('long text block stays open at six lines', pureCtx.longBlockInfo(six).clamp === false && pureCtx.longBlockInfo(six).more === 0, pureCtx.longBlockInfo(six));
+  check(
+    'long text block collapses after six lines',
+    pureCtx.longBlockInfo(twelve).clamp === true && pureCtx.longBlockInfo(twelve).show === 5 && pureCtx.longBlockInfo(twelve).more === 7,
+    pureCtx.longBlockInfo(twelve)
+  );
+  const winLines = pureCtx.longBlockInfo('a\r\nb\r\nc\r\nd\r\ne\r\nf\r\ng');
+  check('long text block handles Windows newlines', winLines.count === 7 && winLines.more === 2, winLines);
+
+  const sq = pureCtx.fitCropRatio(1000, 1000, 1);
+  check('crop 1:1 fits the whole square image', sq.x === 0 && sq.y === 0 && sq.w === 1 && sq.h === 1, sq);
+  const wide = pureCtx.fitCropRatio(1000, 800, 1);
+  check('crop 1:1 on a 5:4 image crops the sides evenly', wide.x === 0.1 && wide.y === 0 && wide.w === 0.8 && wide.h === 1, wide);
+  const film = pureCtx.fitCropRatio(1600, 900, 16 / 9);
+  check('crop 16:9 on a 16:9 image stays full', film.x === 0 && film.y === 0 && film.w === 1 && film.h === 1, film);
+  const tall = pureCtx.fitCropRatio(1000, 1000, 16 / 9);
+  check('crop 16:9 on a square image trims top and bottom', tall.w === 1 && Math.abs(tall.h - 0.5625) < 0.001 && Math.abs(tall.y - 0.2188) < 0.001, tall);
+  check('crop shape ignores bad input', pureCtx.fitCropRatio(0, 0, 1).w === 1 && pureCtx.fitCropRatio(100, 100, 0).h === 1, pureCtx.fitCropRatio(0, 0, 1));
+
+  const rot = pureCtx.rotateCropCW({ x: 0, y: 0, w: 0.5, h: 0.25 });
+  check('rotateCropCW turns a top-left crop to the right edge', rot.x === 0.75 && rot.y === 0 && rot.w === 0.25 && rot.h === 0.5, rot);
+  const rot2 = pureCtx.rotateCropCW({ x: 0.2, y: 0.1, w: 0.5, h: 0.4 });
+  check('rotateCropCW keeps the box inside the image', rot2.x === 0.5 && rot2.y === 0.2 && rot2.w === 0.4 && rot2.h === 0.5, rot2);
+  const rotFull = pureCtx.rotateCropCW({ x: 0, y: 0, w: 1, h: 1 });
+  check('rotateCropCW keeps a full crop full', rotFull.x === 0 && rotFull.y === 0 && rotFull.w === 1 && rotFull.h === 1, rotFull);
+  check('rotateCropCW rejects a missing crop', pureCtx.rotateCropCW(null) === null, pureCtx.rotateCropCW(null));
+
+  const Lab = pureCtx.NotesLab;
+  const tok = Lab ? Lab.tokenSummary('a **b** and `c`') : null;
+  check('lab token summary counts tokens and kinds', tok && tok.count === 4 && tok.kinds.join(',') === 'plain,bold,code', tok);
+  check('lab summary text reads plainly', Lab && Lab.summaryText(Lab.tokenSummary('**b**')) === '1 token: bold' && Lab.summaryText({ count: 0, kinds: [] }) === '0 tokens', Lab && Lab.summaryText(Lab.tokenSummary('**b**')));
+})();
+
 /* ---------- Media file store ---------- */
 
 (() => {
@@ -444,7 +516,7 @@ const check = (name, cond, detail) => {
   check('media read returns data url', r.ok === true && r.dataUrl === png, r);
   check('media save replaces extension', store.save('img_1', 'data:image/jpeg;base64,/9j/4AAQ').ok === true && !fs.existsSync(path.join(dir, 'img_1.png')) && fs.existsSync(path.join(dir, 'img_1.jpg')) && store.read('img_1').dataUrl === 'data:image/jpeg;base64,/9j/4AAQ');
   check('media rejects bad ids', store.save('../evil', png).ok === false && store.read('../evil').ok === false && store.remove('../evil').ok === false && store.save('', png).ok === false);
-  check('media rejects bad data', store.save('img_2', 'data:text/html;base64,AAAA').ok === false && store.save('img_3', 'not a data url').ok === false && store.save('img_4', 'data:image/png;base64,AAAA').ok === true);
+  check('media rejects bad data', store.save('img_2', 'data:text/html;base64,AAAA').ok === false && store.save('img_3', 'not a data url').ok === false && store.save('img_4', 'data:image/png;base64,iVBORw0KGgo=').ok === true && store.save('img_5', 'data:image/png;base64,AAAA').ok === false);
   check('media rejects too big', (() => {
     const big = createMedia({ dir, maxBytes: 8 });
     return big.save('img_big', 'data:image/png;base64,' + Buffer.alloc(64, 1).toString('base64')).ok === false;

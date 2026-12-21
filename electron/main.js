@@ -51,7 +51,17 @@ const moduleAuto = new Map();
 const moduleBoundsTimers = new Map();
 
 const alerts = createAlerts({ BrowserWindow, activeDisplay });
-const ghost = createGhost({ BrowserWindow });
+const ghost = createGhost({
+  BrowserWindow,
+  workAreaAt: (point) => {
+    try {
+      const display = typeof screen.getDisplayNearestPoint === 'function' ? screen.getDisplayNearestPoint(point) : screen.getPrimaryDisplay();
+      return (display || screen.getPrimaryDisplay()).workArea;
+    } catch (err) {
+      return null;
+    }
+  },
+});
 let backups = null;
 let media = null;
 const updater = createUpdater({
@@ -84,6 +94,18 @@ function exportDefaultPath(name) {
     lastExportDir = '';
   }
   return base;
+}
+
+/* Backup export names carry the app version: overlay-backup-2.22.0-2026-12-21.json. */
+function backupExportName(requested) {
+  const version = typeof app.getVersion === 'function' ? String(app.getVersion() || '').replace(/[^0-9A-Za-z.+-]/g, '') : '';
+  const day = new Date().toISOString().slice(0, 10);
+  const fallback = `overlay-backup-${version ? `${version}-` : ''}${day}.json`;
+  let raw = String(requested == null ? '' : requested).trim();
+  if (!raw) raw = fallback;
+  else if (version && /^overlay-backup-\d{4}-\d{2}-\d{2}\.json$/i.test(raw)) raw = raw.replace(/^overlay-backup-/, `overlay-backup-${version}-`);
+  const safe = raw.replace(/[^A-Za-z0-9._-]/g, '-').slice(0, 80) || fallback;
+  return /\.json$/i.test(safe) ? safe : `${safe}.json`;
 }
 
 function rememberExportDir(filePath) {
@@ -1492,7 +1514,7 @@ ipcMain.on('overlay:drag-end', () => {
 });
 ipcMain.handle('overlay:info', () => displayInfo());
 ipcMain.handle('overlay:copy', (_event, text) => {
-  clipboard.writeText(String(text == null ? '' : text).slice(0, 200000));
+  clipboard.writeText(typeof text === 'string' ? text.slice(0, 200000) : '');
   return true;
 });
 
@@ -1517,8 +1539,7 @@ ipcMain.handle('overlay:export-data', async (_event, payload) => {
     }
     if (body.length > EXPORT_LIMIT) return { ok: false, error: 'too-big' };
   }
-  const rawName = String(data.name || 'overlay-backup.json').replace(/[^A-Za-z0-9._-]/g, '-').slice(0, 80) || 'overlay-backup.json';
-  const name = /\.json$/i.test(rawName) ? rawName : `${rawName}.json`;
+  const name = backupExportName(data.name);
   const owner = win && !win.isDestroyed() ? win : null;
   const options = {
     title: 'Export backup',

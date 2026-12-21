@@ -4,6 +4,13 @@
 
 let backupItems = [];
 let backupLoaded = false;
+let backupFilter = 'all';
+const BACKUP_FILTERS = [
+  ['all', 'All'],
+  ['manual', 'Manual'],
+  ['auto', 'Auto'],
+  ['before', 'Before import'],
+];
 
 function backupReasonLabel(reason) {
   if (reason === 'auto') return 'Auto';
@@ -25,6 +32,102 @@ function backupTimeText(iso) {
   return date.toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
+function backupReasonGroup(reason) {
+  if (reason === 'auto') return 'auto';
+  if (reason === 'before-import' || reason === 'before-restore') return 'before';
+  return 'manual';
+}
+
+function filteredBackups() {
+  if (backupFilter === 'all') return backupItems;
+  return backupItems.filter((item) => backupReasonGroup(item.reason) === backupFilter);
+}
+
+function syncBackupFilterUi() {
+  const filter = $('ovBackupFilter');
+  if (!filter) return;
+  filter.hidden = !backupLoaded || !backupItems.length;
+  filter.querySelectorAll('button[data-reason]').forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.reason === backupFilter));
+  });
+}
+
+function updateBackupDot() {
+  const card = document.querySelector('.hub-card[data-tab="backups"]');
+  if (!card) return;
+  let dot = card.querySelector('.ov-hub-dot');
+  if (!dot) {
+    dot = document.createElement('span');
+    dot.className = 'ov-hub-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    dot.style.cssText = 'display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:var(--warn,#c99632);vertical-align:middle;';
+    const desc = card.querySelector('.hub-desc');
+    if (desc) desc.append(dot);
+    else card.append(dot);
+  }
+  const lists = state && state.check && Array.isArray(state.check.lists) ? state.check.lists.length : 0;
+  const hasData = ['notes', 'timers', 'alarms', 'reminders'].some((key) => state && Array.isArray(state[key]) && state[key].length > 0) || lists > 0;
+  const need = Boolean(OVERLAY && backupLoaded && !backupItems.length && hasData);
+  dot.hidden = !need;
+  dot.title = need ? 'No backups yet' : '';
+  if (need) card.title = 'No backups yet';
+  else if (card.title === 'No backups yet') card.title = '';
+}
+
+function updateStorageMeter() {
+  const meter = $('ovStorageMeter');
+  if (!meter) return;
+  try {
+    const size = JSON.stringify(state).length;
+    const text = window.OverlayOverhaul && typeof OverlayOverhaul.humanSize === 'function' ? OverlayOverhaul.humanSize(size) : backupSizeText(size);
+    meter.textContent = `App data: about ${text} on this device. Images are stored as files.`;
+  } catch (err) {
+    meter.textContent = '';
+  }
+}
+
+function injectBackupExtras() {
+  const list = $('backupList');
+  const panel = $('panel-backups');
+  if (!list || !panel) return;
+  if (!$('ovBackupFilter')) {
+    const filter = document.createElement('div');
+    filter.className = 'seg';
+    filter.id = 'ovBackupFilter';
+    filter.setAttribute('role', 'group');
+    filter.setAttribute('aria-label', 'Filter backups by reason');
+    filter.hidden = true;
+    BACKUP_FILTERS.forEach(([key, label]) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.reason = key;
+      btn.textContent = label;
+      btn.setAttribute('aria-pressed', String(key === backupFilter));
+      btn.addEventListener('click', () => {
+        backupFilter = key;
+        renderBackupList();
+      });
+      filter.append(btn);
+    });
+    if (list.parentNode) list.parentNode.insertBefore(filter, list);
+  }
+  if (!$('ovStorageGroup')) {
+    const box = document.createElement('div');
+    box.className = 'group';
+    box.id = 'ovStorageGroup';
+    const title = document.createElement('div');
+    title.className = 'group-title';
+    title.textContent = 'App data';
+    const meter = document.createElement('p');
+    meter.className = 'setting-hint';
+    meter.id = 'ovStorageMeter';
+    box.append(title, meter);
+    const logGroup = $('logView') && $('logView').closest ? $('logView').closest('.group') : null;
+    if (logGroup && logGroup.parentNode === panel) panel.insertBefore(box, logGroup);
+    else panel.append(box);
+  }
+}
+
 function setBackupStatus(text, bad) {
   const el = $('backupStatus');
   if (!el) return;
@@ -37,10 +140,15 @@ function renderBackupList() {
   const empty = $('backupEmpty');
   if (!list || !empty) return;
   list.innerHTML = '';
-  empty.hidden = backupItems.length > 0;
-  empty.textContent = backupLoaded ? 'No backups yet. Use "Back up now" to make one.' : '';
+  if (!backupItems.length) backupFilter = 'all';
+  const visible = filteredBackups();
+  empty.hidden = visible.length > 0;
+  if (!backupLoaded) empty.textContent = '';
+  else if (!backupItems.length) empty.textContent = 'No backups yet. Use "Back up now" to make one.';
+  else empty.textContent = 'No backups of this kind.';
+  syncBackupFilterUi();
   if (!backupLoaded) return;
-  backupItems.forEach((item) => {
+  visible.forEach((item) => {
     const li = document.createElement('li');
     li.className = 'item backup-item';
     li.innerHTML = `
@@ -63,6 +171,8 @@ async function refreshBackups() {
     backupLoaded = true;
     backupItems = [];
     renderBackupList();
+    updateBackupDot();
+    updateStorageMeter();
     setBackupStatus('Backups work in the desktop app only.', true);
     return;
   }
@@ -79,14 +189,18 @@ async function refreshBackups() {
       }, 0);
       const age = window.OverlayOverhaul && typeof OverlayOverhaul.backupAgeLabel === 'function' ? OverlayOverhaul.backupAgeLabel(newest || NaN, Date.now()) : '';
       const old = newest && Date.now() - newest > 24 * 3600000;
-      $('backupAgeHint').textContent = !newest ? '' : old ? `The newest backup is ${age}. Make a new one to keep your data safe.` : `Newest backup: ${age}.`;
+      $('backupAgeHint').textContent = !newest ? '' : old ? `The newest backup is ${age}. Make a new one.` : `Newest backup: ${age}.`;
       $('backupAgeHint').classList.toggle('bad', Boolean(old));
     }
     renderBackupList();
+    updateBackupDot();
+    updateStorageMeter();
     if (!backupItems.length) setBackupStatus('No backups yet. Use "Back up now" to make one.');
   } catch (err) {
     reportError('backups', err);
     backupLoaded = true;
+    renderBackupList();
+    updateBackupDot();
     setBackupStatus('Could not read the backup folder.', true);
   }
 }
@@ -225,13 +339,18 @@ async function applyBackupKeep(value) {
 }
 
 function onBackupsTab() {
+  injectBackupExtras();
   if ($('backupKeep')) $('backupKeep').value = String(settings.backups.keep);
+  updateStorageMeter();
   refreshBackups();
   refreshErrorLog();
   if (!OVERLAY) setBackupStatus('Backups work in the desktop app only.', true);
 }
 
 function initBackups() {
+  injectBackupExtras();
+  updateStorageMeter();
+  updateBackupDot();
   if ($('backupKeep')) $('backupKeep').value = String(settings.backups.keep);
   if ($('backupNow')) $('backupNow').addEventListener('click', backupNowFromUi);
   if ($('backupKeep')) $('backupKeep').addEventListener('change', (event) => applyBackupKeep(event.target.value));

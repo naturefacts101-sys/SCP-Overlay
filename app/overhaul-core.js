@@ -1401,14 +1401,15 @@
     return { headline: 'Unknown tool', rows: [], note: '' };
   }
 
-  /* Plain text for the Updates box in Settings. */
+  /* Plain text for the Update panel in Settings. */
+  function safeVersion(value) {
+    const text = String(value == null ? '' : value).trim();
+    return /^[0-9A-Za-z][0-9A-Za-z.+-]{0,31}$/.test(text) ? text : '';
+  }
+
   function updateStatusText(info, fallbackVersion) {
     const s = info && typeof info === 'object' ? info : {};
-    const safeVersion = (value) => {
-      const text = String(value == null ? '' : value).trim();
-      return /^[0-9A-Za-z][0-9A-Za-z.+-]{0,31}$/.test(text) ? text : '';
-    };
-    const current = safeVersion(s.current || fallbackVersion);
+    const current = safeVersion(s.current) || safeVersion(fallbackVersion);
     const latest = safeVersion(s.latest);
     const pct = Math.max(0, Math.min(100, Math.round(Number(s.percent) || 0)));
     switch (s.state) {
@@ -1423,6 +1424,9 @@
       case 'latest':
         return `You have the newest version${current ? ` (${current})` : ''}.`;
       case 'error':
+        if (s.phase === 'download') {
+          return `The download did not finish${latest ? ` for ${latest}` : ''}. Check your internet connection, then press Retry download.`;
+        }
         return 'Could not check for updates now. Check your internet connection and try again.';
       case 'disabled': {
         const why = String(s.message || '');
@@ -1433,6 +1437,85 @@
       default:
         return current ? `Overlay ${current}. Check GitHub for a newer version.` : 'Check GitHub for a newer version.';
     }
+  }
+
+  /* Clean an update status payload from the main process. */
+  const UPDATE_STATES = ['idle', 'checking', 'available', 'downloading', 'downloaded', 'latest', 'error', 'disabled'];
+
+  function normalizeUpdateInfo(raw, fallbackVersion) {
+    const s = raw && typeof raw === 'object' ? raw : {};
+    const state = UPDATE_STATES.includes(s.state) ? s.state : 'idle';
+    const message = String(s.message == null ? '' : s.message).replace(/\s+/g, ' ').trim().slice(0, 180);
+    return {
+      state,
+      current: safeVersion(s.current) || safeVersion(fallbackVersion),
+      latest: safeVersion(s.latest),
+      percent: Math.max(0, Math.min(100, Math.round(Number(s.percent) || 0))),
+      message,
+    };
+  }
+
+  /* One line for the update log when the state changes (or a new version shows up). */
+  function updateLogLine(prev, next) {
+    const a = prev && typeof prev === 'object' ? prev : {};
+    const b = next && typeof next === 'object' ? next : {};
+    const from = String(a.state || '');
+    const to = String(b.state || '');
+    const latest = safeVersion(b.latest);
+    const current = safeVersion(b.current);
+    if (!to) return '';
+    if (to === from) {
+      if (to === 'available' && latest && latest !== safeVersion(a.latest)) return `Version ${latest} is available.`;
+      return '';
+    }
+    if (to === 'checking') return 'Checking GitHub for updates.';
+    if (to === 'available') return latest ? `Version ${latest} is available.` : 'A new version is available.';
+    if (to === 'latest') return `Up to date${current ? ` (${current})` : ''}.`;
+    if (to === 'downloading') return latest ? `Download started for ${latest}.` : 'Download started.';
+    if (to === 'downloaded') return `${latest ? `Version ${latest} downloaded.` : 'Update downloaded.'} Ready to install.`;
+    if (to === 'error') {
+      const detail = String(b.message || 'unknown error').slice(0, 120);
+      return b.phase === 'download' ? `Download failed: ${detail}` : `Update error: ${detail}`;
+    }
+    if (to === 'disabled') {
+      const why = String(b.message || '');
+      const label = why === 'portable' ? 'portable app' : why === 'missing' ? 'updater missing' : why === 'dev' ? 'app not installed' : '';
+      return label ? `Updates are off (${label}).` : '';
+    }
+    return '';
+  }
+
+  /* Hand-drawn SCP-style icons for the Study tab and the sound button. */
+  const ICON_SVG = {
+    flashcards: '<rect x="3.6" y="6.6" width="12" height="13.6" rx="1.6" transform="rotate(-7 9.6 13.4)"/><rect x="8" y="3.8" width="12.2" height="13.8" rx="1.6"/><path d="M10.6 7.6h7M10.6 10.4h4.8M6.4 11.6h5.4M6.8 14.6h4.2"/>',
+    pomodoro: '<circle cx="12" cy="13.6" r="7"/><path d="M12 9.8v3.8l2.6 1.8M9.6 3.4h4.8M12 3.4v3.2M17.4 6.6l1.5-1.5"/>',
+    timetracker: '<circle cx="8.6" cy="8.2" r="4.6"/><path d="M8.6 5.6v2.6l1.7 1.2"/><rect x="13.2" y="4" width="7.4" height="16.4" rx="1.3"/><path d="M15.2 7.6h3.4M15.2 10.6h3.4M15.2 13.6h2.2"/>',
+    grades: '<path d="M12 3.6v16.8M7.6 20.4h8.8M4.8 7.2h14.4M4.8 7.2L2.5 12.2a2.5 2.5 0 0 0 4.6 0zM19.2 7.2l-2.3 5a2.5 2.5 0 0 0 4.6 0z"/><circle cx="12" cy="7.2" r="1"/>',
+    habits: '<path d="M4.8 5.8v12.4M8.8 5.8v12.4M12.8 5.8v12.4M16.8 5.8v12.4M3.2 16.6l15-9.8"/>',
+    formulas: '<path d="M17.8 5.4H6.2l5.4 6.6-5.4 6.8h11.8M14.6 18.8h3.4M14.6 5.4h3.4"/>',
+    backupdoctor: '<path d="M12 3.2l7.2 2.6v5.8c0 4.3-2.9 7.4-7.2 9-4.3-1.6-7.2-4.7-7.2-9V5.8zM12 8.4v6.6M8.7 11.7h6.6"/>',
+    citations: '<path d="M12 6.5C9.7 5 6.8 4.8 3.8 5.3v12.4c3-.5 5.9-.2 8.2 1.2 2.3-1.4 5.2-1.7 8.2-1.2V5.3c-3-.5-5.9-.3-8.2 1.2zM12 6.5v12.4M6.6 8.9c1.3-.1 2.3 0 3.3.4M6.6 12c1.3-.1 2.3 0 3.3.4M14.1 9.3c1-.4 2-.5 3.3-.4M14.1 12.4c1-.4 2-.5 3.3-.4"/>',
+    unitconvert: '<path d="M2.8 8.2h18.4v7.6H2.8zM6 8.2v3.2M9.2 8.2v4.4M12.4 8.2v3.2M15.6 8.2v4.4M18.8 8.2v3.2"/>',
+    budget: '<ellipse cx="9" cy="7" rx="5.2" ry="2.6"/><path d="M3.8 7v3.2c0 1.4 2.3 2.6 5.2 2.6s5.2-1.2 5.2-2.6V7M3.8 10.2V13.4c0 1.4 2.3 2.6 5.2 2.6 1 0 2-.1 2.8-.4"/><circle cx="16.4" cy="16.2" r="3.9"/><path d="M16.4 14.4v3.6M15 15.2h2.2M14.8 17.6h3.2"/>',
+    texttools: '<path d="M4 5.4h12.4M4 9.4h9.2M4 13.4h6.4M15 20.4l-1.4-4.2 5.4-9.2 2.6 2.2-5.3 9.8zM18.8 7l2.6 2.2"/>',
+    bell: '<path d="M6 16.4V11a6 6 0 0 1 12 0v5.4l1.6 1.9H4.4zM10 20.4a2.2 2.2 0 0 0 4 0M12 3.2v1.8"/>',
+    bellOff: '<path d="M6 16.4V11a6 6 0 0 1 9.3-5M18 9.8v6.6l1.6 1.9H8.4M10 20.4a2.2 2.2 0 0 0 4 0M4 4l16 16"/>',
+    checklist: '<rect x="3.6" y="3.8" width="16.8" height="16.8" rx="2.2"/><path d="M7.6 12.4l3 3 5.8-6.4"/>',
+    tree: '<circle cx="5.6" cy="6.2" r="2.2"/><circle cx="5.6" cy="17.8" r="2.2"/><circle cx="18.2" cy="12" r="2.2"/><path d="M7.8 6.2h3.4a2 2 0 0 1 2 2v1.6M7.8 17.8h3.4a2 2 0 0 0 2-2v-1.6"/>',
+  };
+
+  const ICON_EMOJI = {
+    flashcards: '🃏', pomodoro: '🍅', timetracker: '⏱️', grades: '📊', habits: '🔥', formulas: '🧮',
+    backupdoctor: '🩺', citations: '📚', unitconvert: '📐', budget: '💷', texttools: '🔤', bell: '🔔', bellOff: '🔕', checklist: '☑', tree: '⛓',
+  };
+
+  function iconHtml(id, drawn, fallback) {
+    const key = String(id || '');
+    const svg = ICON_SVG[key];
+    if (drawn !== false && svg) {
+      return `<svg class="ov-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${svg}</svg>`;
+    }
+    return esc(ICON_EMOJI[key] || fallback || '');
   }
 
   const MODULES = [
@@ -1492,6 +1575,11 @@
     humanSize,
     backupAgeLabel,
     updateStatusText,
+    normalizeUpdateInfo,
+    updateLogLine,
+    ICON_SVG,
+    ICON_EMOJI,
+    iconHtml,
     diagnosticsText,
     statsCsv,
     activitySparkline,

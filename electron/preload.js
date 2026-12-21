@@ -2,29 +2,46 @@
 
 const { contextBridge, ipcRenderer } = require('electron');
 
+const COPY_LIMIT = 200000;
+
 function listen(channel, callback) {
   const listener = (_event, data) => callback(data);
   ipcRenderer.on(channel, listener);
   return () => ipcRenderer.removeListener(channel, listener);
 }
 
+/* Clipboard text: strings only, capped at 2 MB. Anything else becomes ''. */
+function cleanCopyText(text) {
+  return typeof text === 'string' ? text.slice(0, COPY_LIMIT) : '';
+}
+
+/* Drag points: both numbers must be present and finite, or the point is dropped. */
+function cleanPoint(point) {
+  if (!point || typeof point !== 'object') return null;
+  const blank = (value) => value === null || value === undefined || value === '';
+  if (blank(point.x) || blank(point.y)) return null;
+  const x = Number(point.x);
+  const y = Number(point.y);
+  return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null;
+}
+
 contextBridge.exposeInMainWorld('overlay', {
   move: (step) => ipcRenderer.invoke('overlay:move', step),
-  dragStart: (point) => ipcRenderer.send('overlay:drag-start', point),
-  dragMove: (point) => ipcRenderer.send('overlay:drag-move', point),
+  dragStart: (point) => ipcRenderer.send('overlay:drag-start', cleanPoint(point)),
+  dragMove: (point) => ipcRenderer.send('overlay:drag-move', cleanPoint(point)),
   dragEnd: () => ipcRenderer.send('overlay:drag-end'),
   barDragStart: (label, point) =>
     ipcRenderer.send('overlay:bar-drag-start', {
       label: String(label == null ? '' : label).slice(0, 40),
-      point: point || null,
+      point: cleanPoint(point),
     }),
-  barDragMove: (point) => ipcRenderer.send('overlay:bar-drag-move', point || null),
+  barDragMove: (point) => ipcRenderer.send('overlay:bar-drag-move', cleanPoint(point)),
   barDragEnd: () => ipcRenderer.send('overlay:bar-drag-end'),
   setBarAnchor: (anchor) => ipcRenderer.invoke('overlay:bar-anchor', anchor || null),
   setBarHeight: (height) => ipcRenderer.invoke('overlay:bar-height', Number(height) || 0),
   barAnchor: () => ipcRenderer.invoke('overlay:bar-anchor-get'),
   info: () => ipcRenderer.invoke('overlay:info'),
-  copy: (text) => ipcRenderer.invoke('overlay:copy', text),
+  copy: (text) => ipcRenderer.invoke('overlay:copy', cleanCopyText(text)),
   exportData: (payload) => ipcRenderer.invoke('overlay:export-data', payload || {}),
   importData: () => ipcRenderer.invoke('overlay:import-data'),
   backupSave: (payload) => ipcRenderer.invoke('overlay:backup-save', payload || {}),

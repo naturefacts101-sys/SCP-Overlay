@@ -91,7 +91,175 @@ function notify(title, body) {
 
 function askNotifications() {
   if (!('Notification' in window)) return;
-  if (Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+  if (Notification.permission === 'default') {
+    try {
+      const asked = Notification.requestPermission();
+      if (asked && typeof asked.then === 'function') asked.then(refreshNotifyStatus).catch(() => {});
+    } catch (err) {
+      /* notifications are optional */
+    }
+  }
+  refreshNotifyStatus();
+}
+
+/* ---------- Silence one alert kind for an hour, and notification status ---------- */
+
+const ALERT_SILENCE_KEY = 'overlay_alert_silence';
+const ALERT_SILENCE_MS = 3600000;
+const SILENCE_KINDS = [
+  ['timer', 'Timer'],
+  ['alarm', 'Alarm'],
+  ['reminder', 'Reminder'],
+];
+let alertSilence = {};
+let silenceTimer = null;
+
+function loadAlertSilence() {
+  alertSilence = {};
+  try {
+    const parsed = JSON.parse(localStorage.getItem(ALERT_SILENCE_KEY) || '{}');
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      SILENCE_KINDS.forEach(([key]) => {
+        const until = Number(parsed[key]);
+        if (Number.isFinite(until) && until > Date.now()) alertSilence[key] = until;
+      });
+    }
+  } catch (err) {
+    alertSilence = {};
+  }
+}
+
+function saveAlertSilence() {
+  try {
+    localStorage.setItem(ALERT_SILENCE_KEY, JSON.stringify(alertSilence));
+  } catch (err) {
+    /* storage may be full */
+  }
+}
+
+function silenceLeftMs(key) {
+  const until = Number(alertSilence[key]) || 0;
+  if (until && until <= Date.now()) {
+    delete alertSilence[key];
+    saveAlertSilence();
+    return 0;
+  }
+  return Math.max(0, until - Date.now());
+}
+
+function alertKindKey(kind, source) {
+  if (source && source.type === 'alarm') return 'alarm';
+  if ((source && source.type === 'reminder') || kind === 'reminder') return 'reminder';
+  if (kind === 'alarm') return 'alarm';
+  return 'timer';
+}
+
+function isAlertKindSilenced(kind, source) {
+  return silenceLeftMs(alertKindKey(kind, source)) > 0;
+}
+
+function setAlertSilence(key, minutes) {
+  if (!SILENCE_KINDS.some(([name]) => name === key)) return;
+  if (minutes > 0) alertSilence[key] = Date.now() + Math.max(1, Number(minutes) || 60) * 60000;
+  else delete alertSilence[key];
+  saveAlertSilence();
+  if (typeof ringOpen !== 'undefined' && ringOpen && currentAlert && alertKindKey(currentAlert.kind, currentAlert.source) === key && minutes > 0) stopAlert();
+  renderSilenceUi();
+}
+
+function silenceMinutesText(ms) {
+  const mins = Math.max(1, Math.ceil(ms / 60000));
+  return mins >= 60 ? '60 min' : `${mins} min`;
+}
+
+function renderSilenceUi() {
+  if (typeof document === 'undefined' || typeof $ !== 'function' || !$('ovSoundExtras')) return;
+  const muted = [];
+  SILENCE_KINDS.forEach(([key, label]) => {
+    const btn = document.querySelector(`#ovSoundExtras [data-silence="${key}"]`);
+    if (!btn) return;
+    const left = silenceLeftMs(key);
+    if (left > 0) {
+      const span = silenceMinutesText(left);
+      btn.textContent = `Unmute ${label.toLowerCase()} (${span})`;
+      btn.classList.add('primary');
+      btn.setAttribute('aria-pressed', 'true');
+      muted.push(`${label.toLowerCase()} (${span} left)`);
+    } else {
+      btn.textContent = `Silence ${label.toLowerCase()}`;
+      btn.classList.remove('primary');
+      btn.setAttribute('aria-pressed', 'false');
+    }
+  });
+  const status = $('ovSilenceStatus');
+  if (status) {
+    status.textContent = muted.length
+      ? `Muted: ${muted.join(', ')}. Other alert kinds still ring.`
+      : 'Mute one alert kind for an hour. Other kinds still ring.';
+  }
+}
+
+function notificationStatusText() {
+  if (!('Notification' in window)) return 'Desktop notifications are not supported here.';
+  if (Notification.permission === 'granted') return 'Desktop notifications: Allowed.';
+  if (Notification.permission === 'denied') return 'Desktop notifications: Blocked. Allow them in your system settings.';
+  return 'Desktop notifications: Not asked yet.';
+}
+
+function refreshNotifyStatus() {
+  if (typeof document === 'undefined' || typeof $ !== 'function' || !$('ovNotifyStatus')) return;
+  $('ovNotifyStatus').textContent = notificationStatusText();
+  const supported = 'Notification' in window;
+  const showAsk = supported && Notification.permission === 'default';
+  if ($('ovNotifyAsk')) $('ovNotifyAsk').hidden = !showAsk;
+  if ($('ovNotifyActions')) $('ovNotifyActions').hidden = !showAsk;
+}
+
+function injectSoundExtras() {
+  if (typeof document === 'undefined' || typeof $ !== 'function') return;
+  const panel = $('panel-sound');
+  if (!panel || $('ovSoundExtras')) return;
+  const make = (tag, cls, text) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  };
+  const box = make('div', 'group');
+  box.id = 'ovSoundExtras';
+  box.append(make('div', 'group-title', 'Silence for 1 hour'));
+  const row = make('div', 'ov-row-actions');
+  SILENCE_KINDS.forEach(([key, label]) => {
+    const btn = make('button', 'btn', `Silence ${label.toLowerCase()}`);
+    btn.type = 'button';
+    btn.dataset.silence = key;
+    btn.addEventListener('click', () => {
+      if (silenceLeftMs(key) > 0) setAlertSilence(key, 0);
+      else setAlertSilence(key, 60);
+    });
+    row.append(btn);
+  });
+  const status = make('p', 'setting-hint', '');
+  status.id = 'ovSilenceStatus';
+  box.append(row, status);
+
+  const notify = make('div', 'group');
+  notify.id = 'ovNotifyGroup';
+  notify.append(make('div', 'group-title', 'Notifications'));
+  const line = make('p', 'setting-hint', '');
+  line.id = 'ovNotifyStatus';
+  const actions = make('div', 'actions tight');
+  actions.id = 'ovNotifyActions';
+  const ask = make('button', 'btn', 'Allow notifications');
+  ask.type = 'button';
+  ask.id = 'ovNotifyAsk';
+  ask.addEventListener('click', askNotifications);
+  actions.append(ask);
+  notify.append(line, actions);
+  panel.append(box, notify);
+  renderSilenceUi();
+  refreshNotifyStatus();
+  if (!silenceTimer) silenceTimer = setInterval(renderSilenceUi, 30000);
 }
 
 function startAlertSound(kind, title, message, urgency = 'mild', soundId = '') {
@@ -189,6 +357,10 @@ function scheduleRedRepeat(title, message, kind, source) {
   const slot = { times, index: 1, timer: null };
   const arm = () => {
     if (redRepeat !== slot || slot.index >= slot.times.length) return;
+    if (isAlertKindSilenced(kind, source)) {
+      stopRedRepeat();
+      return;
+    }
     const wait = Math.max(0, slot.times[slot.index] - Date.now());
     slot.timer = setTimeout(() => {
       if (redRepeat !== slot) return;
@@ -211,6 +383,7 @@ function scheduleRedRepeat(title, message, kind, source) {
 }
 
 function openAlert(title, message, kind, source) {
+  if (isAlertKindSilenced(kind, source)) return;
   pauseAuto(true);
   ringOpen = true;
   const urgency = alertUrgency(kind, source);
@@ -231,6 +404,8 @@ function openAlert(title, message, kind, source) {
 }
 
 function raiseAlert(title, message, usingFade, kind = 'alert', source = null, tag = '') {
+  /* A kind muted for an hour stays silent: no sound, ring or popup. */
+  if (isAlertKindSilenced(kind, source)) return;
   /* Keyed dedupe: the exact same alert within 500 ms is shown once. */
   if (window.OverlayOverhaul && typeof OverlayOverhaul.createAlertDedupe === 'function') {
     if (!window.__ovAlertDedupe) window.__ovAlertDedupe = OverlayOverhaul.createAlertDedupe(500);
@@ -377,7 +552,7 @@ function cancelFade(kind, id) {
 
 function maybeFadeTimer() {
   const lead = fadeLeadMs('timer');
-  if (!lead || fadeKind || ringOpen || inQuietHours()) return;
+  if (!lead || fadeKind || ringOpen || inQuietHours() || isAlertKindSilenced('alert', { type: 'timer' })) return;
   const now = Date.now();
   const candidate = state.timers.find((item) => {
     if (!item.running || item.fadeArmed) return false;
@@ -424,7 +599,7 @@ function nextAlarmMs(alarm) {
 
 function maybeFadeAlarms() {
   const lead = fadeLeadMs('alarm');
-  if (!lead || fadeKind || ringOpen || inQuietHours()) return;
+  if (!lead || fadeKind || ringOpen || inQuietHours() || isAlertKindSilenced('alert', { type: 'alarm' })) return;
   const now = Date.now();
   state.alarms.forEach((alarm) => {
     if (!alarm.enabled) return;
@@ -454,3 +629,8 @@ function maybeFadeAlarms() {
     });
   });
 }
+
+/* Sound settings extras: silence one alert kind for an hour, and notification status. */
+loadAlertSilence();
+injectSoundExtras();
+if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('focus', refreshNotifyStatus);

@@ -747,13 +747,15 @@
         const label = String(block.label || 'Marker').trim() || 'Marker';
         parts.push(`<a id="jump-${esc(id)}"></a>\n\n**⚑ Jump marker: ${markerLabelMarkdown(label)}**`);
       } else if (block.type === 'image') {
-        const alt = String(block.name || 'Image').replace(/[\[\]]/g, '');
+        const alt = String(block.alt || block.name || 'Image').replace(/[\[\]]/g, '');
         const url = getMedia(block.mediaId);
         parts.push(url ? `![${alt}](${url})` : `*[Image: ${alt} — file not available]*`);
         if (block.drawId) {
           const draw = getMedia(block.drawId);
           if (draw) parts.push(`![Drawing on top of ${alt}](${draw})`);
         }
+        const caption = String(block.caption || '').replace(/\s+/g, ' ').trim();
+        if (caption) parts.push(caption);
       } else if (block.type === 'drawing') {
         const url = getMedia(block.mediaId);
         parts.push(url ? `![Drawing](${url})` : '*[Drawing — file not available]*');
@@ -900,10 +902,42 @@
     return exportAllMarkdown(subtreeNotes, mapped, mediaUrl, { ...(opts && typeof opts === 'object' ? opts : {}), title: (opts && opts.title) || root.name });
   }
 
+  /* Words in a plain text string: split on runs of white space. */
+  function countWords(text) {
+    const list = String(text == null ? '' : text).trim().match(/\S+/g);
+    return list ? list.length : 0;
+  }
+
+  /* Meta line label shared by the editor word counter: count and reading time. */
+  function wordMetaLabel(wordCount, minutes) {
+    const n = Math.max(0, Math.floor(Number(wordCount) || 0));
+    const min = Math.max(0, Math.floor(Number(minutes) || 0));
+    return `${n} ${n === 1 ? 'word' : 'words'} · ${min} min read`;
+  }
+
+  /* Markdown table from rows of cell text. Without a header the first row stays empty. */
+  function tableMarkdown(rows, opts) {
+    const o = opts && typeof opts === 'object' ? opts : {};
+    const list = (Array.isArray(rows) ? rows : []).map((row) => (Array.isArray(row) ? row : []));
+    const cols = Math.max(1, Math.floor(Number(o.cols) || (list[0] ? list[0].length : 1) || 1));
+    const cell = (value) => String(value == null ? '' : value).replace(/\|/g, '/').replace(/\s*\n\s*/g, ' ').trim();
+    const line = (values) => `| ${Array.from({ length: cols }, (_, i) => cell(values[i]) || ' ').join(' | ')} |`;
+    const sep = `| ${Array.from({ length: cols }, () => '---').join(' | ')} |`;
+    const header = o.header !== false;
+    if (header) {
+      const first = list[0] || [];
+      return [line(first), sep].concat(list.slice(1).map(line)).join('\n');
+    }
+    return [line([]), sep].concat(list.map(line)).join('\n');
+  }
+
   return {
     HIGHLIGHTS,
     BROWSER_KEYS,
     TAB_IDS,
+    countWords,
+    wordMetaLabel,
+    tableMarkdown,
     esc,
     hasRawHtml,
     sanitizeHtml,

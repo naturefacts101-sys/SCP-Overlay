@@ -107,10 +107,15 @@
       </div>
 
       <main class="main">
+        <div class="ov-update-notice" id="ovUpdateNotice" role="status" aria-live="polite" aria-label="Update notice" hidden>
+          <span class="ov-update-notice-text" id="ovUpdateNoticeText"></span>
+          <button class="btn primary" id="ovUpdateNoticeGo" type="button">Update</button>
+          <button class="icon-btn" id="ovUpdateNoticeDismiss" type="button" title="Dismiss" aria-label="Dismiss update notice">×</button>
+        </div>
         <section class="panel" id="panel-hub" role="tabpanel" aria-label="Settings" hidden>
           <div class="panel-head">
             <div class="panel-title">Settings</div>
-            <div class="panel-sub">Pick a section. Every change saves on this device.</div>
+            <div class="panel-sub">Pick a section.</div>
             <button class="panel-help" type="button" data-help="hub" title="Help for this tab" aria-label="Help for Settings">?</button>
           </div>
           <div class="hub-grid">
@@ -128,7 +133,11 @@
             </button>
             <button class="hub-card" type="button" data-tab="ui">
               <span class="hub-name">UI</span>
-              <span class="hub-desc">Text size, transparency, colors and backups</span>
+              <span class="hub-desc">Text size, transparency, colors, icons and backups</span>
+            </button>
+            <button class="hub-card" type="button" data-tab="update">
+              <span class="hub-name">Update</span>
+              <span class="hub-desc">Version, new versions and the update log</span>
             </button>
             <button class="hub-card" type="button" data-tab="backups">
               <span class="hub-name">Backups</span>
@@ -147,7 +156,7 @@
         <section class="panel" id="panel-timer" role="tabpanel" aria-labelledby="tab-timer">
           <div class="panel-head">
             <div class="panel-title">Timer</div>
-            <div class="panel-sub">Each timer runs on its own. Set the urgency and the sound for each timer.</div>
+            <div class="panel-sub">Each timer runs on its own. Use Options for urgency and sound.</div>
             <button class="panel-help" type="button" data-help="timer" title="Help for this tab" aria-label="Help for Timer">?</button>
           </div>
 
@@ -472,7 +481,7 @@
             <div class="actions tight">
               <button class="btn" id="urgencyTest" type="button">Test the timer alarm</button>
             </div>
-            <p class="setting-hint">Alert adds a red edge and a louder tone. RED ALERT flashes the screen red, shows the SCP seal, scrolling hazard lines and your note in big text.</p>
+            <p class="setting-hint">Alert adds a red edge and a louder tone. RED ALERT flashes the screen red with the SCP seal and your note in big text.</p>
           </div>
 
           <div class="group">
@@ -546,7 +555,8 @@
         <section class="panel" id="panel-ui" role="tabpanel" aria-labelledby="tab-ui" hidden>
           <div class="panel-head">
             <div class="panel-title">UI</div>
-            <div class="panel-sub">Text size, transparency, colors and backups.</div>
+            <div class="panel-sub">Text size, transparency, colors, icons and backups.</div>
+            <button class="btn slim" id="uiSectionReset" type="button" title="Put text size, transparency, motion, window and icon choices back to defaults">Reset UI</button>
             <button class="panel-help" type="button" data-help="ui" title="Help for this tab" aria-label="Help for UI">?</button>
           </div>
 
@@ -562,7 +572,7 @@
             <div class="actions tight">
               <button class="btn" id="fontReset" type="button">Reset to 100%</button>
             </div>
-            <p class="setting-hint">Pick any size from 80% to 170%. It changes the text inside this app.</p>
+            <p class="setting-hint">Changes the text inside this app.</p>
           </div>
 
           <div class="group">
@@ -593,7 +603,7 @@
             <div class="actions tight">
               <button class="btn" id="hideAnimTest" type="button">Preview the hide</button>
             </div>
-            <p class="setting-hint">Plays before the overlay hides when the pointer leaves.</p>
+            <p class="setting-hint">Plays before the overlay hides.</p>
           </div>
 
           <div class="group">
@@ -604,6 +614,17 @@
                 <div class="setting-hint">Open Overlay in fullscreen when the app starts. Press F11 or Esc to leave.</div>
               </div>
               <button class="switch" id="startFsToggle" type="button" role="switch" aria-pressed="false" aria-label="Start in fullscreen"><span></span></button>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Icons</div>
+            <div class="setting-row">
+              <div class="grow">
+                <div class="setting-name">Drawn icons</div>
+                <div class="setting-hint">Use hand-drawn SCP-style icons instead of emoji.</div>
+              </div>
+              <button class="switch" id="drawnIconsToggle" type="button" role="switch" aria-pressed="true" aria-label="Drawn icons"><span></span></button>
             </div>
           </div>
 
@@ -637,8 +658,17 @@
               <button class="btn" id="importData" type="button">Import backup</button>
               <button class="btn" id="mergeData" type="button">Merge backup</button>
             </div>
-            <p class="setting-hint" id="dataStatus">Export makes a JSON file of your data and settings. Import replaces all current data with a backup. Merge adds new items from a backup and keeps your settings.</p>
+            <p class="setting-hint" id="dataStatus">Export saves your data and settings as JSON. Import replaces everything. Merge adds new items and keeps your settings.</p>
           </div>
+        </section>
+
+        <section class="panel" id="panel-update" role="tabpanel" aria-labelledby="tab-update" hidden>
+          <div class="panel-head">
+            <div class="panel-title">Update</div>
+            <div class="panel-sub">Your version, new versions on GitHub and the update log.</div>
+            <button class="panel-help" type="button" data-help="update" title="Help for this tab" aria-label="Help for Update">?</button>
+          </div>
+          <div id="ovUpdateHost"></div>
         </section>
 
         <section class="panel" id="panel-focus" role="tabpanel" aria-labelledby="tab-focus" hidden>
@@ -654,7 +684,7 @@
               <button type="button" data-focus="card" class="on">Main overlay</button>
               <button type="button" data-focus="bar">Bar mode</button>
             </div>
-            <p class="setting-hint">Each mode keeps its own settings. The main overlay can dim while the bar hides, for example.</p>
+            <p class="setting-hint">Each mode keeps its own settings.</p>
           </div>
 
           <div class="group">
@@ -710,7 +740,7 @@
                 <span class="range-val" id="dimByVal">60%</span>
               </div>
             </label>
-            <p class="setting-hint">“Dim to” sets the window to that opacity. “Dim by” lowers the current opacity by that amount. Pick one with Dim to / Dim by.</p>
+            <p class="setting-hint">“Dim to” sets a fixed opacity. “Dim by” lowers the current one.</p>
           </div>
 
           <div class="group">
@@ -783,12 +813,16 @@
             <div class="setting-row">
               <div class="grow">
                 <div class="setting-name">Hide idle modules</div>
-                <div class="setting-hint">A module shows on the bar only when it has something active, such as a running timer or a pending reminder. Drag a module left or right on the bar to reorder it.</div>
+                <div class="setting-hint">A module shows only when it has something active. Drag modules on the bar to reorder them.</div>
               </div>
               <button class="switch" id="barHideIdleToggle" type="button" role="switch" aria-pressed="true" aria-label="Hide idle bar modules"><span></span></button>
             </div>
             <div class="bar-editor" id="barActive"></div>
             <p class="empty" id="barActiveEmpty" hidden>No modules. Add one below.</p>
+            <div class="actions tight">
+              <button class="btn slim" id="barSelectAll" type="button">Select all</button>
+              <button class="btn slim" id="barSelectNone" type="button">None</button>
+            </div>
             <p class="setting-hint">Use ‹ › to move a module left or right. The bar keeps this order.</p>
             <div class="mini-label">Add a module</div>
             <div class="bar-editor add" id="barAvailable"></div>
@@ -810,7 +844,7 @@
           <div class="bar-page" id="barPagePresets" hidden>
             <div class="group">
               <div class="group-title">Saved bar presets</div>
-              <p class="setting-hint">A preset keeps the set of modules on the bar, not their windows. Save the bar you have now, then load it later.</p>
+              <p class="setting-hint">A preset saves which modules sit on the bar.</p>
               <div class="calc-add">
                 <input class="tool-input" id="barPresetName" type="text" maxlength="40" placeholder="Preset name" aria-label="Bar preset name" />
                 <button class="btn" id="barPresetSave" type="button">Save preset</button>
@@ -824,7 +858,7 @@
         <section class="panel" id="panel-calc" role="tabpanel" aria-labelledby="tab-calc" hidden>
           <div class="panel-head">
             <div class="panel-title">Calc</div>
-            <div class="panel-sub">Do the math, give it a note, then add it to the sheet. Totals group by note.</div>
+            <div class="panel-sub">Do the math and add lines to a sheet. Totals group by note.</div>
             <button class="panel-help" type="button" data-help="calc" title="Help for this tab" aria-label="Help for Calc">?</button>
           </div>
           <div id="calcBody"></div>
@@ -833,7 +867,7 @@
         <section class="panel" id="panel-check" role="tabpanel" aria-labelledby="tab-check" hidden>
           <div class="panel-head">
             <div class="panel-title">Checklist</div>
-            <div class="panel-sub">A simple checklist, or a crafting tree with raw materials. Every list saves on this device.</div>
+            <div class="panel-sub">Simple checklists and crafting trees with raw materials.</div>
             <button class="panel-help" type="button" data-help="check" title="Help for this tab" aria-label="Help for Checklist">?</button>
           </div>
           <div id="checkBody"></div>
@@ -842,7 +876,7 @@
         <section class="panel" id="panel-savedcheck" role="tabpanel" aria-labelledby="tab-savedcheck" hidden>
           <div class="panel-head">
             <div class="panel-title">Saved lists</div>
-            <div class="panel-sub">Clean checklists with no edit buttons. Tick items off as you go.</div>
+            <div class="panel-sub">Tick items off on a clean copy.</div>
             <button class="panel-help" type="button" data-help="check" title="Help for Saved lists" aria-label="Help for Saved lists">?</button>
           </div>
           <input class="filter-input" id="filterSaved" type="search" maxlength="60" placeholder="Search saved lists…" aria-label="Search saved lists" />
@@ -861,7 +895,7 @@
         <section class="panel" id="panel-study" role="tabpanel" aria-labelledby="tab-study" hidden>
           <div class="panel-head">
             <div class="panel-title">Study</div>
-            <div class="panel-sub">Flashcards, planners, converters, citations and other study helpers. Results stay on this device.</div>
+            <div class="panel-sub">Flashcards, planners, converters, citations and more.</div>
           </div>
           <div id="studyBody"></div>
         </section>
@@ -878,18 +912,18 @@
             <div class="sub" id="statsSub">No saved runs yet</div>
           </div>
           <div class="stats-grid" id="statsBody"></div>
-          <p class="hint">Counts update as you use the app. Press Ctrl+K for the command palette.</p>
+          <p class="hint">Press Ctrl+K for the command palette.</p>
         </section>
 
         <section class="panel" id="panel-backups" role="tabpanel" aria-labelledby="tab-backups" hidden>
           <div class="panel-head">
             <div class="panel-title">Backups</div>
-            <div class="panel-sub">Saved copies of your data, the keep count and the error log.</div>
+            <div class="panel-sub">Saved copies, the keep count and the error log.</div>
             <button class="panel-help" type="button" data-help="backups" title="Help for this tab" aria-label="Help for Backups">?</button>
           </div>
           <div class="group">
             <div class="group-title">Automatic backups</div>
-            <p class="setting-hint">A backup is saved at most once every 10 minutes when data changes. You can also back up now.</p>
+            <p class="setting-hint">A backup is saved at most once every 10 minutes when data changes.</p>
             <label class="field">
               <span class="mini-label">Backups to keep</span>
               <div class="inline-input">

@@ -28,6 +28,125 @@ function openImagePicker(noteId, cpath, atIndex) {
   }
 }
 
+/* Center crop rect with a pixel aspect ratio (width / height). */
+function fitCropRatio(natW, natH, ratio) {
+  const W = Number(natW) || 0;
+  const H = Number(natH) || 0;
+  const r = Number(ratio) || 0;
+  if (W <= 0 || H <= 0 || r <= 0) return { x: 0, y: 0, w: 1, h: 1 };
+  const round4 = (n) => Math.round(n * 10000) / 10000;
+  let w = 1;
+  let h = 1;
+  if (W / H > r) w = (r * H) / W;
+  else h = W / (r * H);
+  w = Math.min(1, Math.max(0.05, w));
+  h = Math.min(1, Math.max(0.05, h));
+  return { x: round4((1 - w) / 2), y: round4((1 - h) / 2), w: round4(w), h: round4(h) };
+}
+
+/* Crop rect after turning the image 90° clockwise. */
+function rotateCropCW(crop) {
+  if (!crop || !(crop.w > 0) || !(crop.h > 0)) return null;
+  const round4 = (n) => Math.round(n * 10000) / 10000;
+  const x = Math.min(1 - crop.h, Math.max(0, 1 - crop.y - crop.h));
+  const y = Math.min(1 - crop.w, Math.max(0, crop.x));
+  return { x: round4(x), y: round4(y), w: round4(crop.h), h: round4(crop.w) };
+}
+
+/* Image description (alt text) for screen readers and Markdown exports. */
+function openAltPrompt(note, block) {
+  if (!note || !block || note.locked) return;
+  openModal((modal, ctx) => {
+    modal.classList.add('narrow');
+    modal.append(modalHead('Image description', ctx.close));
+    modal.append(modalSub('Describes the image for screen readers and exports.'));
+    const input = textField('text', String(block.alt || '').slice(0, 200), 'Describe the image (optional)', 200);
+    input.setAttribute('aria-label', 'Image description');
+    modal.append(formRow('Alt text', input));
+    const save = () => {
+      const next = input.value.replace(/\s+/g, ' ').trim().slice(0, 200);
+      if (next !== (block.alt || '')) {
+        pushNoteUndo(note);
+        block.alt = next;
+        noteTouch(note);
+      }
+      ctx.close();
+      if (typeof renderNotes === 'function') renderNotes();
+    };
+    modal.append(modalFoot([['Cancel', '', () => ctx.close()], ['Save', 'primary', save]]));
+  }, { enterSubmit: true });
+}
+
+/* Turn the image (and its drawing layer and crop box) 90° clockwise. */
+async function rotateImageBlock(note, block) {
+  if (!note || !block || note.locked) return;
+  const url = await loadNoteMedia(block.mediaId);
+  const img = url ? await loadImageEl(url) : null;
+  if (!img) {
+    setNotesStatus('Image file is missing.', 'bad');
+    return;
+  }
+  const rotateUrl = async (src, w, h) => {
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, h);
+    c.height = Math.max(1, w);
+    const ctx = c.getContext('2d');
+    if (!ctx) return '';
+    ctx.translate(c.width, 0);
+    ctx.rotate(Math.PI / 2);
+    ctx.drawImage(src, 0, 0, w, h);
+    return c.toDataURL('image/png');
+  };
+  const nw = Math.max(1, img.naturalWidth || img.naturalHeight || 1);
+  const nh = Math.max(1, img.naturalHeight || img.naturalWidth || 1);
+  let dataUrl = '';
+  try {
+    dataUrl = await rotateUrl(img, nw, nh);
+  } catch (err) {
+    dataUrl = '';
+  }
+  if (!dataUrl) {
+    setNotesStatus('Could not rotate the image.', 'bad');
+    return;
+  }
+  const id = newMediaId(dataUrl);
+  if (!(await saveNoteMedia(id, dataUrl))) {
+    setNotesStatus('Could not rotate the image.', 'bad');
+    return;
+  }
+  const oldMedia = block.mediaId;
+  const oldDraw = block.drawId || null;
+  let nextDraw = null;
+  if (oldDraw) {
+    const drawUrl = await loadNoteMedia(oldDraw);
+    const drawImg = drawUrl ? await loadImageEl(drawUrl) : null;
+    if (drawImg) {
+      const dw = Math.max(1, drawImg.naturalWidth || nw);
+      const dh = Math.max(1, drawImg.naturalHeight || nh);
+      let turned = '';
+      try {
+        turned = await rotateUrl(drawImg, dw, dh);
+      } catch (err) {
+        turned = '';
+      }
+      if (turned) {
+        const drawId = newMediaId(turned);
+        if (await saveNoteMedia(drawId, turned)) nextDraw = drawId;
+      }
+    }
+  }
+  pushNoteUndo(note);
+  await rememberMediaForUndo([oldMedia, oldDraw].filter(Boolean));
+  block.mediaId = id;
+  block.drawId = nextDraw;
+  const turnedCrop = rotateCropCW(block.crop);
+  block.crop = turnedCrop && !(turnedCrop.x <= 0.001 && turnedCrop.y <= 0.001 && turnedCrop.w >= 0.999 && turnedCrop.h >= 0.999) ? turnedCrop : null;
+  noteTouch(note);
+  renderNotes();
+  await deleteUnusedMedia([oldMedia, oldDraw, nextDraw].filter(Boolean));
+  if (!nextDraw && oldDraw) setNotesStatus('Image rotated. The drawing on top could not be rotated and was removed.', 'bad');
+}
+
 /* ---------- Crop ---------- */
 
 async function openCropModal(note, block) {
@@ -39,7 +158,7 @@ async function openCropModal(note, block) {
   }
   openModal((modal, ctx) => {
     modal.append(modalHead('Crop image', ctx.close));
-    modal.append(modalSub('Drag the white box to move it. Drag the bottom-right corner to change its size.'));
+    modal.append(modalSub('Drag the box to move it, or its corner to resize.'));
     const stage = document.createElement('div');
     stage.className = 'nt-crop-stage';
     const img = document.createElement('img');
@@ -50,6 +169,32 @@ async function openCropModal(note, block) {
     box.title = 'Drag to crop';
     stage.append(img, box);
     modal.append(stage);
+    const presets = document.createElement('div');
+    presets.className = 'nt-crop-presets';
+    presets.setAttribute('role', 'group');
+    presets.setAttribute('aria-label', 'Crop shape');
+    const presetBtns = [['Free', 0], ['1:1', 1], ['16:9', 16 / 9]].map(([label, ratio]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `btn tiny${ratio ? '' : ' on'}`;
+      b.textContent = label;
+      b.setAttribute('aria-pressed', String(!ratio));
+      b.addEventListener('click', () => {
+        presetBtns.forEach((other) => {
+          other.classList.remove('on');
+          other.setAttribute('aria-pressed', 'false');
+        });
+        b.classList.add('on');
+        b.setAttribute('aria-pressed', 'true');
+        if (ratio && img.naturalWidth && img.naturalHeight) {
+          crop = fitCropRatio(img.naturalWidth, img.naturalHeight, ratio);
+          paint();
+        }
+      });
+      presets.append(b);
+      return b;
+    });
+    modal.append(presets);
 
     let crop = block.crop && block.crop.w > 0 ? { ...block.crop } : { x: 0, y: 0, w: 1, h: 1 };
     const clampCrop = () => {
@@ -177,6 +322,11 @@ function buildDrawPad(opts) {
     top.style.background = '#ffffff';
     holder.append(top);
   }
+  const gridEl = document.createElement('div');
+  gridEl.className = 'nt-draw-grid';
+  gridEl.hidden = true;
+  gridEl.style.backgroundSize = `${(16 / width) * 100}% ${(16 / height) * 100}%`;
+  holder.append(gridEl);
   stage.append(holder);
 
   const ctx = top.getContext('2d');
@@ -185,7 +335,9 @@ function buildDrawPad(opts) {
   const emptyStates = [];
   let redoStack = [];
   let isEmpty = true;
-  let tool = { color: '#111111', size: 4, eraser: false };
+  let gridOn = false;
+  let snapOn = false;
+  let tool = { color: '#111111', size: 4, eraser: false, snap: false };
   let drawing = null;
 
   const snapshot = () => {
@@ -253,6 +405,14 @@ function buildDrawPad(opts) {
     return { x: ((event.clientX - rect.left) / rectW) * width, y: ((event.clientY - rect.top) / rectH) * height, scale: width / rectW };
   };
 
+  /* With Grid and Snap on, stroke points land on 16 px steps. */
+  const snappedPoint = (pt) => {
+    if (!tool.snap) return pt;
+    const core = typeof OverlayOverhaul !== 'undefined' ? OverlayOverhaul : null;
+    const next = core && typeof core.snapPoint === 'function' ? core.snapPoint(pt.x, pt.y, 16, true) : { x: Math.round(pt.x / 16) * 16, y: Math.round(pt.y / 16) * 16 };
+    return { x: Math.max(0, Math.min(width, next.x)), y: Math.max(0, Math.min(height, next.y)), scale: pt.scale };
+  };
+
   const strokeStyle = () => {
     if (tool.eraser) {
       if (layer === 'white') {
@@ -294,7 +454,7 @@ function buildDrawPad(opts) {
     if (!ctx || !readyDone || event.button !== 0) return;
     event.preventDefault();
     event.stopPropagation();
-    const pt = pointFromEvent(event);
+    const pt = snappedPoint(pointFromEvent(event));
     drawing = { last: pt };
     drawDot(pt);
     isEmpty = false;
@@ -308,7 +468,7 @@ function buildDrawPad(opts) {
   top.addEventListener('pointermove', (event) => {
     if (!drawing || !ctx || !readyDone) return;
     event.preventDefault();
-    const pt = pointFromEvent(event);
+    const pt = snappedPoint(pointFromEvent(event));
     drawSeg(drawing.last, pt);
     drawing.last = pt;
   });
@@ -353,6 +513,19 @@ function buildDrawPad(opts) {
     setTool(next) {
       if (next) tool = { ...tool, ...next };
     },
+    setGrid(on) {
+      gridOn = Boolean(on);
+      gridEl.hidden = !gridOn;
+      if (!gridOn) snapOn = false;
+      tool.snap = gridOn && snapOn;
+      return { grid: gridOn, snap: tool.snap };
+    },
+    setSnap(on) {
+      snapOn = Boolean(on) && gridOn;
+      tool.snap = gridOn && snapOn;
+      return { grid: gridOn, snap: tool.snap };
+    },
+    gridState: () => ({ grid: gridOn, snap: gridOn && snapOn }),
     undo,
     redo,
     clear,
@@ -414,7 +587,36 @@ function buildDrawTools(pad) {
   const undoBtn = tinyBtn('Undo', 'Undo the last change (Ctrl+Z)', () => pad.undo());
   const redoBtn = tinyBtn('Redo', 'Redo the last undone change (Ctrl+Shift+Z or Ctrl+Y)', () => pad.redo());
   const clearBtn = tinyBtn('Clear', 'Clear the drawing', () => pad.clear());
-  bar.append(sizeLabel, size, eraserBtn, undoBtn, redoBtn, clearBtn);
+  const gridBtn = document.createElement('button');
+  gridBtn.type = 'button';
+  gridBtn.className = 'btn tiny';
+  gridBtn.textContent = 'Grid';
+  gridBtn.title = 'Show a 16 px grid';
+  gridBtn.setAttribute('aria-pressed', 'false');
+  const snapBtn = document.createElement('button');
+  snapBtn.type = 'button';
+  snapBtn.className = 'btn tiny';
+  snapBtn.textContent = 'Snap';
+  snapBtn.setAttribute('aria-pressed', 'false');
+  snapBtn.disabled = true;
+  const paintGridBtns = () => {
+    const st = pad.gridState();
+    gridBtn.classList.toggle('on', st.grid);
+    gridBtn.setAttribute('aria-pressed', String(st.grid));
+    snapBtn.disabled = !st.grid;
+    snapBtn.classList.toggle('on', st.snap);
+    snapBtn.setAttribute('aria-pressed', String(st.snap));
+    snapBtn.title = st.grid ? 'Snap strokes to 16 px steps' : 'Turn on Grid first to snap strokes';
+  };
+  gridBtn.addEventListener('click', () => {
+    pad.setGrid(!pad.gridState().grid);
+    paintGridBtns();
+  });
+  snapBtn.addEventListener('click', () => {
+    pad.setSnap(!pad.gridState().snap);
+    paintGridBtns();
+  });
+  bar.append(sizeLabel, size, eraserBtn, gridBtn, snapBtn, undoBtn, redoBtn, clearBtn);
   pad.setTool({ color, size: 4, eraser: false });
   return bar;
 }
@@ -469,7 +671,7 @@ async function openImageDrawModal(note, block) {
   openModal((modal, ctx) => {
     modal.classList.add('wide');
     modal.append(modalHead('Draw on top of image', ctx.close));
-    modal.append(modalSub('Your drawing sits on its own layer above the image. The eraser removes only your strokes, not the image.'));
+    modal.append(modalSub('Drawing sits on its own layer above the image. The eraser removes only your strokes.'));
     const pad = buildDrawPad({ width: w, height: h, layer: 'transparent', under: [underUrl], initial: existingUrl || null });
     ctx.undo = () => pad.undo();
     ctx.redo = () => pad.redo();
@@ -540,7 +742,7 @@ async function openDrawingModal(note, opts) {
   openModal((modal, ctx) => {
     modal.classList.add('wide');
     modal.append(modalHead('Drawing', ctx.close));
-    modal.append(modalSub('Draw with the mouse or a pen. Saved as a PNG image with a white background.'));
+    modal.append(modalSub('Draw with the mouse or a pen. Saved as a PNG with a white background.'));
     const pad = buildDrawPad({ width, height, layer: 'white', initial: initialUrl || null });
     ctx.undo = () => pad.undo();
     ctx.redo = () => pad.redo();

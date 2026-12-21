@@ -12,7 +12,7 @@
           title: 'Top right',
           rows: [
             ['?', 'Opens this help card for the tab you are on.'],
-            ['Settings gear', 'Opens Settings: Sound, Tones, Alerts, UI, Focus and Bar.'],
+            ['Settings gear', 'Opens the Settings sections.'],
             ['Bar button', 'Shrinks the card to the thin top bar. It shows only when bar mode is on.'],
             ['<', 'Moves the window to the monitor on the left.'],
             ['>', 'Moves the window to the monitor on the right.'],
@@ -44,9 +44,11 @@
             ['Sound', 'Alert sounds, their length, and the hover and click ticks.'],
             ['Tones', 'Build your own alert tone and save it.'],
             ['Alerts', 'How strong each alert is, the popup card, and the fade-in.'],
-            ['UI', 'Text size, transparency, motion, colors and backups.'],
+            ['UI', 'Text size, transparency, motion, colors, icons and backups.'],
             ['Focus', 'What happens when the pointer leaves the overlay.'],
             ['Bar', 'Top bar mode, its modules, and detached windows.'],
+            ['Backups', 'Saved copies, the keep count and the error log.'],
+            ['Update', 'Your version, new versions on GitHub and the update log.'],
             ['‹ Back', 'Returns to the tool you used before Settings.'],
           ],
         },
@@ -55,7 +57,7 @@
 
     timer: {
       title: 'Timer',
-      sub: 'Each timer runs on its own. You can run more than one at a time.',
+      sub: 'Each timer runs on its own.',
       groups: [
         {
           title: 'Set a timer',
@@ -74,10 +76,13 @@
           title: 'Each timer row',
           rows: [
             ['Time and state', 'Time left, and RUNNING, PAUSED or DONE.'],
-            ['❚❚ / ▶', 'Pauses a running timer, or starts a paused timer again.'],
-            ['↺', 'Puts the timer back to its full duration and stops it.'],
+            ['Pause / Resume', 'Pauses a running timer, or starts a paused timer again.'],
+            ['+1 / +5', 'Adds one or five minutes to this timer.'],
+            ['Copy', 'Makes a second timer with the same settings.'],
+            ['Pin', 'Keeps this timer at the top of the list.'],
+            ['Reset', 'Puts the timer back to its full duration and stops it.'],
             ['×', 'Deletes this timer.'],
-            ['Urgency and sound', 'Changes the alert for this one timer.'],
+            ['Options', 'Opens the urgency and sound pickers for this one timer.'],
             ['Progress line', 'Shows how much time is left, as a bar.'],
           ],
         },
@@ -173,7 +178,7 @@
 
     calc: {
       title: 'Calc',
-      sub: 'Do the math, give it a note, then add it to the sheet. Totals group by note.',
+      sub: 'Do the math and add lines to a sheet. Totals group by note.',
       groups: [
         {
           title: 'Calculator mode',
@@ -182,7 +187,8 @@
             ['Simple lines', 'Simple mode keeps its own lines. In depth lines stay apart from them.'],
             ['= and Enter in Simple', 'Saves the line to the Simple list. Then you can sort it out from there.'],
             ['In depth', 'Everything: variables, build plan, sheet, saved sheets and game tools.'],
-            ['The switch', 'The two buttons at the top of the calculator. Each mode keeps its own saved set-up.'],
+            ['The switch', 'The two buttons at the top of the calculator, or Alt+M. Each mode keeps its own saved set-up.'],
+            ['Alt+M', 'Switches between Simple and In depth.'],
           ],
         },
         {
@@ -235,7 +241,7 @@
         {
           title: 'Add a line',
           rows: [
-            ['Note / unit', 'A name for the line, for example "Pipes needed". Lines with the same note are added together.'],
+            ['Note', 'A name for the line, for example "Pipes needed". Lines with the same note are added together.'],
             ['Add to sheet', 'Adds the answer to the sheet with the note. Enter does the same.'],
           ],
         },
@@ -247,6 +253,7 @@
             ['Value box', 'Change the sum or the number. The value and the totals update.'],
             ['Right value', 'The value the variable has now.'],
             ['+', 'Puts the variable into the input line.'],
+            ['Copy CSV', 'Copies the variables as name,value lines for a spreadsheet.'],
             ['×', 'Deletes the variable.'],
           ],
         },
@@ -273,6 +280,7 @@
             ['Save sheet', 'Saves the sheet under that name.'],
             ['Saved sheets: Load', 'Puts the saved lines back on the sheet.'],
             ['Saved sheets: ×', 'Deletes the saved sheet.'],
+            ['Search saved sheets', 'Shows saved sheets that match the words you type.'],
           ],
         },
         {
@@ -282,7 +290,7 @@
             ['Game tools bar', 'The folded row above Stack size. It holds the stacks and the enchant ladder.'],
             ['Stack size', 'How many items fit in one stack, for example 64.'],
             ['Amount', 'How many items you have. The line below shows the stacks and the rest.'],
-            ['Make level', 'The enchant level you want to build. There is no level limit.'],
+            ['Make level', 'The enchant level you want to build.'],
             ['Start level', 'The level of the books you already have. Level 1 books, level 5 books, any level.'],
             ['Books you have', 'How many books you have at the start level.'],
             ['Input layout', 'Make level and Start level sit side by side. Books you have gets its own line, so nothing is cramped.'],
@@ -298,7 +306,7 @@
 
     check: {
       title: 'Checklist',
-      sub: 'A simple checklist, or a crafting tree with raw materials. Every list saves on this device.',
+      sub: 'Simple checklists and crafting trees with raw materials.',
       groups: [
         {
           title: 'List tabs and fields',
@@ -344,12 +352,13 @@
             ['× on a row', 'Deletes the item and its ingredients.'],
             ['Target name + amount', 'Add the thing you want to craft. Add target.'],
             ['Raw materials', 'Every item at the end of the tree, with the total amount. Tick these off as you gather them.'],
+            ['Raw totals', 'The header sums each raw material for the whole tree.'],
           ],
         },
         {
           title: 'Save and remove',
           rows: [
-            ['Save a copy', 'Saves the list as it is now. You can open the copy later.'],
+            ['Save a copy', 'Saves a copy named "… copy". Open it later from Saved copies.'],
             ['Delete list', 'Deletes the open list.'],
             ['Saved copies', 'Open a copy, or × to delete it.'],
           ],
@@ -386,6 +395,8 @@
             ['Alert sound length', 'The alert plays until this many seconds pass, or until you dismiss it.'],
             ['Timer and alarm sound', 'The tone for timers and alarms.'],
             ['Reminder sound', 'The tone for reminders.'],
+            ['Silence for 1 hour', 'Mutes one alert kind for an hour. Other kinds still ring.'],
+            ['Notifications', 'Shows whether desktop notifications are allowed, with a button to ask.'],
           ],
         },
       ],
@@ -447,13 +458,16 @@
 
     ui: {
       title: 'UI',
-      sub: 'Text size, transparency, colors and backups.',
+      sub: 'Text size, transparency, colors, icons and backups.',
       groups: [
         {
           title: 'Look',
           rows: [
             ['Size', 'The text size inside the app, from 80% to 170%.'],
+            ['Drawn icons', 'Use hand-drawn SCP-style icons instead of emoji.'],
+            ['Undo beside a slider', 'Shows after you move a slider. Puts that slider back to its last value.'],
             ['Reset to 100%', 'Puts the text size back.'],
+            ['Reset UI', 'Puts text size, transparency, motion, window and icon choices back to defaults.'],
             ['Animate the bar', 'The window slides between the bar and the open card.'],
             ['Hide animation', 'What plays before the overlay hides: the seal, a fade, a shrink, or nothing.'],
             ['Preview the hide', 'Plays the hide animation now. The window does not hide.'],
@@ -470,14 +484,37 @@
             ['Import backup', 'Loads a backup file. It replaces all current data after you confirm.'],
           ],
         },
+      ],
+    },
+
+    update: {
+      title: 'Update',
+      sub: 'Your version, new versions on GitHub and the update log.',
+      groups: [
         {
-          title: 'Updates',
+          title: 'Versions',
           rows: [
-            ['Check for updates', 'Asks GitHub for a newer version. The app also checks by itself a few seconds after it starts.'],
+            ['Installed', 'The version you have now.'],
+            ['Latest on GitHub', 'The newest version GitHub reports. It shows "Not checked yet" until a check runs.'],
+            ['Automatic check', 'The installed desktop app checks GitHub 12 seconds after it starts.'],
+            ['Portable app', 'The portable .exe does not update itself. Get a new installer from the Releases page.'],
+          ],
+        },
+        {
+          title: 'Update notice',
+          rows: [
+            ['Notice', 'Shows at the top of the app when a new version is available. Press Update to download it, or × to hide it. It comes back when the download is ready or a newer version shows up.'],
+            ['Retry download', 'Shows when a download fails. Asks GitHub again and starts the download.'],
+          ],
+        },
+        {
+          title: 'Actions',
+          rows: [
+            ['Check for updates', 'Asks GitHub for a newer version now.'],
             ['Download update', 'Shows when a new version is ready. The download runs in the background.'],
             ['Restart and install', 'Shows when the download is done. Closes Overlay, installs the new version and opens it again.'],
-            ['Releases page', 'Opens the GitHub releases page in your browser, so you can download the installer by hand.'],
-            ['Portable app', 'The portable .exe does not update itself. Download a new installer from the Releases page.'],
+            ['Releases page', 'Opens the GitHub releases page, so you can download the installer by hand.'],
+            ['Update log', 'A short history of checks, downloads, errors and installs on this device.'],
           ],
         },
       ],
@@ -552,6 +589,7 @@
             ['⤴', 'Takes the module off the bar and gives it its own window.'],
             ['×', 'Removes the module from the bar.'],
             ['+ Timer and the other buttons', 'Puts a module back on the bar.'],
+            ['Select all / None', 'Puts every module on the bar, or takes them all off.'],
           ],
         },
         {
@@ -685,8 +723,12 @@
             ['Focus time', 'The total time of the stopwatch runs saved in history.'],
             ['Today', 'Your next alarm, timers running, reminders due today and checklist progress.'],
             ['Counters', 'How many timers finished, alarms rang, reminders were done and notes were added.'],
-            ['Stopwatch', 'Saved runs, total time, best run and laps in saved runs.'],
-            ['Library', 'How many notes, presets, lists, saved lists, calc lines and sheets you keep.'],
+            ['Stopwatch', 'Saved runs, total time, best run, laps and day streak.'],
+            ['Last 7 days', 'Saved stopwatch hours for each of the last 7 days.'],
+            ['Library', 'How many notes, words, presets, lists, saved lists, calc lines and sheets you keep.'],
+            ['Notes by folder', 'How many notes each folder holds.'],
+            ['Export CSV', 'Saves the main counters as a spreadsheet file.'],
+            ['Copy summary', 'Copies a short text summary of the stats.'],
           ],
         },
       ],
@@ -699,7 +741,9 @@
           title: 'What each part does',
           rows: [
             ['Ctrl+K', 'Opens the command palette. Press it again or Esc to close it.'],
+            ['Alt+1 … Alt+0', 'Opens a tool tab. Alt+1 is Timer, Alt+2 Alarm, then Stopwatch, Reminders, Calc, Checklist, Saved lists, Notes, Study and Alt+0 Stats.'],
             ['Type', 'Filters tabs, settings pages, actions, checklists and notes.'],
+            ['note: words', 'Makes a new note with those words as the title. Example: note: buy milk.'],
             ['Up / Down', 'Moves the highlight.'],
             ['Enter', 'Runs the highlighted item.'],
           ],
@@ -835,6 +879,9 @@
             ['Open folder', 'Opens the backup folder in your file manager.'],
             ['Restore', 'Loads that backup. Your current data is saved as a backup first.'],
             ['Delete', 'Removes that backup file.'],
+            ['Filter', 'Shows only manual, auto or before-import backups.'],
+            ['App data', 'Shows how much app data is stored on this device.'],
+            ['Hub dot', 'A small dot on the Backups card means no backup exists yet.'],
             ['Error log', 'Shows errors from this app. Clear log empties the file.'],
           ],
         },
@@ -947,6 +994,16 @@
     const card = ensureModal();
     card.querySelector('.help-title').textContent = data.title;
     const body = card.querySelector('.help-body');
+    const fmt = (value) => {
+      if (window.OverlayOverhaul && typeof OverlayOverhaul.decorateShortcutText === 'function') {
+        try {
+          return OverlayOverhaul.decorateShortcutText(String(value == null ? '' : value));
+        } catch (err) {
+          return esc(value);
+        }
+      }
+      return esc(value);
+    };
     const groups = data.groups
       .map(
         (group) => `
@@ -954,7 +1011,7 @@
           <div class="help-gtitle">${esc(group.title)}</div>
           ${group.sub ? `<p class="help-sub">${esc(group.sub)}</p>` : ''}
           <dl class="help-list">
-            ${group.rows.map(([term, text]) => `<dt>${esc(term)}</dt><dd>${esc(text)}</dd>`).join('')}
+            ${group.rows.map(([term, text]) => `<dt>${fmt(term)}</dt><dd>${fmt(text)}</dd>`).join('')}
           </dl>
         </div>`
       )

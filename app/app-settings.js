@@ -52,6 +52,97 @@ function settingsBack() {
   else setTab('hub');
 }
 
+/* ---------- Settings helpers (UI reset, slider undo, tab shortcuts) ---------- */
+
+const UI_SECTION_DEFAULTS = { scale: 1, opacity: 1, motion: true, followSystemMotion: true, hideAnim: 'suck', startFullscreen: false, highContrast: false, drawnIcons: true };
+const sliderUndoState = new Map();
+
+function resetSliderUndo(input) {
+  const entry = input ? sliderUndoState.get(input) : null;
+  if (!entry) return;
+  entry.undo = window.OverlayOverhaul && typeof OverlayOverhaul.createSliderUndo === 'function' ? OverlayOverhaul.createSliderUndo(input.value) : null;
+  entry.chip.hidden = true;
+}
+
+function initSliderUndo() {
+  document.querySelectorAll('.range-row input[type="range"]').forEach((input) => {
+    if (input.dataset.ovUndoBound === '1') return;
+    const row = input.closest('.range-row');
+    if (!row || !window.OverlayOverhaul || typeof OverlayOverhaul.createSliderUndo !== 'function') return;
+    input.dataset.ovUndoBound = '1';
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'ov-undo-chip';
+    chip.textContent = 'Undo';
+    chip.title = 'Undo this slider change';
+    chip.setAttribute('aria-label', 'Undo slider change');
+    chip.hidden = true;
+    row.append(chip);
+    const entry = { undo: OverlayOverhaul.createSliderUndo(input.value), chip };
+    sliderUndoState.set(input, entry);
+    input.addEventListener('change', () => {
+      entry.undo.set(input.value);
+      chip.hidden = !entry.undo.canUndo();
+    });
+    chip.addEventListener('click', () => {
+      if (!entry.undo.canUndo()) {
+        chip.hidden = true;
+        return;
+      }
+      const prev = entry.undo.undo();
+      input.value = prev;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      chip.hidden = !entry.undo.canUndo();
+    });
+  });
+}
+
+function resetUiSection() {
+  settings.ui = Object.assign({}, UI_SECTION_DEFAULTS);
+  save();
+  applyTheme();
+  Array.from(sliderUndoState.keys()).forEach((input) => resetSliderUndo(input));
+  if (window.OverlayOverhaulUI && typeof window.OverlayOverhaulUI.refreshIconSetting === 'function') window.OverlayOverhaulUI.refreshIconSetting();
+  renderSettings();
+  if (typeof syncModules === 'function') syncModules(true);
+  if (window.OverlayOverhaulUI && typeof window.OverlayOverhaulUI.toast === 'function') window.OverlayOverhaulUI.toast('UI reset to defaults.', '');
+}
+
+function initTabShortcuts() {
+  document.querySelectorAll('#toolTabs .tab').forEach((btn) => {
+    const index = TOOL_TABS.indexOf(btn.dataset.tab);
+    if (index < 0 || index > 9) return;
+    const key = index === 9 ? '0' : String(index + 1);
+    const label = SECTION_TITLES[btn.dataset.tab] || btn.textContent.replace(/\s+/g, ' ').trim();
+    btn.title = `${label} (Alt+${key})`;
+  });
+  if (document.body.dataset.ovTabKeys === '1') return;
+  document.body.dataset.ovTabKeys = '1';
+  document.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (typeof captureTarget !== 'undefined' && captureTarget) return;
+    if (typeof activeModal !== 'undefined' && activeModal) return;
+    if (!/^[0-9]$/.test(event.key)) return;
+    const index = event.key === '0' ? 9 : Number(event.key) - 1;
+    const tab = TOOL_TABS[index];
+    if (!tab) return;
+    event.preventDefault();
+    setTab(tab);
+  });
+}
+
+function initSettingsExtras() {
+  const reset = $('uiSectionReset');
+  if (reset && reset.dataset.ovBound !== '1') {
+    reset.dataset.ovBound = '1';
+    reset.addEventListener('click', resetUiSection);
+  }
+  initSliderUndo();
+  initTabShortcuts();
+}
+
+window.resetSliderUndo = resetSliderUndo;
+
 /* ---------- Focus (auto hide / dim / click-through) ---------- */
 
 function loadFocusSettings(raw) {
@@ -264,6 +355,7 @@ function renderSettings() {
   if ($('quietStart') && document.activeElement !== $('quietStart')) $('quietStart').value = settings.alerts.quiet.start;
   if ($('quietEnd') && document.activeElement !== $('quietEnd')) $('quietEnd').value = settings.alerts.quiet.end;
   if ($('quietStatus')) $('quietStatus').textContent = quietStatusText();
+  if (window.OverlayOverhaulUI && typeof window.OverlayOverhaulUI.refreshQuietChip === 'function') window.OverlayOverhaulUI.refreshQuietChip();
   if ($('timerRepeat')) $('timerRepeat').value = String(timer.repeats || 1);
   if ($('quickMinutes') && document.activeElement !== $('quickMinutes')) $('quickMinutes').value = String(settings.quick.minutes);
   if ($('backupKeep') && document.activeElement !== $('backupKeep')) $('backupKeep').value = String(settings.backups.keep);

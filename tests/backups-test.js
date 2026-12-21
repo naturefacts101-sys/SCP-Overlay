@@ -6,7 +6,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const Shared = require('../app/shared.js');
-const { createBackups } = require('../electron/backups.js');
+const { createBackups, fileChecksum, formatBackupSize, backupAgeLabel, summarizeBackup } = require('../electron/backups.js');
 
 const results = [];
 function check(name, got, want) {
@@ -50,6 +50,34 @@ check('log flattens newlines', log.includes('boot line: bad thing'), true);
 bk.appendLog('app', { message: 'z'.repeat(70000) });
 check('log stays bounded', bk.readLog().text.length <= 64 * 1024, true);
 check('clear log empties it', [bk.clearLog().ok, bk.readLog().text], [true, '']);
+
+/* Backup helpers: checksum, size, age and summary line. */
+const checkFile = path.join(root, 'sample.json');
+fs.writeFileSync(checkFile, '{"a":1}');
+const sum1 = fileChecksum(checkFile);
+fs.writeFileSync(checkFile, '{"a":2}');
+const sum2 = fileChecksum(checkFile);
+check('checksum is a sha256 hex string', /^[0-9a-f]{64}$/.test(sum1), true);
+check('checksum changes when one byte changes', [sum1 !== sum2, sum1.length, sum2.length], [true, 64, 64]);
+check('checksum missing file is empty', fileChecksum(path.join(root, 'missing.json')), '');
+check('size formats bytes, KB and MB', [formatBackupSize(512), formatBackupSize(2048), formatBackupSize(1572864)], ['512 B', '2.0 KB', '1.5 MB']);
+const nowMs = Date.parse('2026-12-21T12:00:00.000Z');
+check(
+  'age label reads just now, minutes, hours and days',
+  [
+    backupAgeLabel('2026-12-21T11:59:30.000Z', nowMs),
+    backupAgeLabel('2026-12-21T11:58:00.000Z', nowMs),
+    backupAgeLabel('2026-12-21T10:00:00.000Z', nowMs),
+    backupAgeLabel('2026-12-19T12:00:00.000Z', nowMs),
+    backupAgeLabel('not a date', nowMs),
+  ],
+  ['just now', '2 min ago', '2 h ago', '2 d ago', '']
+);
+check(
+  'summary joins size, reason and age',
+  summarizeBackup({ size: 2048, reason: 'before-import', savedAt: '2026-12-21T11:58:00.000Z' }, nowMs),
+  '2.0 KB · before import · 2 min ago'
+);
 
 fs.rmSync(root, { recursive: true, force: true });
 

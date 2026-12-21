@@ -296,6 +296,36 @@ check('DOI autolink', Md.renderMarkdown('See 10.1000/xyz123').includes('doi.org/
     upText({ state: 'available', current: '2.21.0', latest: '<b>9</b>' }).includes('A new version') && !upText({ state: 'available', latest: '<script>' }).includes('<script>')
   );
 
+  /* ---------- 2.22.0 updates, icons and log ---------- */
+  const ui = OH.normalizeUpdateInfo;
+  check('normalizeUpdateInfo keeps a clean payload', JSON.stringify(ui({ state: 'available', current: '2.21.1', latest: '2.22.0', percent: 12.6, message: ' ok ' }, '2.21.1')) === JSON.stringify({ state: 'available', current: '2.21.1', latest: '2.22.0', percent: 13, message: 'ok' }), ui({ state: 'available', current: '2.21.1', latest: '2.22.0', percent: 12.6, message: ' ok ' }, '2.21.1'));
+  check(
+    'normalizeUpdateInfo drops junk input',
+    (() => {
+      const n = ui({ state: '<b>x</b>', current: '<script>', latest: 'a b', percent: 999, message: 'x'.repeat(400) }, '2.21.1');
+      return n.state === 'idle' && n.current === '2.21.1' && n.latest === '' && n.percent === 100 && n.message.length === 180;
+    })()
+  );
+  const logLine = OH.updateLogLine;
+  check('updateLogLine logs a check', logLine({}, { state: 'checking' }) === 'Checking GitHub for updates.');
+  check('updateLogLine logs available and download', logLine({ state: 'checking' }, { state: 'available', latest: '2.22.0' }) === 'Version 2.22.0 is available.' && logLine({ state: 'available', latest: '2.22.0' }, { state: 'downloading', latest: '2.22.0' }) === 'Download started for 2.22.0.');
+  check('updateLogLine stays quiet on progress', logLine({ state: 'downloading', latest: '2.22.0', percent: 10 }, { state: 'downloading', latest: '2.22.0', percent: 60 }) === '');
+  check('updateLogLine logs downloaded, latest and errors', logLine({ state: 'downloading' }, { state: 'downloaded', latest: '2.22.0' }) === 'Version 2.22.0 downloaded. Ready to install.' && logLine({ state: 'checking' }, { state: 'latest', current: '2.22.0' }) === 'Up to date (2.22.0).' && logLine({ state: 'downloading' }, { state: 'error', message: 'net down' }) === 'Update error: net down');
+  check('updateLogLine logs disabled reasons only once', logLine({ state: 'idle' }, { state: 'disabled', message: 'portable' }) === 'Updates are off (portable app).' && logLine({ state: 'disabled', message: 'browser' }, { state: 'disabled', message: 'browser' }) === '' && logLine({}, { state: 'disabled', message: 'browser' }) === '');
+  check('updateLogLine logs a new version while available', logLine({ state: 'available', latest: '2.22.0' }, { state: 'available', latest: '2.23.0' }) === 'Version 2.23.0 is available.');
+  check(
+    'updateStatusText names a download failure and asks for a retry',
+    upText({ state: 'error', phase: 'download', latest: '2.22.0' }).includes('2.22.0') && upText({ state: 'error', phase: 'download', latest: '2.22.0' }).includes('Retry download') && !upText({ state: 'error', phase: 'download', latest: '2.22.0' }).includes('Could not check') && upText({ state: 'error', latest: '2.22.0' }).includes('Could not check')
+  );
+  check('updateLogLine names download failures', logLine({ state: 'downloading', latest: '2.22.0' }, { state: 'error', phase: 'download', latest: '2.22.0', message: 'net' }) === 'Download failed: net' && logLine({ state: 'checking' }, { state: 'error', message: 'offline' }) === 'Update error: offline');
+
+  const icon = OH.iconHtml;
+  check('iconHtml draws SVG icons by default', icon('flashcards', true).includes('<svg') && icon('flashcards', true).includes('class="ov-ico"') && icon('flashcards', undefined).includes('<svg'));
+  check('iconHtml keeps emoji when drawn icons are off', icon('flashcards', false) === '🃏' && icon('bell', false) === '🔔' && icon('bellOff', false) === '🔕');
+  check('iconHtml escapes fallback text', icon('missing', true, '<x>') === '&lt;x&gt;' && icon('missing', false, '') === '');
+  check('checklist and tree icons are drawn too', icon('checklist', true).includes('<svg') && icon('tree', true).includes('<svg') && icon('checklist', false) === '☑' && icon('tree', false) === '⛓');
+  check('every Study module has a drawn icon', OH.MODULES.every((m) => icon(m.id, true).includes('<svg')) && icon('bell', true) !== icon('bellOff', true));
+
   let pass = 0;
   results.forEach((r) => {
     if (r.ok) pass += 1;

@@ -6,8 +6,44 @@
 const path = require('path');
 const Shared = require('../app/shared.js');
 
+const ALERT_NOTE_MAX = 1200;
+const SNOOZE_PRESETS = [5, 15];
+
 function clamp01(value) {
   return Math.min(1, Math.max(0, value));
+}
+
+/* Long alert notes keep the limit and end with an ellipsis. */
+function capAlertNote(value, max) {
+  const limit = Math.max(2, Math.min(ALERT_NOTE_MAX, Math.round(Number(max) || ALERT_NOTE_MAX)));
+  const text = String(value == null ? '' : value);
+  if (text.length <= limit) return text;
+  return `${text.slice(0, limit - 1)}…`;
+}
+
+function clampSnooze(value, fallback) {
+  return Math.max(1, Math.min(120, Math.round(Number(value) || fallback || 5)));
+}
+
+/* Extra snooze chips beside the main snooze button (5 m and 15 m when they differ). */
+function snoozePresets(primary) {
+  const main = clampSnooze(primary);
+  return SNOOZE_PRESETS.filter((minutes) => minutes !== main);
+}
+
+/* Join alert tags without duplicates, for example "timer + study". */
+function joinAlertTags(tags) {
+  const list = Array.isArray(tags) ? tags : tags == null ? [] : [tags];
+  const seen = new Set();
+  const out = [];
+  list.forEach((tag) => {
+    const text = String(tag == null ? '' : tag).replace(/\s+/g, ' ').trim().slice(0, 60);
+    const key = text.toLowerCase();
+    if (!text || seen.has(key)) return;
+    seen.add(key);
+    out.push(text);
+  });
+  return out.slice(0, 8).join(' + ');
 }
 
 function createAlerts(deps) {
@@ -114,6 +150,13 @@ function createAlerts(deps) {
     const raw = payload && typeof payload === 'object' ? payload : {};
     const opts = options && typeof options === 'object' ? options : {};
     const info = Shared.normalizeAlertPayload(raw);
+    if (Array.isArray(raw.tags)) {
+      const joined = joinAlertTags(raw.tags);
+      if (joined) info.tag = joined;
+    } else if (info.tag) {
+      info.tag = joinAlertTags([info.tag]);
+    }
+    if (typeof raw.note === 'string' && raw.note.length > ALERT_NOTE_MAX) info.note = capAlertNote(raw.note, ALERT_NOTE_MAX);
     const red = info.urgency === 'red';
     const leadMs = red || opts.done ? 0 : Math.max(0, Math.min(600000, Number(raw.leadMs) || 0));
     const fadeMs = Math.max(400, Math.min(20000, Number(raw.fadeMs) || (opts.done || opts.preview ? 1500 : 1400)));
@@ -198,4 +241,12 @@ function createAlerts(deps) {
   };
 }
 
-module.exports = { createAlerts };
+module.exports = {
+  createAlerts,
+  capAlertNote,
+  clampSnooze,
+  snoozePresets,
+  joinAlertTags,
+  ALERT_NOTE_MAX,
+  SNOOZE_PRESETS,
+};

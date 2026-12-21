@@ -21,6 +21,7 @@ const PALETTE_TAB_LABELS = {
   focus: 'Settings: Focus',
   bar: 'Settings: Bar',
   backups: 'Settings: Backups',
+  update: 'Settings: Update',
 };
 
 const PALETTE_RECENT_KEY = 'overlay_palette_recent';
@@ -134,7 +135,7 @@ function paletteCommands() {
     hint: 'GitHub',
     run: () => {
       if (window.OverlayOverhaulUI && typeof OverlayOverhaulUI.checkForUpdates === 'function') OverlayOverhaulUI.checkForUpdates();
-      else setTab('ui');
+      else setTab('update');
     },
   });
   ((state.check && state.check.lists) || []).forEach((list) => {
@@ -183,6 +184,41 @@ function paletteCommands() {
     });
   });
   return items;
+}
+
+/* "note: buy milk" makes a new note with that title. */
+function paletteCaptureItem(query) {
+  const text = String(query || '').trim();
+  if (!text) return null;
+  let parsed = null;
+  if (window.OverlayOverhaul && typeof OverlayOverhaul.parseQuickCapture === 'function') {
+    try {
+      parsed = OverlayOverhaul.parseQuickCapture(text);
+    } catch (err) {
+      parsed = null;
+    }
+  }
+  if (!parsed || parsed.kind !== 'note' || !parsed.text) return null;
+  return {
+    id: 'capture:note',
+    transient: true,
+    group: 'Note',
+    label: `New note: ${parsed.text}`,
+    hint: 'Enter',
+    run: () => {
+      setTab('notes');
+      const note = typeof createNote === 'function' ? createNote(null) : null;
+      if (!note) return;
+      note.title = parsed.text;
+      note.updatedAt = new Date().toISOString();
+      if (typeof notesUi !== 'undefined' && notesUi) {
+        notesUi.focusTitle = false;
+        notesUi.lineEdit = null;
+      }
+      save();
+      renderNotes();
+    },
+  };
 }
 
 /* A sum typed into the palette shows its answer, with a Copy action. */
@@ -269,6 +305,8 @@ function paletteResults() {
   let results = ranked.map((entry) => entry.item);
   const calc = paletteCalcItem(raw);
   if (calc) results = [calc].concat(results);
+  const capture = paletteCaptureItem(raw);
+  if (capture) results = [capture].concat(results);
   return results.slice(0, 40);
 }
 

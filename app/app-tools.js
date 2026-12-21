@@ -57,6 +57,89 @@ function timerLeft(item, now = Date.now()) {
   return item.running && item.endsAt ? Math.max(0, item.endsAt - now) : Math.max(0, item.remaining);
 }
 
+/* ---------- Row helpers: options toggle and focus restore ---------- */
+
+/* Open "Options" toggles survive a re-render (keyed per row). */
+const openRowOpts = new Set();
+
+function optsKey(kind, id) {
+  return `${kind}:${id}`;
+}
+
+function optsOpenAttr(kind, id) {
+  return openRowOpts.has(optsKey(kind, id)) ? ' open' : '';
+}
+
+function bindRowOpts(row, kind, id) {
+  const details = row.querySelector('details.row-opts');
+  if (!details) return;
+  details.addEventListener('toggle', () => {
+    if (details.open) openRowOpts.add(optsKey(kind, id));
+    else openRowOpts.delete(optsKey(kind, id));
+  });
+}
+
+/* Remember the focused row control before a re-render, then focus it again. */
+function captureRowFocus(root) {
+  const active = document.activeElement;
+  if (!root || !active || !root.contains(active)) return null;
+  const row = active.closest('[data-timer], [data-alarm], [data-reminder]');
+  if (!row) return null;
+  return {
+    root,
+    id: row.dataset.timer || row.dataset.alarm || row.dataset.reminder || '',
+    act: (active.dataset && active.dataset.act) || '',
+    field: (active.dataset && active.dataset.field) || '',
+    cls: active.classList.contains('switch') ? 'switch' : active.classList.contains('check') ? 'check' : '',
+  };
+}
+
+function restoreRowFocus(saved) {
+  if (!saved || !saved.root) return;
+  const root = saved.root;
+  const row = saved.id ? root.querySelector(`[data-timer="${saved.id}"], [data-alarm="${saved.id}"], [data-reminder="${saved.id}"]`) : null;
+  let target = null;
+  if (row) {
+    if (saved.act) target = row.querySelector(`[data-act="${saved.act}"]`);
+    if (!target && saved.field) target = row.querySelector(`[data-field="${saved.field}"]`);
+    if (!target && saved.cls) target = row.querySelector(`.${saved.cls}`);
+  }
+  if (!target) target = root.querySelector('[data-timer] [data-act="toggle"], [data-alarm] .switch, [data-reminder] .check');
+  if (!target) {
+    target = root;
+    if (!root.hasAttribute('tabindex')) root.setAttribute('tabindex', '-1');
+  }
+  if (target && typeof target.focus === 'function') {
+    try {
+      target.focus({ preventScroll: true });
+    } catch (err) {
+      target.focus();
+    }
+  }
+}
+
+function keepRowFocus(root, fn) {
+  return (...args) => {
+    const saved = captureRowFocus(root);
+    fn(...args);
+    restoreRowFocus(saved);
+  };
+}
+
+/* A custom whole-minute duration becomes a preset chip, up to the cap. */
+function rememberTimerPreset(ms) {
+  const oh = window.OverlayOverhaul;
+  if (!oh || typeof oh.addCustomPreset !== 'function') return;
+  if (!Number.isFinite(ms) || ms < 60000 || ms % 60000 !== 0) return;
+  const minutes = Math.round(ms / 60000);
+  if (minutes < 1 || minutes > 1439) return;
+  if (!Array.isArray(state.timerPresets)) state.timerPresets = [];
+  if (state.timerPresets.some((preset) => preset && preset.minutes === minutes)) return;
+  if (state.timerPresets.length >= MAX_TIMER_PRESETS) return;
+  const next = oh.addCustomPreset(state.timerPresets, minutes);
+  if (Array.isArray(next)) state.timerPresets = next;
+}
+
 function findTimer(id) {
   return state.timers.find((item) => item.id === id) || null;
 }
@@ -197,7 +280,9 @@ function startTimer() {
   timer.duration = item.duration;
   timer.note = item.note;
   state.timers.push(item);
+  rememberTimerPreset(ms);
   timerStatus('');
+  renderPresets();
   renderTimers();
   save();
   syncModules(true);
@@ -344,56 +429,64 @@ function renderTimers() {
     const left = timerLeft(item);
     const percent = item.duration ? clamp((left / item.duration) * 100, 0, 100) : 0;
     const urgency = alertUrgency('alert', item);
+    const oh = window.OverlayOverhaul;
+    const repeatText = oh && typeof oh.timerRepeatLabel === 'function' ? oh.timerRepeatLabel(item) : '';
+    const keep = (fn) => keepRowFocus(list, fn);
     li.innerHTML = `
-      <div class="grow">
+      <div class="grow timer-main">
         <div class="timer-line">
           <span class="timer-time">${fmtClock(left)}</span>
           <span class="timer-state">${item.running ? 'RUNNING' : left > 0 ? 'PAUSED' : 'DONE'}</span>
           ${urgency !== 'mild' ? `<span class="timer-tag" data-urgency="${urgency}">${urgency === 'red' ? 'RED ALERT' : 'ALERT'}</span>` : ''}
-          ${(item.repeats || 1) > 1 ? `<span class="timer-rep" title="Repeat round ${item.repeatIndex || 1} of ${item.repeats}">×${item.repeatIndex || 1}/${item.repeats}</span>` : ''}
+          ${repeatText ? `<span class="timer-rep" title="Repeat round ${item.repeatIndex || 1} of ${item.repeats}">${esc(repeatText)}</span>` : ''}
         </div>
         ${item.note ? `<div class="item-note" title="${esc(item.note)}">${esc(item.note)}</div>` : ''}
         <div class="timer-progress" aria-hidden="true"><span style="width:${percent}%"></span></div>
-        <div class="item-config">
-          <select data-field="urgency" aria-label="Urgency for this timer">${urgencyOptions(item.urgency)}</select>
-          <select data-field="sound" aria-label="Sound for this timer">${soundOptions(item.sound)}</select>
-        </div>
+        <details class="row-opts"${optsOpenAttr('timer', item.id)}>
+          <summary>Options</summary>
+          <div class="item-config">
+            <select data-field="urgency" aria-label="Urgency for this timer">${urgencyOptions(item.urgency)}</select>
+            <select data-field="sound" aria-label="Sound for this timer">${soundOptions(item.sound)}</select>
+          </div>
+        </details>
       </div>
-      <div class="row-actions">
-        <button class="icon-btn tiny" type="button" data-act="pin" title="${item.pinned ? 'Unpin' : 'Pin to top'}" aria-label="${item.pinned ? 'Unpin timer' : 'Pin timer'}" aria-pressed="${Boolean(item.pinned)}">${item.pinned ? '★' : '☆'}</button>
-        <button class="icon-btn tiny" type="button" data-act="toggle" title="${item.running ? 'Pause' : 'Resume'}" aria-label="${item.running ? 'Pause timer' : 'Resume timer'}">${item.running ? '❚❚' : '▶'}</button>
-        <button class="icon-btn tiny" type="button" data-act="add1" title="Add 1 minute" aria-label="Add 1 minute to this timer">+1</button>
-        <button class="icon-btn tiny" type="button" data-act="add5" title="Add 5 minutes" aria-label="Add 5 minutes to this timer">+5</button>
-        <button class="icon-btn tiny" type="button" data-act="duplicate" title="Duplicate timer" aria-label="Duplicate timer">⧉</button>
-        <button class="icon-btn tiny" type="button" data-act="reset" title="Reset" aria-label="Reset timer">↺</button>
-        <button class="icon-btn tiny" type="button" data-act="delete" title="Delete" aria-label="Delete timer">×</button>
+      <div class="timer-actions" role="group" aria-label="Timer actions">
+        <button class="row-btn" type="button" data-act="toggle" title="${item.running ? 'Pause' : 'Resume'}" aria-label="${item.running ? 'Pause timer' : 'Resume timer'}">${item.running ? 'Pause' : 'Resume'}</button>
+        <button class="row-btn" type="button" data-act="add1" title="Add 1 minute" aria-label="Add 1 minute to this timer">+1</button>
+        <button class="row-btn" type="button" data-act="add5" title="Add 5 minutes" aria-label="Add 5 minutes to this timer">+5</button>
+        <button class="row-btn" type="button" data-act="duplicate" title="Duplicate timer" aria-label="Duplicate timer">Copy</button>
+        <button class="row-btn" type="button" data-act="pin" title="${item.pinned ? 'Unpin' : 'Pin to top'}" aria-label="${item.pinned ? 'Unpin timer' : 'Pin timer'}" aria-pressed="${Boolean(item.pinned)}">${item.pinned ? 'Unpin' : 'Pin'}</button>
+        <button class="row-btn" type="button" data-act="reset" title="Reset timer" aria-label="Reset timer">Reset</button>
+        <button class="row-btn danger" type="button" data-act="delete" title="Delete timer" aria-label="Delete timer">Delete</button>
       </div>`;
 
     li.querySelector('[data-field="urgency"]').value = item.urgency;
     li.querySelector('[data-field="sound"]').value = item.sound;
-    li.querySelector('[data-field="urgency"]').addEventListener('change', (event) => {
+    bindRowOpts(li, 'timer', item.id);
+    li.querySelector('[data-field="urgency"]').addEventListener('change', keep((event) => {
       item.urgency = URGENCY_LEVELS.includes(event.target.value) ? event.target.value : '';
       save();
       renderTimers();
-    });
+    }));
     li.querySelector('[data-field="sound"]').addEventListener('change', (event) => {
       item.sound = event.target.value;
       save();
     });
-    li.querySelector('[data-act="toggle"]').addEventListener('click', () => toggleTimerItem(item.id));
-    li.querySelector('[data-act="add1"]').addEventListener('click', () => extendTimerItem(item.id, 1));
-    li.querySelector('[data-act="add5"]').addEventListener('click', () => extendTimerItem(item.id, 5));
-    li.querySelector('[data-act="duplicate"]').addEventListener('click', () => duplicateTimerItem(item.id));
-    li.querySelector('[data-act="reset"]').addEventListener('click', () => resetTimerItem(item.id));
-    li.querySelector('[data-act="delete"]').addEventListener('click', () => deleteTimerItem(item.id));
-    li.querySelector('[data-act="pin"]').addEventListener('click', () => {
+    li.querySelector('[data-act="toggle"]').addEventListener('click', keep(() => toggleTimerItem(item.id)));
+    li.querySelector('[data-act="add1"]').addEventListener('click', keep(() => extendTimerItem(item.id, 1)));
+    li.querySelector('[data-act="add5"]').addEventListener('click', keep(() => extendTimerItem(item.id, 5)));
+    li.querySelector('[data-act="duplicate"]').addEventListener('click', keep(() => duplicateTimerItem(item.id)));
+    li.querySelector('[data-act="reset"]').addEventListener('click', keep(() => resetTimerItem(item.id)));
+    li.querySelector('[data-act="delete"]').addEventListener('click', keep(() => deleteTimerItem(item.id)));
+    li.querySelector('[data-act="pin"]').addEventListener('click', keep(() => {
       item.pinned = !item.pinned;
       save();
       renderTimers();
-    });
+    }));
     list.append(li);
   });
   renderBar();
+  if (window.OverlayOverhaulUI && typeof window.OverlayOverhaulUI.refreshTimerStatus === 'function') window.OverlayOverhaulUI.refreshTimerStatus();
 }
 
 function extendTimerItem(id, minutes) {
@@ -504,6 +597,8 @@ function renderAlarms() {
   visibleAlarms.forEach((alarm) => {
       const li = document.createElement('li');
       li.className = `item${alarm.enabled ? '' : ' off'}`;
+      li.dataset.alarm = alarm.id;
+      const keep = (fn) => keepRowFocus(list, fn);
       const nextRing = alarm.enabled && window.OverlayOverhaul && typeof OverlayOverhaul.nextAlarmLabel === 'function' ? OverlayOverhaul.nextAlarmLabel(alarm, new Date()) : '';
       const metaText = `${prettyTime(alarm.time)} · ${alarmDaysText(alarm)}${nextRing ? ` · Next: ${nextRing}` : ''}`;
       li.innerHTML = `
@@ -511,18 +606,22 @@ function renderAlarms() {
           <div class="item-title" title="${esc(alarm.label || 'Alarm')}">${esc(alarm.label || 'Alarm')}</div>
           <div class="item-meta" title="${esc(metaText)}">${esc(metaText)}</div>
           ${alarm.note ? `<div class="item-note" title="${esc(alarm.note)}">${esc(alarm.note)}</div>` : ''}
-          <div class="item-config">
-            <select data-field="urgency" aria-label="Urgency for this alarm">${urgencyOptions(alarm.urgency)}</select>
-            <select data-field="sound" aria-label="Sound for this alarm">${soundOptions(alarm.sound)}</select>
-          </div>
+          <details class="row-opts"${optsOpenAttr('alarm', alarm.id)}>
+            <summary>Options</summary>
+            <div class="item-config">
+              <select data-field="urgency" aria-label="Urgency for this alarm">${urgencyOptions(alarm.urgency)}</select>
+              <select data-field="sound" aria-label="Sound for this alarm">${soundOptions(alarm.sound)}</select>
+            </div>
+          </details>
         </div>
-        <button class="switch${alarm.enabled ? ' on' : ''}" type="button" aria-pressed="${alarm.enabled}" aria-label="${alarm.enabled ? 'Turn off alarm' : 'Turn on alarm'}"><span></span></button>
-        <button class="icon-btn tiny" type="button" aria-label="Delete alarm">
+        <button class="switch${alarm.enabled ? ' on' : ''}" type="button" data-act="toggle" aria-pressed="${alarm.enabled}" aria-label="${alarm.enabled ? 'Turn off alarm' : 'Turn on alarm'}" title="${alarm.enabled ? 'Turn off alarm' : 'Turn on alarm'}"><span></span></button>
+        <button class="icon-btn tiny" type="button" data-act="delete" aria-label="Delete alarm" title="Delete alarm">
           <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>`;
 
       li.querySelector('[data-field="urgency"]').value = alarm.urgency;
       li.querySelector('[data-field="sound"]').value = alarm.sound;
+      bindRowOpts(li, 'alarm', alarm.id);
       li.querySelector('[data-field="urgency"]').addEventListener('change', (event) => {
         alarm.urgency = URGENCY_LEVELS.includes(event.target.value) ? event.target.value : '';
         save();
@@ -531,18 +630,18 @@ function renderAlarms() {
         alarm.sound = event.target.value;
         save();
       });
-      li.querySelector('.switch').addEventListener('click', () => {
+      li.querySelector('.switch').addEventListener('click', keep(() => {
         alarm.enabled = !alarm.enabled;
         if (!alarm.enabled) cancelFade('alarm', alarm.id);
         save();
         renderAlarms();
-      });
-      li.querySelector('.icon-btn').addEventListener('click', () => {
+      }));
+      li.querySelector('.icon-btn').addEventListener('click', keep(() => {
         cancelFade('alarm', alarm.id);
         state.alarms = state.alarms.filter((item) => item.id !== alarm.id);
         save();
         renderAlarms();
-      });
+      }));
       list.append(li);
     });
 }
@@ -800,22 +899,28 @@ function renderReminders() {
 
     const li = document.createElement('li');
     li.className = `item${reminder.done ? ' done' : ''}${overdue ? ' overdue' : ''}`;
+    li.dataset.reminder = reminder.id;
+    const keep = (fn) => keepRowFocus(list, fn);
     li.innerHTML = `
-      <button class="check" type="button" aria-pressed="${reminder.done}" aria-label="${reminder.done ? 'Mark as not done' : 'Mark as done'}">${reminder.done ? '✓' : ''}</button>
+      <button class="check" type="button" data-act="toggle" aria-pressed="${reminder.done}" aria-label="${reminder.done ? 'Mark as not done' : 'Mark as done'}">${reminder.done ? '✓' : ''}</button>
       <div class="grow">
         <div class="item-title" title="${esc(reminder.text)}">${esc(reminder.text)}${!reminder.done && badgeById.has(reminder.id) ? ` <span class="item-badge">${esc(badgeById.get(reminder.id))}</span>` : ''}</div>
         <div class="item-meta" title="${esc(meta)}">${meta}</div>
-        <div class="item-config">
-          <select data-field="urgency" aria-label="Urgency for this reminder">${urgencyOptions(reminder.urgency)}</select>
-          <select data-field="sound" aria-label="Sound for this reminder">${soundOptions(reminder.sound)}</select>
-        </div>
+        <details class="row-opts"${optsOpenAttr('reminder', reminder.id)}>
+          <summary>Options</summary>
+          <div class="item-config">
+            <select data-field="urgency" aria-label="Urgency for this reminder">${urgencyOptions(reminder.urgency)}</select>
+            <select data-field="sound" aria-label="Sound for this reminder">${soundOptions(reminder.sound)}</select>
+          </div>
+        </details>
       </div>
-      <button class="icon-btn tiny" type="button" aria-label="Delete reminder">
+      <button class="icon-btn tiny" type="button" data-act="delete" aria-label="Delete reminder" title="Delete reminder">
         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>`;
 
     li.querySelector('[data-field="urgency"]').value = reminder.urgency;
     li.querySelector('[data-field="sound"]').value = reminder.sound;
+    bindRowOpts(li, 'reminder', reminder.id);
     li.querySelector('[data-field="urgency"]').addEventListener('change', (event) => {
       reminder.urgency = URGENCY_LEVELS.includes(event.target.value) ? event.target.value : '';
       save();
@@ -824,18 +929,18 @@ function renderReminders() {
       reminder.sound = event.target.value;
       save();
     });
-    li.querySelector('.check').addEventListener('click', () => {
+    li.querySelector('.check').addEventListener('click', keep(() => {
       reminder.done = !reminder.done;
       reminder.notified = reminder.done;
       if (reminder.done) bumpStat('remindersDone');
       save();
       renderReminders();
-    });
-    li.querySelector('.icon-btn').addEventListener('click', () => {
+    }));
+    li.querySelector('.icon-btn').addEventListener('click', keep(() => {
       state.reminders = state.reminders.filter((item) => item.id !== reminder.id);
       save();
       renderReminders();
-    });
+    }));
     list.append(li);
   });
   $('reminderEmpty').hidden = shown > 0;
@@ -915,7 +1020,7 @@ function buildMonthPicker() {
   let html = labels.map((label) => `<span class="cal-dow">${label}</span>`).join('');
   for (let i = 0; i < first.getDay(); i += 1) html += '<span class="cal-day blank"></span>';
   for (let day = 1; day <= days; day += 1) {
-    html += `<button type="button" class="cal-day" data-day="${day}">${day}</button>`;
+    html += `<button type="button" class="cal-day" data-day="${day}" aria-pressed="false">${day}</button>`;
   }
   host.innerHTML = html;
 
@@ -927,16 +1032,30 @@ function buildMonthPicker() {
       if (index >= 0) repeatDraft.monthDays.splice(index, 1);
       else repeatDraft.monthDays.push(day);
       btn.classList.toggle('on');
+      btn.setAttribute('aria-pressed', String(btn.classList.contains('on')));
     });
   });
 }
 
 function syncRepeatPicker() {
   document.querySelectorAll('#weekdayPicker button').forEach((btn) => {
-    btn.classList.toggle('on', repeatDraft.weekdays.includes(Number(btn.dataset.day)));
+    const on = repeatDraft.weekdays.includes(Number(btn.dataset.day));
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', String(on));
   });
   document.querySelectorAll('#monthPicker button[data-day]').forEach((btn) => {
-    btn.classList.toggle('on', repeatDraft.monthDays.includes(Number(btn.dataset.day)));
+    const on = repeatDraft.monthDays.includes(Number(btn.dataset.day));
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
+}
+
+/* Other scripts toggle the .on class on day chips; mirror it to aria-pressed. */
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('click', (event) => {
+    const btn = event.target && event.target.closest ? event.target.closest('#weekdayPicker button[data-day], #alarmDays button[data-day], #monthPicker button[data-day]') : null;
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', String(btn.classList.contains('on')));
   });
 }
 

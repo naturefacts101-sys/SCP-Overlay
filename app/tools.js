@@ -927,12 +927,15 @@
   function planToList(check, plan) {
     const rows = plan && Array.isArray(plan.rows) ? plan.rows : [];
     if (!rows.length) return { ok: false, error: 'Pick at least one cost first.' };
-    const made = checkAction(check, { action: 'new-simple' });
+    /* Checklist rules live in tools-check.js, which loads after this file. */
+    const runCheck = window.Tools && typeof window.Tools.checkAction === 'function' ? window.Tools.checkAction : null;
+    if (!runCheck) return { ok: false, error: 'The Checklist tool is not ready yet.' };
+    const made = runCheck(check, { action: 'new-simple' });
     if (!made.ok) return made;
-    const list = findList(check, made.id);
+    const list = check && Array.isArray(check.lists) ? check.lists.find((item) => item && item.id === made.id) : null;
     if (list) list.title = `Build × ${plan.count}`.slice(0, 60);
     rows.forEach((row) => {
-      checkAction(check, { action: 'add-item', listId: made.id, text: `${row.name} × ${fmtNum(row.total, 3)}`.slice(0, 120) });
+      runCheck(check, { action: 'add-item', listId: made.id, text: `${row.name} × ${fmtNum(row.total, 3)}`.slice(0, 120) });
     });
     return { ok: true, id: made.id, name: list ? list.title : '' };
   }

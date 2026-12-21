@@ -280,7 +280,7 @@ function openLinkModal(note, initialType, preselectText) {
   if (!note || note.locked) return;
   openModal((modal, ctx) => {
     modal.append(modalHead(initialType === 'jump' ? 'Jump to a marker' : 'Insert link', ctx.close));
-    modal.append(modalSub('Links open with Ctrl+Click while you edit. In a saved (locked) note, one click opens a link. A folder page link lists every note in that folder and its subfolders. A Jump link goes to a marker in this same note.'));
+    modal.append(modalSub('Ctrl+Click opens a link while you edit. In a saved note, one click opens it.'));
 
     const typeSel = selectField([
       ['web', 'Web link'],
@@ -304,7 +304,7 @@ function openLinkModal(note, initialType, preselectText) {
     webWrap.append(formRow('Open with', browserSel));
     const browserHint = document.createElement('p');
     browserHint.className = 'nt-modal-sub';
-    browserHint.textContent = 'Tip: set browser paths in Notes settings ⚙. Unset browsers open in the default browser.';
+    browserHint.textContent = 'Set browser paths in Notes settings. Unset browsers open in the default browser.';
     webWrap.append(browserHint);
     modal.append(webWrap);
 
@@ -316,7 +316,7 @@ function openLinkModal(note, initialType, preselectText) {
     if (!state.notes.length) {
       const none = document.createElement('p');
       none.className = 'nt-modal-sub';
-      none.textContent = 'No notes yet. Make the other note first.';
+      none.textContent = 'No other notes yet.';
       noteWrap.append(none);
     }
     modal.append(noteWrap);
@@ -328,7 +328,7 @@ function openLinkModal(note, initialType, preselectText) {
     if (!folderChoices.length) {
       const none = document.createElement('p');
       none.className = 'nt-modal-sub';
-      none.textContent = 'No folders yet. Make a folder first.';
+      none.textContent = 'No folders yet.';
       folderWrap.append(none);
     }
     modal.append(folderWrap);
@@ -345,7 +345,7 @@ function openLinkModal(note, initialType, preselectText) {
     if (!markers.length) {
       const none = document.createElement('p');
       none.className = 'nt-modal-sub';
-      none.textContent = 'No jump markers in this note yet. Add a Jump marker block where the link should land.';
+      none.textContent = 'No jump markers in this note yet.';
       jumpWrap.append(none);
       const addMarker = tinyBtn('+ Add a Jump marker block', 'Add a Jump marker block at the end of this note', () => {
         const savedLine = notesUi.lineEdit && notesUi.lineEdit.noteId === note.id ? Object.assign({}, notesUi.lineEdit) : null;
@@ -452,7 +452,7 @@ function openTableModal(note) {
   openModal((modal, ctx) => {
     modal.classList.add('wide');
     modal.append(modalHead('Insert table', ctx.close));
-    modal.append(modalSub('Fill the cells. Empty cells stay blank in the table.'));
+    modal.append(modalSub('Empty cells stay blank.'));
     const row = document.createElement('div');
     row.className = 'nt-two';
     const rowsInput = textField('number', '3', '', 2);
@@ -461,8 +461,32 @@ function openTableModal(note) {
     const colsInput = textField('number', '3', '', 2);
     colsInput.min = '2';
     colsInput.max = '8';
-    row.append(formRow('Rows (with header)', rowsInput), formRow('Columns', colsInput));
+    row.append(formRow('Rows', rowsInput), formRow('Columns', colsInput));
     modal.append(row);
+    let hasHeader = true;
+    const headerRow = document.createElement('div');
+    headerRow.className = 'setting-row';
+    const headerGrow = document.createElement('div');
+    headerGrow.className = 'grow';
+    const headerName = document.createElement('div');
+    headerName.className = 'setting-name';
+    headerName.textContent = 'First row is a header';
+    headerGrow.append(headerName);
+    const headerToggle = document.createElement('button');
+    headerToggle.type = 'button';
+    headerToggle.className = 'switch on';
+    headerToggle.setAttribute('role', 'switch');
+    headerToggle.setAttribute('aria-pressed', 'true');
+    headerToggle.setAttribute('aria-label', 'First row is a header');
+    headerToggle.innerHTML = '<span></span>';
+    headerRow.append(headerGrow, headerToggle);
+    modal.append(headerRow);
+    headerToggle.addEventListener('click', () => {
+      hasHeader = !hasHeader;
+      headerToggle.classList.toggle('on', hasHeader);
+      headerToggle.setAttribute('aria-pressed', String(hasHeader));
+      buildGrid();
+    });
     const pasteWrap = document.createElement('div');
     pasteWrap.className = 'ov-csv-paste';
     const pasteLabel = document.createElement('div');
@@ -502,8 +526,8 @@ function openTableModal(note) {
           const input = document.createElement('input');
           input.type = 'text';
           input.maxLength = 60;
-          input.placeholder = r === 0 ? `Head ${c + 1}` : '';
-          input.setAttribute('aria-label', r === 0 ? `Header ${c + 1}` : `Cell row ${r} column ${c + 1}`);
+          input.placeholder = r === 0 && hasHeader ? `Head ${c + 1}` : '';
+          input.setAttribute('aria-label', r === 0 && hasHeader ? `Header ${c + 1}` : `Cell row ${r} column ${c + 1}`);
           td.append(input);
           tr.append(td);
         }
@@ -536,16 +560,14 @@ function openTableModal(note) {
     });
 
     const submit = () => {
-      const { rows, cols } = readDims();
+      const { cols } = readDims();
       const cells = [];
       grid.querySelectorAll('tr').forEach((tr) => {
-        cells.push(Array.from(tr.querySelectorAll('input')).map((input) => input.value.replace(/\|/g, '/').replace(/\s*\n\s*/g, ' ').trim()));
+        cells.push(Array.from(tr.querySelectorAll('input')).map((input) => input.value));
       });
-      const line = (values) => `| ${Array.from({ length: cols }, (_, i) => values[i] || ' ').join(' | ')} |`;
-      const lines = [line(cells[0] || []), `| ${Array.from({ length: cols }, () => '---').join(' | ')} |`];
-      for (let r = 1; r < rows; r += 1) lines.push(line(cells[r] || []));
+      const lines = NotesMd.tableMarkdown(cells, { header: hasHeader, cols });
       ctx.close();
-      insertAtActiveLine(note, `\n${lines.join('\n')}\n`);
+      insertAtActiveLine(note, `\n${lines}\n`);
     };
 
     modal.append(
@@ -563,7 +585,7 @@ function openTreeModal(note) {
   if (note.locked) return;
   openModal((modal, ctx) => {
     modal.append(modalHead('Insert tree', ctx.close));
-    modal.append(modalSub('Each row is one item. Pick a level from 1 (top) to 6 (deepest). A level 2 item sits under the level 1 item above it.'));
+    modal.append(modalSub('Pick a level for each item. Level 2 sits under the level 1 item above it.'));
     const list = document.createElement('div');
     modal.append(list);
     const addRow = (level, text) => {
@@ -643,7 +665,7 @@ function openNotesSettings() {
       renderNotes();
     });
     modal.append(formRow('Button size', sizeSel));
-    modal.append(modalSub('Changes the size of buttons, folder rows and icons in Notes, including the big view sidebar.'));
+    modal.append(modalSub('Changes button, folder row and icon sizes in Notes.'));
     const resetSizeRow = document.createElement('div');
     resetSizeRow.className = 'nt-browser-row';
     resetSizeRow.style.gridTemplateColumns = '1fr';
@@ -673,7 +695,7 @@ function openNotesSettings() {
     exportBtn.textContent = 'Export notes…';
     const exportStatus = document.createElement('p');
     exportStatus.className = 'nt-status';
-    exportStatus.textContent = 'Opens the export dialog. Pick Markdown (.md), plain text, or a .zip bundle with notes, folders, images and working links.';
+    exportStatus.textContent = 'Pick Markdown, plain text or a .zip bundle.';
     exportBtn.addEventListener('click', () => {
       ctx.close();
       openExportModal({ type: 'all' });
@@ -693,7 +715,7 @@ function openNotesSettings() {
       save();
     });
     const countText = document.createElement('span');
-    countText.textContent = 'Put the note count in exported file names (for example overlay-notes-12-2026-01-31.zip)';
+    countText.textContent = 'Put the note count in exported file names';
     countRow.append(countBox, countText);
     modal.append(countRow);
 
@@ -722,7 +744,7 @@ function openNotesSettings() {
     convertText.textContent = 'Convert added images to this format';
     convertRow.append(convertBox, convertText);
     modal.append(convertRow);
-    modal.append(modalSub('Images over 10 MB ask for a warning before they are added.'));
+    modal.append(modalSub('Images over 10 MB show a warning first.'));
 
     modal.append(modalSub('Browsers for links'));
     const detect = document.createElement('button');
@@ -829,7 +851,7 @@ function openFolderColorModal(folderId) {
   openModal((modal, ctx) => {
     modal.classList.add('narrow');
     modal.append(modalHead(`Colour for "${folder.name}"`, ctx.close));
-    modal.append(modalSub('Pick a colour for this folder. It shows as a dot in the folder tree, on folder chips and on its folder page. Pick None to remove it.'));
+    modal.append(modalSub('Shows as a dot in the tree, chips and folder page. Pick None to remove it.'));
     const grid = document.createElement('div');
     grid.className = 'nt-color-grid';
     const current = String(folder.color || '');
@@ -850,10 +872,8 @@ function openFolderColorModal(folderId) {
       btn.setAttribute('aria-label', color ? `Use colour ${color}` : 'Use no colour');
       btn.setAttribute('aria-pressed', String(current === color));
       if (color) {
-        const dot = document.createElement('span');
-        dot.className = 'nt-color-swatch';
-        dot.style.background = color;
-        btn.append(dot);
+        btn.style.background = color;
+        btn.style.color = Shared.readableTextColor(color) || '';
       }
       const txt = document.createElement('span');
       txt.textContent = color ? (current === color ? '✓' : '') : 'None';
@@ -881,13 +901,7 @@ function openExportModal(scope) {
   openModal((modal, ctx) => {
     modal.classList.add('wide');
     modal.append(modalHead(title, ctx.close));
-    modal.append(
-      modalSub(
-        type === 'note'
-          ? 'Markdown (.md) keeps formatting. Plain text (.txt) keeps only the words. Web page (.html) is one file that opens in any browser with its images inside. ZIP (.zip) is a bundle with this note and its images.'
-          : 'Markdown (.md) saves one file. Plain text (.txt) joins the words without marks. Web page (.html) saves one file that opens in any browser with its images inside. ZIP (.zip) saves one file per note, folder pages, images, and links that work between the files.'
-      )
-    );
+    modal.append(modalSub('Pick a format. The preview shows what will be saved.'));
     const formatSel = selectField(
       type === 'note'
         ? [['md', 'Markdown (.md)'], ['txt', 'Plain text (.txt)'], ['html', 'Web page (.html)'], ['zip', 'ZIP bundle (.zip)']]

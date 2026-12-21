@@ -101,6 +101,23 @@
     return `<span class="nl-plain">${esc(tok.raw)}</span>`;
   }
 
+  /* Token coverage for one line: how many tokens and which kinds appear. */
+  function tokenSummary(raw) {
+    const tokens = tokenize(raw).filter((tok) => !(tok.kind === 'plain' && !tok.raw));
+    const kinds = [];
+    tokens.forEach((tok) => {
+      if (!kinds.includes(tok.kind)) kinds.push(tok.kind);
+    });
+    return { count: tokens.length, kinds };
+  }
+
+  function summaryText(summary) {
+    const s = summary && typeof summary === 'object' ? summary : { count: 0, kinds: [] };
+    const count = Math.max(0, Math.floor(Number(s.count) || 0));
+    const kinds = Array.isArray(s.kinds) ? s.kinds : [];
+    return `${count} ${count === 1 ? 'token' : 'tokens'}${kinds.length ? `: ${kinds.join(', ')}` : ''}`;
+  }
+
   function mount(host, options) {
     const opts = options && typeof options === 'object' ? options : {};
     let lines = SAMPLE.slice();
@@ -111,11 +128,13 @@
       <div class="nl-wrap">
         <div class="nl-head">
           <div class="nl-title">Obsidian-style preview test</div>
-          <div class="nl-sub">Experimental. Every line stays formatted. In the line you edit, only the token that touches the cursor shows its raw marks.</div>
+          <div class="nl-sub">Experimental. Lines stay formatted while you edit; only the token at the cursor shows its marks.</div>
         </div>
         <div class="nl-lines" data-role="nlLines" aria-label="Preview test editor"></div>
         <div class="nl-foot">
-          <span>Default Notes editor: the whole line shows raw marks while you edit it.</span>
+          <span class="nl-tokens" data-role="nlTokens" aria-live="polite"></span>
+          <button class="btn slim" type="button" data-nl="copyHtml" title="Copy the rendered preview as HTML">Copy HTML</button>
+          <button class="btn slim" type="button" data-nl="toNote" title="Make a new note from these lines">Save as note</button>
           <button class="btn slim" type="button" data-nl="reset">Reset sample</button>
           <button class="btn slim" type="button" data-nl="close">Close</button>
         </div>
@@ -165,6 +184,8 @@
         parts.push(`<div class="nl-line nl-active" data-line="${index}">${html}</div>`);
       });
       linesEl.innerHTML = parts.join('');
+      const tokEl = host.querySelector('[data-role="nlTokens"]');
+      if (tokEl) tokEl.textContent = activeLine >= 0 ? summaryText(tokenSummary(lines[activeLine] || '')) : '';
       if (activeLine >= 0) focusInput();
     }
 
@@ -256,6 +277,42 @@
       }
     });
 
+    const flash = (btn, text) => {
+      if (!btn) return;
+      if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+      btn.textContent = text;
+      clearTimeout(btn._nlTimer);
+      btn._nlTimer = setTimeout(() => {
+        if (btn.isConnected) btn.textContent = btn.dataset.label;
+      }, 1200);
+    };
+    host.querySelector('[data-nl="copyHtml"]').addEventListener('click', async (event) => {
+      const btn = event.currentTarget;
+      const html = lines.map((line) => (MD ? MD.renderLine(line, {}) : esc(line))).join('\n');
+      let ok = false;
+      try {
+        if (typeof root.copyNoteText === 'function') ok = await root.copyNoteText(html);
+        else if (root.navigator && root.navigator.clipboard) {
+          await root.navigator.clipboard.writeText(html);
+          ok = true;
+        }
+      } catch (err) {
+        ok = false;
+      }
+      flash(btn, ok ? 'Copied' : 'Could not copy');
+    });
+    const toNoteBtn = host.querySelector('[data-nl="toNote"]');
+    if (typeof root.createNote !== 'function') toNoteBtn.hidden = true;
+    toNoteBtn.addEventListener('click', () => {
+      if (typeof root.createNote !== 'function') return;
+      const text = lines.join('\n').slice(0, 10000);
+      const note = root.createNote(null);
+      if (!note) return;
+      if (Array.isArray(note.blocks) && note.blocks[0] && note.blocks[0].type === 'text') note.blocks[0].text = text;
+      if (typeof root.noteTouch === 'function') root.noteTouch(note);
+      if (typeof root.renderNotes === 'function') root.renderNotes();
+      if (typeof opts.onClose === 'function') opts.onClose();
+    });
     host.querySelector('[data-nl="reset"]').addEventListener('click', () => {
       lines = SAMPLE.slice();
       activeLine = -1;
@@ -270,5 +327,5 @@
     return { destroy() {} };
   }
 
-  root.NotesLab = { mount, tokenize, SAMPLE };
+  root.NotesLab = { mount, tokenize, tokenSummary, summaryText, SAMPLE };
 })(typeof window !== 'undefined' ? window : globalThis);

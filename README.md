@@ -15,7 +15,7 @@ Get the newest installer from the [Releases page](https://github.com/naturefacts
 
 ## Updates
 
-The installed app checks GitHub Releases a few seconds after it starts. You can also open **Settings → UI → Updates**, or press **Ctrl+K** and pick **Check for updates**. When a new version is downloaded, press **Restart and install**.
+The installed app checks GitHub Releases a few seconds after it starts. When a new version is ready, a notice at the top of the app has **Update** and dismiss buttons. You can also open **Settings → Update** to see your version, the latest version and the update log, or press **Ctrl+K** and pick **Check for updates**. When a new version is downloaded, press **Restart and install**.
 
 The 2.20.0 installer and older do not have the updater. Install 2.21.0 or newer once by hand. After that, updates come from the app.
 

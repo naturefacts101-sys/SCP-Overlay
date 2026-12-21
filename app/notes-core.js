@@ -59,17 +59,49 @@ function noteSnippet(note) {
   return text.slice(0, 180) || 'Empty note';
 }
 
+/* One word rule for every counter (the meta line and the notes bar):
+   the shared overhaul helper counts the typed title and the note body text. */
 function noteWordCount(note) {
   if (!note) return 0;
-  const body = NotesMd.plainText(Shared.notePlainText(note.blocks));
-  /* Use the typed title only: a title taken from the first heading is already in the body. */
-  const words = `${String(note.title || '').trim()} ${body}`.trim().match(/\S+/g);
-  return words ? words.length : 0;
+  if (typeof window !== 'undefined' && window.OverlayOverhaul && typeof window.OverlayOverhaul.noteWordProgress === 'function') {
+    return window.OverlayOverhaul.noteWordProgress(note).words;
+  }
+  const body = String(note.text || Shared.notePlainText(note.blocks || []));
+  return NotesMd.countWords(`${String(note.title || '').trim()} ${body}`);
+}
+
+function readingMinutesFor(wordCount) {
+  const n = Math.max(0, Math.floor(Number(wordCount) || 0));
+  if (typeof window !== 'undefined' && window.OverlayOverhaul && typeof window.OverlayOverhaul.readingTime === 'function') {
+    return window.OverlayOverhaul.readingTime(n);
+  }
+  return n ? Math.ceil(n / 200) : 0;
 }
 
 function wordCountLabel(note) {
   const n = noteWordCount(note);
-  return `${n} ${n === 1 ? 'word' : 'words'}`;
+  return NotesMd.wordMetaLabel(n, readingMinutesFor(n));
+}
+
+/* Hashtags in a note (#topic), lower case and without repeats. */
+function noteTags(note) {
+  if (!note) return [];
+  if (typeof window !== 'undefined' && window.OverlayOverhaul && typeof window.OverlayOverhaul.noteHashtags === 'function') {
+    return window.OverlayOverhaul.noteHashtags(note);
+  }
+  const text = `${String(note.title || '')} ${Shared.notePlainText(note.blocks || [])}`;
+  const out = [];
+  const seen = new Set();
+  const re = /(^|\s)#([a-zA-Z][a-zA-Z0-9_-]{0,30})/g;
+  let m;
+  while ((m = re.exec(text))) {
+    const tag = m[2].toLowerCase();
+    if (seen.has(tag)) continue;
+    seen.add(tag);
+    out.push(tag);
+    if (out.length >= 20) break;
+  }
+  return out;
 }
 
 function markersInNote(note) {
@@ -1839,7 +1871,8 @@ function blocksToPlainText(blocks, depth = 0) {
     } else if (block.type === 'marker') {
       parts.push(`[Jump marker: ${String(block.label || 'Marker').trim() || 'Marker'}]`);
     } else if (block.type === 'image') {
-      parts.push(`[Image: ${String(block.name || 'Image').trim() || 'Image'}]`);
+      const caption = String(block.caption || '').trim();
+      parts.push(`[Image: ${String(block.name || 'Image').trim() || 'Image'}]${caption ? `\n${caption}` : ''}`);
     } else if (block.type === 'drawing') {
       parts.push('[Drawing]');
     } else if (block.type === 'divider') {

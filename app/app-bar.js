@@ -191,10 +191,40 @@ function renderBarEditor() {
   });
 
   if ($('barHideIdleToggle')) setSwitch($('barHideIdleToggle'), settings.bar.hideIdle !== false);
+  if ($('barSelectAll')) $('barSelectAll').disabled = MODULES.every((module) => settings.bar.modules.includes(module.id) || isDetached(module.id));
+  if ($('barSelectNone')) $('barSelectNone').disabled = settings.bar.modules.length === 0;
   renderDetachButtons();
   renderDetachedSettings();
   renderBarPosition();
   renderBarPresets();
+}
+
+/* Select all / None for the bar module list. */
+function initBarBulk() {
+  const all = $('barSelectAll');
+  const none = $('barSelectNone');
+  if (all && all.dataset.ovBound !== '1') {
+    all.dataset.ovBound = '1';
+    all.addEventListener('click', () => {
+      settings.bar.modules = MODULES.filter((module) => !isDetached(module.id)).map((module) => module.id);
+      if (settings.bar.open && !settings.bar.modules.includes(settings.bar.open)) settings.bar.open = null;
+      save();
+      renderBarEditor();
+      renderBar();
+      applyBarView();
+    });
+  }
+  if (none && none.dataset.ovBound !== '1') {
+    none.dataset.ovBound = '1';
+    none.addEventListener('click', () => {
+      settings.bar.modules = [];
+      settings.bar.open = null;
+      save();
+      renderBarEditor();
+      renderBar();
+      applyBarView();
+    });
+  }
 }
 
 function barAnchorValue() {

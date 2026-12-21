@@ -406,6 +406,7 @@
         width: clamp(Math.round(Number(raw.width) || 100), 10, 100),
         crop: normalizeCrop(raw.crop),
         alt: String(raw.alt || '').slice(0, 200),
+        caption: String(raw.caption || '').replace(/\s+/g, ' ').trim().slice(0, 200),
       };
     }
     if (type === 'drawing') {

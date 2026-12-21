@@ -1751,6 +1751,38 @@ input.nt-title-input {
   position: relative;
   max-width: 100%;
 }
+.nt-image-box {
+  position: relative;
+}
+.nt-image-cap {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 3px 4px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.92em;
+  text-align: center;
+}
+input.nt-image-cap::placeholder {
+  color: transparent;
+}
+.nt-image:hover input.nt-image-cap::placeholder,
+input.nt-image-cap:focus::placeholder {
+  color: var(--dim);
+}
+input.nt-image-cap:hover,
+input.nt-image-cap:focus {
+  border-color: var(--line-soft);
+  outline: none;
+}
+.nt-image-cap-read {
+  text-align: center;
+  font-size: 0.92em;
+}
 
 .nt-image canvas,
 .nt-drawing img {
@@ -3541,6 +3573,82 @@ body.nt-fullscreen.nt-dragbar-show .dragbar {
 
 html.nt-motion-off body.nt-fullscreen .dragbar {
   transition: none;
+}
+
+/* ---------- v2.22: blank-note hint, long block toggle, tags, crop presets, draw grid, lab status ---------- */
+
+.nt-empty-hint {
+  color: var(--dim);
+  font-style: italic;
+}
+
+.nt-more-btn {
+  margin-top: 3px;
+}
+
+.nt-text-lines [hidden] {
+  display: none !important;
+}
+
+.nt-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 3px;
+}
+
+.nt-card-tag {
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--panel);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.2px;
+}
+
+body.nt-compact .nt-card-tags {
+  display: none;
+}
+
+.nt-crop-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+
+.nt-crop-presets .btn.on,
+.nt-draw-tools .btn.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.nt-draw-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(127, 127, 127, 0.3) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(127, 127, 127, 0.3) 1px, transparent 1px);
+}
+
+.nt-draw-grid[hidden] {
+  display: none;
+}
+
+.nl-foot .nl-tokens {
+  flex: 1 1 100%;
+  min-height: 0;
+  font-family: var(--mono);
+  font-size: 8px;
+  color: var(--muted);
+}
+
+.nl-foot .nl-tokens:empty {
+  display: none;
 }
 
 

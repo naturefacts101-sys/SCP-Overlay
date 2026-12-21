@@ -99,6 +99,20 @@
     return { active: list.id, lists: [list], saved: [], cleanOpen: null, cleanDone: {} };
   }
 
+  /* Saved copies never share a name: reuse "… copy", then "… copy 2", "… copy 3"… */
+  function savedCopyName(base, saved, alwaysCopy) {
+    const root = String(base || '').replace(/\s+/g, ' ').trim().slice(0, 52) || 'Saved copy';
+    const taken = new Set((Array.isArray(saved) ? saved : []).map((item) => String((item && item.name) || '').toLowerCase()));
+    if (!alwaysCopy && !taken.has(root.toLowerCase())) return root;
+    let name = `${root} copy`.slice(0, 60);
+    let n = 2;
+    while (taken.has(name.toLowerCase())) {
+      name = `${root} copy ${n}`.slice(0, 60);
+      n += 1;
+    }
+    return name;
+  }
+
   function normalizeNode(raw, depth = 0) {
     if (!raw || typeof raw !== 'object' || depth > 8) return null;
     const kids = Array.isArray(raw.kids) ? raw.kids.slice(0, 60).map((kid) => normalizeNode(kid, depth + 1)).filter(Boolean) : [];
@@ -591,13 +605,13 @@
     }
     if (a.action === 'save-copy') {
       if (check.saved.length >= 20) return { ok: false, error: 'That is enough saved copies.' };
-      const copy = { id: uid(), name: list.title || 'Saved copy', list: JSON.parse(JSON.stringify(list)) };
+      const copy = { id: uid(), name: savedCopyName(list.title || 'Saved copy', check.saved, true), list: JSON.parse(JSON.stringify(list)) };
       check.saved.unshift(copy);
-      return { ok: true, name: copy.name };
+      return { ok: true, id: copy.id, name: copy.name };
     }
     if (a.action === 'save-clean') {
       if (check.saved.length >= 20) return { ok: false, error: 'That is enough saved lists.' };
-      const copy = { id: uid(), name: list.title || 'Saved list', list: JSON.parse(JSON.stringify(list)) };
+      const copy = { id: uid(), name: savedCopyName(list.title || 'Saved list', check.saved, false), list: JSON.parse(JSON.stringify(list)) };
       check.saved.unshift(copy);
       check.cleanOpen = copy.id;
       return { ok: true, id: copy.id, name: copy.name };
@@ -677,6 +691,7 @@
     rawDoneOn,
     setRawDone,
     blankCheck,
+    savedCopyName,
     normalizeNode,
     normalizeCheck,
     activeList,
@@ -690,6 +705,6 @@
   });
   Object.assign(window.Tools, {
     rawMaterials, blankCheck, normalizeCheck, checkAction, activeList, CHECK_TEMPLATES,
-    checkProgress, filterCheckLists, checklistMarkdown, dueLabel,
+    checkProgress, filterCheckLists, checklistMarkdown, dueLabel, savedCopyName,
   });
 })();

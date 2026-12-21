@@ -22,6 +22,29 @@
     return node;
   };
   const fmtBytes = (n) => OH.humanSize(n);
+  const APP_VERSION_FALLBACK = '2.22.0';
+  let dndState = false;
+
+  function drawnIconsOn() {
+    const ui = typeof state !== 'undefined' && state && state.settings && state.settings.ui ? state.settings.ui : {};
+    return ui.drawnIcons !== false;
+  }
+
+  function iconHtmlFor(id, fallback) {
+    return typeof OH.iconHtml === 'function' ? OH.iconHtml(id, drawnIconsOn(), fallback) : esc(fallback || '•');
+  }
+
+  function refreshDndIcon() {
+    const dnd = $('ovDndBtn');
+    if (!dnd) return;
+    if (drawnIconsOn()) {
+      dnd.innerHTML = iconHtmlFor(dndState ? 'bellOff' : 'bell', dndState ? '🔕' : '🔔');
+      dnd.classList.add('ov-ico-btn');
+    } else {
+      dnd.textContent = dndState ? '🔕' : '🔔';
+      dnd.classList.remove('ov-ico-btn');
+    }
+  }
 
   function toast(text, kind) {
     let box = $('ovToast');
@@ -1044,7 +1067,7 @@
     OH.MODULES.forEach((item) => {
       const b = el('button', `ov-study-tab${item.id === mod.id ? ' active' : ''}`);
       b.type = 'button';
-      b.innerHTML = `<span class="ov-study-ico" aria-hidden="true">${esc(item.icon || '•')}</span><span><b>${esc(item.name)}</b><small>${esc(item.group || 'Study')}</small></span>`;
+      b.innerHTML = `<span class="ov-study-ico" aria-hidden="true">${iconHtmlFor(item.id, item.icon)}</span><span><b>${esc(item.name)}</b></span>`;
       b.addEventListener('click', () => {
         studyState.active = item.id;
         renderStudy();
@@ -1052,7 +1075,9 @@
       nav.append(b);
     });
     const pane = el('div', 'ov-study-pane');
-    pane.append(el('div', 'panel-title', `${mod.icon || ''} ${mod.name}`.trim()));
+    const title = el('div', 'panel-title ov-study-title');
+    title.innerHTML = `<span class="ov-study-ico" aria-hidden="true">${iconHtmlFor(mod.id, mod.icon)}</span><span>${esc(mod.name)}</span>`;
+    pane.append(title);
     pane.append(el('p', 'panel-sub', mod.summary || ''));
     const form = el('div', 'ov-study-form');
     const values = {};
@@ -1174,6 +1199,25 @@
   function buildTopButtons() {
     const controls = document.querySelector('.win-controls');
     if (!controls || $('ovSearchTop')) return;
+    const clock = el('span', 'ov-clock');
+    clock.id = 'ovClock';
+    clock.setAttribute('aria-hidden', 'true');
+    const tickClock = () => {
+      try {
+        clock.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      } catch (err) {
+        clock.textContent = '';
+      }
+    };
+    tickClock();
+    setInterval(tickClock, 15000);
+    controls.insertBefore(clock, controls.firstChild);
+    const quiet = el('span', 'ov-quiet-chip');
+    quiet.id = 'ovQuietChip';
+    quiet.hidden = true;
+    controls.insertBefore(quiet, clock);
+    refreshQuietChip();
+    setInterval(refreshQuietChip, 30000);
     const search = el('button', 'icon-btn');
     search.id = 'ovSearchTop';
     search.type = 'button';
@@ -1190,7 +1234,6 @@
     dnd.title = 'Do not disturb: mute app sounds';
     dnd.setAttribute('aria-label', 'Do not disturb');
     dnd.setAttribute('aria-pressed', 'false');
-    dnd.textContent = '🔔';
     let dndOn = false;
     try {
       dndOn = localStorage.getItem('overlay_dnd') === '1';
@@ -1198,23 +1241,24 @@
       dndOn = false;
     }
     const applyDnd = (next) => {
-      document.body.classList.toggle('ov-dnd', next);
-      dnd.setAttribute('aria-pressed', String(next));
-      dnd.textContent = next ? '🔕' : '🔔';
-      dnd.title = next ? 'Do not disturb is on. Click to unmute app sounds.' : 'Do not disturb: mute app sounds';
+      dndState = Boolean(next);
+      document.body.classList.toggle('ov-dnd', dndState);
+      dnd.setAttribute('aria-pressed', String(dndState));
+      refreshDndIcon();
+      dnd.title = dndState ? 'Do not disturb is on. Click to unmute app sounds.' : 'Do not disturb: mute app sounds';
       try {
-        localStorage.setItem('overlay_dnd', next ? '1' : '0');
+        localStorage.setItem('overlay_dnd', dndState ? '1' : '0');
       } catch (err) {
         /* storage may be full */
       }
     };
-    applyDnd(dndOn);
     dnd.addEventListener('click', () => {
       dndOn = !dndOn;
       applyDnd(dndOn);
       toast(dndOn ? 'Do not disturb on.' : 'Do not disturb off.', '');
     });
     controls.insertBefore(dnd, search);
+    applyDnd(dndOn);
   }
 
   function buildFooter() {
@@ -1222,15 +1266,17 @@
     if (!main || $('ovFooter')) return;
     const foot = el('div', 'ov-footer');
     foot.id = 'ovFooter';
-    const version = (window.OVERLAY_VERSION || window.APP_VERSION || '2.21.1');
+    const version = (window.OVERLAY_VERSION || window.APP_VERSION || APP_VERSION_FALLBACK);
     const info = el('span', 'ov-foot-left', `Overlay v${version}`);
+    const backup = el('span', 'ov-foot-mid ov-foot-backup', '');
+    backup.id = 'ovFootBackup';
     const next = el('span', 'ov-foot-mid', '');
     const copy = makeBarButton('Copy diagnostics', 'Copy a short support summary', async () => {
       const text = OH.diagnosticsText(state, version, 0);
       const ok = await copyText(text);
       toast(ok ? 'Diagnostics copied.' : 'Could not copy.', ok ? 'good' : 'bad');
     });
-    foot.append(info, next, copy);
+    foot.append(info, backup, next, copy);
     main.parentNode.insertBefore(foot, main.nextSibling);
     const tick = () => {
       const label = typeof OH.nextEventLabel === 'function' ? OH.nextEventLabel(state.timers, state.reminders, Date.now()) : '';
@@ -1238,6 +1284,74 @@
     };
     tick();
     setInterval(tick, 30000);
+    refreshFootBackup();
+    setInterval(refreshFootBackup, 300000);
+    markTimerTab();
+    updateTimerBadge();
+    setInterval(updateTimerBadge, 1000);
+  }
+
+  /* Last backup age beside the version in the footer (desktop app only). */
+  async function refreshFootBackup() {
+    const span = $('ovFootBackup');
+    if (!span) return;
+    const bridge = typeof OVERLAY !== 'undefined' && OVERLAY ? OVERLAY : null;
+    if (!bridge || typeof bridge.backupList !== 'function') return;
+    try {
+      const reply = await bridge.backupList();
+      const items = reply && reply.ok && Array.isArray(reply.items) ? reply.items : [];
+      const newest = items.reduce((best, item) => {
+        const at = Date.parse(String(item && item.savedAt ? item.savedAt : ''));
+        return Number.isFinite(at) && at > best ? at : best;
+      }, 0);
+      span.textContent = newest ? `Backup: ${OH.backupAgeLabel(newest, Date.now())}` : 'Backup: never';
+    } catch (err) {
+      span.textContent = '';
+    }
+  }
+
+  /* Running timer count badge on the Timer tab. */
+  function markTimerTab() {
+    const tab = $('tab-timer');
+    if (!tab || $('ovTimerBadge')) return;
+    const badge = el('span', 'ov-tab-badge');
+    badge.id = 'ovTimerBadge';
+    badge.hidden = true;
+    tab.append(badge);
+  }
+
+  function updateTimerBadge() {
+    const badge = $('ovTimerBadge');
+    if (!badge || typeof state === 'undefined' || !state || !Array.isArray(state.timers)) return;
+    const now = Date.now();
+    const count = state.timers.filter((item) => item && item.running && Number(item.endsAt) > now).length;
+    badge.textContent = count ? String(count) : '';
+    badge.hidden = !count;
+    const tab = $('tab-timer');
+    if (tab) tab.setAttribute('aria-label', count ? `Timer, ${count} running` : 'Timer');
+  }
+
+  /* Called right after timer changes, so the badge and title do not wait for the next beat. */
+  function refreshTimerStatus() {
+    updateTimerBadge();
+    if (typeof updateWindowTitle === 'function') updateWindowTitle();
+  }
+
+  /* Quiet-hours chip in the title bar. */
+  function refreshQuietChip() {
+    const chip = $('ovQuietChip');
+    if (!chip) return;
+    try {
+      const quiet = typeof settings !== 'undefined' && settings && settings.alerts && settings.alerts.quiet ? settings.alerts.quiet : null;
+      const on = Boolean(quiet && typeof inQuietHours === 'function' && inQuietHours());
+      chip.hidden = !on;
+      if (!on) return;
+      chip.textContent = '';
+      chip.append(el('span', 'ov-quiet-full', `QUIET ${quiet.start}–${quiet.end}`), el('span', 'ov-quiet-short', 'QUIET'));
+      chip.title = 'Quiet hours are on. Alerts stay silent and show in the app only.';
+    } catch (err) {
+      chip.hidden = true;
+    }
   }
 
   function buildSettingsExtras() {
@@ -1300,9 +1414,36 @@
     return report;
   }
 
+  /* Drawn icons switch (Settings → UI → Icons). */
+  let syncIconSetting = null;
+  function injectIconSetting() {
+    const btn = $('drawnIconsToggle');
+    if (!btn || btn.dataset.ovBound === '1') return;
+    btn.dataset.ovBound = '1';
+    if (!state.settings.ui) state.settings.ui = {};
+    const sync = () => {
+      const on = state.settings.ui.drawnIcons !== false;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', String(on));
+    };
+    const refreshAll = () => {
+      sync();
+      refreshDndIcon();
+      renderStudy();
+      if (typeof renderChecklist === 'function') renderChecklist();
+    };
+    syncIconSetting = refreshAll;
+    sync();
+    btn.addEventListener('click', () => {
+      state.settings.ui.drawnIcons = state.settings.ui.drawnIcons === false;
+      refreshAll();
+      if (typeof save === 'function') save();
+    });
+  }
+
   /* ---------- Settings search ---------- */
 
-  const SETTINGS_PANELS = ['hub', 'sound', 'tones', 'alerts', 'ui', 'focus', 'bar', 'backups'];
+  const SETTINGS_PANELS = ['hub', 'sound', 'tones', 'alerts', 'ui', 'update', 'focus', 'bar', 'backups'];
   const settingsQueries = {};
 
   function settingText(node) {
@@ -1421,23 +1562,146 @@
     if (exportBtn.parentElement) exportBtn.parentElement.insertBefore(btn, exportBtn.nextSibling);
   }
 
-  /* ---------- Updates ---------- */
+  /* ---------- Update panel and notice ---------- */
 
   const UPDATE_RELEASES_URL = 'https://github.com/naturefacts101-sys/SCP-Overlay/releases';
+  const UPDATE_LOG_KEY = 'overlay_update_log';
+  const UPDATE_DISMISS_KEY = 'overlay_update_dismissed';
   let updateBridge = null;
-  let updateToasted = '';
+  let updateInfo = {};
+  let updateLog = loadUpdateLog();
+
+  function loadUpdateLog() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(UPDATE_LOG_KEY) || '[]');
+      if (!Array.isArray(raw)) return [];
+      return raw
+        .filter((entry) => entry && Number.isFinite(Number(entry.at)) && typeof entry.text === 'string' && entry.text.trim())
+        .slice(0, 40)
+        .map((entry) => ({ at: Number(entry.at), text: entry.text.replace(/\s+/g, ' ').trim().slice(0, 160) }));
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function saveUpdateLog() {
+    try {
+      localStorage.setItem(UPDATE_LOG_KEY, JSON.stringify(updateLog.slice(0, 40)));
+    } catch (err) {
+      /* storage may be full */
+    }
+  }
+
+  function updateLogTime(ms) {
+    const date = new Date(Number(ms) || 0);
+    if (Number.isNaN(date.getTime())) return '';
+    try {
+      return date.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    } catch (err) {
+      return date.toISOString().slice(0, 16).replace('T', ' ');
+    }
+  }
+
+  function renderUpdateLog() {
+    const list = $('ovUpdateLog');
+    if (!list) return;
+    list.innerHTML = '';
+    if (!updateLog.length) {
+      list.append(el('li', 'tool-empty', 'No update checks yet.'));
+      return;
+    }
+    updateLog.forEach((entry) => {
+      const li = el('li', 'ov-update-log-row');
+      const time = el('time', 'ov-update-log-time', updateLogTime(entry.at));
+      if (Number.isFinite(entry.at)) time.dateTime = new Date(entry.at).toISOString();
+      li.append(time, el('span', 'ov-update-log-text', entry.text));
+      list.append(li);
+    });
+  }
+
+  function logUpdate(text) {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+    if (!clean) return;
+    updateLog.unshift({ at: Date.now(), text: clean });
+    if (updateLog.length > 40) updateLog.length = 40;
+    saveUpdateLog();
+    renderUpdateLog();
+  }
+
+  function noticeKey(info) {
+    return `${info.state}:${info.latest || ''}`;
+  }
+
+  function dismissedNotice() {
+    try {
+      return localStorage.getItem(UPDATE_DISMISS_KEY) || '';
+    } catch (err) {
+      return '';
+    }
+  }
 
   function updateApi() {
     const bridge = typeof OVERLAY !== 'undefined' && OVERLAY ? OVERLAY : null;
     return bridge && bridge.updates && typeof bridge.updates.status === 'function' ? bridge.updates : null;
   }
 
+  function latestText(info) {
+    switch (info.state) {
+      case 'checking':
+        return 'Checking…';
+      case 'available':
+      case 'downloading':
+      case 'downloaded':
+        return info.latest ? `v${info.latest}` : 'Unknown';
+      case 'latest':
+        return info.latest || info.current ? `v${info.latest || info.current} (up to date)` : 'Up to date';
+      case 'error':
+        return info.phase === 'download' && info.latest ? `v${info.latest}` : 'Could not check';
+      case 'disabled':
+        return '—';
+      default:
+        return 'Not checked yet';
+    }
+  }
+
+  function refreshUpdateNotice() {
+    const box = $('ovUpdateNotice');
+    if (!box) return;
+    const info = updateInfo;
+    const show = Boolean(updateBridge) && (info.state === 'available' || info.state === 'downloaded') && dismissedNotice() !== noticeKey(info);
+    if (!show) {
+      box.hidden = true;
+      return;
+    }
+    const name = info.latest ? `Overlay ${info.latest}` : 'An update';
+    const text = $('ovUpdateNoticeText');
+    if (text) text.textContent = info.state === 'available' ? `${name} is available.` : `${name} is ready to install.`;
+    const go = $('ovUpdateNoticeGo');
+    if (go) {
+      go.hidden = false;
+      go.disabled = false;
+      go.textContent = info.state === 'available' ? 'Update' : 'Restart and install';
+    }
+    box.hidden = false;
+  }
+
   function applyUpdateStatus(raw) {
-    const info = raw && typeof raw === 'object' ? raw : {};
+    const prev = updateInfo;
+    const info = typeof OH.normalizeUpdateInfo === 'function' ? OH.normalizeUpdateInfo(raw, APP_VERSION_FALLBACK) : raw && typeof raw === 'object' ? raw : {};
+    if (info.state === 'error') {
+      const downloading = prev.state === 'downloading' || prev.phase === 'download';
+      info.phase = downloading ? 'download' : '';
+      if (downloading && !info.latest && prev.latest) info.latest = prev.latest;
+    }
+    updateInfo = info;
     const line = $('ovUpdateStatus');
-    if (line) line.textContent = typeof OH.updateStatusText === 'function' ? OH.updateStatusText(info, (window.OVERLAY_VERSION || '')) : '';
+    if (line) line.textContent = typeof OH.updateStatusText === 'function' ? OH.updateStatusText(info, APP_VERSION_FALLBACK) : '';
     const group = $('ovUpdateGroup');
     if (group) group.dataset.updateState = String(info.state || '');
+    const currentEl = $('ovUpdateCurrent');
+    if (currentEl) currentEl.textContent = `v${info.current || window.OVERLAY_VERSION || window.APP_VERSION || APP_VERSION_FALLBACK}`;
+    const latestEl = $('ovUpdateLatest');
+    if (latestEl) latestEl.textContent = latestText(info);
     const busy = info.state === 'checking' || info.state === 'downloading';
     const checkBtn = $('ovUpdateCheck');
     if (checkBtn) {
@@ -1446,20 +1710,23 @@
     }
     const dl = $('ovUpdateDownload');
     if (dl) {
-      dl.hidden = info.state !== 'available';
+      const canDownload = info.state === 'available' || (info.state === 'error' && info.phase === 'download' && Boolean(info.latest));
+      dl.hidden = !canDownload;
       dl.disabled = !updateBridge;
+      dl.textContent = info.state === 'error' ? 'Retry download' : 'Download update';
     }
     const inst = $('ovUpdateInstall');
-    if (inst) inst.hidden = info.state !== 'downloaded';
-    const key = `${info.state}:${info.latest || ''}`;
-    if ((info.state === 'available' || info.state === 'downloaded') && key !== updateToasted) {
-      updateToasted = key;
-      const name = info.latest ? `Overlay ${info.latest}` : 'An update';
-      toast(
-        info.state === 'available' ? `${name} is ready to download in Settings → UI.` : `${name} is downloaded. Restart Overlay in Settings → UI to install it.`,
-        'good'
-      );
+    if (inst) {
+      inst.hidden = info.state !== 'downloaded';
+      if (info.state !== 'downloaded') inst.disabled = false;
     }
+    const hint = $('ovUpdateHint');
+    if (hint) hint.hidden = !updateBridge;
+    if (updateBridge && typeof OH.updateLogLine === 'function') {
+      const entry = OH.updateLogLine(prev, info);
+      if (entry) logUpdate(entry);
+    }
+    refreshUpdateNotice();
   }
 
   async function runUpdateAction(kind) {
@@ -1468,7 +1735,27 @@
       toast('Updates work in the installed desktop app only.', 'bad');
       return null;
     }
+    if (kind === 'install') logUpdate(`Installing ${updateInfo.latest || 'the update'}. Overlay will restart.`);
     let reply = null;
+    if (kind === 'download' && updateInfo.state === 'error') {
+      /* After a failed download, ask GitHub again first: the updater needs the available state. */
+      let checkReply = null;
+      try {
+        checkReply = await bridge.check();
+      } catch (err) {
+        checkReply = null;
+      }
+      if (!checkReply) {
+        applyUpdateStatus({ state: 'error', message: updateInfo.message || '' });
+        toast('The update did not work. Try again later.', 'bad');
+        return null;
+      }
+      if (checkReply.status) applyUpdateStatus(checkReply.status);
+      if (updateInfo.state !== 'available') {
+        if (checkReply.ok === false) toast('The update did not work. Try again later.', 'bad');
+        return checkReply;
+      }
+    }
     try {
       reply = await bridge[kind]();
     } catch (err) {
@@ -1485,6 +1772,7 @@
       else if (why === 'portable') toast('The portable app does not update itself. Use the Releases page.', 'bad');
       else if (why === 'missing') toast('The updater is not part of this build.', 'bad');
       else if (why === 'not-ready') toast('The update is not downloaded yet.', 'bad');
+      else if (why === 'check' || why === 'download') toast('The update did not work. Try again later.', 'bad');
     }
     return reply;
   }
@@ -1506,13 +1794,51 @@
     }
   }
 
+  async function onNoticeUpdate() {
+    const go = $('ovUpdateNoticeGo');
+    if (!go || go.disabled) return;
+    if (updateInfo.state === 'available') {
+      go.disabled = true;
+      const reply = await runUpdateAction('download');
+      if (!reply || reply.ok === false) go.disabled = false;
+      return;
+    }
+    if (updateInfo.state === 'downloaded') {
+      go.disabled = true;
+      const reply = await runUpdateAction('install');
+      if (reply && reply.ok) toast('Restarting Overlay to install the update…', 'good');
+      else go.disabled = false;
+    }
+  }
+
+  function dismissUpdateNotice() {
+    try {
+      localStorage.setItem(UPDATE_DISMISS_KEY, noticeKey(updateInfo));
+    } catch (err) {
+      /* storage may be full */
+    }
+    const box = $('ovUpdateNotice');
+    if (box) box.hidden = true;
+  }
+
   function injectUpdateControls() {
-    const panel = $('panel-ui');
-    if (!panel || $('ovUpdateGroup')) return;
+    const host = $('ovUpdateHost');
+    if (!host || $('ovUpdateGroup')) return;
     updateBridge = updateApi();
     const box = el('div', 'group');
     box.id = 'ovUpdateGroup';
-    box.append(el('div', 'group-title', 'Updates'));
+    box.append(el('div', 'group-title', 'Version'));
+    const facts = el('div', 'ov-update-facts');
+    const fact = (label, id) => {
+      const row = el('div', 'ov-update-fact');
+      row.append(el('span', 'ov-update-fact-label', label));
+      const val = el('b', 'ov-update-fact-value', '—');
+      val.id = id;
+      row.append(val);
+      return row;
+    };
+    facts.append(fact('Installed', 'ovUpdateCurrent'), fact('Latest on GitHub', 'ovUpdateLatest'));
+    box.append(facts);
     const line = el('p', 'setting-hint ov-update-status', '');
     line.id = 'ovUpdateStatus';
     line.setAttribute('role', 'status');
@@ -1535,8 +1861,16 @@
     releasesBtn.title = 'Open the GitHub releases page';
     row.append(checkBtn, dlBtn, installBtn, releasesBtn);
     box.append(line, row);
-    box.append(el('p', 'hint', 'Updates come from github.com/naturefacts101-sys/SCP-Overlay. Your notes, timers and settings are kept. The portable app does not update itself.'));
-    panel.append(box);
+    const hint = el('p', 'hint', 'Updates come from GitHub. Your notes, timers and settings are kept.');
+    hint.id = 'ovUpdateHint';
+    box.append(hint);
+    const logGroup = el('div', 'group');
+    logGroup.id = 'ovUpdateLogGroup';
+    logGroup.append(el('div', 'group-title', 'Update log'));
+    const logList = el('ul', 'ov-update-log');
+    logList.id = 'ovUpdateLog';
+    logGroup.append(logList);
+    host.append(box, logGroup);
     checkBtn.addEventListener('click', () => runUpdateAction('check'));
     dlBtn.addEventListener('click', () => runUpdateAction('download'));
     installBtn.addEventListener('click', async () => {
@@ -1546,22 +1880,34 @@
       else installBtn.disabled = false;
     });
     releasesBtn.addEventListener('click', openUpdateReleases);
-    applyUpdateStatus(updateBridge ? { state: 'idle' } : { state: 'disabled', message: 'browser' });
+    const noticeGo = $('ovUpdateNoticeGo');
+    if (noticeGo) noticeGo.addEventListener('click', onNoticeUpdate);
+    const noticeX = $('ovUpdateNoticeDismiss');
+    if (noticeX) noticeX.addEventListener('click', dismissUpdateNotice);
+    renderUpdateLog();
     if (updateBridge) {
+      applyUpdateStatus({ state: 'idle', current: APP_VERSION_FALLBACK });
       if (typeof updateBridge.onStatus === 'function') updateBridge.onStatus((status) => applyUpdateStatus(status));
       updateBridge
         .status()
         .then((reply) => {
           if (reply && reply.status) applyUpdateStatus(reply.status);
+          else if (reply && reply.state) applyUpdateStatus(reply);
         })
         .catch(() => {
           applyUpdateStatus({ state: 'disabled', message: 'missing' });
         });
+    } else {
+      applyUpdateStatus({ state: 'disabled', message: 'browser' });
     }
   }
 
+  function openUpdatePanel() {
+    if (typeof setTab === 'function') setTab('update');
+  }
+
   function checkForUpdates() {
-    if (typeof setTab === 'function') setTab('ui');
+    openUpdatePanel();
     if (!updateBridge) {
       toast('Updates work in the installed desktop app only.', 'bad');
       return;
@@ -1606,6 +1952,7 @@
     buildFooter();
     buildSettingsExtras();
     injectSettingsOnlyButton();
+    injectIconSetting();
     injectUpdateControls();
     injectSettingsSearch();
     const studyHost = $('studyBody');
@@ -1647,5 +1994,12 @@
     refreshContrast,
     usedMediaIds,
     checkForUpdates,
+    openUpdatePanel,
+    iconsDrawn: drawnIconsOn,
+    refreshIconSetting: () => {
+      if (syncIconSetting) syncIconSetting();
+    },
+    refreshQuietChip,
+    refreshTimerStatus,
   };
 })();

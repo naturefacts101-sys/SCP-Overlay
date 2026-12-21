@@ -237,7 +237,14 @@ function send(moduleId, action, id, extra) {
   API.action({ module: moduleId, action, id, ...(extra || {}) });
 }
 
+/* Running timers first, then paused, then finished. */
+function sortTimers(timers) {
+  const rank = (item) => (item.running ? 0 : item.left > 0 ? 1 : 2);
+  return (Array.isArray(timers) ? timers : []).slice().sort((a, b) => rank(a) - rank(b));
+}
+
 function renderTimers(timers) {
+  timers = sortTimers(timers);
   const next = timers.map((item) => `${item.id}:${item.running}:${item.note}:${item.urgency}`).join('|') || 'empty';
   if (next === signature) {
     timers.forEach((item) => {

@@ -15,6 +15,17 @@ const EXTS = ['png', 'jpg', 'webp', 'gif'];
 const MAX_BYTES = 60 * 1024 * 1024;
 const DATA_URL_RE = /^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/=\s]+)$/;
 
+/* Read the file type from the first bytes, never from the label alone. */
+function sniffImage(buf) {
+  if (!buf || !buf.length) return '';
+  const b = buf;
+  if (b.length >= 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 && b[4] === 0x0d && b[5] === 0x0a && b[6] === 0x1a && b[7] === 0x0a) return 'png';
+  if (b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'jpg';
+  if (b.length >= 6 && b.subarray(0, 4).toString('ascii') === 'GIF8' && (b[4] === 0x37 || b[4] === 0x39) && b[5] === 0x61) return 'gif';
+  if (b.length >= 12 && b.subarray(0, 4).toString('ascii') === 'RIFF' && b.subarray(8, 12).toString('ascii') === 'WEBP') return 'webp';
+  return '';
+}
+
 function createMedia(options) {
   const opts = options && typeof options === 'object' ? options : {};
   const dir = opts.dir;
@@ -53,7 +64,9 @@ function createMedia(options) {
     }
     if (!buf || !buf.length) return { ok: false, error: 'bad-data' };
     if (buf.length > maxBytes) return { ok: false, error: 'too-big' };
-    const ext = MIME_EXT[match[1]];
+    if (!MIME_EXT[match[1]]) return { ok: false, error: 'bad-data' };
+    /* The file bytes decide the type. Unknown bytes are refused. */
+    const ext = sniffImage(buf);
     if (!ext) return { ok: false, error: 'bad-data' };
     ensureDir();
     /* Remove any old file for this id that has a different extension. */
@@ -195,7 +208,13 @@ function createMedia(options) {
     return { ok: true, removed, orphans: gone.map((item) => item.id) };
   }
 
-  return { dir: () => dir, fileFor, save, read, remove, list, copyFiles, restoreFrom, orphans, cleanupOrphans };
+  /* Total size of the media folder: file count and bytes on disk. */
+  function totalSize() {
+    const files = list();
+    return { ok: true, files: files.length, bytes: files.reduce((sum, item) => sum + (Number(item.size) || 0), 0) };
+  }
+
+  return { dir: () => dir, fileFor, save, read, remove, list, copyFiles, restoreFrom, orphans, cleanupOrphans, totalSize };
 }
 
-module.exports = { createMedia, ID_RE, MAX_BYTES };
+module.exports = { createMedia, sniffImage, ID_RE, MAX_BYTES };

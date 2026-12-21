@@ -2,9 +2,18 @@
 
 /* ---------- Boot ---------- */
 
+/* The window title shows how many timers run: "(2) Overlay". */
+function updateWindowTitle() {
+  const timers = Array.isArray(state.timers) ? state.timers : [];
+  const running = timers.filter((item) => item && item.running).length;
+  const next = running ? `(${running}) Overlay` : 'Overlay';
+  if (document.title !== next) document.title = next;
+}
+
 function tick() {
   tickTimers();
   syncModules();
+  updateWindowTitle();
 }
 
 /* Checks that only need second-level timing run on a slower beat. */
@@ -350,6 +359,7 @@ function init() {
     applyTheme();
     save();
     renderSettings();
+    if (typeof window.resetSliderUndo === 'function') window.resetSliderUndo($('fontScale'));
   });
   $('motionToggle').addEventListener('click', () => {
     settings.ui.motion = !settings.ui.motion;
@@ -1006,9 +1016,12 @@ function init() {
   renderReminders();
   renderNotes();
   renderStats();
+  initStatsExtras();
   renderCalc();
   renderChecklist();
   renderSettings();
+  if (typeof initSettingsExtras === 'function') initSettingsExtras();
+  if (typeof initBarBulk === 'function') initBarBulk();
   initNotes();
   initBackups();
   initPalette();
@@ -1063,6 +1076,7 @@ function init() {
   setInterval(tickSlow, 500);
   tick();
   tickSlow();
+  updateWindowTitle();
 }
 
 init();

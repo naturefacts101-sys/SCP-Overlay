@@ -13,6 +13,16 @@ function autoGrowAllLines() {
   document.querySelectorAll('.nt-line-input').forEach((ta) => autoGrowLine(ta));
 }
 
+/* Long text blocks show the first lines with a "Show N more lines" button. */
+const NT_LONG_BLOCK_LINES = 6;
+const NT_LONG_BLOCK_SHOW = 5;
+function longBlockInfo(text) {
+  const lines = String(text == null ? '' : text).replace(/\r\n?/g, '\n').split('\n');
+  const count = lines.length;
+  const clamp = count > NT_LONG_BLOCK_LINES;
+  return { count, show: NT_LONG_BLOCK_SHOW, clamp, more: clamp ? count - NT_LONG_BLOCK_SHOW : 0 };
+}
+
 function focusLineInput() {
   const host = notesUi.big ? $('notesBig') : $('notesCardHost');
   if (!host) return;
@@ -53,7 +63,7 @@ function renderTextBlock(root, note, block, locked) {
   if (!locked && md.hasRawHtml(block.text) && !block.htmlOk) {
     const warn = document.createElement('div');
     warn.className = 'nt-html-warn';
-    warn.innerHTML = '<span>Raw HTML is blocked in this block. It stays as plain text until you allow it.</span><button class="btn slim" type="button" data-html-allow>Allow HTML</button>';
+    warn.innerHTML = '<span>Raw HTML is blocked in this block.</span><button class="btn slim" type="button" data-html-allow>Allow HTML</button>';
     warn.querySelector('[data-html-allow]').addEventListener('click', (event) => {
       event.stopPropagation();
       pushNoteUndo(note);
@@ -100,23 +110,29 @@ function renderTextBlock(root, note, block, locked) {
   const k = active ? Math.min(Math.max(0, le.line), lines.length - 1) : -1;
   const opts = mdOpts(note, block.htmlOk);
   const { chunks } = md.lineChunks(block.text);
+  const blankBlock = !String(block.text || '').trim();
+  const info = longBlockInfo(block.text);
+  const collapse = !active && info.clamp;
+  const hiddenChunks = [];
+  const linesWrap = document.createElement('div');
+  linesWrap.className = 'nt-text-lines';
 
   chunks.forEach((chunk) => {
     const inActive = active && k >= chunk.start && k <= chunk.end;
     if (inActive) {
       if (chunk.multi) {
         for (let j = chunk.start; j <= chunk.end; j += 1) {
-          if (j === k) textWrap.append(lineInputEl(note, block, j, lines[j]));
+          if (j === k) linesWrap.append(lineInputEl(note, block, j, lines[j]));
           else {
             const raw = document.createElement('div');
             raw.className = 'nt-raw-static construct';
             raw.dataset.line = String(j);
             raw.textContent = lines[j] || ' ';
-            textWrap.append(raw);
+            linesWrap.append(raw);
           }
         }
       } else {
-        textWrap.append(lineInputEl(note, block, k, lines[k]));
+        linesWrap.append(lineInputEl(note, block, k, lines[k]));
       }
       return;
     }
@@ -130,7 +146,13 @@ function renderTextBlock(root, note, block, locked) {
       const html = md.renderLine(resolveDates(lines[chunk.start]), opts);
       const hardBreak = !html && chunk.start < lines.length - 1;
       div.innerHTML = html || (hardBreak ? '<br>' : '&nbsp;');
-      if (!html) div.classList.add('nt-blank-line');
+      if (!html) {
+        div.classList.add('nt-blank-line');
+        if (blankBlock && !locked) {
+          div.classList.add('nt-empty-line');
+          div.innerHTML = '<span class="nt-empty-hint">Start writing…</span>';
+        }
+      }
     } else {
       div.innerHTML = md.renderMarkdown(resolveDates(lines.slice(chunk.start, chunk.end + 1).join('\n')), opts);
     }
@@ -152,8 +174,34 @@ function renderTextBlock(root, note, block, locked) {
       });
     });
     div.append(copyBtn);
-    textWrap.append(div);
+    if (collapse && chunk.start >= info.show) {
+      div.hidden = true;
+      hiddenChunks.push(div);
+    }
+    linesWrap.append(div);
   });
+
+  textWrap.append(linesWrap);
+  if (collapse && hiddenChunks.length) {
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'btn tiny nt-more-btn';
+    let open = false;
+    const moreText = `Show ${info.more} more ${info.more === 1 ? 'line' : 'lines'}`;
+    more.textContent = moreText;
+    more.setAttribute('aria-expanded', 'false');
+    more.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      open = !open;
+      hiddenChunks.forEach((el) => {
+        el.hidden = !open;
+      });
+      more.textContent = open ? 'Show less' : moreText;
+      more.setAttribute('aria-expanded', String(open));
+    });
+    textWrap.append(more);
+  }
 
   root.append(textWrap);
 }
@@ -202,6 +250,7 @@ function lineInputEl(note, block, lineIndex, value) {
   ta.dataset.line = String(lineIndex);
   ta.setAttribute('aria-label', 'Note line');
   ta.value = value == null ? '' : value;
+  if (!String(block.text || '').length && lineIndex === 0) ta.placeholder = 'Start writing…';
 
   ta.addEventListener('input', () => {
     const le = notesUi.lineEdit;
