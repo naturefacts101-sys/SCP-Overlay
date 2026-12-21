@@ -42,8 +42,21 @@ Left as is: the window `resize` listener stays alongside the `ResizeObserver` (d
 
 ## Release result
 
-(pending)
+Shipped 2026-12-21. Tag `v2.21.1` points at `701904667b7892e5a4c6d72909a8fbfb5b56d116`; the release workflow run 50729473770 passed (tag/version check, `npm test`, Windows build and publish) and published https://github.com/naturefacts101-sys/SCP-Overlay/releases/tag/v2.21.1 at 04:39:17Z with four assets:
+
+| Asset | Bytes | Check |
+|---|---|---|
+| `Overlay-Setup-2.21.1.exe` | 80,742,544 | SHA-256 `6f143141…10ae`; matches `latest.yml` sha512 (base64) and size; GitHub asset digest matches |
+| `Overlay-Portable-2.21.1.exe` | 80,505,592 | SHA-256 `bfcc8466…4d9c`; GitHub asset digest matches |
+| `Overlay-Setup-2.21.1.exe.blockmap` | 86,223 | SHA-256 `419fa102…b88b3`; GitHub asset digest matches |
+| `latest.yml` | 345 | version 2.21.1, path `Overlay-Setup-2.21.1.exe`, releaseDate 2026-12-21T04:39:23.138Z |
+
+Installer and feed checks:
+
+- 7-Zip extraction of the installer: `resources/app-update.yml` (github, naturefacts101-sys/SCP-Overlay, releaseType release, cache dir overlay-study-tool-updater) and `resources/app.asar` whose package.json is 2.21.1 (name overlay-study-tool). The source files in the asar match this repo after stripping the CRLF line endings from the Windows checkout; the asar contains `overlay:bar-height`, `barStripHeight`, `pushBarHeight`, `retargetBounds`, `watchBarHeight` and `setBarHeight`, and no `2.21.0` version string.
+- Updater harness (`electron-updater` NsisUpdater against the live release, Windows platform faked): running as 2.21.0 logs `checking, available:2.21.1` with `Overlay-Setup-2.21.1.exe` (80,742,544 bytes); running as 2.21.1 logs `not-available:2.21.1`.
+- Not checked: running the installer on Windows, signing (unsigned unless the repository secrets are set), and installing the update in place.
 
 ## Daily-use report
 
-See `REPORT-2.21.1.md`.
+See `REPORT-2.21.1.md` (likes, dislikes, one real bug: Calc → Build plan → "Send to a checklist" throws `checkAction is not defined`; the suggested fix and missing test are in the report). The report also lists what was and was not tested.
