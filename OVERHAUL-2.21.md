@@ -16,14 +16,20 @@ Date: 2026-12-21. Base: Overlay 2.20.0. Ranked source: `TRIAGE-2.18.md` (253 que
 
 Version bumped to 2.21.0 in `package.json`, `package-lock.json` (which now includes `electron-updater` 6.8.11 and its dependencies) and the footer fallback in `app/overhaul-ui.js`.
 
+## Release result
+
+GitHub was connected during this pass. The tag `v2.21.0` and the release at <https://github.com/naturefacts101-sys/SCP-Overlay/releases/tag/v2.21.0> are live. The GitHub connection gives repository tools, not git push, so the tagged source is commit `a8cf648` on `main` (build tree `0e021cf…`; two temporary sync-workflow commits were added and removed along the way, and `main` then gained this ledger commit). The first Windows run failed one test, `open-link launches picked browser`, because the test started a `.sh` fake browser, which Windows cannot run. The test now uses `process.execPath` on Windows. After that fix the Release run (50712421254) passed every step. Release assets: `Overlay-Setup-2.21.0.exe` (80,741,731 bytes), `Overlay-Portable-2.21.0.exe` (80,504,718 bytes), `Overlay-Setup-2.21.0.exe.blockmap`, `latest.yml`.
+
 ## Audit
 
-One audit pass ran after the first green test run. Fixes applied and re-checked:
+Two audit passes ran: one after the first green test run, and one after the release. Fixes from the first pass, applied and re-checked:
 
 - A failed install no longer leaves the app in quitting mode. The `beforeInstall` hook was removed from `electron/updater.js` and `electron/main.js`; `quitting` is now set only by the real `before-quit` event when electron-updater calls `app.quit()`.
 - A late updater error after an install request now sets the error state instead of being ignored.
 - README signing text corrected: `CSC_LINK` is for `.pfx` certificates; Azure Artifact Signing needs separate Azure settings that are not wired up.
 - `.gitignore` keeps `.env`, `.env.*` (except `.env.example`) and `coverage/` out of git.
+
+The release audit led to this ledger update, local refs aligned with `origin/main` and the remote `v2.21.0` tag, the temporary file-host copies deleted, and the workflow actions bumped to `actions/checkout@v7` and `actions/setup-node@v7` for future releases (Node 24 runtime; the 2.21.0 release itself was built with `v4`).
 
 Structure notes left for later: `app/overhaul-ui.js` grew to about 1,650 lines and the Updates box could move to its own file; the palette has its own copy of the math word list; legacy Calc variables named with a math word are dropped on load (new such names are refused).
 
@@ -40,11 +46,15 @@ Structure notes left for later: `app/overhaul-ui.js` grew to about 1,650 lines a
 | `npm ci --ignore-scripts` | exit 0, lockfile in sync, `electron-updater` 6.8.11 and `electron-builder` 25.1.8 installed |
 | electron-builder package check (`--win --dir --publish never`, output to `/tmp`) | exit 0; `app.asar` contains `electron/updater.js`, `electron-updater` and all its runtime deps (`builder-util-runtime`, `fs-extra`, `js-yaml`, `lazy-val`, `lodash.*`, `semver`, `tiny-typed-emitter`) |
 | NSIS afterPack check (`--win nsis --publish never`, output to `/tmp`) | stops at "wine is required" on this Linux VM as expected, but writes `resources/app-update.yml` with `owner: naturefacts101-sys`, `repo: SCP-Overlay`, `provider: github`, `releaseType: release` and no `publisherName` (unsigned) |
-| Workflow YAML parsed with `js-yaml` | pass (6 steps, `permissions: contents: write`) |
+| Workflow YAML parsed with `js-yaml` | pass (6 steps, `permissions: contents: write`); parsed again after bumping the actions to `v7` |
+| Windows GitHub Actions release run 50712421254 | pass after the test fix: tag check, `npm ci`, `npm test` and build/publish all succeeded |
+| Published `latest.yml` and installer | version 2.21.0, path `Overlay-Setup-2.21.0.exe`, size 80741731; sha512 in `latest.yml` matches the downloaded installer |
+| Installer contents (extracted with 7za) | `resources/app-update.yml` has owner, repo, provider and releaseType and no `publisherName` (unsigned); `resources/app.asar` version 2.21.0 contains `electron/updater.js`, `electron-updater`, update IPC, the Updates box, `quarter` math and the preload updates bridge |
+| Real `electron-updater` `NsisUpdater.checkForUpdates()` against the live release (Node stub for Electron, Windows feed) | pass: from 2.20.0 it logs `Found version 2.21.0 (url: Overlay-Setup-2.21.0.exe)` and emits `available:2.21.0`; from 2.21.0 it emits `not-available:2.21.0` |
 | Browser smoke (preview host), normal browser mode | pass: palette calc `half of 50 = 25`, `Half of fifty = 25`, `fifty plus fifty = 100`, `quarter of eighty = 20`, `fifteen percent of 200 = 30`, `five times five = 25`, `what is half of fifty? = 25`; plain `fifty` and date `2026-12-20` show no calc row; Updates box shows the desktop-only text with Check disabled; palette **Check for updates** opens Settings → UI and shows the desktop-only toast |
 | Browser smoke with a simulated preload bridge (`window.overlay`) | pass: idle status `Overlay 2.21.0. Check GitHub…`; Check → available text, Download shown, toast; Download → downloaded text, Restart shown, toast; Restart → install call + toast; live progress event → `Downloading update… 43%`; error status; Releases page → `openLink` with the repo releases URL; Export settings only → `exportData` call and saved toast (bug fix); Data health Clean unused images → `mediaCleanup` call (bug fix); UI settings search `updates` → `1 of 9 match` and restores; Help search `Releases page` → 2 of 16 rows |
 
-Not checked: a real Electron window, a real GitHub Release download/install, the GitHub Actions run on a Windows runner, real certificate signing, SmartScreen behaviour on Windows, and a final push to GitHub (this workspace has no GitHub write credential).
+Not checked: a real Electron window; running the installer, the portable exe and **Restart and install** on a Windows PC; real certificate signing and SmartScreen behaviour on Windows; the 80 MB update download itself (the live check was verified only up to the `update-available` event).
 
 ## Ranked list status
 
@@ -52,6 +62,6 @@ Unchanged from 2.20.0: 253 ranked entries; 174 added; 73 not added (27 Good, 36 
 
 ## Notes for the first release
 
-- 2.20.0 and older cannot update themselves. The first CI release (2.21.0) must be installed by hand once.
-- Push tag `v2.21.0` after the commit reaches GitHub. The workflow checks that the tag matches `package.json` version 2.21.0.
+- 2.20.0 and older cannot update themselves. Download `Overlay-Setup-2.21.0.exe` from the Releases page and install it by hand once.
+- Future releases: bump `version` in `package.json`, commit to `main`, then push a matching tag (for example `v2.21.1`). The workflow checks that the tag matches `package.json` and publishes the installer, portable exe and `latest.yml`.
 - The Electron main window only sends update status to the main window; detached module windows do not show update controls.
