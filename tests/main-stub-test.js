@@ -411,8 +411,9 @@ const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
   check('open-link rejects bad url', (await invoke('overlay:open-link', { url: 'javascript:alert(1)' })).ok === false && (await invoke('overlay:open-link', { url: '' })).ok === false);
   linkRes = await invoke('overlay:open-link', { url: 'https://example.com/a', browser: 'brave', path: path.join(TMP, 'no-such-browser.exe') });
   check('open-link missing browser falls back', linkRes.ok === true && linkRes.fallback === true && linkRes.error === 'not-found' && linkRes.browser === 'default', linkRes);
-  const fakeBrowser = path.join(TMP, 'fake-browser.sh');
-  fs.writeFileSync(fakeBrowser, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+  /* Windows cannot start a shell script, so use the running node.exe there. */
+  const fakeBrowser = process.platform === 'win32' ? process.execPath : path.join(TMP, 'fake-browser.sh');
+  if (process.platform !== 'win32') fs.writeFileSync(fakeBrowser, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
   linkRes = await invoke('overlay:open-link', { url: 'https://example.com/b', browser: 'chrome', path: fakeBrowser });
   check('open-link launches picked browser', linkRes.ok === true && linkRes.launched === true && linkRes.fallback === false && linkRes.browser === 'chrome', linkRes);
   const detect = await invoke('overlay:detect-browsers');
