@@ -2,6 +2,10 @@
 
 Overlay is a floating study and reminder tool for Windows. It stays on top of other windows and holds timers, alarms, reminders, a calculator, checklists, notes, study tools and stats.
 
+## About this project
+
+Overlay is a personal study tool, shared as-is. AI tools wrote the code, the interface text and these docs. It was built mainly for one person's own use, so some parts are simple and some bugs may remain. Read the code before you trust it with important data. There is no warranty.
+
 ## Download
 
 Get the newest installer from the [Releases page](https://github.com/naturefacts101-sys/SCP-Overlay/releases):
@@ -55,6 +59,14 @@ To build locally on Windows:
 ## Data and privacy
 
 Overlay keeps your data on this PC in `%APPDATA%\Overlay`. The only network request is the update check and download from GitHub Releases. There is no account and no telemetry.
+
+## Licenses and notices
+
+- **SCP logo and theme.** The SCP seal and the SCP Foundation theme come from the SCP Wiki (<https://scpwiki.com/>). The SCP logo is by far2 and Aelanna, from the wiki's Foundation Iconography gallery (<https://scpwiki.com/art:foundation-icons>). SCP Foundation content and the logo are licensed under [Creative Commons Attribution-ShareAlike 3.0](https://creativecommons.org/licenses/by-sa/3.0/) (CC BY-SA 3.0). Overlay is an unofficial fan project. It is not made by, affiliated with or endorsed by the SCP Wiki or its authors.
+- **Markdown.** The Notes Markdown engine (`app/notes-md.js`) is written for Overlay and uses no third-party Markdown library, so no Markdown code license applies. The Markdown syntax has no license of its own. John Gruber's Markdown.pl tool is BSD-3-Clause, and Overlay does not use it.
+- **Electron.** The desktop app includes Electron 32 (MIT). Electron's `LICENSE.electron.txt` and Chromium's third-party license list `LICENSES.chromium.html` ship with the installed app.
+- **electron-updater.** MIT, with these dependencies: MIT: builder-util-runtime, debug, fs-extra, js-yaml, jsonfile, lazy-val, lodash.escaperegexp, lodash.isequal, ms, tiny-typed-emitter, universalify. ISC: semver. BlueOak-1.0.0: graceful-fs, sax. Python-2.0: argparse.
+- **Overlay's own code.** No license file is included yet.
 
 ## Project layout
 

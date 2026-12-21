@@ -65,3 +65,11 @@ Unchanged from 2.20.0: 253 ranked entries; 174 added; 73 not added (27 Good, 36 
 - 2.20.0 and older cannot update themselves. Download `Overlay-Setup-2.21.0.exe` from the Releases page and install it by hand once.
 - Future releases: bump `version` in `package.json`, commit to `main`, then push a matching tag (for example `v2.21.1`). The workflow checks that the tag matches `package.json` and publishes the installer, portable exe and `latest.yml`.
 - The Electron main window only sends update status to the main window; detached module windows do not show update controls.
+
+## Follow-up: wrapped tab strip and notices
+
+Small follow-up pass on `main`; version stays 2.21.0 and no new release was made.
+
+- **Tab strip wraps.** The P23 sideways scroll (added in 2.19) was removed from `app/overhaul.css`. The tool tabs now wrap onto more rows when the overlay is too narrow, with no horizontal scrollbar. `app/styles.css` gives each tab a small box (`1px solid var(--line)` border, `--panel` fill, 7 px side padding), a 4 px gap, a hover border highlight and the same active highlight. Tabs still grow to fill each row. No JavaScript changed.
+- **README notices.** README has a new **About this project** section (written with AI, personal tool, no warranty) and a **Licenses and notices** section: SCP logo and theme under CC BY-SA 3.0 with credit to the SCP Wiki and logo authors far2 and Aelanna, and an unofficial-project note; Notes Markdown engine is home-made (`app/notes-md.js`) so no Markdown library license applies; Electron 32 (MIT) license files ship with the app; electron-updater 6.8.11 (MIT) and its dependency licenses (MIT, ISC, BlueOak-1.0.0, Python-2.0); no license file for Overlay's own code yet.
+- **Checks.** `npm test` passed after the CSS change (overhaul 91/91, tools 92/92, notes 85/85, backups 20/20, main-stub 182/182). Browser check on the preview host: at 660 px the 10 tabs sit in one row with no overflow (strip `scrollWidth` 658 = `clientWidth`); at 380 px they wrap into 6 + 4 boxes; at 340 px and 320 px into 5 + 5 boxes; in every case the strip and page have no sideways scroll. At 170% text at 660 px the tabs wrap into 7 + 3 boxes with no clipped labels. A click on **Notes** in the second row at 340 px switched the tab and showed the Notes panel. The real Electron window and Windows fonts were not viewed.

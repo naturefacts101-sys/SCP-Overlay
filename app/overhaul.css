@@ -7,19 +7,6 @@
   outline-offset: 2px !important;
 }
 
-/* P23: the tab strip scrolls sideways when space is tight. */
-.tabs {
-  overflow-x: auto;
-  overflow-y: hidden;
-  flex-wrap: nowrap;
-  scrollbar-width: thin;
-  -webkit-overflow-scrolling: touch;
-}
-.tab {
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
-
 /* X1: true high contrast theme (no filter, images stay the same). */
 body.ov-high-contrast {
   --bg: #000000;
