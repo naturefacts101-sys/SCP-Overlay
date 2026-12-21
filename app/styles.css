@@ -202,9 +202,9 @@ body {
 
 /* ---------- Tabs ---------- */
 
-/* Tabs share one row while they fit, then wrap onto another row instead of
-   scrolling sideways. Each tab has a small box outline so neighbours are
-   easy to tell apart. */
+/* Tabs keep their label width, share one row while they fit, and wrap onto
+   another row instead of scrolling sideways. Each tab has a small box
+   outline so neighbours are easy to tell apart. */
 .tabs {
   flex: 0 0 auto;
   display: flex;
@@ -214,7 +214,7 @@ body {
 }
 
 .tab {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   min-width: max-content;
   border: 1px solid var(--line);
   border-radius: 2px;
@@ -235,7 +235,7 @@ body {
 
 .tab:hover {
   color: var(--text);
-  border-color: var(--accent-line);
+  background: var(--panel-2);
 }
 
 .tab.active {
