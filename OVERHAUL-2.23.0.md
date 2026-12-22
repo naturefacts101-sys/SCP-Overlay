@@ -66,4 +66,24 @@ Known limits left after the audit (for the next round, not blockers): the add-on
 | Browser check of the audit fixes (fresh scripts) | side-table pack: `save()` writes `__ideas` into `overlay-state-v3`; `applyFrom` replace/merge behaves as tested; reload applies saved `__ideas` and keeps a newer side table; toast dedupe wrappers on `toolToast` and `OverlayOverhaulUI.toast`; `alertSnoozeMinutes('reminder', …)` returns the reminder's 17 minutes from the Reminders API and 5 for timers or no source; 0 page errors |
 | 360 px layout | not rechecked for the add-on controls |
 
-Not checked before this commit: the real Electron window, the alert/fade card windows, tray menu/tooltip, native window snap and bar peek, screen lock/unlock, Windows notifications, the Windows PowerShell fullscreen detector, the real backup bridge on disk, CSV/JSON/ICS save dialogs, and the installer.
+Not checked before the release commit: the real Electron window, the alert/fade card windows, tray menu/tooltip, native window snap and bar peek, screen lock/unlock, Windows notifications, the Windows PowerShell fullscreen detector, the real backup bridge on disk, CSV/JSON/ICS save dialogs, and the installer. The installer package was extracted and checked after the release; see Release result.
+
+## Release result
+
+- Release: https://github.com/naturefacts101-sys/SCP-Overlay/releases/tag/v2.23.0 (published 2026-12-22T00:37:31Z; release id 492065131; name "2.23.0"; not a draft or prerelease).
+- Tag: `v2.23.0` (annotated, tag object `4b43404f628d5b40a1238946bec90b7589aed986`, tagger Overlay, 2026-12-22T00:35:47Z) → commit `c194c7183ad6453e8da09c6afbe1ea4ab1c948be` on `main`.
+- Release run `50936617369` (Release): success. The `windows` job ran 2026-12-22T00:36:18Z → 2026-12-22T00:37:45Z. Steps: checkout, Node 20, tag matches `package.json`, `npm ci`, `npm test`, "Build, sign and publish the release" all passed.
+- The local release commit `71288ae` and the merged workspace `HEAD` `c5005dd` have the same tree as `origin/main` at `c194c71` (`git diff --quiet HEAD origin/main` passes).
+- After publish, release notes were added to the release body (summary, highlights by area, download list, SHA-256 table, links to `OVERHAUL-2.23.0.md`, `PROTOTYPE-LEDGER.md` and `PROTOTYPES-2.23.md`). The area counts in the release body group prototypes by the add-on that built them; `PROTOTYPE-LEDGER.md` section 2 groups them by their own area and names the real files and tests (five rows were built by a sibling add-on: the alert-card replay button and four backup rows).
+
+| Asset | Bytes | SHA-256 |
+|---|---:|---|
+| Overlay-Setup-2.23.0.exe | 81,017,428 | `3450c3e7054a075a0c658822b49dda09362c801c4427aa4b845d36600937ae2a` |
+| Overlay-Portable-2.23.0.exe | 80,780,472 | `7d370bf8195da06f26093548b917561140453ee05c05a5be678ed74a807e8bad` |
+| Overlay-Setup-2.23.0.exe.blockmap | 86,472 | `a1fa1a05961817b59b171f7d55693dd82932aa05f904f6011a00e737f17d0949` |
+| latest.yml | 345 | `ffcbef51a35b8cd2239e2abf1199cff1ad6fe0004a217c239d4b4ad845b57c4a` |
+
+- Asset checks: all four files were downloaded from the release. Each SHA-256 matches the GitHub asset digest. `latest.yml` has `version: 2.23.0`, `path: Overlay-Setup-2.23.0.exe`, `size: 81017428` and `releaseDate: 2026-12-22T00:37:35.565Z`; its `sha512` is `5CNIAZ5qpdbKXGBVlk06CtpmzOPhzCx0bxiS9/N1h5GuoiEdc2xLDyvbM40d6BMj8GzhUzkhar+Q6FeQ8z2MeA==`.
+- Installer check: `7za` extracted `Overlay-Setup-2.23.0.exe` (282,855,898 bytes unpacked). `resources/app-update.yml` has `provider: github`, `owner: naturefacts101-sys`, `repo: SCP-Overlay`, `releaseType: release`, `updaterCacheDirName: overlay-study-tool-updater`. `resources/app.asar` (402 entries) has `package.json` version `2.23.0`, name `overlay-study-tool`, main `electron/main.js` and dependency `electron-updater ^6.8.11`. The packed `app/` has all 38 `ideas-*` files including `ideas-pack.js`; `APP_VERSION_FALLBACK` is `'2.23.0'`; the new hooks are in the packed files (`ideas-pack.js` in `index.html`, `OverlayIdeasPack` in `app-core.js`, `app.js` and `app-backups.js`, `alertSnoozeMinutes` in `app-alerts.js`, `__oiDedupe` in `ideas-appwide.js`, `snoozeMinutesFor` in `ideas-reminders.js`, `overlay:tray-tooltip` in `main.js` and `preload.js`). Packed `app/` and `electron/` match the released files after Windows CRLF normalization; only `app/assets/.gitkeep` is not packed, and the packed `package.json` differs only because electron-builder strips `scripts`, `devDependencies` and the `build` section.
+- Updater check: the `electron-updater` `NsisUpdater` harness ran with the extracted `resources` folder, a Windows platform stub and a Node https shim in place of Electron `net`. From `2.22.0` it reported `checking, available:2.23.0` (file `Overlay-Setup-2.23.0.exe`, size 81017428, sha512 `5CNIAZ5q…`, releaseDate `2026-12-22T00:37:35.565Z`). From `2.23.0` it reported `checking, not-available:2.23.0`.
+- Not checked: real Windows install, in-place update download and install, code signing, SmartScreen and the real Electron window. This VM is Linux and cannot run the Windows build.
