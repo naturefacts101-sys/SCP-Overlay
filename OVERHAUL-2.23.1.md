@@ -40,3 +40,22 @@ One audit pass ran on the uncommitted 2.23.1 work before the release commit. Fix
 - The fullscreen diagnosis in "What changed" now links to REPORT-2.23.0.md instead of repeating it.
 
 Left as is: the patch-release skip in `whatsNewDecision` (sensible for a patch, covered by tests), the three source-text guards in `tests/notes-test.js` (they pin the exact button label the user asked for; the layout guarantee itself was measured in the browser), and the four version fallback places (pre-existing).
+
+## Release result
+
+- Release: https://github.com/naturefacts101-sys/SCP-Overlay/releases/tag/v2.23.1 (published 2026-12-22T08:33:25Z; release id 492483465; name "2.23.1"; not a draft or prerelease; latest release). The release body was set to the 2.23.1 notes (summary, what's new, known limits, download list, SHA-256 table, docs links) at 08:37:38Z.
+- Tag: `v2.23.1` (annotated, tag object `d08f575ad32d8932ab9e47395462e2e5e4fe84e0`, tagger Overlay, 2026-12-22T08:31:40Z) → commit `32bdc470cae798ad01f5f0d20dede36c90265785` on `main` (tree `4c8cd96dfd4c7c8a4d01461a23380874821c68c0`, same tree as the local release commit `eb4af8645b10a8d22fd330a361b557549e6ee52e`).
+- Sync run `51011340533` (sync-2231): success (08:30:54Z → 08:31:08Z). `main` moved from `9ab458b` (2.23.0 release notes) to `32bdc47` (release commit, 17 files, +572/−121; the temporary sync workflow was removed in the same commit).
+- Release run `51011504694` (Release): success, 2026-12-22T08:31:46Z → 08:33:38Z. The `windows` job ran 08:31:50Z → 08:33:37Z. Steps: checkout, Node 20, tag matches `package.json`, `npm ci`, `npm test`, "Build, sign and publish the release" all passed.
+
+| Asset | Bytes | SHA-256 |
+|---|---:|---|
+| Overlay-Setup-2.23.1.exe | 81,019,170 | `3cb988f30aaf25ac7908958d7d2afd77f3aa54124d43f498730d33c97efd97ff` |
+| Overlay-Portable-2.23.1.exe | 80,782,188 | `65e8df014ec4824420c535cec7a707b5969763279cc231460dffeb0da7c3d495` |
+| Overlay-Setup-2.23.1.exe.blockmap | 86,345 | `f217d1e9156c640457dd00fbbc3611aa983ae2bd3bdcd061e28155da91954e7f` |
+| latest.yml | 345 | `7f7487a93dbddc5a61f62d9592568adae4dd6b576821c4deba66e6a77b643c33` |
+
+- Asset checks: all four files were downloaded from the release. Each SHA-256 matches the GitHub asset digest. `latest.yml` has `version: 2.23.1`, `path: Overlay-Setup-2.23.1.exe`, `size: 81019170` and `releaseDate: 2026-12-22T08:33:28.946Z`; its `sha512` is `PLNkBAPWh/gkIOVFfXYBkCHEFrt082ZQTWt8YIpNqMcJCu467C+SFjrybeAonHlV69mn+x1LJradeAaLjVA2GQ==`, which equals the SHA-512 computed from the downloaded setup exe, and the size matches too.
+- Installer check: `7za` extracted `Overlay-Setup-2.23.1.exe` (74 files, 282,861,876 bytes unpacked). `resources/app-update.yml` has `provider: github`, `owner: naturefacts101-sys`, `repo: SCP-Overlay`, `releaseType: release`, `updaterCacheDirName: overlay-study-tool-updater`. `resources/app.asar` (5,148,404 bytes, 351 files) has `package.json` version `2.23.1`, name `overlay-study-tool`, main `electron/main.js` and dependency `electron-updater ^6.8.11` (electron-builder strips `scripts` and `devDependencies`). Packed `app/` (85 files) and `electron/` (11 files) match the released tree after CRLF normalization; only `app/assets/.gitkeep` is not packed. The packed files include `Save &amp; lock` in `app/notes-ui.js`, the `.nt-ed-head > .nt-ed-actions` shrink rule in `app/notes.css`, the `2.23.1` fallbacks in `app/ideas-appwide.js`, `app/ideas-backups.js` and `app/overhaul-ui.js` (no `2.23.0` fallback left), and the watcher wiring in `electron/main.js` with `electron/fullscreen.js`.
+- Updater check: the `electron-updater` 6.8.11 `NsisUpdater` harness ran with the extracted `resources` folder, a win32 platform stub and a Node https shim in place of Electron `net`. From `2.23.0` it reported `checking, available:2.23.1` (file `Overlay-Setup-2.23.1.exe`, size 81019170, sha512 `PLNk…`, releaseDate `2026-12-22T08:33:28.946Z`). From `2.23.1` it reported `checking, not-available:2.23.1`.
+- Not checked: real Windows install, in-place update download and install, code signing, SmartScreen, the real Electron window and the PowerShell fullscreen script on real Windows. This VM is Linux and cannot run the Windows build.
