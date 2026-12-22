@@ -37,6 +37,10 @@ Date: 2026-12-22. Base: Overlay 2.23.1 (`main` at `af4b6c9`, tag `v2.23.1`). Ver
 | `node --check` on edited app, electron and test files | pass |
 | `npm test` | exit 0: 2,520 checks pass in 30 test files |
 | `git diff --check` | clean |
+| Release workflow run `51041698402` (Windows, tag `v2.24.0` → `5fdd3ba`) | success: tag matches `package.json`, `npm test` passes on Windows, build and publish pass |
+| Release assets vs GitHub digests | all 4 SHA-256 values match; `latest.yml` SHA-512 matches the Setup exe |
+| Installer extraction (`7za`, `asar`) | 74 files; `resources/app-update.yml` and `resources/app.asar`; packed `package.json` version `2.24.0`; new update strings and 2.24.0 fallbacks present |
+| `electron-updater` 6.8.11 `NsisUpdater` harness (live GitHub release, win32 stub, current `2.23.1`) | `update-available 2.24.0`, file `Overlay-Setup-2.24.0.exe`, size 81,025,656, SHA-512 matches; `checkForUpdates` returned `2.24.0` (download and install not run) |
 | Browser preview (plain browser, 2.24.0 files) | Update panel shows **Auto Check for Updates?** checked, **Every 6 hours**, hint "Updates work in the installed desktop app only."; file list note and disabled copy button show; version `v2.24.0`; 0 app page errors |
 | Browser preview with a simulated preload bridge | 7 rows (Settings and app data, Update download, Backups, Note images, Error log, Overlay program, Install folder) with notes; turning the checkbox off calls `setAutoCheck({ enabled: false, intervalMinutes: 360 })` and hides the interval row; on calls with 360; 60 → "every hour"; Custom shows and focuses the minute box; 5 clamps to 15; 45 saves and shows "every 45 minutes"; Copy file locations copies 7 lines; the row fits a 330 px wide panel with no horizontal overflow; the saved custom choice comes back after reload; localStorage test key cleared afterwards |
 | Browser panel width / Notes card mode | checked in the earlier uncommitted card-mode pass (380 px and 360 px card, read-only card, folder page, bar module); see below |
@@ -56,8 +60,21 @@ Left as is: the Update panel still spans `app/ideas-update.js` (add-on controls)
 
 ## Release result
 
-Pending.
+- **Release:** Overlay 2.24.0, release id `492680059`, published 2026-12-22T11:08:05Z: https://github.com/naturefacts101-sys/SCP-Overlay/releases/tag/v2.24.0
+- **Tag:** annotated tag object `443e6efed0fb2cafcd7ed8ba770ae1727c053846` (`v2.24.0`) → commit `5fdd3ba29cc4565047032c86569fabcd636dd941` on `main` (tree `2da17dc7b53786b7de33c478b7b6a097c97be131`). The first release commit `25581ab` carried tree `eff20cc80da7f1de3cde900592865b45bb7b6a76`; `5fdd3ba` fixes 5 Windows path expectations in `tests/round223-ideas-update-test.js` and keeps the same features.
+- **Workflow:** Release run `51041698402` (run 8): success. Run `51040979626` (run 7, on `25581ab`) failed in "Run tests" on Windows because 5 new update test checks compared hard-coded `/` paths with `path.join` output. The test now builds the expected paths with `path.join`; the tag was moved and the new run passed tests, build and publish.
+- **Release files** (bytes and SHA-256, all match the GitHub asset digests):
 
-## Release result
+| File | Bytes | SHA-256 |
+|---|---:|---|
+| `Overlay-Setup-2.24.0.exe` | 81,025,656 | `dc7d3b000fdcf632bd7ea9b0a45ed0ade5c922d9d75118fee7bb51af82f518ec` |
+| `Overlay-Portable-2.24.0.exe` | 80,788,684 | `e79caf42ea1c057ed791f8e85644005748d9e7714533415745a2ece86c6f4b2d` |
+| `Overlay-Setup-2.24.0.exe.blockmap` | 86,428 | `2902ca4db84811dab7f83437df0723e35a3fb639fcb40fc417c4a1b2ec7e728f` |
+| `latest.yml` | 345 | `3ad2cf5d20ef8c30b301eb9d072180996cb7d6075c667039db538ad59dcad2b1` |
 
-Pending.
+- **`latest.yml`:** `version: 2.24.0`, `path: Overlay-Setup-2.24.0.exe`, `size: 81025656`, `sha512: 38zBdljXIVk7376kRx97uu9WjCNxGSpltpjKGPVu49+E0gT8IzMvfNWZx15La11nqOrF52vDlCjiKBDN2A+r9A==`; this equals the base64 SHA-512 of the downloaded Setup exe.
+- **Installer extraction:** `7za` extracted the Setup exe (74 files, 282,894,736 bytes). `resources/app-update.yml` has `owner: naturefacts101-sys`, `repo: SCP-Overlay`, `provider: github`, `releaseType: release`, `updaterCacheDirName: overlay-study-tool-updater`. `resources/app.asar` has `package.json` version `2.24.0` and main `electron/main.js`; the packed files contain `Auto Check for Updates?`, `normalizeUpdateAutoCheckMinutes`, `overlay:update-auto`, `setAutoCheck`, `oi-update-paths` and the `2.24.0` version fallbacks.
+- **Updater check:** `electron-updater` 6.8.11 `NsisUpdater` from the harness (live GitHub release, win32 stub, current version `2.23.1`) emitted `available 2.24.0`, file `Overlay-Setup-2.24.0.exe`, size 81,025,656, the same SHA-512 and release date `2026-12-22T11:08:09.797Z`; `checkForUpdates` returned `2.24.0`. Download and install were not run.
+- **Release body:** updated with the 2.24.0 notes, download list and SHA-256 table.
+
+Not checked: a real Windows install or update, SmartScreen, code signing, the real 12-second and interval timers over hours, and the PowerShell fullscreen script on real Windows.
