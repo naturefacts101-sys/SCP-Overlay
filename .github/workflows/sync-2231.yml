@@ -1,0 +1,25 @@
+name: sync-2231
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/sync-2231.yml
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fetch, verify and apply
+        run: |
+          set -euo pipefail
+          curl -fsSL --max-time 60 --retry 4 --retry-delay 3 -A "Mozilla/5.0" -o /tmp/page.html "https://tmpfiles.org/wpAFkOQu2Dh5/overlay-2231.tar.gz"
+          LINK=$(grep -o 'https://tmpfiles.org/dl/[^"]*' /tmp/page.html | head -1)
+          curl -fsSL --max-time 120 --retry 4 --retry-delay 3 -A "Mozilla/5.0" -o /tmp/release.tar.gz "$LINK"
+          echo "7a815e0bc435b0ddfeeae49c3ec315e362197b9a712406fa0f5206a53ed7b0b8  /tmp/release.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/release.tar.gz -C .
+          git rm -q .github/workflows/sync-2231.yml
+          git add -A
+          git -c user.name="Overlay" -c user.email="overlay@users.noreply.github.com" commit -m "Release 2.23.1: Focus hide pop-up fix and 'Save & lock' note button" -m "🤖 Generated with Freebuff" -m "Co-Authored-By: Freebuff <noreply@freffbuff.com>"
+          git push origin HEAD:refs/heads/main
