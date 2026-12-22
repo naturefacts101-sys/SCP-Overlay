@@ -250,13 +250,13 @@ check('releaseFileSize takes the largest listed file', updaterMod.releaseFileSiz
 check('releaseChannel spots pre-release suffixes', updaterMod.releaseChannel('2.23.0') === 'stable' && updaterMod.releaseChannel('2.24.0-beta.1') === 'pre' && updaterMod.releaseChannel('') === 'stable');
 check('diskSpace returns null for a missing folder', updaterMod.diskSpace('') === null && updaterMod.diskSpace('Z:/definitely/not/here') === null);
 check('updater auto check minutes clamp to 15 through 10080', updaterMod.normalizeAutoCheckMinutes(45) === 45 && updaterMod.normalizeAutoCheckMinutes(5) === 15 && updaterMod.normalizeAutoCheckMinutes(99999) === 10080 && updaterMod.normalizeAutoCheckMinutes('bad') === 360 && updaterMod.normalizeAutoCheckMinutes(0) === 360 && updaterMod.normalizeAutoCheckMinutes(null) === 360 && updaterMod.normalizeAutoCheckMinutes('') === 360);
-check('cache base follows the platform', updaterMod.appCacheBase('win32', { LOCALAPPDATA: '/local' }, '/home/me') === '/local' && updaterMod.appCacheBase('win32', {}, '/home/me') === '/home/me/AppData/Local' && updaterMod.appCacheBase('darwin', {}, '/Users/me') === '/Users/me/Library/Caches' && updaterMod.appCacheBase('linux', { XDG_CACHE_HOME: '/cache' }, '/home/me') === '/cache' && updaterMod.appCacheBase('linux', {}, '/home/me') === '/home/me/.cache');
+check('cache base follows the platform', updaterMod.appCacheBase('win32', { LOCALAPPDATA: '/local' }, '/home/me') === '/local' && updaterMod.appCacheBase('win32', {}, '/home/me') === path.join('/home/me', 'AppData', 'Local') && updaterMod.appCacheBase('darwin', {}, '/Users/me') === path.join('/Users/me', 'Library', 'Caches') && updaterMod.appCacheBase('linux', { XDG_CACHE_HOME: '/cache' }, '/home/me') === '/cache' && updaterMod.appCacheBase('linux', {}, '/home/me') === path.join('/home/me', '.cache'));
 {
   const ymlDir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'ov-upd-'));
   fs.writeFileSync(path.join(ymlDir, 'app-update.yml'), 'provider: github\nupdaterCacheDirName: custom-updater\nreleaseType: release\n');
-  check('update cache folder follows app-update.yml', updaterMod.readUpdaterCacheDirName(ymlDir) === 'custom-updater' && updaterMod.updateCacheDir({ platform: 'linux', env: { XDG_CACHE_HOME: '/cache' }, homedir: '/home/me', resourcesPath: ymlDir }) === '/cache/custom-updater' && updaterMod.updateCacheDir({ platform: 'linux', env: { XDG_CACHE_HOME: '/cache' }, homedir: '/home/me', resourcesPath: '/missing' }) === '/cache/overlay-study-tool-updater' && updaterMod.readUpdaterCacheDirName('/missing') === '');
+  check('update cache folder follows app-update.yml', updaterMod.readUpdaterCacheDirName(ymlDir) === 'custom-updater' && updaterMod.updateCacheDir({ platform: 'linux', env: { XDG_CACHE_HOME: '/cache' }, homedir: '/home/me', resourcesPath: ymlDir }) === path.join('/cache', 'custom-updater') && updaterMod.updateCacheDir({ platform: 'linux', env: { XDG_CACHE_HOME: '/cache' }, homedir: '/home/me', resourcesPath: '/missing' }) === path.join('/cache', 'overlay-study-tool-updater') && updaterMod.readUpdaterCacheDirName('/missing') === '');
   fs.writeFileSync(path.join(ymlDir, 'app-update.yml'), 'provider: github\nupdaterCacheDirName: ..\n');
-  check('update cache folder name rejects dot names', updaterMod.readUpdaterCacheDirName(ymlDir) === '' && updaterMod.updateCacheDir({ platform: 'linux', env: { XDG_CACHE_HOME: '/cache' }, homedir: '/home/me', resourcesPath: ymlDir }) === '/cache/overlay-study-tool-updater');
+  check('update cache folder name rejects dot names', updaterMod.readUpdaterCacheDirName(ymlDir) === '' && updaterMod.updateCacheDir({ platform: 'linux', env: { XDG_CACHE_HOME: '/cache' }, homedir: '/home/me', resourcesPath: ymlDir }) === path.join('/cache', 'overlay-study-tool-updater'));
   fs.rmSync(ymlDir, { recursive: true, force: true });
 }
 
@@ -321,7 +321,7 @@ async function updaterChecks() {
   const quietTimers = { setTimeout: () => 0, clearTimeout: () => {}, setInterval: () => 0, clearInterval: () => {} };
   const pathUpdater = updaterMod.createUpdater({ app: pathApp, isPackaged: () => true, portable: () => false, loadAutoUpdater: () => new FakeUpdater(), send: () => {}, platform: 'linux', env: { XDG_CACHE_HOME: '/cache' }, homedir: '/home/me', resourcesPath: '/missing', timers: quietTimers });
   let pathSnap = pathUpdater.snapshot();
-  check('snapshot lists every file location', pathSnap.dataDir === '/userdata/Overlay' && pathSnap.backupsDir === '/userdata/Overlay/backups' && pathSnap.mediaDir === '/userdata/Overlay/media' && pathSnap.logFile === '/userdata/Overlay/overlay-errors.log' && pathSnap.exePath === '/apps/Overlay/Overlay.exe' && pathSnap.installDir === '/apps/Overlay' && pathSnap.updateDir === '/cache/overlay-study-tool-updater/pending' && pathSnap.updateFile === '', pathSnap);
+  check('snapshot lists every file location', pathSnap.dataDir === '/userdata/Overlay' && pathSnap.backupsDir === path.join('/userdata/Overlay', 'backups') && pathSnap.mediaDir === path.join('/userdata/Overlay', 'media') && pathSnap.logFile === path.join('/userdata/Overlay', 'overlay-errors.log') && pathSnap.exePath === '/apps/Overlay/Overlay.exe' && pathSnap.installDir === path.dirname('/apps/Overlay/Overlay.exe') && pathSnap.updateDir === path.join('/cache', 'overlay-study-tool-updater', 'pending') && pathSnap.updateFile === '', pathSnap);
   check('snapshot shows the auto check state and a long exe path keeps its folder', pathSnap.autoCheck && pathSnap.autoCheck.enabled === true && pathSnap.autoCheck.intervalMinutes === 360 && pathSnap.autoCheck.startupPending === false);
   const longExe = '/' + 'a'.repeat(250) + '/Overlay/Overlay.exe';
   const longApp = { getVersion: () => '2.24.0', isPackaged: true, getPath: (key) => (key === 'exe' ? longExe : '/userdata/Overlay') };
@@ -350,7 +350,7 @@ async function updaterChecks() {
   check('changing the interval keeps one interval and adds no new start check', fakeTimers.timeouts.size === 0 && fakeTimers.intervals.size === 1 && Array.from(fakeTimers.intervals.values())[0].ms === 900000);
   autoFake.emit('update-available', { version: '2.25.0', files: [{ size: 1000 }] });
   pathSnap = autoUpdater.snapshot();
-  check('snapshot names the pending installer for a known version', pathSnap.updateFile === '/cache/overlay-study-tool-updater/pending/Overlay-Setup-2.25.0.exe', pathSnap.updateFile);
+  check('snapshot names the pending installer for a known version', pathSnap.updateFile === path.join('/cache', 'overlay-study-tool-updater', 'pending', 'Overlay-Setup-2.25.0.exe'), pathSnap.updateFile);
   fakeTimers.fireInterval(Array.from(fakeTimers.intervals.keys())[0]);
   await sleep(5);
   check('the interval timer runs another check', autoChecks >= 2, autoChecks);
