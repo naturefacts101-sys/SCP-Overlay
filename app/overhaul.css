@@ -981,3 +981,56 @@ body.nt-compact .nt-card-cover {
   font-size: 10px;
   white-space: nowrap;
 }
+
+/* ---------- v2.23: timed DND, My themes, tone edit, grade target ---------- */
+.ov-my-themes {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ov-my-theme-save {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.ov-my-theme-save input {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+.ov-my-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.ov-my-theme .theme-preset {
+  margin: 0;
+}
+.ov-my-theme-del {
+  margin-left: -2px;
+}
+.ov-my-theme-empty {
+  margin: 0;
+}
+.ov-grade-target {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ov-grade-target .inline-input {
+  max-width: 340px;
+}
+.ov-grade-answer {
+  margin: 0;
+}
+.ov-grade-answer.good {
+  color: var(--good, #7fdfae);
+}
+.ov-grade-answer.bad {
+  color: var(--bad, #ff7a7a);
+}
+#customSoundList .item.editing {
+  outline: 1px solid var(--accent);
+}

@@ -1,0 +1,270 @@
+/* 2.23 Good/Great ideas add-on: Stopwatch. */
+
+.oi-stopwatch-chip {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0 4px 0 2px;
+  padding: 1px 6px;
+  border: 1px solid var(--accent-line, #3a3f45);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--accent, #e8ecf1);
+  font-family: var(--mono, monospace);
+  font-size: 9px;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.oi-stopwatch-chip[hidden] {
+  display: none;
+}
+
+#oi-stopwatch-preset-form[hidden],
+#oi-stopwatch-note-label[hidden],
+#oi-stopwatch-history-tools[hidden],
+#oi-stopwatch-passthrough-hint[hidden],
+#oi-stopwatch-modal[hidden] {
+  display: none !important;
+}
+
+.oi-stopwatch-chip:hover {
+  background: var(--accent-soft, rgba(232, 236, 241, 0.14));
+}
+
+.oi-stopwatch-chip:focus-visible {
+  outline: 2px solid var(--accent, #e8ecf1);
+  outline-offset: 1px;
+}
+
+.oi-stopwatch-extras .oi-stopwatch-field {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted, #8b939c);
+}
+
+.oi-stopwatch-extras .oi-stopwatch-field .oi-input {
+  width: 64px;
+}
+
+.oi-stopwatch-checks {
+  gap: 4px 10px;
+  font-size: 11px;
+  color: var(--muted, #8b939c);
+}
+
+.oi-stopwatch-checks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.oi-stopwatch-preset {
+  padding: 1px 3px 1px 7px;
+  gap: 1px;
+  cursor: default;
+}
+
+.oi-stopwatch-chip-btn,
+.oi-stopwatch-chip-x {
+  background: none;
+  border: 0;
+  padding: 0 2px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.oi-stopwatch-chip-btn:hover {
+  color: var(--accent, #e8ecf1);
+}
+
+.oi-stopwatch-chip-x {
+  opacity: 0.7;
+}
+
+.oi-stopwatch-chip-x:hover {
+  opacity: 1;
+  color: var(--danger, #e05555);
+}
+
+.oi-stopwatch-lap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.oi-stopwatch-lap .lap-no {
+  flex: 0 0 auto;
+}
+
+.oi-stopwatch-lap-detail {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  min-width: 0;
+}
+
+.oi-stopwatch-split {
+  font-family: var(--mono, monospace);
+  font-size: 8.5px;
+  letter-spacing: 0.2px;
+  color: var(--muted, #8b939c);
+}
+
+.oi-stopwatch-delta {
+  min-width: 54px;
+  text-align: right;
+  font-family: var(--mono, monospace);
+  font-size: 9.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted, #8b939c);
+}
+
+.oi-stopwatch-delta.up {
+  color: var(--warn, #c99632);
+}
+
+.oi-stopwatch-delta.down {
+  color: var(--ok, #59a97d);
+}
+
+.oi-stopwatch-run-main {
+  min-width: 0;
+}
+
+.oi-stopwatch-run-name {
+  width: 150px;
+  max-width: 55vw;
+}
+
+.oi-stopwatch-run-total {
+  margin-left: 4px;
+  font-family: var(--mono, monospace);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text, #e3e6ea);
+}
+
+.oi-stopwatch-run-laps {
+  margin-top: 6px;
+  padding: 5px 8px;
+  border: 1px solid var(--line, #272d34);
+  border-radius: var(--radius, 4px);
+  background: var(--panel, #101317);
+}
+
+.oi-stopwatch-history-tools {
+  margin: 6px 0 4px;
+}
+
+.oi-stopwatch-history-tools .oi-input {
+  flex: 1 1 140px;
+}
+
+#swText.oi-stopwatch-over {
+  color: var(--warn, #c99632);
+}
+
+#swText.oi-stopwatch-flash {
+  animation: oi-stopwatch-pulse 0.55s ease-in-out 3;
+}
+
+@keyframes oi-stopwatch-pulse {
+  0%,
+  100% {
+    text-shadow: 0 0 26px var(--accent-glow, rgba(232, 236, 241, 0.2));
+  }
+  50% {
+    text-shadow: 0 0 30px var(--ok, #59a97d), 0 0 8px var(--ok, #59a97d);
+  }
+}
+
+.oi-stopwatch-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.oi-stopwatch-modal-card {
+  width: min(520px, 100%);
+  padding: 20px 18px 14px;
+  border: 1px solid var(--line, #272d34);
+  border-radius: var(--radius, 4px);
+  background: var(--panel, #101317);
+  text-align: center;
+}
+
+.oi-stopwatch-modal-time {
+  font-family: var(--mono, monospace);
+  font-size: clamp(40px, 12vw, 72px);
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text, #e3e6ea);
+  text-shadow: 0 0 26px var(--accent-glow, rgba(232, 236, 241, 0.2));
+}
+
+.oi-stopwatch-modal-sub {
+  margin-top: 6px;
+  font-family: var(--mono, monospace);
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--muted, #8b939c);
+}
+
+.oi-stopwatch-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.oi-stopwatch-modal-actions .oi-btn {
+  min-width: 78px;
+  padding: 6px 12px;
+}
+
+.oi-stopwatch-passthrough-hint .oi-note {
+  margin: 4px 0 0;
+}
+
+.oi-stopwatch-note-btn {
+  margin-left: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #swText.oi-stopwatch-flash {
+    animation: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .oi-stopwatch-chip {
+    padding: 1px 4px;
+    font-size: 8.5px;
+  }
+
+  .oi-stopwatch-run-name {
+    width: 120px;
+  }
+
+  .oi-stopwatch-modal-time {
+    font-size: 44px;
+  }
+}

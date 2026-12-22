@@ -1,0 +1,195 @@
+/* 2.23 Good ideas — Bar add-on styles. */
+
+.bar-seal {
+  position: relative;
+}
+
+.oi-bar-seal-badge {
+  display: none;
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-contrast, #0a0b0d);
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.oi-bar-seal-badge.on {
+  display: inline-block;
+}
+
+body.bar-mini .oi-bar-seal-badge {
+  top: 0;
+  right: 0;
+  min-width: 19px;
+  height: 19px;
+  line-height: 19px;
+  font-size: 10px;
+}
+
+/* Chips: icon + label + optional thin timer progress bar. */
+.bar-mod {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 190px;
+}
+
+.bar-mod.oi-bar-ready {
+  padding-bottom: 8px;
+}
+
+.oi-bar-ico {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  pointer-events: none;
+}
+
+.oi-bar-ico svg {
+  display: block;
+}
+
+.oi-bar-label {
+  display: inline-block;
+  min-width: 0;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  pointer-events: none;
+}
+
+.oi-bar-progress {
+  display: none;
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.oi-bar-progress.on {
+  display: block;
+}
+
+.oi-bar-progress i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  opacity: 0.8;
+}
+
+.bar-mod.oi-bar-ending {
+  border-color: var(--accent-line);
+  color: var(--text);
+  animation: oi-bar-pulse 1s ease-in-out infinite;
+}
+
+@keyframes oi-bar-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-mod.oi-bar-ending {
+    animation: none;
+  }
+}
+
+/* Single-row mode: hidden chips go into the +N list below the row. */
+.bar-mods.oi-bar-single {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  align-items: center;
+}
+
+.bar-mods.oi-bar-single .bar-mod.oi-bar-overflowed {
+  display: none !important;
+}
+
+.bar-mod.oi-bar-overflow {
+  flex: 0 0 auto;
+  border-style: dashed;
+  color: var(--text);
+}
+
+.bar-mod.oi-bar-undo {
+  flex: 0 0 auto;
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+
+.oi-bar-more {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding-top: 5px;
+  border-top: 1px solid var(--line);
+}
+
+.bar-mod.oi-bar-more-item {
+  flex: 0 0 auto;
+  padding: 8px 8px;
+  border-style: solid;
+  color: var(--text);
+}
+
+.bar-mod:focus-visible,
+.oi-bar-overflow:focus-visible,
+.oi-bar-undo:focus-visible,
+.oi-bar-more-item:focus-visible,
+.oi-bar-preset-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Preset rename input in Bar → Presets. */
+.oi-bar-preset-input {
+  flex: 1 1 90px;
+  min-width: 0;
+  max-width: 140px;
+  padding: 2px 5px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 11.5px;
+}
+
+/* Detached-window snap rows keep the buttons on one line. */
+#detachedSettings .actions.tight {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.oi-bar-extra .setting-hint {
+  max-width: 46ch;
+}

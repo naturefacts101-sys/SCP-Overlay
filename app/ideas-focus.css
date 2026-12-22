@@ -1,0 +1,148 @@
+/* 2.23 Good/Great ideas — Focus add-on styles. */
+
+.oi-focus-extra .group-title {
+  margin-bottom: 2px;
+}
+
+.oi-focus-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.oi-focus-times {
+  margin: 4px 0 8px;
+  padding-left: 2px;
+}
+
+.oi-focus-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--muted, #8b939c);
+}
+
+.oi-focus-time .oi-input {
+  width: 92px;
+  color-scheme: dark;
+}
+
+.oi-focus-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 6px;
+}
+
+.oi-focus-num {
+  width: 62px;
+}
+
+.oi-focus-extra .oi-select {
+  width: 100%;
+  max-width: 220px;
+}
+
+.oi-focus-extra .field {
+  margin-top: 8px;
+}
+
+.oi-focus-block {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line-soft, #1b2026);
+}
+
+.oi-focus-block .actions.tight {
+  margin-top: 0;
+}
+
+.oi-focus-block .setting-hint {
+  margin: 0;
+}
+
+.oi-focus-hotkey {
+  flex: 1 1 130px;
+  max-width: 200px;
+  min-width: 110px;
+  font-family: var(--mono, monospace);
+  letter-spacing: 0;
+}
+
+/* Focus chip in the title bar (next to the clock and the quiet chip). */
+.oi-focus-chip {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  margin: 0 4px 0 2px;
+  padding: 1px 6px;
+  border: 1px solid var(--line, #272d34);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--muted, #8b939c);
+  font-family: var(--mono, monospace);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+.oi-focus-chip[hidden] {
+  display: none;
+}
+
+.oi-focus-chip:hover {
+  border-color: var(--accent-line, rgba(232, 236, 241, 0.42));
+  color: var(--text, #e3e6ea);
+}
+
+.oi-focus-chip:focus-visible {
+  outline: 2px solid var(--accent, #e8ecf1);
+  outline-offset: 1px;
+}
+
+.oi-focus-chip.active {
+  border-color: var(--accent-line, rgba(232, 236, 241, 0.42));
+  color: var(--accent, #e8ecf1);
+  background: var(--accent-soft, rgba(232, 236, 241, 0.14));
+}
+
+.oi-focus-chip.paused {
+  border-color: var(--warn, #c99632);
+  color: var(--warn, #c99632);
+}
+
+.oi-focus-chip.hold {
+  border-color: var(--line, #272d34);
+  color: var(--muted, #8b939c);
+}
+
+@media (max-width: 680px) {
+  .oi-focus-chip {
+    margin: 0 2px;
+    padding: 1px 4px;
+  }
+
+  .oi-focus-chip-key {
+    display: none;
+  }
+}
+
+/* Live dim preview while dragging the Dim to / Dim by sliders. */
+.app.oi-focus-previewing {
+  transition: opacity 200ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app.oi-focus-previewing {
+    transition: none;
+  }
+}

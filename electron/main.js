@@ -45,6 +45,12 @@ let autoPaused = false;
 let autoLeaveTimer = null;
 let autoHideTimer = null;
 let autoPoller = null;
+let autoLocked = false;
+let autoPreviewValue = null;
+let autoPreviewTimer = null;
+let barPeekOn = false;
+let focusPauseAccel = null;
+let moduleTimerRunning = false;
 
 const moduleWins = new Map();
 const moduleAuto = new Map();
@@ -96,7 +102,7 @@ function exportDefaultPath(name) {
   return base;
 }
 
-/* Backup export names carry the app version: overlay-backup-2.22.0-2026-12-21.json. */
+/* Backup export names carry the app version: overlay-backup-2.23.0-2026-12-21.json. */
 function backupExportName(requested) {
   const version = typeof app.getVersion === 'function' ? String(app.getVersion() || '').replace(/[^0-9A-Za-z.+-]/g, '') : '';
   const day = new Date().toISOString().slice(0, 10);
@@ -679,8 +685,189 @@ function clearAutoLeave() {
   autoLeaveTimer = null;
 }
 
+function sendFocusPause(minutes) {
+  if (win && !win.isDestroyed()) win.webContents.send('overlay:focus-pause', { minutes: Number(minutes) === 30 ? 30 : 15 });
+}
+
+/* Live dim preview from the Focus settings slider: a number sets the opacity
+   for the moment, null puts the real focus opacity back. */
+function setAutoPreview(value) {
+  clearTimeout(autoPreviewTimer);
+  autoPreviewTimer = null;
+  if (value === null || value === undefined || value === '') {
+    autoPreviewValue = null;
+    if (win && !win.isDestroyed()) {
+      const base = Math.min(1, Math.max(0.1, Number(autoBaseOpacity) || 1));
+      win.setOpacity(autoActive === 'dim' ? dimOpacity() : base);
+    }
+    return;
+  }
+  const next = Number(value);
+  if (!Number.isFinite(next)) return;
+  autoPreviewValue = Math.min(1, Math.max(0.1, next));
+  if (win && !win.isDestroyed()) win.setOpacity(autoPreviewValue);
+  /* Safety: a lost release event must not hold focus off for good. */
+  autoPreviewTimer = setTimeout(() => setAutoPreview(null), 15000);
+  if (autoPreviewTimer && typeof autoPreviewTimer.unref === 'function') autoPreviewTimer.unref();
+}
+
+/* Top-edge peek: a hidden or minimized bar comes back when the pointer touches
+   the top edge of its display. */
+function pollBarPeek() {
+  if (!barPeekOn || !win || win.isDestroyed()) return;
+  if (autoActive !== 'hide' && autoActive !== 'minimize') return;
+  if (windowMode !== 'bar' && windowMode !== 'bar-open' && windowMode !== 'bar-mini') return;
+  try {
+    const point = screen.getCursorScreenPoint();
+    const display = typeof screen.getDisplayNearestPoint === 'function' ? screen.getDisplayNearestPoint(point) : screen.getPrimaryDisplay();
+    const area = display && display.workArea;
+    if (area && point.y <= area.y + 2) restoreFull();
+  } catch (err) {
+    /* pointer peek is best effort */
+  }
+}
+
+/* Same six-zone rules as snapRect in app/ideas-ui.js. */
+function snapRectFor(workArea, zone) {
+  if (!workArea || typeof workArea !== 'object') return null;
+  const x = Math.round(Number(workArea.x) || 0);
+  const y = Math.round(Number(workArea.y) || 0);
+  const w = Math.round(Number(workArea.width) || 0);
+  const h = Math.round(Number(workArea.height) || 0);
+  if (w <= 0 || h <= 0) return null;
+  const halfW = Math.floor(w / 2);
+  const halfH = Math.floor(h / 2);
+  switch (String(zone || '')) {
+    case 'left':
+      return { x, y, width: halfW, height: h };
+    case 'right':
+      return { x: x + halfW, y, width: w - halfW, height: h };
+    case 'top-left':
+      return { x, y, width: halfW, height: halfH };
+    case 'top-right':
+      return { x: x + halfW, y, width: w - halfW, height: halfH };
+    case 'bottom-left':
+      return { x, y: y + halfH, width: halfW, height: h - halfH };
+    case 'bottom-right':
+      return { x: x + halfW, y: y + halfH, width: w - halfW, height: h - halfH };
+    default:
+      return null;
+  }
+}
+
+function snapMainWindow(zone) {
+  if (!win || win.isDestroyed()) return null;
+  let area = null;
+  try {
+    area = activeDisplay().workArea;
+  } catch (err) {
+    area = null;
+  }
+  const target = snapRectFor(area, zone);
+  if (!target) return null;
+  applyBounds(target, false);
+  return win.getBounds();
+}
+
 let autoRestoreHover = true;
 let windowMode = 'card';
+let otherFullscreen = false;
+let fullscreenAutoActive = false;
+let fullscreenAutoSuppressed = false;
+let fullscreenDetector = null;
+
+/* ---------- Another app in fullscreen (Windows only, best effort) ---------- */
+
+function stopFullscreenDetector() {
+  const child = fullscreenDetector;
+  fullscreenDetector = null;
+  otherFullscreen = false;
+  fullscreenAutoSuppressed = false;
+  if (!child) return;
+  try {
+    child.kill();
+  } catch (err) {
+    /* already gone */
+  }
+}
+
+function startFullscreenDetector() {
+  if (fullscreenDetector || process.platform !== 'win32') return;
+  if (typeof spawn !== 'function') return;
+  const script = [
+    'Add-Type @"',
+    'using System;',
+    'using System.Runtime.InteropServices;',
+    'public class OvFullscreen {',
+    '  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }',
+    '  [StructLayout(LayoutKind.Sequential)] public struct MONITORINFO { public int cbSize; public RECT rcMonitor; public RECT rcWork; public uint dwFlags; }',
+    '  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();',
+    '  [DllImport("user32.dll")] public static extern IntPtr GetDesktopWindow();',
+    '  [DllImport("user32.dll")] public static extern IntPtr GetShellWindow();',
+    '  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT r);',
+    '  [DllImport("user32.dll")] public static extern IntPtr MonitorFromWindow(IntPtr hWnd, uint flags);',
+    '  [DllImport("user32.dll")] public static extern bool GetMonitorInfo(IntPtr hMon, ref MONITORINFO mi);',
+    '  public static int Check() {',
+    '    IntPtr h = GetForegroundWindow();',
+    '    if (h == IntPtr.Zero || h == GetDesktopWindow() || h == GetShellWindow()) return 0;',
+    '    RECT r; if (!GetWindowRect(h, out r)) return 0;',
+    '    IntPtr mon = MonitorFromWindow(h, 2);',
+    '    MONITORINFO mi = new MONITORINFO();',
+    '    mi.cbSize = Marshal.SizeOf(typeof(MONITORINFO));',
+    '    if (!GetMonitorInfo(mon, ref mi)) return 0;',
+    '    RECT m = mi.rcMonitor;',
+    '    return (r.Left <= m.Left && r.Top <= m.Top && r.Right >= m.Right && r.Bottom >= m.Bottom) ? 1 : 0;',
+    '  }',
+    '}',
+    '"@',
+    'while ($true) { [Console]::Out.WriteLine([OvFullscreen]::Check()); [Console]::Out.Flush(); Start-Sleep -Milliseconds 1000 }',
+  ].join('\n');
+  try {
+    const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script], {
+      windowsHide: true,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    fullscreenDetector = child;
+    let buf = '';
+    if (child.stdout && typeof child.stdout.on === 'function') {
+      child.stdout.on('data', (chunk) => {
+        buf += String(chunk || '');
+        const lines = buf.split(/\r?\n/);
+        buf = lines.pop() || '';
+        lines.forEach((line) => {
+          const value = line.trim();
+          if (value === '1') otherFullscreen = true;
+          else if (value === '0') {
+            if (otherFullscreen) fullscreenAutoSuppressed = false;
+            otherFullscreen = false;
+          }
+        });
+      });
+    }
+    if (typeof child.on === 'function') {
+      child.on('error', () => {
+        otherFullscreen = false;
+        if (fullscreenDetector === child) fullscreenDetector = null;
+      });
+      child.on('exit', () => {
+        otherFullscreen = false;
+        if (fullscreenDetector === child) fullscreenDetector = null;
+      });
+    }
+  } catch (err) {
+    otherFullscreen = false;
+    fullscreenDetector = null;
+  }
+}
+
+function syncFullscreenDetector() {
+  const wanted =
+    (focusProfiles.card.action !== 'off' && focusProfiles.card.fullscreenAct !== false) ||
+    (focusProfiles.bar.action !== 'off' && focusProfiles.bar.fullscreenAct !== false);
+  const ready = typeof app.isReady === 'function' ? app.isReady() : false;
+  if (wanted && ready) startFullscreenDetector();
+  else if (!wanted) stopFullscreenDetector();
+}
 
 const focusProfiles = { card: Shared.defaultFocusProfile(), bar: Shared.defaultFocusProfile() };
 
@@ -700,6 +887,7 @@ function syncFocusGlobals() {
   autoDimTo = profile.dimTo;
   autoDimBy = profile.dimBy;
   autoRestoreHover = profile.dimRestore !== false;
+  syncFullscreenDetector();
 }
 
 function dimOpacity() {
@@ -743,6 +931,8 @@ function applyAutoAction() {
 
 function restoreHover() {
   if (!win || win.isDestroyed()) return;
+  if (otherFullscreen) fullscreenAutoSuppressed = true;
+  fullscreenAutoActive = false;
   autoActive = null;
   win.setOpacity(Math.min(1, Math.max(0.1, Number(autoBaseOpacity) || 1)));
   win.setIgnoreMouseEvents(false);
@@ -754,6 +944,8 @@ function restoreFull() {
   clearTimeout(autoHideTimer);
   clearAutoLeave();
   autoArmed = false;
+  if (otherFullscreen) fullscreenAutoSuppressed = true;
+  fullscreenAutoActive = false;
   const wasActive = Boolean(autoActive);
   autoActive = null;
   win.setOpacity(1);
@@ -761,20 +953,52 @@ function restoreFull() {
   if (win.isMinimized()) win.restore();
   if (!win.isVisible()) win.show();
   win.focus();
+  clearTimeout(autoPreviewTimer);
+  autoPreviewTimer = null;
+  autoPreviewValue = null;
+  /* The focus hotkey and tray item bring detached module windows back to full too. */
+  moduleWins.forEach((entry, id) => {
+    const state = moduleAuto.get(id);
+    if (state && state.active) restoreModuleHover(id);
+  });
   if (wasActive) sendAutoState();
   return true;
 }
 
 function pollAuto() {
+  pollBarPeek();
   if (!win || win.isDestroyed() || autoAction === 'off' || autoPaused) {
     clearAutoLeave();
     return;
   }
+  /* A locked screen, an open bar panel, a live dim preview or a running timer
+     holds the overlay at full. */
+  if (autoLocked || autoPreviewValue !== null || windowMode === 'bar-open' || (windowMode !== 'card' && moduleTimerRunning)) {
+    clearAutoLeave();
+    return;
+  }
+  const profile = activeFocusProfile();
+  const point = screen.getCursorScreenPoint();
+  const inside = pointInside(win.getBounds(), point);
+  const fullscreenOn = otherFullscreen && !fullScreenOn && profile.fullscreenAct !== false;
+  if (!fullscreenOn && fullscreenAutoSuppressed) fullscreenAutoSuppressed = false;
+  /* Another app is fullscreen: act at once, even if the pointer is over Overlay. */
+  if (fullscreenOn && !fullscreenAutoSuppressed) {
+    clearAutoLeave();
+    if (!win.isVisible() || win.isMinimized()) return;
+    if (!autoActive && applyAutoAction()) fullscreenAutoActive = true;
+    return;
+  }
+  /* The fullscreen app ended: bring the overlay back as it was. */
+  if (fullscreenAutoActive) {
+    fullscreenAutoActive = false;
+    restoreFull();
+    if (!win || win.isDestroyed() || autoAction === 'off' || autoPaused) return;
+  }
   if (autoActive === 'minimize' || autoActive === 'hide') return;
   if (!win.isVisible() || win.isMinimized()) return;
 
-  const point = screen.getCursorScreenPoint();
-  if (pointInside(win.getBounds(), point)) {
+  if (inside) {
     autoArmed = true;
     clearAutoLeave();
     if (autoRestoreHover && (autoActive === 'dim' || autoActive === 'click')) restoreHover();
@@ -808,6 +1032,10 @@ function setAutoConfig(config) {
   clearAutoLeave();
   autoArmed = false;
   if (autoActive && (autoAction === 'off' || previous !== autoAction)) restoreFull();
+  if (previous !== autoAction) {
+    fullscreenAutoSuppressed = false;
+    fullscreenAutoActive = false;
+  }
   sendAutoState();
   return autoStatePayload();
 }
@@ -834,6 +1062,7 @@ function buildTrayMenu() {
   const menu = Menu.buildFromTemplate([
     { label: visible ? 'Hide overlay' : 'Show overlay', click: toggleWindow },
     { label: 'Bring back to full', click: restoreFull },
+    { label: 'Pause focus for 30 minutes', click: () => sendFocusPause(30) },
     {
       label: 'Move to next monitor',
       click: () => {
@@ -1204,6 +1433,7 @@ function openModuleWindow(id, rawConfig, from) {
   watchModuleDrop(entry, id);
   mw.on('closed', () => {
     if (moduleWins.get(id) === entry) moduleWins.delete(id);
+    if (id === 'timer') moduleTimerRunning = false;
     try {
       clearModuleDrop(entry, id);
     } catch (err) {
@@ -1242,6 +1472,7 @@ function closeModuleWindow(id, options) {
   if (!entry) return false;
   const opts = options && typeof options === 'object' ? options : {};
   moduleWins.delete(key);
+  if (key === 'timer') moduleTimerRunning = false;
   clearTimeout(entry.dropTimer);
   clearTimeout(entry.dragIdle);
   entry.dropTimer = null;
@@ -1290,6 +1521,34 @@ function restoreModuleHover(id) {
   entry.win.setIgnoreMouseEvents(false);
 }
 
+/* Move a detached module window to an edge of its display work area. */
+function snapModuleWindow(id, edge) {
+  const entry = moduleWins.get(String(id || ''));
+  if (!entry || !entry.win || entry.win.isDestroyed()) return null;
+  const mw = entry.win;
+  const bounds = mw.getBounds();
+  let area = null;
+  try {
+    const display = typeof screen.getDisplayMatching === 'function' ? screen.getDisplayMatching(bounds) : activeDisplay();
+    area = (display || activeDisplay()).workArea;
+  } catch (err) {
+    area = activeDisplay().workArea;
+  }
+  const gap = 8;
+  const next = { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height };
+  const key = String(edge || '');
+  if (key === 'left') next.x = area.x + gap;
+  else if (key === 'right') next.x = area.x + area.width - bounds.width - gap;
+  else if (key === 'center') next.x = area.x + Math.round((area.width - bounds.width) / 2);
+  else if (key === 'top') next.y = area.y + gap;
+  else if (key === 'bottom') next.y = area.y + area.height - bounds.height - gap;
+  else return null;
+  const placed = clampBoundsToDisplays(next, screen.getAllDisplays());
+  mw.setBounds(placed);
+  entry.restBounds = placed;
+  return mw.getBounds();
+}
+
 function pollModuleAuto() {
   if (!moduleWins.size) return;
   const point = screen.getCursorScreenPoint();
@@ -1298,6 +1557,16 @@ function pollModuleAuto() {
     const mw = entry.win;
     if (!state || mw.isDestroyed() || !mw.isVisible()) return;
     const cfg = entry.config;
+
+    /* A locked screen or a running timer in the detached Timer window keeps
+       that window at full. */
+    if (autoLocked || (id === 'timer' && moduleTimerRunning)) {
+      state.armed = true;
+      clearTimeout(state.timer);
+      state.timer = null;
+      if (state.active) restoreModuleHover(id);
+      return;
+    }
 
     /* A window the user is working in stays at full size. This also stops
        the dim while a text field inside it has focus. */
@@ -1344,6 +1613,9 @@ function pollModuleAuto() {
 
 function broadcastModules(payload) {
   if (!payload || typeof payload !== 'object') return;
+  if (payload.timer && Array.isArray(payload.timer.timers)) {
+    moduleTimerRunning = payload.timer.timers.some((item) => Boolean(item && item.running));
+  }
   moduleWins.forEach((entry, id) => {
     if (!entry || !entry.win || entry.win.isDestroyed()) return;
     const wc = entry.win.webContents;
@@ -1402,6 +1674,23 @@ function registerFocusHotkey(accel) {
     return true;
   } catch (err) {
     console.warn('Could not register the focus hotkey.', err);
+    return false;
+  }
+}
+
+function registerFocusPauseHotkey(accel) {
+  if (accel === focusPauseAccel) return true;
+  try {
+    const handler = () => sendFocusPause(15);
+    const ok = accel ? globalShortcut.register(accel, handler) : true;
+    if (!ok) return false;
+    if (focusPauseAccel && globalShortcut.isRegistered(focusPauseAccel)) {
+      globalShortcut.unregister(focusPauseAccel);
+    }
+    focusPauseAccel = accel || null;
+    return true;
+  } catch (err) {
+    console.warn('Could not register the focus pause hotkey.', err);
     return false;
   }
 }
@@ -1489,7 +1778,21 @@ ipcMain.handle('overlay:error-log-clear', () => (backups ? backups.clearLog() : 
 ipcMain.handle('overlay:update-status', () => ({ ok: true, status: updater.status() }));
 ipcMain.handle('overlay:update-check', () => updater.check());
 ipcMain.handle('overlay:update-download', () => updater.download());
-ipcMain.handle('overlay:update-install', () => updater.install());
+ipcMain.handle('overlay:update-install', (_event, options) => updater.install(options && typeof options === 'object' ? options : {}));
+
+/* ---------- 2.23 add-on bridges ---------- */
+
+ipcMain.handle('overlay:snap-window', (_event, zone) => snapMainWindow(zone));
+ipcMain.handle('overlay:module-snap', (_event, id, edge) => snapModuleWindow(id, edge));
+ipcMain.handle('overlay:focus-pause-hotkey', (_event, accel) => registerFocusPauseHotkey(String(accel || '')));
+ipcMain.on('overlay:tray-tooltip', (_event, text) => {
+  if (tray && !tray.isDestroyed()) tray.setToolTip(String(text || '').trim().slice(0, 180) || 'Overlay');
+});
+ipcMain.on('overlay:bar-peek', (_event, on) => {
+  barPeekOn = Boolean(on);
+});
+ipcMain.on('overlay:restore-full', () => restoreFull());
+ipcMain.on('overlay:auto-preview', (_event, value) => setAutoPreview(value));
 
 /* ---------- IPC ---------- */
 
@@ -1917,8 +2220,9 @@ ipcMain.handle('overlay:set-fullscreen', (_event, open) => setFullScreen(open ==
 /* Plain text / Markdown / ZIP export: save dialog plus the file. */
 ipcMain.handle('overlay:export-file', async (_event, payload) => {
   const data = payload && typeof payload === 'object' ? payload : {};
-  const isZip = data.format === 'zip';
-  const ext = isZip ? 'zip' : data.format === 'txt' ? 'txt' : data.format === 'html' ? 'html' : 'md';
+  const format = String(data.format || 'md');
+  const isZip = format === 'zip';
+  const ext = isZip ? 'zip' : format === 'txt' ? 'txt' : format === 'html' ? 'html' : format === 'json' ? 'json' : format === 'csv' ? 'csv' : 'md';
   let text = '';
   let zipBytes = null;
   if (isZip) {
@@ -1935,10 +2239,21 @@ ipcMain.handle('overlay:export-file', async (_event, payload) => {
     if (!text || text.length > EXPORT_LIMIT) return { ok: false, error: 'too-big' };
   }
   let name = String(data.name || `overlay-notes.${ext}`).replace(/[^A-Za-z0-9._-]/g, '-').slice(0, 80) || `overlay-notes.${ext}`;
-  if (!new RegExp(`\\.${ext}$`, 'i').test(name)) name = `${name.replace(/\.(md|txt|zip|html)$/i, '')}.${ext}`;
+  if (!new RegExp(`\\.${ext}$`, 'i').test(name)) name = `${name.replace(/\.(md|txt|zip|html|json|csv)$/i, '')}.${ext}`;
   const owner = win && !win.isDestroyed() ? win : null;
   const options = {
-    title: ext === 'zip' ? 'Export notes ZIP' : ext === 'txt' ? 'Export text' : ext === 'html' ? 'Export web page' : 'Export note',
+    title:
+      ext === 'zip'
+        ? 'Export notes ZIP'
+        : ext === 'txt'
+        ? 'Export text'
+        : ext === 'html'
+        ? 'Export web page'
+        : ext === 'json'
+        ? 'Export JSON'
+        : ext === 'csv'
+        ? 'Export CSV'
+        : 'Export note',
     defaultPath: exportDefaultPath(name),
     filters: [
       ext === 'zip'
@@ -1947,6 +2262,10 @@ ipcMain.handle('overlay:export-file', async (_event, payload) => {
         ? { name: 'Text file', extensions: ['txt'] }
         : ext === 'html'
         ? { name: 'Web page', extensions: ['html'] }
+        : ext === 'json'
+        ? { name: 'JSON file', extensions: ['json'] }
+        : ext === 'csv'
+        ? { name: 'CSV file', extensions: ['csv'] }
         : { name: 'Markdown', extensions: ['md'] },
     ],
   };
@@ -1962,6 +2281,30 @@ ipcMain.handle('overlay:export-file', async (_event, payload) => {
   }
 });
 
+
+/* iCalendar export from the Reminders add-on: save dialog plus the .ics file. */
+ipcMain.handle('overlay:save-ics', async (_event, payload) => {
+  const data = payload && typeof payload === 'object' ? payload : {};
+  const text = typeof data.text === 'string' ? data.text : '';
+  const limit = 2 * 1024 * 1024;
+  if (!text || text.length > limit) return { ok: false, error: 'too-big' };
+  let name = String(data.name || 'overlay-reminders.ics').replace(/[^A-Za-z0-9._-]/g, '-').slice(0, 80) || 'overlay-reminders.ics';
+  if (!/\.ics$/i.test(name)) name = `${name.replace(/\.[A-Za-z0-9]+$/, '')}.ics`;
+  const owner = win && !win.isDestroyed() ? win : null;
+  const options = {
+    title: 'Export reminders',
+    defaultPath: exportDefaultPath(name),
+    filters: [{ name: 'iCalendar', extensions: ['ics'] }],
+  };
+  try {
+    const picked = owner ? await dialog.showSaveDialog(owner, options) : await dialog.showSaveDialog(options);
+    if (!picked || picked.canceled || !picked.filePath) return { ok: false, canceled: true };
+    fs.writeFileSync(picked.filePath, text, 'utf8');
+    return { ok: true, name: path.basename(picked.filePath) };
+  } catch (err) {
+    return { ok: false, error: 'write' };
+  }
+});
 
 /* ---------- App lifecycle ---------- */
 
@@ -2017,6 +2360,51 @@ if (!singleInstance) {
       pollModuleAuto();
     }, 500);
 
+    const onDisplayConfigChange = () => {
+      autoArmed = false;
+      clearAutoLeave();
+      moduleAuto.forEach((state) => {
+        state.armed = false;
+        clearTimeout(state.timer);
+        state.timer = null;
+      });
+      if (win && !win.isDestroyed()) {
+        try {
+          win.webContents.send('overlay:display-changed', displayInfo());
+        } catch (err) {
+          /* the card window is closing */
+        }
+      }
+    };
+    try {
+      if (typeof screen.on === 'function') {
+        screen.on('display-added', onDisplayConfigChange);
+        screen.on('display-removed', onDisplayConfigChange);
+        screen.on('display-metrics-changed', onDisplayConfigChange);
+      }
+    } catch (err) {
+      console.warn('Could not watch display changes.', err);
+    }
+    try {
+      if (typeof powerMonitor.on === 'function') {
+        powerMonitor.on('lock-screen', () => {
+          autoLocked = true;
+          clearAutoLeave();
+          if (win && !win.isDestroyed()) win.webContents.send('overlay:screen-lock', { locked: true });
+        });
+        powerMonitor.on('unlock-screen', () => {
+          autoLocked = false;
+          if (win && !win.isDestroyed()) {
+            win.webContents.send('overlay:screen-unlock');
+            win.webContents.send('overlay:screen-lock', { locked: false });
+          }
+          restoreFull();
+        });
+      }
+    } catch (err) {
+      console.warn('Could not watch the screen lock state.', err);
+    }
+
     try {
       globalShortcut.register('Control+Alt+M', toggleWindow);
     } catch (err) {
@@ -2064,6 +2452,7 @@ app.on('will-quit', () => {
   autoPoller = null;
   clearAutoLeave();
   clearTimeout(autoHideTimer);
+  stopFullscreenDetector();
   ghost.destroy();
   alerts.destroy();
   closeAllModuleWindows();

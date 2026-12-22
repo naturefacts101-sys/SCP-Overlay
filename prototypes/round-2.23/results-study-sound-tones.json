@@ -1,0 +1,1635 @@
+[
+  {
+    "module": "Study",
+    "name": "Save a flashcard deck to Notes as a Markdown list",
+    "verdict": "Great",
+    "tags": [
+      "Integration",
+      "Data",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "2 cards + 1 skipped -> 2 lines starting \"- **What is the scanner for?** — Finding weak points\" (79 chars)"
+  },
+  {
+    "module": "Study",
+    "name": "Reverse a flashcard deck (swap front and back)",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "2 cards -> first card front \"Finding weak points\", back \"What is the scanner for?\"; later cards follow in the original order"
+  },
+  {
+    "module": "Study",
+    "name": "Shuffle a flashcard deck with a repeatable seed",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "6 cards, seed 7 -> [E, B, C, D, F, A] twice; seed 9 -> [D, F, C, A, E, B]; all 6 cards kept"
+  },
+  {
+    "module": "Study",
+    "name": "Warn when a deck is cut at the 300-card limit",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "350 lines -> 300 cards kept, 50 dropped; idea shows \"Only the first 300 cards are kept; 50 lines were dropped.\""
+  },
+  {
+    "module": "Study",
+    "name": "Import flashcards from CSV (quoted fields, comma safe)",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "CSV header + 2 data rows -> 2 cards; quoted comma kept: \"What is the scanner, really?\" -> \"Finding weak points\""
+  },
+  {
+    "module": "Study",
+    "name": "Keep the last deck between app restarts",
+    "verdict": "Great",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "3 cards saved (119 bytes) -> reload gives 3 cards; broken JSON -> null (no crash). Current hint says \"This deck is not saved.\""
+  },
+  {
+    "module": "Study",
+    "name": "Re-queue \"Again\" cards at the end of the same deck run",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "\"A\" rated Again -> next is B, order [B, C, A]; B and C rated Good -> A comes back last; run ends after A"
+  },
+  {
+    "module": "Study",
+    "name": "Deck summary with counts per rating at the end",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "6 ratings -> \"6 cards · 2 Again · 1 Hard · 2 Good · 1 Easy\"; end screen currently shows only \"Reviewed 6 times · 2 cards marked again.\""
+  },
+  {
+    "module": "Study",
+    "name": "Deck progress bar and card counter",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "3 of 10 cards -> \"[###-------] 30%\" next to \"Card 4 of 10\"; 10 of 10 -> \"[##########] 100%\""
+  },
+  {
+    "module": "Study",
+    "name": "Keyboard shortcuts for flashcards (Space, 1-4)",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "front shown: Space/Enter -> show answer; back shown: 1-4 -> Again/Hard/Good/Easy; other keys ignored"
+  },
+  {
+    "module": "Study",
+    "name": "Turn a Pomodoro plan into timers",
+    "verdict": "Brilliant",
+    "tags": [
+      "Integration",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "4×25m plan -> 4 timers \"Focus 1/4\"…\"Focus 4/4\" at 1500000 ms; breaks stay in the plan (4 timers, not 7)"
+  },
+  {
+    "module": "Study",
+    "name": "Long break after the last cycle",
+    "verdict": "Great",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "4×25m with 5m breaks + 15m long break after cycle 4 -> 130m, ends 11:10 (current plan: 115m, ends 10:55)"
+  },
+  {
+    "module": "Study",
+    "name": "Skip breaks (back-to-back focus blocks)",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "4×25m back-to-back -> 100m, ends 10:40; saves 15m of breaks vs the current plan (115m, ends 10:55)"
+  },
+  {
+    "module": "Study",
+    "name": "Next-day marker when a plan crosses midnight",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "23:30 + 3 cycles -> \"00:55 (+1 day)\"; 09:00 -> \"10:25\" (no tag). Current output shows only \"ends 00:55\""
+  },
+  {
+    "module": "Study",
+    "name": "Pomodoro presets (Classic, Deep Work, Quick Sprint)",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Onboarding"
+    ],
+    "basis": "helper",
+    "detail": "Classic 115m/ends 10:55 · Deep Work 170m/ends 11:50 · Quick Sprint 69m/ends 10:09"
+  },
+  {
+    "module": "Study",
+    "name": "Study time log: merge subjects that differ only by case or spaces",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "\"Math\" 30 + \" math \" 30 + \"Math\" 30 + Biology 45 -> merged: Math 90m (75%), Biology 45m (25%); current studyLog gives 3 subjects (Math 60, math 30, Biology 45)"
+  },
+  {
+    "module": "Study",
+    "name": "Study time log: import Stopwatch sessions",
+    "verdict": "Great",
+    "tags": [
+      "Integration",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "25m Study + 15m Math + 10m unlabeled -> studyLog: \"50m total · 3 subjects · top: Study\"; rows: Study 25m (50%), Math 15m (30%), Focus 10m (20%)"
+  },
+  {
+    "module": "Study",
+    "name": "Study time log: daily goal with progress percent",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "135m studied vs a 120m goal -> \"Goal 120m · 135m done · 113% (+15m over)\"; 45m would show 38% and \"75m left\""
+  },
+  {
+    "module": "Study",
+    "name": "Weighted grade: \"What do I need on the final?\" calculator",
+    "verdict": "Brilliant",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "80 at weight 50 + final at weight 50: target 85 -> need 90 on the final; target 95 -> need 110 (\"not possible, max 100\")"
+  },
+  {
+    "module": "Study",
+    "name": "Weighted grade: drop the lowest score option",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "60/80/100 at 20/30/50 -> 86% (B); drop the 60 -> 92.5% (A), weights rescaled to 80%"
+  },
+  {
+    "module": "Study",
+    "name": "Weighted grade: GPA-style points beside the letter",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Onboarding"
+    ],
+    "basis": "helper",
+    "detail": "85% (B) -> 3.0 GPA points · 92% (A) -> 3.7 · 66% (D) -> 1.0; reads weightedGrade 85% and adds a points row"
+  },
+  {
+    "module": "Study",
+    "name": "Weighted grade: name the missing weight to reach 100%",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "weights 50 + 30 -> current warning \"Weights add up to 80%, not 100%. The result is scaled.\" · plain hint \"Add 20% more weight to reach 100%\""
+  },
+  {
+    "module": "Study",
+    "name": "Weighted grade: show what each row adds to the final mark",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "Homework 80×50% = +40.0 points, Exam 90×50% = +45.0 points -> total 85 (matches weightedGrade 85%)"
+  },
+  {
+    "module": "Study",
+    "name": "Habit streak: weekly target (for example, 3 days a week)",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "week Mon 14 … Sun 20 Dec: marks on 14, 16, 18 -> \"Met 3/3\"; target 5 -> \"2 short (3/5)\"; 8 Dec is outside the week and ignored"
+  },
+  {
+    "module": "Study",
+    "name": "Habit streak: sort habits by current streak",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "Chemistry 1, Reading 5, Math 2 -> sorted \"Reading 5 · Math 2 · Chemistry 1\" (current order stays as typed)"
+  },
+  {
+    "module": "Study",
+    "name": "Habit streak: one-click \"Done today\"",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "5-day run with today 2026-12-18 open -> \"Done today\" adds one date, current streak 5 -> 6; a second click adds nothing"
+  },
+  {
+    "module": "Study",
+    "name": "Habit streak: \"last done\" age and a keep-it-going hint",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "last done yesterday (1 day ago) -> streak still 3, hint \"Mark today to keep 3 days\"; last done 2 days ago -> streak 0"
+  },
+  {
+    "module": "Study",
+    "name": "Formula lookup: fill the formula with its sample values",
+    "verdict": "Great",
+    "tags": [
+      "Integration",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "circle r=2 -> \"pi * 2^2\" = 12.57; density -> \"10 / 2\" = 5; one click fills the formula, no manual letter swapping"
+  },
+  {
+    "module": "Study",
+    "name": "Formula lookup: typo-tolerant search",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "\"rectangel\" -> 1 hit (Area of a rectangle); \"densty\" -> 1 hit (Density); \"area\" still gives 3; current search finds 0 for the typos"
+  },
+  {
+    "module": "Study",
+    "name": "Formula lookup: add Pythagorean, quadratic and simple-interest formulas",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Onboarding"
+    ],
+    "basis": "helper",
+    "detail": "8 -> 11 formulas: Pythagorean theorem=5 · Quadratic root=2 · Simple interest=100; quadratic second root (-b - sqrt)/2a = 1"
+  },
+  {
+    "module": "Study",
+    "name": "Citation: \"et al.\" for in-text citations with three or more authors",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "3 authors -> \"(Doe et al., 2024)\"; 2 authors -> \"(Doe, 2024)\"; current in-text is \"(Doe, 2024)\" and reference \"Doe, J. J. A. (2024). Study. Overlay Press.\" (\"J. J. A.\" initials)"
+  },
+  {
+    "module": "Study",
+    "name": "Citation: clean DOI links and label them",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "\"doi:10.1000/xyz\" -> \"https://doi.org/10.1000/xyz\"; APA ref now ends \"Overlay Press. https://doi.org/10.1000/xyz.\" (current keeps \"doi:10.1000/xyz.\")"
+  },
+  {
+    "module": "Study",
+    "name": "Citation: Chicago style option",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "Chicago bibliography -> \"Doe, Jane. 2024. \"Study habits that stick.\" Overlay Press.\"; current style picker offers only APA 7 and MLA 9"
+  },
+  {
+    "module": "Study",
+    "name": "Citation: copy the reference and the in-text citation as one block",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "Copy both -> 2 lines (94 chars): \"Doe, J. (2024). Study habits that stick. Overlay Press. https://example.com/study.\" / \"(Doe, 2024)\""
+  },
+  {
+    "module": "Study",
+    "name": "Citation: list missing fields before you copy",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "author + title only -> missing: year (shows n.d.), source, url / DOI; 2 of 5 fields filled; reference becomes \"Doe, J. (n.d.). Study habits.\""
+  },
+  {
+    "module": "Study",
+    "name": "Backup doctor: compare backup counts with the current library",
+    "verdict": "Great",
+    "tags": [
+      "Data",
+      "Security"
+    ],
+    "basis": "helper",
+    "detail": "backup 2 notes / 4 timers vs current 5 notes / 3 timers -> \"notes -3, timers +1 before restore\"; current doctor shows counts only"
+  },
+  {
+    "module": "Study",
+    "name": "Backup doctor: flag duplicate ids inside the backup",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Security"
+    ],
+    "basis": "helper",
+    "detail": "duplicate ids n1 (notes) and t1 (timers) -> \"2 duplicate ids: n1, t1\"; current Backup doctor warnings: none"
+  },
+  {
+    "module": "Study",
+    "name": "Backup doctor: warn about a newer backup version",
+    "verdict": "Good",
+    "tags": [
+      "Security",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "backup v2 on app v1 -> \"Backup version 2 is newer than this app (v1). Some fields may be lost.\"; current warnings list: none"
+  },
+  {
+    "module": "Study",
+    "name": "Study tools locked until a daily streak is met",
+    "verdict": "Worse",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Onboarding"
+    ],
+    "basis": "helper",
+    "detail": "streak 0 with a 3-day gate -> 11 of 11 tools locked, including Unit converter and Citation formatter; blocks study help behind a habit game"
+  },
+  {
+    "module": "Study",
+    "name": "Backup doctor: warn about a backup over the 8 MB import limit",
+    "verdict": "Good",
+    "tags": [
+      "Performance",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "backup 9.0 MB vs limit 8.0 MB -> \"This backup is 9.0 MB; the import limit is 8.0 MB. Import may fail.\"; a 1.5 KB backup (1.5 KB) gives no warning"
+  },
+  {
+    "module": "Study",
+    "name": "Unit converter: add time units (seconds, minutes, hours, days)",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "time table s/min/h/day -> 2 h = 7200 s, 90 min = 1.5 h, 1 day = 86400 s; current convertUnit(\"time\", …) returns null"
+  },
+  {
+    "module": "Study",
+    "name": "Unit converter: show the temperature conversion step",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "\"100°C × 9/5 + 32 = 212°F · 32°F − 32 × 5/9 = 0°C\"; current runModule prints only the result (\"100 C = 212 F\")"
+  },
+  {
+    "module": "Study",
+    "name": "Unit converter: swap units button",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "5 km -> 3.106856 mi -> Swap -> 5 km; 2 kg -> 4.409 lb; one click flips from/to and keeps the value"
+  },
+  {
+    "module": "Study",
+    "name": "Monthly budget: \"left per day\" for the rest of the month",
+    "verdict": "Great",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "left 280.00 over 10 days -> 28.00/day; over budget (left -200.00) -> 0.00/day and \"Over by 200.00\""
+  },
+  {
+    "module": "Study",
+    "name": "Monthly budget: flag a category over half of income",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "Rent 900 of 1500 = 60% -> flagged \"over half of income\"; Food 300 = 20% not flagged; rows stay sorted big first (Rent, Food)"
+  },
+  {
+    "module": "Study",
+    "name": "Text tools: exam answer character counter with \"left\" budget",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "420 chars with a 500 limit -> \"420 / 500 characters · 80 left\"; 530 chars -> \"530 / 500 characters · 30 over\""
+  },
+  {
+    "module": "Study",
+    "name": "Voice input for every Study tool",
+    "verdict": "Worse",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Security"
+    ],
+    "basis": "standalone",
+    "detail": "no speech engine in Node or Electron-offscreen; voice input needs a mic permission, a speech model and a privacy rule, so it is rejected now"
+  },
+  {
+    "module": "Study",
+    "name": "Ambient focus noise: remember the last noise and volume",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "pink at 0.35 saved -> reload {kind:\"pink\",volume:35}; bad JSON -> default white 25; noise currently resets every visit"
+  },
+  {
+    "module": "Study",
+    "name": "Ambient focus noise: sleep timer that stops the noise",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "30 min sleep timer -> \"Stop noise in 30:00\", noise stays on at 29:00 left (1:00), stops at 0:00"
+  },
+  {
+    "module": "Study",
+    "name": "Study tab: filter box to find a tool by name or summary",
+    "verdict": "Great",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "\"cit\" -> Citation formatter; \"conv\" -> Unit converter; \"zzz\" -> 0 of 11 tools; empty query -> all 11 tools in the nav"
+  },
+  {
+    "module": "Sound",
+    "name": "Master volume slider for all alert sounds",
+    "verdict": "Great",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "50% -> mild 0.055, alert 0.085, red 0.13 (was 0.11 / 0.17 / 0.26); 0% -> all 0 (silent); 100% -> unchanged"
+  },
+  {
+    "module": "Sound",
+    "name": "Per-kind volume (timer, alarm, reminder)",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "mild base 0.11 at volumes 60 / 100 / 40% -> timer 0.066, alarm 0.11, reminder 0.044; red reminder 0.26 -> 0.104"
+  },
+  {
+    "module": "Sound",
+    "name": "Fade the sound out in the last 2 seconds",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "8 s alert at mild gain 0.11 -> 0.11 at 6 s, 0.055 at 7 s, 0 at 8 s (2 s linear fade); current sound cuts off hard at 0"
+  },
+  {
+    "module": "Sound",
+    "name": "Gentle ramp-up at the start of an alert",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "RED gain 0.26 ramps 0.065 -> 0.1625 -> 0.26 over 3 s (starts at 25%); current sound starts at full gain"
+  },
+  {
+    "module": "Sound",
+    "name": "Night volume cap between 22:00 and 07:00",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "23:00 RED -> 0.104 (40% cap), 12:00 -> 0.26, 06:59 -> 0.104, 07:00 -> 0.26"
+  },
+  {
+    "module": "Sound",
+    "name": "Test button for the chosen alert sound",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "default -> [E5, A5, E5] sine 0.22s; custom \"Beep\" -> [C5, G5] square 0.3s; unknown id -> Standard"
+  },
+  {
+    "module": "Sound",
+    "name": "Test buttons for the hover tick and the click tick",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "hover tick: 1160–1460 Hz, gain 0.014–0.026, 0.03–0.048 s · click tick: 610–760 Hz, gain 0.028–0.042, 0.045–0.06 s (read from app-alerts.js)"
+  },
+  {
+    "module": "Sound",
+    "name": "Fixed 3-second preview instead of a full looping tone",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "3 s preview: fast 8-note loop 1.21 s -> 2.5 loops; slow loop 2.81 s -> 1.1 loops; a fixed 3 s covers both"
+  },
+  {
+    "module": "Sound",
+    "name": "Delete notice names the items that fell back to Standard",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "\"Beep\" deleted -> timer sound reset to \"default\"; 2 timers with sound \"c1\" fall back to Standard; notice \"Tone deleted. 2 timers now use Standard.\""
+  },
+  {
+    "module": "Sound",
+    "name": "\"Default sound\" option shows the real tone name",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "Timer sound picker -> \"Default sound (Chime)\"; Reminder picker -> \"Default sound (Standard)\"; current label is just \"Default sound\""
+  },
+  {
+    "module": "Sound",
+    "name": "Alert sound length presets (15 / 30 / 60 / 120 s)",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "chips 15 / 30 / 60 / 120 s fill the field in one click; a typed 45 s keeps Custom; all values stay inside 5–600 s"
+  },
+  {
+    "module": "Sound",
+    "name": "Visual countdown of the remaining alert sound",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "remaining sound length -> \"Sound stops in 0:45\" at 45 s, \"1:00\" at the start, \"0:00\" at the end; text like the timer ring line"
+  },
+  {
+    "module": "Sound",
+    "name": "Separate alert sound length per kind",
+    "verdict": "Great",
+    "tags": [
+      "Customization",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "timer 30 s, alarm 60 s, reminder 15 s -> 30000 / 60000 / 15000 ms; current app uses one 60 s length for all three kinds"
+  },
+  {
+    "module": "Sound",
+    "name": "Replay sound button on the alert card",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "5 s into a 20 s alert -> Replay keeps the same 15 s left, stops the old loop (token 2), new stop time = now + 15000 ms (1020000)"
+  },
+  {
+    "module": "Sound",
+    "name": "Silence duration choices (15 min / 1 h / 4 h)",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "15 min / 1 h / 4 h choices -> +900000 / +3600000 / +14400000 ms; label \"4 h\" (current silenceMinutesText caps any value >= 60 min at \"60 min\")"
+  },
+  {
+    "module": "Sound",
+    "name": "Separate sound for the fade-countdown lead and the final alert",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "lead phase -> tick at gain 0.12; final ring -> default at gain 0.26; both phases use one sound today"
+  },
+  {
+    "module": "Sound",
+    "name": "Live silence countdown with seconds under 2 minutes",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "58 min left -> \"58 min\"; 1:30 left -> \"1:30\"; 45 s left -> \"0:45\"; current buttons only say \"60 min\" / \"1 min\""
+  },
+  {
+    "module": "Sound",
+    "name": "Warn before silencing a kind with running timers",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "2 running timers + Silence timer -> \"Mute timers for 1 hour? 2 timers are running and will not ring.\"; 0 running timers -> plain \"Mute timers for 1 hour?\""
+  },
+  {
+    "module": "Sound",
+    "name": "Quiet hours end time beside the silence buttons",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "23:30 in quiet hours 22:00–07:00 -> \"Quiet hours end at 07:00 (7h 30m left)\"; 12:00 -> no note; shown next to the silence buttons"
+  },
+  {
+    "module": "Sound",
+    "name": "RED ALERT still rings when its kind is silenced",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "timer silenced at t=500: mild timer muted -> false, alert -> false, RED timer -> true (override); other kinds unchanged"
+  },
+  {
+    "module": "Sound",
+    "name": "Send a test desktop notification",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "permission \"default\" -> \"Allow notifications first.\" (0 sent); \"granted\" -> 1 silent test notification, status \"Test notification sent.\""
+  },
+  {
+    "module": "Sound",
+    "name": "Notification body carries the alert tag and timer length",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "note \"Pasta is ready\", 5 min timer, tags [timer, study, timer] -> \"Pasta is ready · 5 min · timer + study\" (duplicate tag removed)"
+  },
+  {
+    "module": "Sound",
+    "name": "Clicking a desktop notification brings the overlay back",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "notification click -> overlay.restore() called 1 time; the overlay comes back from the tray instead of staying hidden"
+  },
+  {
+    "module": "Sound",
+    "name": "Blocked-notification message shows where to allow them",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Onboarding",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "denied -> \"Desktop notifications: Blocked. Allow them in Windows Settings → System → Notifications → Overlay.\"; granted -> \"Desktop notifications: Allowed.\"; default -> \"Desktop notifications: Not asked yet.\""
+  },
+  {
+    "module": "Sound",
+    "name": "Desktop notification only when the overlay is hidden",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "overlay visible -> 0 desktop notifications (in-app card only); overlay hidden -> 1 notification; avoids saying the same thing twice"
+  },
+  {
+    "module": "Sound",
+    "name": "Inline play button beside each sound picker",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "play button next to the Timer sound picker -> \"Chime: C5 E5 G5 C6 (0.3s)\"; Reminder picker -> \"Pulse: A4 rest A4 rest A4 rest (0.14s)\"; hear a tone without changing the pick"
+  },
+  {
+    "module": "Sound",
+    "name": "Collapse the sound picker behind a toggle",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "toggle \"Pick a sound\" off -> 1 row per new item instead of 2; on -> 2 rows; shorter form for the common case, 1 extra click to pick a tone"
+  },
+  {
+    "module": "Sound",
+    "name": "Filter the sound pickers when the list is long",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "6 sounds: \"beep\" -> 2 (Lo-fi beep, Loud beep); \"fi\" -> 1; empty -> 6; keeps the picker short with 20 custom tones"
+  },
+  {
+    "module": "Sound",
+    "name": "Rename a saved tone from the Sound list",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "\" My Beep \" -> \"My Beep\"; 30 chars -> cut to 24; empty -> \"Add a name.\"; list length stays 1"
+  },
+  {
+    "module": "Sound",
+    "name": "Duplicate a saved tone",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "Beep -> \"Beep copy\" at the top, new id, same 2 notes / 0.2 s / square wave; original stays; 1 -> 2 tones"
+  },
+  {
+    "module": "Sound",
+    "name": "Keyboard shortcut to toggle Do Not Disturb",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "Ctrl+Alt+D outside a field -> toggle-dnd; while typing -> ignored; Ctrl+Alt+M -> unchanged; the bell button has no hotkey today"
+  },
+  {
+    "module": "Sound",
+    "name": "One-line summary of the chosen tones",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Onboarding",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "summary line -> \"Timers: Chime · Alarms: Chime · Reminders: Standard\"; shows at a glance that timers and alarms share Chime"
+  },
+  {
+    "module": "Sound",
+    "name": "Set one tone for all alert kinds",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "Set Chime for all -> timer and reminder pickers both \"chime\" in 1 click; unknown tone id rejected; 1 pick instead of 2"
+  },
+  {
+    "module": "Sound",
+    "name": "Export a small sound-settings pack",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "sound pack -> 212 chars JSON; alert \"chime\", 1 custom tone, hover off, length 45 s; round-trip equal=true"
+  },
+  {
+    "module": "Sound",
+    "name": "Reset all sound settings to defaults",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "changed alert/reminder, hover/click off, length 15 s and 1 tone -> Reset restores {\"alert\":\"default\",\"reminder\":\"default\",\"custom\":[],\"hover\":true,\"click\":true,\"alertSeconds\":60}"
+  },
+  {
+    "module": "Sound",
+    "name": "Volume slider for the hover and click ticks",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "ticks at 50% -> hover gain 0.007–0.013, click gain 0.014–0.021 (was 0.014–0.026 and 0.028–0.042); alert sounds unchanged"
+  },
+  {
+    "module": "Sound",
+    "name": "Hover ticks only on main controls",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "tab + slider -> silent; .btn + .switch -> tick (2 of 4 targets); fewer tiny ticks while scanning tabs and sliders"
+  },
+  {
+    "module": "Sound",
+    "name": "Different tick pitch for on and off",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "switch on -> 900 Hz tick, off -> 600 Hz tick (300 Hz apart); current tick uses the same random 610–760 Hz for both"
+  },
+  {
+    "module": "Sound",
+    "name": "Shortcut to mute interface ticks only",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "Ctrl+Alt+T -> hover/click off while alert \"chime\" and reminder \"default\" stay; press again -> both ticks on"
+  },
+  {
+    "module": "Sound",
+    "name": "Hover ticks stay quiet while a RED alert rings",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "RED alert ringing -> hover ticks skipped; mild alert or no alert -> ticks play as usual; keeps the alert the loudest thing"
+  },
+  {
+    "module": "Sound",
+    "name": "Sound diagnostics line",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "diagnostics line -> \"Audio: running · 4 built-in · 2 custom · muted: reminder · length 60s\"; 1 line for bug reports and the Help card"
+  },
+  {
+    "module": "Sound",
+    "name": "Show a hint when the device has no sound engine",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "missing AudioContext -> \"Sound is not available on this device. Alerts still show on screen.\" (no crash); normal device -> ok=true, no message"
+  },
+  {
+    "module": "Sound",
+    "name": "Remember the master mute across restarts",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "Mute all saved (\"1\") -> RED gain 0.26 becomes 0; after a restart the flag still reads \"1\"; unmute -> 0.26 again"
+  },
+  {
+    "module": "Sound",
+    "name": "Timed Do Not Disturb (30 min or 1 hour) with auto-resume",
+    "verdict": "Brilliant",
+    "tags": [
+      "Notifications",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "DND for 30 min: \"DND ends in 1 min\" at 29:00, auto-off at 30:00; dndLeft at 29 min = 60000 ms, at 31 min = 0"
+  },
+  {
+    "module": "Sound",
+    "name": "Warn when the alert sound is shorter than the fade lead",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "length 5 s with a 30 s fade lead -> \"Alert sound (5s) is shorter than the 30s fade-in lead.\"; length 60 s -> no warning"
+  },
+  {
+    "module": "Sound",
+    "name": "Sound theme packs (Soft / SCP)",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "pack \"SCP\" -> Timers/Alarms \"Alarm\", Reminders \"Pulse\"; pack \"Soft\" -> \"Standard\" / \"Chime\"; 1 click instead of 2 pickers"
+  },
+  {
+    "module": "Sound",
+    "name": "Random tone for each alert",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "4 alerts with seed 42 -> [chime, default, pulse, default] (3 different tones); each alert sounds different, so the tone is less recognisable"
+  },
+  {
+    "module": "Sound",
+    "name": "Alerts keep ringing until a stop code is typed",
+    "verdict": "Worse",
+    "tags": [
+      "Notifications",
+      "Security"
+    ],
+    "basis": "standalone",
+    "detail": "alert rings through 2 wrong entries (\"STPO\", \"stop\") and ends only on exact \"STOP\" after 3 tries; hostile when a user just wants silence"
+  },
+  {
+    "module": "Sound",
+    "name": "Duck other apps while an alert plays",
+    "verdict": "Worse",
+    "tags": [
+      "Integration",
+      "Performance"
+    ],
+    "basis": "standalone",
+    "detail": "no OS audio-session or ducking API in Node or the Electron renderer (navigator.audioSession absent); needs a native Windows audio module the app does not have"
+  },
+  {
+    "module": "Sound",
+    "name": "Speak the alert note aloud",
+    "verdict": "Worse",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "no speechSynthesis voice in the test runtime; needs a voice engine, a per-language voice pick and a rule so private notes never go to a cloud voice; rejected for now"
+  },
+  {
+    "module": "Tones",
+    "name": "Change the tone length (4 / 8 / 12 steps)",
+    "verdict": "Great",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "4 -> [C5, E5, G5, C6]; 8 -> unchanged; 12 -> adds 4 rests (current editor is fixed at 8 note boxes)"
+  },
+  {
+    "module": "Tones",
+    "name": "Trim trailing rests before saving",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "8 steps with 4 trailing rests -> 4 notes, loop 1.85 s -> 1.05 s at 0.2 s/step; all-rest -> 1 rest; middle rest kept [C5, rest, E5]"
+  },
+  {
+    "module": "Tones",
+    "name": "Insert a rest in the middle of a tone",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "[C5, E5, G5] insert after step 1 -> [C5, rest, E5, G5]; 3 -> 4 steps with a pause between notes"
+  },
+  {
+    "module": "Tones",
+    "name": "Move a note up or down inside the tone",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "[C5, E5, G5] move step 3 to first -> [G5, C5, E5]; same 3 notes, new order, 2 arrow-button clicks"
+  },
+  {
+    "module": "Tones",
+    "name": "Double a step to repeat a note",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "[C5, E5] double step 1 -> [C5, C5, E5]; loop grows 0.65 s -> 0.85 s at 0.2 s per step (with the 0.25 s gap)"
+  },
+  {
+    "module": "Tones",
+    "name": "Show the loop length and step count under the editor",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "8 steps @0.2 s -> 1.85 s (1.6 s notes + 0.25 s gap); 5 notes -> 1.25 s; Standard 3 notes @0.22 s -> 0.91 s"
+  },
+  {
+    "module": "Tones",
+    "name": "Preview a tone with the real alert volume and speed",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "8-step 0.2 s tone as a RED timer -> step 0.124 s, gain 0.26, loop 0.992 s; Standard as mild -> loop 0.66 s"
+  },
+  {
+    "module": "Tones",
+    "name": "Stop button for a playing preview",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "8 queued notes -> Stop bumps the sound token 1 -> 2; all 8 pending notes are skipped (0 play); playMelody already has this token guard"
+  },
+  {
+    "module": "Tones",
+    "name": "Preset starting points in the tone editor",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "Chime -> [C5, E5, G5, C6, rest, rest, rest, rest]; Siren -> [A5, C6, A5, C6, rest, rest, rest, rest]; 3 starting points, all padded to the 8-step editor"
+  },
+  {
+    "module": "Tones",
+    "name": "Save a tone and set it as the timer sound in one click",
+    "verdict": "Great",
+    "tags": [
+      "Integration",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "saved \"Ping\" -> timer sound = c2, reminder stays \"default\", 1 tone stored; 1 click instead of Save then pick it in Sound"
+  },
+  {
+    "module": "Tones",
+    "name": "Duplicate-name check when saving a tone",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "\"Beep\" is taken -> suggest \"Beep 2\"; \"Beep 2\" is free -> kept; \"My tone\" -> unchanged; built-ins count as taken"
+  },
+  {
+    "module": "Tones",
+    "name": "Rename a saved tone with name checks",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "\" My Beep \" -> \"My Beep\"; 30 chars -> cut to 24; blank -> \"Add a name.\""
+  },
+  {
+    "module": "Tones",
+    "name": "Edit a saved tone back into the editor",
+    "verdict": "Brilliant",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "load \"Beep\" -> editor shows 8 notes, 0.32 s, square; Save updates id c1 in place, list stays 2 tones (today tones can only be played or deleted)"
+  },
+  {
+    "module": "Tones",
+    "name": "Duplicate a saved tone (Tones list)",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "2 tones, duplicate \"Beep\" -> \"Beep copy\" at top with id c3; list 2 -> 3; original untouched"
+  },
+  {
+    "module": "Tones",
+    "name": "Search box for the saved-tone list",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "6 tones: \"alarm\" -> 2 (Alarm, Alarm soft); \"zz\" -> 0; empty -> 6; the saved list is capped at 20 tones, so the box is a small win"
+  },
+  {
+    "module": "Tones",
+    "name": "Export a tone as a share code",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "\"Beep\" -> share code 143 chars (\"eyJ2IjoxLCJuYW1lIjoiQmVlcCIs…\"); decode gives the same 8 notes, 0.2 s, square"
+  },
+  {
+    "module": "Tones",
+    "name": "Import a tone from a share code",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Integration"
+    ],
+    "basis": "helper",
+    "detail": "valid code -> tone \"Beep\" with 2 notes, 0.2 s, square; garbage -> \"Not a tone code.\" (no crash)"
+  },
+  {
+    "module": "Tones",
+    "name": "Export all saved tones as one JSON file",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "4 saved tones -> 332 chars JSON with format \"overlay-tones\", version 1, names [Beep, Ping, Zap, Soft]"
+  },
+  {
+    "module": "Tones",
+    "name": "Import tones from JSON with the 20-tone cap",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Security"
+    ],
+    "basis": "helper",
+    "detail": "28 entries (25 valid, 3 bad) -> 25 valid, kept 20 (cap 20), 3 skipped, 5 dropped by the cap; no throw"
+  },
+  {
+    "module": "Tones",
+    "name": "Reject an unsafe tone payload",
+    "verdict": "Good",
+    "tags": [
+      "Security",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "bad id -> new safe id (15 chars, no slashes); name cut to 21 chars -> \"<img src=x onerror=1>\"; notes [C5, null, Z9, -5, 999999] -> [C5, rest, rest, 20, 20000]; speed 100 -> 1; wave \"evil\" -> sine"
+  },
+  {
+    "module": "Tones",
+    "name": "Transpose a tone up or down an octave",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "up: C5→C6, E4→E5, C6 stays C6 (no C7 in NOTE_KEYS), rest stays -> [C6, E5, rest, C6]; down: C5→C4, C6→C5, E4 stays E4 -> [C4, E4, rest, C5]"
+  },
+  {
+    "module": "Tones",
+    "name": "Allow sharp and flat notes (C#5, Bb4)",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "C#5 accepted -> 554.36 Hz (+1 semitone from 523.25); current normalizeCustomSound turns \"C#5\" into \"rest\" (naturals C4–C6 only)"
+  },
+  {
+    "module": "Tones",
+    "name": "Chord step (two notes at once)",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "step [C5, E5] -> 523.25 Hz + 659.25 Hz at the same offset (sum 1182.5); 8 steps still fit; playMelody would call playNote twice at one index"
+  },
+  {
+    "module": "Tones",
+    "name": "Tempo slider (80–500 ms per note)",
+    "verdict": "Great",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "8-note loop at 80 / 200 / 500 ms -> 0.64 / 1.6 / 4 s (no loop gap); current picker has only Fast 120 ms, Med 200 ms, Slow 320 ms"
+  },
+  {
+    "module": "Tones",
+    "name": "Loudness slider per saved tone",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "tone gain 1.5 -> mild 0.165, RED 0.39 clamped to 0.3; gain 1 -> mild 0.11; 1 stored number per custom tone"
+  },
+  {
+    "module": "Tones",
+    "name": "Soft attack and release on each note",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "note 0.2 s with 30 ms attack / 50 ms release: gain 0 at 0, 0.5 at 15 ms, 1 at 100 ms, 0.5 at 175 ms, 0 at 200 ms; playNote now ramps in 15 ms and fades at the end"
+  },
+  {
+    "module": "Tones",
+    "name": "Vibrato option for warm tones",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "C5 523.25 Hz + 8-cent vibrato at 5.5 Hz: at 50 ms -> 525.64 Hz (+2.39 Hz); peak +2.42 Hz"
+  },
+  {
+    "module": "Tones",
+    "name": "Small waveform preview beside the type picker",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "4 samples per shape -> sine 0.707,0.707,-0.707,-0.707 · square 1,1,-1,-1 · triangle 0.5,0.5,-0.5,-0.5 · saw -0.75,-0.25,0.25,0.75; 16-point polyline = 1 tiny SVG"
+  },
+  {
+    "module": "Tones",
+    "name": "Noise burst as a tone layer",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Customization",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "noise burst envelope (60 ms decay): 1.00 at 0 ms -> 0.368 at 60 ms -> 0.036 at 200 ms; needs a Web Audio noise buffer, no extra storage"
+  },
+  {
+    "module": "Tones",
+    "name": "Stereo pan for saved tones",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "pan +0.5 -> left 0.38, right 0.92; pan 0 -> 0.71 / 0.71 (equal); Web Audio StereoPannerNode takes -1..1; playNote is mono today"
+  },
+  {
+    "module": "Tones",
+    "name": "Warn when the 21st tone pushes one out",
+    "verdict": "Great",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "20 saved tones + 1 new -> kept 20; dropped \"Tone 20\"; notice \"Tone limit 20 reached. \"Tone 20\" was removed.\" (current code slices 0..20 with no message)"
+  },
+  {
+    "module": "Tones",
+    "name": "List built-in tones beside custom ones with a label",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "list = 4 built-in (Standard, Chime, Pulse, Alarm) + 2 custom -> 6 rows with a \"Built-in\" / \"Custom\" label; current Saved tones lists custom only"
+  },
+  {
+    "module": "Tones",
+    "name": "Confirm before deleting a tone that is in use",
+    "verdict": "Great",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "prompt \"Beep is used by 2 timers, 1 alarm, 1 reminder, the timer sound. Delete it?\" -> confirm first; 0 uses -> delete at once"
+  },
+  {
+    "module": "Tones",
+    "name": "Undo a deleted tone for 10 seconds",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "delete \"Beep\" -> Undo at 5 s restores it at index 0 ([Beep, Ping]); Undo at 20 s (past 10 s) -> refused, list stays 1"
+  },
+  {
+    "module": "Tones",
+    "name": "Refuse to save a tone that is all rests",
+    "verdict": "Great",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Security"
+    ],
+    "basis": "standalone",
+    "detail": "8 rests -> \"Add at least one note; the tone is silent.\"; 1 note + 7 rests -> ok; the editor saves a silent tone today without a warning"
+  },
+  {
+    "module": "Tones",
+    "name": "Saved-tone badges show where a tone is used",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "\"Beep\" c1 -> \"Timer sound\"; \"Ping\" c2 -> \"Reminder sound\"; unused tone -> no badge; the list shows notes, ms and wave only today"
+  },
+  {
+    "module": "Tones",
+    "name": "Edit link on custom tones in the Sound picker",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "click Edit on a custom tone in Sound -> tab \"tones\", editor opens that tone (editId c2); 1 click, no hunting in the Saved tones list"
+  },
+  {
+    "module": "Tones",
+    "name": "Clone a built-in tone into the editor",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "Chime -> editor \"Chime copy\" with [C5, E5, G5, C6, rest, rest, rest, rest], 0.3 s, sine; 4 built-ins become editable starting points"
+  },
+  {
+    "module": "Tones",
+    "name": "Randomize all notes with a dice button",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "seed 7 -> [F4, A5, C5, C6, C4, A5, G4, C4]; same seed repeats; 8 real notes from 13 keys (no rests); novelty button, little study value"
+  },
+  {
+    "module": "Tones",
+    "name": "Warn when a tone is cut at the 64-note storage cap",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Performance"
+    ],
+    "basis": "helper",
+    "detail": "70 notes -> normalizeCustomSound keeps 64, drops 6; message \"Tone cut to 64 notes (6 dropped)\"; the editor only makes 8 notes today"
+  },
+  {
+    "module": "Tones",
+    "name": "Tick \"Use as timer/reminder default\" at save time",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "save \"Ping\" with \"Timer default\" + \"Reminder default\" ticked -> both pickers become c1; unticked -> pickers unchanged"
+  },
+  {
+    "module": "Tones",
+    "name": "Sound picker shows the notes of a tone",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "picker labels -> \"Chime (C5 E5 G5 C6)\" · \"Alarm (G5 C6 G5 C6)\" · \"Pulse (A4 A4 A4)\"; rests hidden so the option stays short"
+  },
+  {
+    "module": "Tones",
+    "name": "Mute the tone preview while an alert is ringing",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "alert ringing -> preview skipped: \"Alert is ringing; preview muted.\"; no alert -> preview plays; stops two tones fighting each other"
+  },
+  {
+    "module": "Tones",
+    "name": "Auto-name an empty tone from its notes",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "blank name + [C5, E5, G5, rest] -> \"C5 E5 G5\"; all rests -> \"Tone 3\"; the current fallback is always \"Tone 3\""
+  },
+  {
+    "module": "Tones",
+    "name": "Reorder saved tones with up / down buttons",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "[Beep, Ping], move Ping up -> [Ping, Beep]; move Beep up at the top edge -> [Beep, Ping] (unchanged); the order would drive the Sound picker"
+  },
+  {
+    "module": "Tones",
+    "name": "Record a tone by humming into the mic",
+    "verdict": "Worse",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Security"
+    ],
+    "basis": "standalone",
+    "detail": "no mic capture or pitch detector in the runtime (navigator.mediaDevices absent); needs a microphone permission, pitch tracking and privacy text; rejected for now"
+  },
+  {
+    "module": "Tones",
+    "name": "Import MP3 or WAV files as alert sounds",
+    "verdict": "Worse",
+    "tags": [
+      "Data",
+      "Performance"
+    ],
+    "basis": "standalone",
+    "detail": "one 3 MB MP3 in the state JSON = 60% of a 5 MB localStorage quota; needs disk storage, an audio decoder and media cleanup; rejected"
+  },
+  {
+    "module": "Tones",
+    "name": "Random tone on each loop",
+    "verdict": "Worse",
+    "tags": [
+      "Notifications",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "3 loops -> [default, chime, pulse] (3 different tones); the same alert changes tone every loop, so it stops being recognisable; rejected"
+  },
+  {
+    "module": "Tones",
+    "name": "A synthesized voice that shouts \"TIME'S UP\"",
+    "verdict": "Worse",
+    "tags": [
+      "Notifications",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "no speechSynthesis in the test runtime; needs an offline voice, a voice/language pick and a rule for private notes; rejected for now"
+  },
+  {
+    "module": "Tones",
+    "name": "60-second song tones",
+    "verdict": "Worse",
+    "tags": [
+      "Notifications",
+      "Performance"
+    ],
+    "basis": "helper",
+    "detail": "60 s at 0.2 s/note -> 300 notes; normalizeCustomSound keeps 64 (12.8 s max); alert loops are capped on purpose; rejected"
+  }
+]

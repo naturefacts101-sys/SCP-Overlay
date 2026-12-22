@@ -1,0 +1,1629 @@
+[
+  {
+    "module": "Timer",
+    "name": "Chain a follow-up timer when one ends",
+    "verdict": "Brilliant",
+    "tags": [
+      "QOL",
+      "Integration"
+    ],
+    "basis": "helper",
+    "detail": "Study 25:00 ends 14:35 -> auto-starts Break 05:00, ends 14:40; saved as a running timer"
+  },
+  {
+    "module": "Timer",
+    "name": "Repeat rounds with a break between them",
+    "verdict": "Brilliant",
+    "tags": [
+      "QOL",
+      "Customization",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "3 rounds of 25:00 with 05:00 breaks -> 5 blocks, 85 min, ends 15:35; current repeat runs rounds back to back"
+  },
+  {
+    "module": "Timer",
+    "name": "Repeat until stopped (endless rounds)",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "repeats 0 -> 1 (stops after round 1); 999 -> 20; an endless mode needs its own flag"
+  },
+  {
+    "module": "Timer",
+    "name": "Again button on a finished timer",
+    "verdict": "Great",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "DONE \"Study\" 25:00 -> Again starts 25:00 running, ends 14:35, same note and options"
+  },
+  {
+    "module": "Timer",
+    "name": "Undo a deleted timer",
+    "verdict": "Brilliant",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "delete middle timer [A,B,C] -> [A,C]; Undo -> [A,B,C], B keeps 10:00 remaining and its options"
+  },
+  {
+    "module": "Timer",
+    "name": "Pause all / Resume all timers",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "2 running + 1 paused -> Pause all: 3 paused (Study 12:00, Tea 0:45 kept); Resume all: 3 running again"
+  },
+  {
+    "module": "Timer",
+    "name": "Snooze 5 min from a finished timer row",
+    "verdict": "Great",
+    "tags": [
+      "Notifications",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "DONE \"Study\" -> Snooze 5: starts 05:00 running, keeps note, ends 14:15; no need to retype it"
+  },
+  {
+    "module": "Timer",
+    "name": "Show finish clock time on running timers (\"ends 14:35\")",
+    "verdict": "Brilliant",
+    "tags": [
+      "QOL",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "25:00 started 14:10 -> \"ends 14:35\"; paused timer has no endsAt -> shows no finish time"
+  },
+  {
+    "module": "Timer",
+    "name": "Overrun time on a missed timer (\"+2:15 late\")",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "finished 14:07:45, now 14:10:00 -> \"+02:15 late\"; a fresh DONE row shows no overrun"
+  },
+  {
+    "module": "Timer",
+    "name": "Relative \"ended 12 min ago\" label on old finished timers",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "12 min -> \"ended 12 min ago\"; 2 h -> \"ended 2 h ago\"; 20 s -> \"just now\""
+  },
+  {
+    "module": "Timer",
+    "name": "Natural-language timer capture (\"timer 10 min for tea\")",
+    "verdict": "Brilliant",
+    "tags": [
+      "Integration",
+      "Accessibility/Ease of use",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "\"timer 10 min for tea\" -> 10 min, note \"tea\"; \"25m study\" -> 25 min \"study\"; \"1h 30m write report\" -> 90 min; \"hello\" -> null"
+  },
+  {
+    "module": "Timer",
+    "name": "Start a timer from a note line (\"25m: revise chapter 3\")",
+    "verdict": "Great",
+    "tags": [
+      "Integration",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "\"25m: revise chapter 3\" -> timer 25:00 with note \"revise chapter 3\"; plain note line -> null"
+  },
+  {
+    "module": "Timer",
+    "name": "Flexible duration typing (\"1h 30m\", \"90s\", \"1:30\")",
+    "verdict": "Great",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "\"1h 30m\" -> 1:30:00; \"90s\" -> 0:01:30; \"1:30\" -> 0:01:30; \"1:30:00\" -> 1:30:00; \"abc\" -> null"
+  },
+  {
+    "module": "Timer",
+    "name": "Human duration preview under the H / M / S fields",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "H/M/S 1/30/0 -> \"1 h 30 min\"; 0/0/45 -> \"45 s\"; 0/0/0 -> \"Set a duration\"; mirrors the 24 h cap"
+  },
+  {
+    "module": "Timer",
+    "name": "One-tap start from a preset (double-click)",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "single click fills 25 min (started=false); double-click -> starts 25:00 running, ends 14:35"
+  },
+  {
+    "module": "Timer",
+    "name": "Custom \"+N min\" popover for a timer row",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "+12 -> endsAt +12 min; 0 clamped to +1 min; 500 clamped to +180 min; total duration stays under the 24 h cap"
+  },
+  {
+    "module": "Timer",
+    "name": "Press-and-hold +5 to keep adding minutes",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "tap 300 ms -> +5 once; hold 1.25 s -> +5 once + 3 repeats = +20 min; button shows \"+5 (hold)\" hint"
+  },
+  {
+    "module": "Timer",
+    "name": "Timer limit feedback (\"12 / 12 timers\", Start disabled)",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "full list -> \"12 / 12 timers\", Start disabled; remove one -> \"11 / 12 timers\", Start enabled"
+  },
+  {
+    "module": "Timer",
+    "name": "Remember the last used note, urgency, sound and repeat",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "started \"Study / alert / chime / 3×\" -> next form reuses them; Reset button -> note \"\", urgency \"\", sound \"\", 1×"
+  },
+  {
+    "module": "Timer",
+    "name": "Esc clears the alert note field",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "Esc in note field -> note cleared, Enter not fired (started=0); field stays focused for a new note"
+  },
+  {
+    "module": "Timer",
+    "name": "Clear finished count (\"Clear finished (2)\")",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "2 running, 2 done -> \"Clear finished (2)\"; after clearing -> label \"Clear finished\" and button disabled (not \"No finished timers\")"
+  },
+  {
+    "module": "Timer",
+    "name": "Auto-remove finished timers after 30 minutes",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "done 40 min ago removed; done 10 min ago kept; running kept -> [new, run]; timer rows need a finishedAt stamp"
+  },
+  {
+    "module": "Timer",
+    "name": "Timer history log (last 10 finished, \"Start again\")",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "12 finishes -> last 10 kept, newest first (\"Run 12\"); Again -> 15:00 running \"Run 12\"; stored in state, not just a list"
+  },
+  {
+    "module": "Timer",
+    "name": "\"Copy summary\" text for a timer",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Integration"
+    ],
+    "basis": "helper",
+    "detail": "\"Study · 25:00 · Alert · chime · Round 1 of 2 · ends 14:35\"; pastes cleanly into Notes or a message"
+  },
+  {
+    "module": "Timer",
+    "name": "Export / import timer presets as a share code",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Integration"
+    ],
+    "basis": "helper",
+    "detail": "presets -> code \"25 Focus;5 Break\"; decode -> [25 Focus, 5 Break]; \";0 Bad\" dropped; max 8 kept"
+  },
+  {
+    "module": "Timer",
+    "name": "Drag to reorder timer presets",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "[5, 25, 45, 60] move 45 to front -> [45, 5, 25, 60]; saved order drives the preset bar"
+  },
+  {
+    "module": "Timer",
+    "name": "Preset profiles (Study / Cooking / Work)",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "2 extra profiles stored; switch Cooking -> [3, 10, 45] in the bar; unknown name falls back to Study [25, 5, 15]"
+  },
+  {
+    "module": "Timer",
+    "name": "Manual drag order for pinned timers",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "pinned [Study, Tea] drag Tea first -> [Tea, Study]; unpinned stays by time left -> [Rest, Quiz]"
+  },
+  {
+    "module": "Timer",
+    "name": "Keep ringing until dismissed (per timer)",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "default -> 1 alert; \"keep ringing\" -> rings at 0, 10, 20 s = 3 alerts, dismiss at 25 s stops it (max 6)"
+  },
+  {
+    "module": "Timer",
+    "name": "Sound preview button in the Options fold",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "Chime -> preview call {sound: \"chime\"}, row not re-rendered; unknown id ignored; needs one preview call to the alert window"
+  },
+  {
+    "module": "Timer",
+    "name": "Tab badge shows the next timer time (\"1 · 12:30\")",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "2 running, soonest 12:30 -> badge \"2 · 12:30\"; 1 running -> \"1 · 4:00\"; no running timers -> badge hidden"
+  },
+  {
+    "module": "Timer",
+    "name": "Tray tooltip shows the next timer",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "Study 12:30 left -> \"Overlay — Study 12:30\"; no timers -> \"Overlay\""
+  },
+  {
+    "module": "Timer",
+    "name": "Timer row shows the original duration (\"of 25:00\")",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "left 12:30 shows \"of 25:00\"; done 0:00 shows \"of 25:00\"; adds 9 characters to every row for small value"
+  },
+  {
+    "module": "Timer",
+    "name": "Ending-soon highlight under one minute",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "45 s left running -> class \"ending-soon\"; 90 s left -> no class; 0 s DONE -> no pulse; uses the existing 250 ms tick"
+  },
+  {
+    "module": "Timer",
+    "name": "Timer category colour dots",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "\"Study\" and \"Study plan\" -> amber; \"Tea\" -> green; only 4 fixed colours and rows already carry urgency tags and a progress bar"
+  },
+  {
+    "module": "Timer",
+    "name": "Bar chip shows the timer note (\"Study · 12:30\")",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "note \"Study\" 12:30 left -> \"Study · 12:30\"; no note -> \"Timer · 4:00\"; 2 running -> \"2 · Study · 12:30\""
+  },
+  {
+    "module": "Timer",
+    "name": "Start button preview (\"Start 25:00 · Study\")",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "25 min + \"Study\" -> \"Start 25:00 · Study\"; empty duration -> \"Start timer\"; longer label changes width on each key press"
+  },
+  {
+    "module": "Timer",
+    "name": "Timer tab keyboard shortcuts (Enter starts, Esc clears)",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "Enter in note -> startTimer (1); Enter in search box -> ignored; Esc in note -> cleared"
+  },
+  {
+    "module": "Timer",
+    "name": "Auto-pause running timers when you are away",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "idle 4.2 h with away=4 h -> paused, remaining kept 12:30; idle 0.5 h -> still running; uses the idle timer from Away mode"
+  },
+  {
+    "module": "Timer",
+    "name": "Daily scheduled timer (\"weekdays at 09:00 start 25 min\")",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "Mon 08:00 -> Mon, Dec 21, 09:00; Mon 10:00 -> Tue, Dec 22, 09:00; Fri 10:00 -> Mon, Dec 21, 09:00; starts a 25:00 timer"
+  },
+  {
+    "module": "Timer",
+    "name": "Undo a timer reset",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "running 12:30 of 25:00 -> Reset 25:00 stopped -> Undo restores running 12:30 with the same endsAt"
+  },
+  {
+    "module": "Timer",
+    "name": "Stack identical running timers (\"Study ×2\")",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "3 running timers -> 2 rows: Study ×2, Tea ×1; pausing the group pauses 2 timers, and notes must match exactly"
+  },
+  {
+    "module": "Timer",
+    "name": "Copy only the remaining time",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "25:00 timer with 12:30 left -> copy is 12:30 paused (current Copy gives 25:00); note and options are kept"
+  },
+  {
+    "module": "Timer",
+    "name": "Timer note suggestions from recent notes",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Onboarding",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "typing \"stu\" -> [Study, Study plan] (\"st\" also matched Pasta); empty field -> recent [Study, Study plan, Tea]; needs a saved-recents store"
+  },
+  {
+    "module": "Timer",
+    "name": "Pinned group header (\"Pinned (2)\")",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "2 pinned + 1 normal -> header \"Pinned (2)\", pinned rows first; no pinned -> header \"Timers\"; mostly repeats the pin state already on each row"
+  },
+  {
+    "module": "Timer",
+    "name": "Progress percent label (\"62% left\") beside the bar",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "31 of 50 min left -> \"62% left\"; DONE -> \"0% left\"; paused timer keeps its percent; width fits the timer line"
+  },
+  {
+    "module": "Timer",
+    "name": "Compact long-duration label (\"~2 h\")",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "2h 05m -> \"~2 h\"; 1h 50m -> \"~2 h\"; 5h -> \"5 h\"; 25m stays \"25:00\"; hides the seconds and exact minutes"
+  },
+  {
+    "module": "Timer",
+    "name": "Spoken timer name at finish (text-to-speech)",
+    "verdict": "Worse",
+    "tags": [
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "no speech engine in app/ or electron/ (0 matches); speaking \"Study timer done\" needs a new native dependency or cloud call"
+  },
+  {
+    "module": "Timer",
+    "name": "Confetti burst when a timer ends",
+    "verdict": "Worse",
+    "tags": [
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "24 pieces for 2.5 s over the alert card; reduced motion -> 0 pieces; distracts during study and the alert card already carries the finish message"
+  },
+  {
+    "module": "Timer",
+    "name": "Hold-to-confirm delete on timer rows",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Security"
+    ],
+    "basis": "standalone",
+    "detail": "hold 650 ms -> delete armed and fires; release at 400 ms -> cancelled, timer stays; adds one 600 ms guard against a mis-click"
+  },
+  {
+    "module": "Alarm",
+    "name": "One-time alarm (\"Once\")",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Notifications"
+    ],
+    "basis": "helper",
+    "detail": "Once Tue 08:00 -> next ring Tue, Dec 22 08:00; then enabled=false; normalizeAlarm drops \"date\", so the alarm schema needs the once/date fields"
+  },
+  {
+    "module": "Alarm",
+    "name": "Catch-up window: ring up to 3 minutes late",
+    "verdict": "Brilliant",
+    "tags": [
+      "Notifications",
+      "Performance"
+    ],
+    "basis": "standalone",
+    "detail": "08:00 alarm checked 08:01:30 -> 90 s late, rings (window 3 min); checked 08:05 -> 300 s, skipped; today's exact-minute check misses the 08:01:30 case"
+  },
+  {
+    "module": "Alarm",
+    "name": "Missed-alarm notice after sleep or shutdown",
+    "verdict": "Great",
+    "tags": [
+      "Notifications",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "last seen 07:30, back 09:00 -> missed [08:00 Wake]; 09:30 Later not missed yet; notice \"1 alarm was missed while you were away\" with a Ring now button"
+  },
+  {
+    "module": "Alarm",
+    "name": "Interval alarm (\"every 2 h between 09:00 and 21:00\")",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "every 2 h from 09:00 to 21:00 -> 7 rings (09:00, 11:00 … 21:00, end included); from 14:10 next is 15:00; needs start, end and gap fields"
+  },
+  {
+    "module": "Alarm",
+    "name": "Skip next ring",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Notifications"
+    ],
+    "basis": "helper",
+    "detail": "next ring \"Tue 08:00 · in 17h 50m\"; Skip next -> \"Wed 08:00 · in 23h 59m\"; the skip key is the next ring timestamp and clears after that ring"
+  },
+  {
+    "module": "Alarm",
+    "name": "Edit an alarm time inline",
+    "verdict": "Brilliant",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "08:00 -> 07:30 accepted, next ring \"Tue 07:30 · in 17h 20m\"; \"25:00\" and \"7:30\" rejected, alarm keeps 08:00; saves without re-adding it"
+  },
+  {
+    "module": "Alarm",
+    "name": "Edit an alarm name and note inline",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "60-char label -> 40; 120-char note -> 80; blank label -> fallback \"Alarm\"; blur saves, next ring label updates at once"
+  },
+  {
+    "module": "Alarm",
+    "name": "Duplicate an alarm",
+    "verdict": "Great",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "copy 08:00 Wake (Mon, Wed; paused) -> new id a2, same time/days/options, switched on; original stays paused"
+  },
+  {
+    "module": "Alarm",
+    "name": "Undo a deleted alarm",
+    "verdict": "Great",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "delete 08:00 -> [07:00, 09:00]; Undo -> [07:00, 08:00, 09:00] back in time order with the same id and options"
+  },
+  {
+    "module": "Alarm",
+    "name": "Hold-to-confirm delete on alarm rows",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Security"
+    ],
+    "basis": "standalone",
+    "detail": "hold 650 ms -> delete armed and fires; release at 400 ms -> cancelled, alarm stays; the switch sits next to Delete on a slim row"
+  },
+  {
+    "module": "Alarm",
+    "name": "Pause all alarms until tomorrow",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "Pause until tomorrow -> resumeAt Tue 00:00; a Mon 23:00 ring is skipped, Tue 08:00 rings; one button sets pausedUntil on every alarm"
+  },
+  {
+    "module": "Alarm",
+    "name": "Vacation pause: pause all alarms until a date",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "until 28 Dec 00:00 (7 days) -> 3 alarms paused; 25 Dec ring skipped, 28 Dec 08:00 rings; list header shows \"Paused until 28 Dec\""
+  },
+  {
+    "module": "Alarm",
+    "name": "Day-off exceptions for an alarm",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "weekday 08:00 alarm with 25 Dec off: from Thu 24 Dec 09:00 next ring is Mon, Dec 28 08:00 (the helper would give Fri 25); needs a date list"
+  },
+  {
+    "module": "Alarm",
+    "name": "Fold paused alarms into a \"Paused (3)\" section",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "5 alarms, 2 on + 3 off -> 2 active rows and a fold \"Paused (3)\"; opening it shows the 3 paused alarms; all on -> fold hidden"
+  },
+  {
+    "module": "Alarm",
+    "name": "Sort alarms by next ring instead of time of day",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "helpers: Sat 08:00 \"Sat 08:00 · in 113h 50m\" vs Mon 20:00 \"Mon 20:00 · in 5h 50m\" -> next-ring order [b, a]; the time-of-day sort kept [a, b]"
+  },
+  {
+    "module": "Alarm",
+    "name": "Weekday shortcut buttons in the alarm form",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "\"Mon–Fri\" -> days [1,2,3,4,5]; \"Weekend\" -> normalizeAlarm sorts to [0,6]; tapping the active preset again clears to every day"
+  },
+  {
+    "module": "Alarm",
+    "name": "Every-other-week alarm repeat",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "anchor Mon 21 Dec 08:00, every 2 weeks -> from Mon 21 09:00 next is Mon, Jan 4; from off-week Mon 28 09:00 also Mon, Jan 4; needs an anchor date"
+  },
+  {
+    "module": "Alarm",
+    "name": "End date: stop an alarm after a date",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "weekday 08:00 alarm ending 31 Dec: from Wed 30 09:00 next ring Thu 31 08:00; from Thu 31 09:00 no more rings; auto-pauses after the end date"
+  },
+  {
+    "module": "Alarm",
+    "name": "Batch add several times at once",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "\"07:00, 07:30, 08:00, 25:99\" -> 3 alarms added (07:00, 07:30, 08:00) with label \"Batch\"; 25:99 skipped and counted"
+  },
+  {
+    "module": "Alarm",
+    "name": "Alarm quick-start presets",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "3 presets -> \"Wake up\" 07:00 Mon–Fri (5 days), \"Lunch\" 12:00 daily, \"Wind down\" 22:30 daily; one tap fills time, name and days"
+  },
+  {
+    "module": "Alarm",
+    "name": "Human weekday summary (\"Weekdays\", \"Mon, Wed, Fri\")",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "[] -> \"Every day\"; Mon–Fri -> \"Weekdays\"; Sat+Sun -> \"Weekends\"; [1,3,5] -> \"Mon, Wed, Fri\" (helper WEEKDAYS); shorter row meta"
+  },
+  {
+    "module": "Alarm",
+    "name": "Weekday letter badges on each alarm row",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "days [] -> M T W T F S S all on (every day); days [1,3] -> only M and W on; 7 small letters replace the text day list"
+  },
+  {
+    "module": "Alarm",
+    "name": "Alarm list summary header (\"2 active · next Mon 20:00\")",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Notifications"
+    ],
+    "basis": "helper",
+    "detail": "3 alarms (2 on) -> header \"2 active · next Mon 20:00\"; paused 06:00 is not counted; updates when a switch changes"
+  },
+  {
+    "module": "Alarm",
+    "name": "Group alarms by Morning / Afternoon / Evening",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "4 alarms -> Morning [07:00, 08:15], Afternoon [12:30], Evening [20:00]; adds 3 headings and can split a 2-alarm list"
+  },
+  {
+    "module": "Alarm",
+    "name": "Alarm count badge on the Alarm tab",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "3 alarms, 2 on -> badge \"2\"; all paused -> hidden; sits next to the Timer badge and says how many alarms will ring"
+  },
+  {
+    "module": "Alarm",
+    "name": "Next alarm chip in the footer",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "helper labels: Mon 20:00 \"in 5h 50m\" beats Tue 08:00 \"in 17h 50m\" -> footer \"Next alarm: Mon 20:00 (in 5h 50m)\"; paused 06:00 ignored"
+  },
+  {
+    "module": "Alarm",
+    "name": "Test button on each alarm row",
+    "verdict": "Great",
+    "tags": [
+      "Onboarding",
+      "Notifications"
+    ],
+    "basis": "helper",
+    "detail": "row \"Test\" -> alert card preview {message: \"Time to get up\", urgency: \"alert\"}; no lastFired or stat changed; uses the alarm's own urgency and sound"
+  },
+  {
+    "module": "Alarm",
+    "name": "Last rang time in the alarm row",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "lastFired null -> \"Not rung yet\"; 2 h ago -> \"Rang 2 h ago\"; 30 s ago -> \"Rang just now\"; reuses the existing lastFired stamp"
+  },
+  {
+    "module": "Alarm",
+    "name": "Ring history log (last 10 rings)",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "12 rings -> last 10 kept, newest first; 5 dismissed / 5 snoozed; needs one new state array (lastFired keeps only the latest slot)"
+  },
+  {
+    "module": "Alarm",
+    "name": "Dismiss streak per alarm (\"kept 5 days\")",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "ring dates 17–21 Dec -> \"kept 5 days\" on 21 Dec and 22 Dec; on 24 Dec -> 0; needs a per-alarm done-date list"
+  },
+  {
+    "module": "Alarm",
+    "name": "Duplicate alarm warning with \"Add anyway\"",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Security"
+    ],
+    "basis": "helper",
+    "detail": "adding 08:00 Mon–Fri again -> warning \"An alarm already rings at 08:00 on these days\"; \"Add anyway\" still saves; days compared after sorting"
+  },
+  {
+    "module": "Alarm",
+    "name": "Alarm limit feedback (\"50 / 50 alarms\", Add disabled)",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "full list -> \"50 / 50 alarms\", Add disabled; one less -> \"49 / 50 alarms\", Add enabled; field count stays visible above the form"
+  },
+  {
+    "module": "Alarm",
+    "name": "Export alarms as JSON",
+    "verdict": "Good",
+    "tags": [
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "2 alarms -> 336 chars JSON; import -> 2 alarms with days [1,3,5], urgency alert and the paused state kept"
+  },
+  {
+    "module": "Alarm",
+    "name": "Import alarms from CSV lines",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Integration"
+    ],
+    "basis": "helper",
+    "detail": "3 CSV lines -> 2 alarms: 08:00 \"Wake up\" Mon–Fri, 20:00 \"Wind down\" every day; \"bad line\" skipped"
+  },
+  {
+    "module": "Alarm",
+    "name": "Share alarm schedule as plain text",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Integration"
+    ],
+    "basis": "helper",
+    "detail": "2 alarms -> \"08:00 Mon Tue Wed Thu Fri Wake | 20:00 every day Wind\"; pastes into a message or a note"
+  },
+  {
+    "module": "Alarm",
+    "name": "Per-alarm fade-in lead override",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Notifications"
+    ],
+    "basis": "helper",
+    "detail": "fadeLeadMs 15000 -> lead 15 s instead of the kind default 0 s; 90000 clamped to 60 s; normalizeAlarm drops the field until it is added"
+  },
+  {
+    "module": "Alarm",
+    "name": "Per-alarm volume override",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Notifications"
+    ],
+    "basis": "helper",
+    "detail": "volume 50 with alert gain 0.17 -> 0.085 (−6 dB); no override -> 0.17; 500 clamped to 100% -> 0.17; one more slider in Options"
+  },
+  {
+    "module": "Alarm",
+    "name": "Per-alarm ring length (\"ring for 60 s\")",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Notifications"
+    ],
+    "basis": "helper",
+    "detail": "ringSeconds 60 -> stops after 60 s; default -> 30 s; 1 clamped to 5 s; dismiss or snooze still ends it earlier"
+  },
+  {
+    "module": "Alarm",
+    "name": "Per-alarm default snooze length",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Notifications"
+    ],
+    "basis": "helper",
+    "detail": "per-alarm snooze 15 -> alert card preselects 15 min; unset -> 10 min; 99 falls back to 10; the alert payload already carries snoozeMinutes"
+  },
+  {
+    "module": "Alarm",
+    "name": "Override quiet hours for this alarm",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Customization",
+      "Security"
+    ],
+    "basis": "helper",
+    "detail": "23:30 in quiet hours (helper true): alarm with \"Ring in quiet hours\" -> allowed; normal alarm -> muted; at 12:00 helper false -> both allowed"
+  },
+  {
+    "module": "Alarm",
+    "name": "Volume ramp: start soft and get louder",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "15 s ramp from 10% -> gain 0.017 at 0 s, 0.085 at 7.5 s, 0.17 at 15 s; softer start, same peak; needs stepped gain in the audio engine"
+  },
+  {
+    "module": "Alarm",
+    "name": "12 h / 24 h display toggle for alarm times",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "24 h \"08:00\", \"20:30\", \"00:05\" -> 12 h \"8:00 AM\", \"8:30 PM\", \"12:05 AM\"; stored time stays \"HH:MM\"; rows get 3 characters wider"
+  },
+  {
+    "module": "Alarm",
+    "name": "Convert an alarm into a reminder",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "alarm 08:00 \"Wake\" Mon–Fri -> reminder text \"Wake\", due Tue, Dec 22 08:00, custom days [1–5], alert/chime kept; reminder adds note and delivery"
+  },
+  {
+    "module": "Alarm",
+    "name": "Alarm colour tags (Work / Health / Home)",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel",
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "3 tags Work/Health/Home -> colours #6ea8fe, #7fdfae, #f0b24a; readableTextColor picks #070809 on Work; rows already show name and day badges"
+  },
+  {
+    "module": "Alarm",
+    "name": "Snooze 5 on the row for 10 min after it rings",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "row shows \"Snooze 5\" for 10 min after ringing -> rings again at 14:15; the alert card already has Snooze chips, so this is a second place for the same action"
+  },
+  {
+    "module": "Alarm",
+    "name": "Manual drag order for alarms",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "drag 20:00 to top -> [c, a, b]; the current time sort gives [a, b, c], so manual order needs a stored index per alarm"
+  },
+  {
+    "module": "Alarm",
+    "name": "Sort enabled alarms before paused ones",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "2 on + 2 paused -> 12:00, 20:00, 06:00 (paused), 08:00 (paused); time order breaks when paused alarms are mixed in"
+  },
+  {
+    "module": "Alarm",
+    "name": "Spoken alarm name with text-to-speech",
+    "verdict": "Worse",
+    "tags": [
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "no speech engine in app/ or electron/ (0 matches); speaking \"Wake, time to get up\" needs a new native dependency or cloud call"
+  },
+  {
+    "module": "Alarm",
+    "name": "Adaptive wake-up alarm (ring in light sleep)",
+    "verdict": "Worse",
+    "tags": [
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "needs sleep-stage or motion sensors (accelerometer, heart-rate, sleep-stage): 0 available in the desktop shell; a clock alarm cannot detect light sleep"
+  },
+  {
+    "module": "Alarm",
+    "name": "Random alarm tone from a chosen set",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Customization",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "tones [chime, pulse, default] with seeds 3..6 -> chime → pulse → default → chime; repeatable only in the test; real rings need Math.random and lose the \"same sound every day\" cue"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Show the lap split time in each lap row",
+    "verdict": "Great",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "totals 1:00.00, 2:20.00, 3:50.00 -> splits 1:00.00, 1:20.00, 1:30.00; the list shows only totals today (Copy already has splits)"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Delta vs average on each lap (\"+3.3 s\")",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "avg 1:16.67 (helper lapSummary) -> laps 1:00 −16.7 s, 1:20 +3.3 s, 1:30 +13.3 s"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Auto-lap every N minutes or seconds",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "every 1:00, running 3:10 -> laps at 1:00, 2:00, 3:00 (next 4:00); paused -> no lap; needs an auto-lap interval per run"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Undo the last lap",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "laps 1:00, 2:00 -> Undo removes lap 2; elapsed keeps counting at 2:30; number stays 1 and no history entry is touched"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Flag laps with a star for review",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "flag lap 2 -> 1 flagged, Copy shows \"LAP 2 ★ 02:20.00\"; history stores only the lap count, so stars need full lap data saved too"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Undo a stopwatch reset",
+    "verdict": "Brilliant",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "run 12:30 with 2 laps -> Reset saves s1 and clears; Undo -> 12:30 + 2 laps restored and s1 removed; avoids a second run in history"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Name a history run with a subject",
+    "verdict": "Great",
+    "tags": [
+      "Data",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "s1 15:00 -> named \"Math practice\"; 2 named runs -> group \"Math practice ×2, 30:00\"; note capped at 40 chars; feeds Study time log"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Delete one saved run without clearing all history",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "3 runs 45:00 -> delete middle 15:00 run -> 2 runs, 30:00 total (Stats drops too); Clear still removes all with one confirm"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Reopen a saved run in the stopwatch",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "load s1 12:30 -> paused at 12:30 with 2 laps; Reset then saves s2 12:30, so history would hold the run twice unless it replaces s1"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Expand a saved run to see its laps",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "sessions store only laps:2 (normalizeStopwatch keeps lapsData: false); a prototype with 2 stored laps shows splits 2:00.00, 2:00.00; history needs the lap list"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Weekly total in the History header",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "week starts Mon 00:00 -> 2 runs today = 15:00 (\"2 runs · 15:00 this week\"); Sun 20 Dec run (20:00) is not counted"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Average lap per saved run in History",
+    "verdict": "Good",
+    "tags": [
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "10:00 run with 2 laps -> avg 5:00.00; 9:00 run with 0 laps -> \"—\"; uses the lap count history already saves"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Copy a saved run summary as text",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "\"Overlay run — 12:30 · 2 laps · avg 06:15.00 · 2026-12-21 10:00\"; pastes into Notes or a message; 0-lap runs drop the average part"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Export stopwatch history as CSV",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Integration"
+    ],
+    "basis": "helper",
+    "detail": "2 runs -> 3 CSV lines; note with a comma is quoted (\"Math, practice\") via helper csvCell; opens cleanly in a spreadsheet"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Merge duplicate runs when importing history",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "merge 2 + 2 with s2 in both -> 3 runs; same id keeps one copy; 35 imported runs -> capped at 30 (oldest dropped)"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Current lap number and split on the readout",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "2 laps done, elapsed 2:35 -> \"LAP 3 · 00:35.00\"; paused -> \"PAUSED\"; reset -> \"READY\"; one extra line under the big readout"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Target time with countdown (\"2:15 left\")",
+    "verdict": "Brilliant",
+    "tags": [
+      "QOL",
+      "Notifications",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "target 10:00, elapsed 7:45 -> \"02:15 left\"; 11:00 -> \"+01:00 over\"; 10:00 -> \"00:00 left\"; no target -> the readout stays plain"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Pace per lap against the target",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "target lap 2:00: 2 laps in 3:45 -> \"00:15 ahead\"; in 4:15 -> \"00:15 behind\"; in 4:00 -> \"on pace\"; needs a target lap field"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Show or hide centiseconds",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "with centiseconds \"00:12.30\"; toggle off \"00:12\"; 1 h 2 min 3 s -> \"01:02:03\" either way; calmer readout for long runs"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Alert when the target time is reached",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "target 10:00 crossed at 10:00 -> 1 alert titled \"Stopwatch target\"; later ticks and 11:00 -> no second alert; stays in the stopwatch tab"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Keyboard shortcuts on the Stopwatch tab",
+    "verdict": "Great",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "Space -> running; L -> lap 1; Space -> paused; R -> reset saves 1 run; Space while typing in another field -> ignored"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Separate global hotkey for Lap",
+    "verdict": "Great",
+    "tags": [
+      "Integration",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "Ctrl+Alt+L while running -> lap 1 at 1:00; key while paused -> ignored; register in main with safeHotkey beside Ctrl+Alt+S"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Long-press Reset to protect a run",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Security"
+    ],
+    "basis": "standalone",
+    "detail": "tap 300 ms -> hint \"Hold to reset · saves to history\", nothing lost; hold 750 ms -> reset and save; the button needs a progress ring"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Lap button works when paused",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "paused at 5:00 -> Lap adds lap 1 at 5:00.00 (button is disabled today); running state stays paused; would need a new \"paused\" lap rule"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "3-2-1 countdown before the stopwatch starts",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "Start -> 3, then 2, then 1 (1 s each) and only then running; elapsed stays 0:00.00 during the count; Ctrl+Alt+S cancels"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "New \"hide the overlay\" action when the stopwatch starts",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "onStart \"hide\" -> hideNow, Pause -> restore: \"hideNow → restore\"; the other three actions are unchanged; returning from hide needs the hotkey or tray"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "First-use hint before click-through",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "Security",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "first click-through choice -> confirm mentions Ctrl+Alt+S; second time no prompt (seen=true); prevents a \"stuck\" overlay without a long help read"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Auto-stop after a set time",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "limit 45:00 -> still running at 30:00; at 46:00 auto-stopped and shown as 45:00; alert says \"Stopwatch stopped at 45:00\"; limit off by default"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Auto-pause the stopwatch when you are away",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "idle 4.2 h with away=4 h -> paused at 10:00; idle 0.5 h -> still running; reuses the idle reading from Away mode; user resumes by hand"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Search saved runs",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "query \"math\" -> 2 runs; \"10:00\" -> 1 run (15:00 total); \"\" -> 3; needs the run name from the rename idea before it is useful"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Start a stopwatch from a note",
+    "verdict": "Great",
+    "tags": [
+      "Integration",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "\"Start on note\" on n1 -> run linked to noteId n1 with label \"Math practice\"; Reset -> saved run carries noteId; needs one button in the note editor"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Log a run to a subject for the Study time log",
+    "verdict": "Great",
+    "tags": [
+      "Integration",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "named run \"Biology\" 30:00 -> Study time log row \"Biology | 30\"; runs without a name are skipped; no copy/paste needed"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Turn elapsed time into a timer for the same duration",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Integration"
+    ],
+    "basis": "helper",
+    "detail": "elapsed 12:30 -> \"Start 13:00 timer\" (rounded up); loses the 30 s and means two clocks for one job; handy when a break needs a countdown"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Stopwatch chip in the title bar while running",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "running 12:30 -> chip \"⏱ 12:30\" in the title bar; paused -> chip hidden; sits next to the clock and quiet-hours chip and fits at 360 px"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Window title shows the stopwatch while running",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "running 12:30 with no timers -> \"12:30 · Overlay\"; paused with 2 timers -> \"(2) Overlay\"; the existing timer count comes back on pause"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Lap table sorted fastest first",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "splits 1:00, 1:20, 1:30 -> sorted LAP 1 1:00.00, LAP 2 1:20.00, LAP 3 1:30.00 (keeps original lap numbers); a toggle beside \"Copy\" flips the order"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Copy laps as CSV",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "3 laps -> 4 CSV lines (header + 1,60000,60000 · 2,140000,80000 · 3,230000,90000); the current Copy gives aligned text only"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Lap consistency score (\"steady ±0.8 s\")",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "splits 60/80/90 s -> population SD 12.5 s \"uneven\"; 60/61/59 s -> ±0.8 s \"steady\"; one line beside the fastest/slowest average"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Rolling average of the last 3 laps",
+    "verdict": "Good",
+    "tags": [
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "splits 60/80/90/70 s -> last-3 average 80.0 s (\"Last 3: 01:20.00\"); smooths a single slow lap better than the all-lap average (76.7 s)"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Change vs previous lap (\"−1.2 s\")",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "splits 1:00.0, 0:58.8, 1:22.0 -> lap 2 −1.2 s, lap 3 +23.2 s vs previous lap; lap 1 has no delta"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Stopwatch presets (\"5-min drill\")",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "preset \"5-min drill\" -> target 5:00, auto-lap 1:00, 5 planned laps; \"Sprint 30 s\" -> target 0:30, no auto-lap; up to 5 presets on the tab"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Save a run as a goal template",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Customization",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "finished 10:24 with 5 laps -> template {target: 10:24, autoLap: 2:05}; rounding shifts both values, and a one-off run rarely makes a useful goal"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Readout colour theme (theme / accent / warm)",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "3 readout colours: theme #e8ecf1, accent #f0b24a, warm #ff9b6a; unknown -> theme; the UI already has accent and contrast settings, so this is a third colour control"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Bigger distraction-free stopwatch view",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "toggle -> readout 44 px to 72 px, history and settings hidden, Start and Lap kept; one Esc returns to the full tab; good for a second screen"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Add a note to a lap (\"lap 3: felt fast\")",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "lap 3 gets note \"felt fast\" (cap 40 chars); Copy adds it in brackets; one more tap target per lap row for a rare need"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Beep at each whole minute",
+    "verdict": "Good",
+    "tags": [
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "running 3:10 -> beeps at 1:00, 2:00, 3:00 (3 beeps); 0:59 -> none; soft click only, separate from the target alert; off by default"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "12 h / 24 h time format for History",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Customization",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "history time 14:05 -> \"2:05 PM\" when the 12 h option is on; the setting already exists for alarms as a separate idea; keeps history in one format"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Send a run to Notes as a Markdown table",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "3 laps -> 5-line Markdown table (\"| Lap | Total | Split |\" + 3 rows); paste into a note as a new block; Copy CSV already covers spreadsheets"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Spoken lap time at each Lap press",
+    "verdict": "Worse",
+    "tags": [
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "no speech engine in app/ or electron/ (0 matches); calling \"lap 2, one minute twenty\" needs a new native dependency or cloud call"
+  },
+  {
+    "module": "Stopwatch",
+    "name": "Keep the stopwatch counting while the app is closed",
+    "verdict": "Worse",
+    "tags": [
+      "Data",
+      "Performance"
+    ],
+    "basis": "standalone",
+    "detail": "app closed for 10 min at 5:00 -> reopens at 5:00 (not 15:00); storing startedAt would add the closed time (15:00), which is wrong for a stopwatch; needs a background service"
+  }
+]

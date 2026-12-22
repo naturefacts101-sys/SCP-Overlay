@@ -1,6 +1,7 @@
 'use strict';
 
-/* Tests all stand-alone prototype modules and writes results-module-prototypes.json.
+/* Tests all stand-alone prototype modules and writes
+   prototypes/round-2.23/results-module-prototypes.json.
    Run: node prototypes/run-module-prototypes.js */
 
 const fs = require('fs');
@@ -14,6 +15,10 @@ const files = fs.readdirSync(dir).filter((f) => f.endsWith('.js')).sort();
 files.forEach((file) => vm.runInContext(fs.readFileSync(path.join(dir, file), 'utf8'), ctx, { filename: file }));
 const mods = ctx.window.OverlayProtoModules || [];
 const results = [];
+
+const VERDICTS = ['Brilliant', 'Great', 'Good', 'Meh/Ok', 'Worse'];
+const TAGS = ['QOL', 'Performance', 'Look/Feel', 'Accessibility/Ease of use', 'Customization', 'Integration', 'Onboarding', 'Notifications', 'Security', 'Data'];
+const NEW_IDS = ['typingtest', 'datecalc', 'prioritymatrix', 'baseconv', 'routine', 'quadratic', 'bionic', 'textdiff', 'checklistextract', 'readability'];
 
 function must(cond, msg) {
   if (!cond) throw new Error(msg || 'assertion failed');
@@ -32,19 +37,26 @@ function check(id, fn) {
     must(typeof detail === 'string' && detail.length > 0, 'empty detail');
   } catch (err) {
     detail = 'Error: ' + (err && err.message ? err.message : String(err));
-    results.push({ module: 'Prototype module: ' + mod.name + ' (' + mod.id + ')', name: mod.name + ' — ' + mod.summary, verdict: 'Worse', detail });
+    results.push({ module: 'Prototype module: ' + mod.name + ' (' + mod.id + ')', name: mod.name + ' [' + mod.icon + ']', verdict: 'Worse', tags: (mod.tags || []).slice(), detail });
     return;
   }
-  results.push({ module: 'Prototype module: ' + mod.name + ' (' + mod.id + ')', name: mod.name + ' [' + mod.icon + ']', verdict: mod.verdict, detail });
+  results.push({ module: 'Prototype module: ' + mod.name + ' (' + mod.id + ')', name: mod.name + ' [' + mod.icon + ']', verdict: mod.verdict, tags: mod.tags.slice(), detail });
 }
 
-must(mods.length === 16, 'expected 16 modules, got ' + mods.length);
+must(mods.length === 26, 'expected 26 modules, got ' + mods.length);
 must(new Set(mods.map((m) => m.id)).size === mods.length, 'duplicate module ids');
+NEW_IDS.forEach((id) => must(mods.some((m) => m.id === id), 'missing new module ' + id));
 mods.forEach((m) => {
   must(m.name && typeof m.run === 'function' && Array.isArray(m.inputs) && m.inputs.length, 'bad module shape ' + m.id);
+  must(VERDICTS.includes(m.verdict), 'bad verdict for ' + m.id + ': ' + m.verdict);
+  must(Array.isArray(m.tags) && m.tags.length > 0 && m.tags.every((t) => TAGS.includes(t)), 'bad tags for ' + m.id + ': ' + JSON.stringify(m.tags));
+  must(new Set(m.tags).size === m.tags.length, 'duplicate tags for ' + m.id);
+  must(typeof m.summary === 'string' && m.summary.length > 8, 'bad summary for ' + m.id);
   const r = m.run(defaults(m));
   must(r && typeof r.headline === 'string' && r.headline.length > 0, 'default run failed for ' + m.id);
 });
+
+/* ---------- Earlier 16 modules (re-graded, logic unchanged) ---------- */
 
 check('flashcards', (m) => {
   const out = m.run({ cards: 'A | 1\nB | 2\nbad line\nC | 3' });
@@ -162,7 +174,161 @@ check('kanban', (m) => {
   return out.headline + '; unknown status "weird" fell into To do; board preview ' + out.code.split('\n').length + ' lines';
 });
 
-fs.writeFileSync(path.join(__dirname, 'results-module-prototypes.json'), JSON.stringify(results, null, 2));
+/* ---------- 10 new modules ---------- */
+
+check('typingtest', (m) => {
+  const out = m.run({ target: 'one two three four five', typed: 'one two three four five', seconds: 30 });
+  must(/^10 WPM · 100% accuracy · 0 errors$/.test(out.headline), out.headline);
+  const off = m.run({ target: 'abcd', typed: 'abce', seconds: 60 });
+  must(/^1 WPM · 75% accuracy · 1 error$/.test(off.headline), off.headline);
+  const empty = m.run({ target: 'abc', typed: '', seconds: 30 });
+  must(/Type the text first/.test(empty.headline), empty.headline);
+  const bad = m.run({ target: 'abc', typed: 'abc', seconds: 0 });
+  must(/more than 0/.test(bad.headline), bad.headline);
+  return '5 words in 30 s -> "' + out.headline + '"; "abce" for "abcd" -> "' + off.headline + '"; empty typed / 0 s guarded';
+});
+check('datecalc', (m) => {
+  const out = m.run({ start: '2026-12-21', end: '2027-01-10', addDays: 30 });
+  must(/^20 days between · 14 weekdays · \+30 days = 2027-01-20 \(Wed\)$/.test(out.headline), out.headline);
+  const leap = m.run({ start: '2028-02-28', end: '2028-03-01', addDays: 1 });
+  must(/^2 days between · 2 weekdays · \+1 day = 2028-02-29 \(Tue\)$/.test(leap.headline), leap.headline);
+  const back = m.run({ start: '2027-01-10', end: '2027-01-01', addDays: 0 });
+  must(/^-9 days between · -6 weekdays · \+0 days = 2027-01-10 \(Sun\)$/.test(back.headline), back.headline);
+  const bad = m.run({ start: '2026-02-30', end: '2027-01-10', addDays: 1 });
+  must(/Start date needs YYYY-MM-DD/.test(bad.headline), bad.headline);
+  const noEnd = m.run({ start: '2026-12-21', end: 'soon', addDays: -1 });
+  must(/^Start Mon 2026-12-21 · -1 day = 2026-12-20 \(Sun\)$/.test(noEnd.headline), noEnd.headline);
+  return '21 Dec → 10 Jan: "' + out.headline + '"; leap: "' + leap.headline + '"; reversed: "' + back.headline + '"; 30 Feb rejected';
+});
+check('prioritymatrix', (m) => {
+  const out = m.run(defaults(m));
+  must(/^4 tasks · Do first 1 · Schedule 1 · Delegate 1 · Drop 1$/.test(out.headline), out.headline);
+  must(out.rows.length === 4 && out.code.includes('## Do first') && out.code.includes('- [ ] Submit lab report'), 'quadrant rows/code');
+  const mixed = m.run({ rows: 'A | yes | yes\nBad line\nB | maybe | no\nC | no | yes' });
+  must(/^2 tasks · Do first 1 · Schedule 1 · Delegate 0 · Drop 0$/.test(mixed.headline), mixed.headline);
+  must(mixed.rows.some((r) => r[0] === 'Skipped' && r[1] === '2 bad lines'), JSON.stringify(mixed.rows));
+  const none = m.run({ rows: 'Bad line' });
+  must(/No valid tasks/.test(none.headline), none.headline);
+  return 'default -> "' + out.headline + '"; 2 bad lines skipped -> "' + mixed.headline + '"; bad-only input -> "' + none.headline + '"';
+});
+check('baseconv', (m) => {
+  const out = m.run({ value: '255', fromBase: '10', toBase: '16' });
+  must(out.headline === '255 base 10 = FF base 16', out.headline);
+  must(out.rows.some((r) => r[0] === 'Binary' && r[1] === '11111111') && out.rows.some((r) => r[0] === 'Octal' && r[1] === '377') && out.rows.some((r) => r[0] === 'Bit length' && r[1] === '8 bits'), JSON.stringify(out.rows));
+  const neg = m.run({ value: '-255', fromBase: '10', toBase: '16' });
+  must(neg.headline === '-255 base 10 = -FF base 16', neg.headline);
+  const bad = m.run({ value: '102', fromBase: '2', toBase: '10' });
+  must(bad.headline === 'Digit "2" does not fit base 2', bad.headline);
+  const huge = m.run({ value: '99999999999999999999', fromBase: '10', toBase: '16' });
+  must(/too big/.test(huge.headline), huge.headline);
+  const pref = m.run({ value: '0xFF', fromBase: '16', toBase: '2' });
+  must(pref.headline === '0XFF base 16 = 11111111 base 2', pref.headline);
+  return '255 -> "' + out.headline + '"; -255 -> "' + neg.headline + '"; digit 2 in base 2 -> "' + bad.headline + '"; 20-digit input -> "' + huge.headline + '"';
+});
+check('routine', (m) => {
+  const out = m.run(defaults(m));
+  must(out.headline === '4 steps · 50m total · ends 08:20', out.headline);
+  must(out.rows[0][0] === 'Shower' && /^07:30–07:40 · 10m$/.test(out.rows[0][1]), JSON.stringify(out.rows[0]));
+  must(out.code.includes('- [ ] Shower (10m)') && out.code.split('\n').length === 4, out.code);
+  const late = m.run({ start: '23:30', routine: 'A | 45\nBad line\nB | 10' });
+  must(late.headline === '2 steps · 55m total · ends 00:25 (next day)', late.headline);
+  must(late.rows.some((r) => r[0] === 'Skipped' && r[1] === '1 bad line'), JSON.stringify(late.rows));
+  const bad = m.run({ start: '25:00', routine: 'A | 5' });
+  must(/Start time needs HH:MM/.test(bad.headline), bad.headline);
+  const none = m.run({ start: '09:00', routine: 'Bad' });
+  must(/No routine steps/.test(none.headline), none.headline);
+  return '07:30 + 4 steps -> "' + out.headline + '"; late routine -> "' + late.headline + '"; bad time / no steps guarded';
+});
+check('quadratic', (m) => {
+  const out = m.run(defaults(m));
+  must(out.headline === 'Two real roots: x = 1 and x = 2', out.headline);
+  must(out.rows.some((r) => r[0] === 'Vertex' && r[1] === '(1.5, -0.25)') && out.rows.some((r) => r[0] === 'Discriminant (Δ)' && r[1] === '1'), JSON.stringify(out.rows));
+  const cplx = m.run({ a: 1, b: -2, c: 5 });
+  must(cplx.headline === 'Two complex roots: x = 1 ± 2i', cplx.headline);
+  must(/Δ < 0/.test(cplx.code), cplx.code);
+  const rep = m.run({ a: 1, b: -2, c: 1 });
+  must(rep.headline === 'One repeated root: x = 1', rep.headline);
+  const lin = m.run({ a: 0, b: 2, c: -4 });
+  must(/^Not quadratic \(a = 0\) · linear root x = 2$/.test(lin.headline), lin.headline);
+  const none = m.run({ a: 0, b: 0, c: 5 });
+  must(none.headline === 'No solution', none.headline);
+  const all = m.run({ a: 0, b: 0, c: 0 });
+  must(all.headline === 'Every x works', all.headline);
+  const bad = m.run({ a: 'x', b: 1, c: 2 });
+  must(/Enter numbers/.test(bad.headline), bad.headline);
+  return 'x²-3x+2 -> "' + out.headline + '" at vertex (1.5, -0.25); x²-2x+5 -> "' + cplx.headline + '"; Δ=0 -> "' + rep.headline + '"; a=0 cases and bad input handled';
+});
+check('bionic', (m) => {
+  const out = m.run(defaults(m));
+  must(/^23 of 25 words bolded/.test(out.headline), out.headline);
+  must(out.code.includes('**T**he') && out.code.includes('**sca**nner') && out.code.includes(' on ') && !/\*\*on\*\*/.test(out.code), out.code.slice(0, 120));
+  const short = m.run({ text: 'a b cd efg' });
+  must(short.headline === '1 of 4 words bolded · Markdown ready', short.headline);
+  const empty = m.run({ text: '   ' });
+  must(/Paste some text first/.test(empty.headline), empty.headline);
+  const noWords = m.run({ text: '123 !!!' });
+  must(/No words found/.test(noWords.headline), noWords.headline);
+  return 'default -> "' + out.headline + '" (The -> **T**he, scanner -> **sca**nner, "on" plain); short words -> "' + short.headline + '"; empty / no letters guarded';
+});
+check('textdiff', (m) => {
+  const out = m.run(defaults(m));
+  must(out.headline === '+3 added · -2 removed · 2 same', out.headline);
+  must(out.code.split('\n')[0] === '  Wave 5 bug' && out.code.includes('- Use the scanner') && out.code.includes('+ Use the scanner early') && out.code.includes('+ Final phase: dodge left'), out.code);
+  const same = m.run({ a: 'one\ntwo', b: 'one\ntwo' });
+  must(same.headline === 'No differences · 2 lines same', same.headline);
+  const spaces = m.run({ a: 'same ', b: 'same' });
+  must(spaces.headline === 'No differences · 1 line same', spaces.headline);
+  const added = m.run({ a: '', b: 'new line' });
+  must(added.headline === '+1 added · -0 removed · 0 same', added.headline);
+  const empty = m.run({ a: '  ', b: '' });
+  must(/Paste two texts to compare/.test(empty.headline), empty.headline);
+  return 'default -> "' + out.headline + '"; same text (trailing space ignored) -> "' + spaces.headline + '"; one empty side -> "' + added.headline + '"';
+});
+check('checklistextract', (m) => {
+  const out = m.run(defaults(m));
+  must(out.headline === '4 tasks extracted · 3 open, 1 done', out.headline);
+  must(out.code === '- [ ] Read chapter 4\n- [x] Print lab sheet\n- [ ] Charge laptop\n- [ ] Pack bag', out.code);
+  must(out.rows.some((r) => r[0] === 'Non-task lines skipped' && r[1] === '3'), JSON.stringify(out.rows));
+  const mix = m.run({ text: 'TODO: One\n- [ ] Two\n- [X] Three\nJust text' });
+  must(mix.headline === '3 tasks extracted · 2 open, 1 done', mix.headline);
+  const none = m.run({ text: 'Just a heading\n- plain bullet' });
+  must(/No checklist lines found/.test(none.headline), none.headline);
+  const empty = m.run({ text: '   ' });
+  must(/Paste a list first/.test(empty.headline), empty.headline);
+  return 'default -> "' + out.headline + '" with state kept; TODO + [X] -> "' + mix.headline + '"; no task lines -> "' + none.headline + '"';
+});
+check('readability', (m) => {
+  const simple = m.run({ text: 'The cat sat on the mat.' });
+  must(simple.headline === 'Flesch 116.1 · Very easy (5th grade)', simple.headline);
+  must(simple.rows.length === 6, 'rows ' + simple.rows.length);
+  const out = m.run(defaults(m));
+  must(/^Flesch \d+(\.\d)? · /.test(out.headline) && /Fairly easy|Easy|Plain English/.test(out.headline), out.headline);
+  const noEnd = m.run({ text: 'one two three' });
+  must(/No sentence end/.test(noEnd.note) && /Flesch /.test(noEnd.headline), noEnd.headline);
+  const empty = m.run({ text: '...' });
+  must(/Paste some text first/.test(empty.headline), empty.headline);
+  return 'short sentence -> "' + simple.headline + '"; default paragraph -> "' + out.headline + '"; text without punctuation counted as 1 sentence';
+});
+
+/* ---------- Validate and write ---------- */
+
+const errors = [];
+results.forEach((r, i) => {
+  if (!VERDICTS.includes(r.verdict)) errors.push('row ' + i + ' bad verdict ' + r.verdict);
+  if (!Array.isArray(r.tags) || !r.tags.length || r.tags.some((t) => !TAGS.includes(t))) errors.push('row ' + i + ' bad tags ' + JSON.stringify(r.tags));
+  if (typeof r.detail !== 'string' || r.detail.length < 8) errors.push('row ' + i + ' empty detail');
+  if (/^Error:/.test(r.detail)) errors.push('row ' + i + ' failed: ' + r.detail);
+});
+if (results.length !== mods.length) errors.push('result count ' + results.length + ' != module count ' + mods.length);
+if (new Set(results.map((r) => r.name)).size !== results.length) errors.push('duplicate result names');
+if (errors.length) {
+  errors.forEach((e) => console.log('FAIL: ' + e));
+  process.exit(1);
+}
+
+const outDir = path.join(__dirname, 'round-2.23');
+fs.mkdirSync(outDir, { recursive: true });
+fs.writeFileSync(path.join(outDir, 'results-module-prototypes.json'), JSON.stringify(results, null, 2));
 const counts = results.reduce((m, r) => { m[r.verdict] = (m[r.verdict] || 0) + 1; return m; }, {});
-console.log(`PROTOTYPE MODULES: ${results.length} tested — ` + Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(', '));
-results.filter((r) => /^Error:/.test(r.detail)).forEach((r) => console.log('FAIL: ' + r.name + ' :: ' + r.detail));
+console.log(`PROTOTYPE MODULES: ${results.length} tested — ` + VERDICTS.filter((v) => counts[v]).map((v) => `${v} ${counts[v]}`).join(', '));
+console.log('Wrote prototypes/round-2.23/results-module-prototypes.json');

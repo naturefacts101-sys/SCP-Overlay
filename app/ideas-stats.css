@@ -1,0 +1,114 @@
+/* 2.23 Good/Great ideas: Stats add-on (compact mode, card order, table fallback, clickable cards). */
+
+.oi-stats-toolbar-btn {
+  min-width: 0;
+}
+
+.stats-card .group-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.oi-stats-card-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.oi-stats-move {
+  font: inherit;
+  font-size: 11px;
+  line-height: 1;
+  padding: 1px 5px;
+  min-width: 18px;
+  color: var(--muted, #8b939c);
+  background: var(--panel, #101317);
+  border: 1px solid var(--line, #272d34);
+  border-radius: var(--radius, 4px);
+  cursor: pointer;
+}
+
+.oi-stats-move:hover:not([disabled]) {
+  color: var(--text, #e3e6ea);
+  border-color: var(--accent-line, rgba(232, 236, 241, 0.42));
+}
+
+.oi-stats-move[disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.oi-stats-move:focus-visible,
+.oi-stats-clickable:focus-visible {
+  outline: 2px solid var(--accent, #e8ecf1);
+  outline-offset: 1px;
+}
+
+.oi-stats-clickable {
+  cursor: pointer;
+}
+
+.oi-stats-clickable:hover {
+  border-color: var(--accent-line, rgba(232, 236, 241, 0.42));
+}
+
+.stats-grid.oi-stats-compact {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.oi-stats-compact-card .stats-list li {
+  align-items: flex-start;
+}
+
+.oi-stats-compact-card .stats-list li span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.oi-stats-compact-card .stats-list li b {
+  flex: 0 1 auto;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.oi-stats-muted {
+  color: var(--muted, #8b939c);
+  font-weight: 400;
+  text-transform: none;
+}
+
+/* Screen-reader only table: present for assistive tech, out of the visual grid. */
+.oi-stats-sr {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+}
+
+.oi-stats-table {
+  border-collapse: collapse;
+}
+
+.oi-stats-table caption,
+.oi-stats-table th,
+.oi-stats-table td {
+  text-align: left;
+  font-size: 11px;
+  padding: 2px 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oi-stats-move,
+  .oi-stats-clickable {
+    transition: none;
+  }
+}

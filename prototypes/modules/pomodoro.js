@@ -4,7 +4,8 @@
     id: 'pomodoro',
     name: 'Pomodoro planner',
     icon: '🍅',
-    verdict: 'Worked',
+    verdict: 'Great',
+    tags: ['QOL', 'Integration', 'Notifications'],
     summary: 'Builds a full focus/break timeline from a start time. Complements the single timer with a repeatable cycle plan.',
     inputs: [
       { key: 'start', label: 'Start time (HH:MM)', type: 'text', value: '09:00' },

@@ -1,5 +1,189 @@
 'use strict';
 
+/* ---------- 2.23 helpers: warning, quick start, reminder inputs ---------- */
+
+function showStateWarning() {
+  const info = window.__overlayLoadRecovery;
+  const box = $('ovStateWarning');
+  if (!box) return;
+  if (!info) {
+    box.hidden = true;
+    return;
+  }
+  const text = $('ovStateWarningText');
+  if (text) text.textContent = `Saved data was damaged. A copy was kept as ${info.key}. Overlay started with fresh data.`;
+  box.hidden = false;
+}
+
+const QUICK_START_KEY = 'overlay_quickstart_v1';
+let quickStart = { timer: false, note: false, palette: false, hidden: false };
+let quickStartNotesBase = 0;
+
+function readQuickStart() {
+  try {
+    const raw = localStorage.getItem(QUICK_START_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (err) {
+    return null;
+  }
+}
+
+function writeQuickStart() {
+  try {
+    localStorage.setItem(QUICK_START_KEY, JSON.stringify(quickStart));
+  } catch (err) {
+    /* storage may be full */
+  }
+}
+
+function renderQuickStart() {
+  const card = $('quickStart');
+  if (!card) return;
+  const oh = window.OverlayOverhaul;
+  const prog = oh && typeof oh.quickStartProgress === 'function' ? oh.quickStartProgress(quickStart) : { done: 0, total: 3, left: 3, visible: false, steps: {} };
+  card.hidden = !prog.visible;
+  const count = $('quickStartCount');
+  if (count) count.textContent = `${prog.done}/${prog.total}`;
+  card.querySelectorAll('[data-qs]').forEach((btn) => {
+    const done = Boolean(prog.steps && prog.steps[btn.dataset.qs]);
+    btn.classList.toggle('done', done);
+    btn.setAttribute('aria-pressed', String(done));
+    const tick = btn.querySelector('.quickstart-tick');
+    if (tick) tick.textContent = done ? '✓' : '';
+  });
+}
+
+function quickStartMark(step) {
+  if (!step || step === 'hidden' || !Object.prototype.hasOwnProperty.call(quickStart, step)) return;
+  if (quickStart[step]) return;
+  quickStart[step] = true;
+  writeQuickStart();
+  renderQuickStart();
+}
+
+function quickStartSync() {
+  if (!quickStart.note && state.stats && Number(state.stats.notesAdded) > quickStartNotesBase) quickStartMark('note');
+}
+
+function initQuickStart() {
+  const card = $('quickStart');
+  if (!card) return;
+  const oh = window.OverlayOverhaul;
+  const norm = oh && typeof oh.normalizeQuickStart === 'function' ? oh.normalizeQuickStart : (raw) => raw || { timer: false, note: false, palette: false, hidden: false };
+  const stored = readQuickStart();
+  if (stored) quickStart = norm(stored);
+  else if (window.__overlayStateWasSaved) quickStart = Object.assign(norm(null), { hidden: true });
+  else quickStart = norm(null);
+  writeQuickStart();
+  quickStartNotesBase = Number(state.stats && state.stats.notesAdded) || 0;
+  const skip = $('quickStartSkip');
+  if (skip) {
+    skip.addEventListener('click', () => {
+      quickStart.hidden = true;
+      writeQuickStart();
+      renderQuickStart();
+    });
+  }
+  card.querySelectorAll('[data-qs]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const step = btn.dataset.qs;
+      if (step === 'timer') {
+        setTab('timer');
+        if ($('timerStart')) $('timerStart').focus();
+      } else if (step === 'note') {
+        setTab('notes');
+        if (typeof createNote === 'function') createNote(null);
+        quickStartMark('note');
+      } else if (step === 'palette') {
+        if (typeof openPalette === 'function') openPalette();
+        quickStartMark('palette');
+      }
+    });
+  });
+  renderQuickStart();
+}
+
+function localDateTimeValue(date) {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function applyReminderDueText(showError) {
+  const input = $('reminderDueText');
+  const hint = $('reminderDueHint');
+  if (!input) return;
+  const text = input.value.trim();
+  if (!text) {
+    if (hint) {
+      hint.hidden = true;
+      hint.textContent = '';
+    }
+    return;
+  }
+  const oh = window.OverlayOverhaul;
+  const date = oh && typeof oh.parseNaturalDate === 'function' ? oh.parseNaturalDate(text, new Date()) : null;
+  const due = $('reminderDue');
+  if (date) {
+    if (due) due.value = localDateTimeValue(date);
+    if (hint) {
+      hint.hidden = false;
+      hint.textContent = `Due ${dueLabel(date)}.`;
+    }
+  } else if (showError && hint) {
+    hint.hidden = false;
+    hint.textContent = 'Could not read that date. Try: tomorrow 9am, fri 18:00, dec 25 9:30.';
+  }
+}
+
+function addPastedReminders() {
+  const box = $('reminderPasteText');
+  const status = $('reminderPasteStatus');
+  if (!box || !status) return;
+  const oh = window.OverlayOverhaul;
+  const parsed = oh && typeof oh.parseReminderLines === 'function' ? oh.parseReminderLines(box.value) : { rows: [], skipped: 0 };
+  if (!parsed.rows.length && !parsed.skipped) {
+    status.textContent = 'Paste at least one reminder line first.';
+    return;
+  }
+  const room = Math.max(0, MAX_REMINDERS - state.reminders.length);
+  const accept = parsed.rows.slice(0, room);
+  const overCap = parsed.rows.length - accept.length;
+  let added = 0;
+  accept.forEach((row) => {
+    const repeat = normalizeRepeat({ type: row.repeat, weekdays: [], monthDays: [] });
+    const reminder = normalizeReminder({
+      id: uid(),
+      text: row.text,
+      due: row.due,
+      repeat,
+      delivery: 'time',
+      done: false,
+      notified: false,
+      nextDue: null,
+      lastFired: null,
+      urgency: '',
+      sound: '',
+    });
+    if (!reminder) return;
+    if (repeat.type !== 'none') {
+      const first = computeNext(reminder, Date.now());
+      reminder.nextDue = (first || new Date(row.due)).toISOString();
+    } else {
+      reminder.nextDue = row.due;
+    }
+    state.reminders.push(reminder);
+    added += 1;
+  });
+  const skipped = parsed.skipped + overCap;
+  status.textContent = `${added} ${added === 1 ? 'reminder' : 'reminders'} added${skipped ? `, ${skipped} ${skipped === 1 ? 'line' : 'lines'} skipped` : ''}.`;
+  if (added) {
+    box.value = '';
+    save();
+    renderReminders();
+    askNotifications();
+    unlockAudio();
+  }
+}
+
 /* ---------- Boot ---------- */
 
 /* The window title shows how many timers run: "(2) Overlay". */
@@ -22,11 +206,20 @@ function tickSlow() {
   checkAlarms();
   checkReminders();
   checkSnoozes();
+  if (typeof syncDailySnapshots === 'function') syncDailySnapshots();
   if (typeof maybeRenderStats === 'function') maybeRenderStats();
+  quickStartSync();
 }
 
 function init() {
   load();
+  showStateWarning();
+  if ($('ovStateWarningDismiss')) {
+    $('ovStateWarningDismiss').addEventListener('click', () => {
+      $('ovStateWarning').hidden = true;
+      window.__overlayLoadRecovery = null;
+    });
+  }
   state.tab = TAB_ALIASES[state.tab] || state.tab;
   if (!TABS.includes(state.tab)) state.tab = 'timer';
   if (!OVERLAY) idleChecked = true;
@@ -49,6 +242,10 @@ function init() {
   buildMonthPicker();
   syncRepeatPicker();
   buildMelodyEditor();
+  if ($('timerRepeat')) $('timerRepeat').value = String(timer.repeats || 1);
+  if ($('timerRepeatBreak')) $('timerRepeatBreak').value = String(timer.repeatBreak || 0);
+  syncTimerRepeatBreak();
+  if ($('swTarget')) $('swTarget').value = sw.target ? String(Math.round(sw.target / 60000)) : '';
 
   $('timerStart').addEventListener('click', startTimer);
   $('timerReset').addEventListener('click', clearFinishedTimers);
@@ -119,6 +316,14 @@ function init() {
   if ($('timerRepeat')) {
     $('timerRepeat').addEventListener('change', (event) => {
       timer.repeats = clamp(Math.round(Number(event.target.value) || 1), 1, 20);
+      syncTimerRepeatBreak();
+      save();
+    });
+  }
+  if ($('timerRepeatBreak')) {
+    $('timerRepeatBreak').addEventListener('change', (event) => {
+      timer.repeatBreak = clamp(Math.round(Number(event.target.value) || 0), 0, 60);
+      event.target.value = String(timer.repeatBreak);
       save();
     });
   }
@@ -262,6 +467,8 @@ function init() {
     state.reminders.push(reminder);
     $('reminderText').value = '';
     $('reminderDue').value = '';
+    if ($('reminderDueText')) $('reminderDueText').value = '';
+    if ($('reminderDueHint')) $('reminderDueHint').hidden = true;
     $('reminderError').hidden = true;
     resetRepeatDraft();
     save();
@@ -269,6 +476,18 @@ function init() {
     askNotifications();
     unlockAudio();
   });
+
+  if ($('reminderDueText')) {
+    $('reminderDueText').addEventListener('input', () => applyReminderDueText(false));
+    $('reminderDueText').addEventListener('change', () => applyReminderDueText(true));
+    $('reminderDueText').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        applyReminderDueText(true);
+      }
+    });
+  }
+  if ($('reminderPasteAdd')) $('reminderPasteAdd').addEventListener('click', addPastedReminders);
 
   // Theme colors
   const themeInputs = [
@@ -283,6 +502,7 @@ function init() {
       applyTheme();
       save();
       renderThemePresets();
+      if (typeof renderMyThemes === 'function') renderMyThemes();
     });
   });
   $('colorReset').addEventListener('click', () => {
@@ -482,7 +702,7 @@ function init() {
         format: 'overlay-backup',
         version: 1,
         savedAt: new Date().toISOString(),
-        state,
+        state: window.OverlayIdeasPack && typeof window.OverlayIdeasPack.withIdeas === 'function' ? window.OverlayIdeasPack.withIdeas(state) : state,
       };
       const media = {};
       if (typeof collectNoteMediaIds === 'function' && typeof loadNoteMedia === 'function') {
@@ -545,6 +765,13 @@ function init() {
       try {
         await saveBackupMedia(reply.text);
         if (typeof cancelPendingSave === 'function') cancelPendingSave();
+        /* Bring the add-on side tables from the file over; keep the current ones when it has none. */
+        if (window.OverlayIdeasPack && typeof window.OverlayIdeasPack.applyFrom === 'function') {
+          window.OverlayIdeasPack.applyFrom(next, 'replace');
+          const ideas = window.OverlayIdeasPack.collect();
+          if (Object.keys(ideas).length) next.__ideas = ideas;
+          else delete next.__ideas;
+        }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
         location.reload();
       } catch (err) {
@@ -591,6 +818,13 @@ function init() {
         const merged = mergeStates(state, next);
         await saveBackupMedia(reply.text);
         if (typeof cancelPendingSave === 'function') cancelPendingSave();
+        /* Merge the add-on side tables from the file; keys it does not have stay. */
+        if (window.OverlayIdeasPack && typeof window.OverlayIdeasPack.applyFrom === 'function') {
+          window.OverlayIdeasPack.applyFrom(next, 'merge');
+          const ideas = window.OverlayIdeasPack.collect();
+          if (Object.keys(ideas).length) merged.__ideas = ideas;
+          else delete merged.__ideas;
+        }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
         location.reload();
       } catch (err) {
@@ -795,8 +1029,25 @@ function init() {
     playMelody(melody.notes, melody.speed, { wave: melody.wave });
   });
   $('melodySave').addEventListener('click', () => {
-    const name = ($('melodyName').value.trim() || `Tone ${settings.sounds.custom.length + 1}`).slice(0, 24);
     const melody = readMelodyDraft();
+    if (toneEditId) {
+      const existing = settings.sounds.custom.find((item) => item.id === toneEditId);
+      if (existing) {
+        const name = ($('melodyName').value.trim() || existing.name || 'Tone').slice(0, 24);
+        const draft = { name, notes: melody.notes, speed: melody.speed, wave: melody.wave };
+        settings.sounds.custom = window.OverlayOverhaul && typeof OverlayOverhaul.replaceToneInList === 'function'
+          ? OverlayOverhaul.replaceToneInList(settings.sounds.custom, existing.id, draft)
+          : settings.sounds.custom.map((item) => (item.id === existing.id ? Object.assign({}, item, draft) : item));
+        finishToneEdit();
+        save();
+        renderSettings();
+        $('soundStatus').textContent = `Updated "${name}".`;
+        playMelody(melody.notes, melody.speed, { wave: melody.wave });
+        return;
+      }
+      toneEditId = null;
+    }
+    const name = ($('melodyName').value.trim() || `Tone ${settings.sounds.custom.length + 1}`).slice(0, 24);
     settings.sounds.custom.unshift({ id: uid(), name, notes: melody.notes, speed: melody.speed, wave: melody.wave });
     settings.sounds.custom = settings.sounds.custom.slice(0, 20);
     $('melodyName').value = '';
@@ -805,6 +1056,13 @@ function init() {
     $('soundStatus').textContent = `Saved "${name}". Now pick it in the Sound tab.`;
     playMelody(melody.notes, melody.speed, { wave: melody.wave });
   });
+  if ($('toneEditCancel')) {
+    $('toneEditCancel').addEventListener('click', () => {
+      finishToneEdit();
+      renderSettings();
+      $('soundStatus').textContent = 'Edit canceled.';
+    });
+  }
 
   $('awayHours').addEventListener('change', (event) => {
     settings.awayHours = clamp(parseInt(event.target.value, 10) || 4, 1, 24);
@@ -817,6 +1075,12 @@ function init() {
     settings.stopwatch.onStart = event.target.value;
     save();
   });
+  if ($('swTarget')) {
+    $('swTarget').addEventListener('change', (event) => {
+      setStopwatchTarget(event.target.value);
+      event.target.value = sw.target ? String(Math.round(sw.target / 60000)) : '';
+    });
+  }
   $('hotkeyBtn').addEventListener('click', () => startHotkeyCapture('stopwatch'));
   $('hotkeyReset').addEventListener('click', () => applyHotkey('Control+Alt+S', 'stopwatch'));
 
@@ -895,6 +1159,15 @@ function init() {
     $('dimRestoreToggle').addEventListener('click', () => {
       const profile = focusProfile();
       profile.dimRestore = !profile.dimRestore;
+      renderFocus();
+      save();
+      pushAutoConfig(true);
+    });
+  }
+  if ($('fullscreenActToggle')) {
+    $('fullscreenActToggle').addEventListener('click', () => {
+      const profile = focusProfile();
+      profile.fullscreenAct = profile.fullscreenAct === false;
       renderFocus();
       save();
       pushAutoConfig(true);
@@ -1024,6 +1297,7 @@ function init() {
   if (typeof initBarBulk === 'function') initBarBulk();
   initNotes();
   initBackups();
+  initQuickStart();
   initPalette();
   if (window.OverlayOverhaulUI && typeof window.OverlayOverhaulUI.init === 'function') window.OverlayOverhaulUI.init();
   renderBarEditor();

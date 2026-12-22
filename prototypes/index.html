@@ -14,19 +14,24 @@
       .lab { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 14px; align-items: start; }
       .side { display: flex; flex-direction: column; gap: 6px; }
       .side h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 10px 0 2px; }
-      .modbtn { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; cursor: pointer; }
+      .modbtn { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; width: 100%; text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; cursor: pointer; }
       .modbtn:hover, .modbtn:focus-visible { border-color: var(--accent); outline: none; }
       .modbtn.active { border-color: var(--accent); background: var(--panel2); }
       .modbtn .ico { width: 20px; text-align: center; }
       .modbtn .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .modbtn .modtags { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 4px; padding-left: 28px; }
       .pill { font-size: 10px; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
-      .pill.Worked { color: var(--good); border-color: rgba(127,223,174,.45); }
-      .pill.Marginal { color: var(--warn); border-color: rgba(240,178,74,.45); }
+      .pill.Brilliant { color: #ffe08a; border-color: rgba(255,224,138,.55); }
+      .pill.Great { color: var(--good); border-color: rgba(127,223,174,.45); }
+      .pill.Good { color: #9cc4ff; border-color: rgba(156,196,255,.45); }
+      .pill.meh-ok { color: var(--warn); border-color: rgba(240,178,74,.45); }
       .pill.Worse { color: var(--bad); border-color: rgba(255,122,122,.45); }
+      .tag { font-size: 10px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; background: rgba(255,255,255,.02); }
+      .tags { display: flex; flex-wrap: wrap; gap: 4px; margin: -4px 0 12px; }
       .panel { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 16px; min-height: 340px; }
       .panel-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
       .panel-head h2 { margin: 0; font-size: 19px; }
-      .summary { color: var(--muted); margin: 0 0 14px; }
+      .summary { color: var(--muted); margin: 0 0 8px; }
       .fields { display: grid; gap: 10px; margin-bottom: 12px; }
       .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
       .field input, .field select, .field textarea { width: 100%; background: #0b0d11; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 7px 8px; font: inherit; }
@@ -42,14 +47,14 @@
       .result pre { margin: 8px 0; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: #0b0d11; overflow: auto; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; }
       .result .note { color: var(--muted); font-size: 12.5px; margin: 6px 0 0; }
       footer { margin-top: 14px; color: var(--muted); font-size: 12px; }
-      @media (max-width: 760px) { .lab { grid-template-columns: 1fr; } .side { max-height: 300px; overflow: auto; } }
+      @media (max-width: 760px) { .lab { grid-template-columns: minmax(0, 1fr); } .side, .panel { min-width: 0; } .side { max-height: 300px; overflow: auto; } }
     </style>
   </head>
   <body>
     <div class="wrap">
       <header>
         <h1>Overlay prototype modules</h1>
-        <p>16 stand-alone module ideas for v2.18.0. None of these are added to the app; try one, press Run, and judge it. Sorted Worked → Marginal → Worse.</p>
+        <p>26 stand-alone module ideas for v2.22.0: 16 earlier ideas re-graded on the new 5-level scale, plus 10 new modules. None of these are added to the app; try one, press Run, and judge it. Sorted Brilliant → Great → Good → Meh/Ok → Worse.</p>
       </header>
       <div class="lab">
         <nav class="side" id="modList" aria-label="Prototype modules"></nav>
@@ -73,6 +78,16 @@
     <script src="modules/formulas.js"></script>
     <script src="modules/ambient.js"></script>
     <script src="modules/kanban.js"></script>
+    <script src="modules/typingtest.js"></script>
+    <script src="modules/datecalc.js"></script>
+    <script src="modules/prioritymatrix.js"></script>
+    <script src="modules/baseconv.js"></script>
+    <script src="modules/routine.js"></script>
+    <script src="modules/quadratic.js"></script>
+    <script src="modules/bionic.js"></script>
+    <script src="modules/textdiff.js"></script>
+    <script src="modules/checklistextract.js"></script>
+    <script src="modules/readability.js"></script>
     <script src="lab.js"></script>
   </body>
 </html>

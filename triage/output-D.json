@@ -1,0 +1,1472 @@
+[
+ {
+  "module": "Alerts",
+  "name": "Smart urgency from note text",
+  "verdict": "Great",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "No parsing of notes sets urgency; urgency is picked by hand per kind and per item.",
+  "evidence": "settings.urgency + per-item urgency selects; alertUrgency() in app-alerts.js",
+  "where": "app/overhaul-core.js (parse urgency keywords), timer/alarm/reminder forms in app-core.js, app-alerts.js alertUrgency()"
+ },
+ {
+  "module": "Alerts",
+  "name": "Night profile for urgency",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "No time-based urgency profile; default urgency is static per kind.",
+  "evidence": "settings.urgency; alertUrgency() in app-alerts.js",
+  "where": "app/overhaul-core.js helper + app-alerts.js alertUrgency(), Settings Alerts"
+ },
+ {
+  "module": "Alerts",
+  "name": "Confirm before saving RED ALERT",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Urgency selects save at once with no confirmation.",
+  "evidence": "urgencyTimer/Alarm/Reminder handlers in app.js",
+  "where": "app.js urgency change handlers + confirm helper"
+ },
+ {
+  "module": "Alerts",
+  "name": "Reset urgences to Mild button",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "No reset-to-mild button; users change three selects by hand.",
+  "evidence": "urgencyTimer/urgencyAlarm/urgencyReminder selects in index.html",
+  "where": "Settings -> Alerts urgency group (index.html, app.js)"
+ },
+ {
+  "module": "Alerts",
+  "name": "Quiet-hours day picker (weeknights only)",
+  "verdict": "Great",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "Quiet hours have an enabled switch and start/end times, but no weekday selection.",
+  "evidence": "normalizeQuiet() shared.js; inQuietHours() overhaul-core.js; quietToggle/quietStart/quietEnd",
+  "where": "app/shared.js normalizeQuiet (days), overhaul-core.js inQuietHours, index.html Alerts, app.js"
+ },
+ {
+  "module": "Alerts",
+  "name": "Let RED ALERT bypass quiet hours",
+  "verdict": "Great",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "Quiet hours already silence mild and alert kinds; RED ALERT is also silenced instead of bypassing.",
+  "evidence": "inQuietHours() overhaul-core.js; raiseAlert()/openAlert()/startAlertSound() app-alerts.js",
+  "where": "app/overhaul-core.js inQuietHours/bypass helper, app-alerts.js raiseAlert/startAlertSound"
+ },
+ {
+  "module": "Alerts",
+  "name": "Quiet-hours countdown in the status line",
+  "verdict": "Great",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "Title chip and Alerts status line show quiet hours are on, but no time remaining.",
+  "evidence": "refreshQuietChip() overhaul-ui.js; quietStatusText() app-settings.js",
+  "where": "app/overhaul-core.js helper, app-settings.js quietStatusText, overhaul-ui.js refreshQuietChip"
+ },
+ {
+  "module": "Alerts",
+  "name": "Quiet-hours badge on the Settings hub card",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Settings hub cards have no status badges; the title bar has a quiet chip.",
+  "evidence": "hub cards in index.html; refreshQuietChip() overhaul-ui.js",
+  "where": "app/overhaul-ui.js hub badge refresh, index.html hub card"
+ },
+ {
+  "module": "Alerts",
+  "name": "Fade in before reminders too",
+  "verdict": "Great",
+  "overlap": 50,
+  "band": "50-74",
+  "reason": "Fade card engine exists for timers and alarms only; reminders have no fade kind.",
+  "evidence": "settings.alerts.timer/alarm; maybeFadeTimer/maybeFadeAlarms in app-alerts.js",
+  "where": "app-alerts.js maybeFadeReminders, app-core.js settings.alerts.reminder, index.html Alerts fade group"
+ },
+ {
+  "module": "Alerts",
+  "name": "Per-urgency fade lead (red earlier)",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "One fade lead per kind; no per-urgency lead.",
+  "evidence": "fadeLeadMs() app-alerts.js; fadeTimerLead/fadeAlarmLead in index.html",
+  "where": "app-alerts.js fadeLeadMs, app-core.js settings schema, index.html Alerts"
+ },
+ {
+  "module": "Alerts",
+  "name": "Snooze from the fade card during the lead phase",
+  "verdict": "Good",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "Alert card has Snooze in done mode and overlay handles snooze; actions are hidden during lead.",
+  "evidence": "alert.js actionsEl hidden during lead; overlay:alert-action handler in app-settings.js; snoozeCurrent()",
+  "where": "app/alert.js, alert action handler in app-settings.js, app-alerts.js"
+ },
+ {
+  "module": "Alerts",
+  "name": "Fade lead longer than the timer: clamp and warn",
+  "verdict": "Good",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "Fade arms at once when less time is left than the lead, but there is no warning or clamp message.",
+  "evidence": "fadeLeadMs()/maybeFadeTimer() app-alerts.js; fadeTimerLead input",
+  "where": "app/overhaul-core.js helper, app-alerts.js maybeFadeTimer, app-settings.js renderSettings"
+ },
+ {
+  "module": "Alerts",
+  "name": "Skip the fade card while the popup card is open",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Fade engine skips when the in-app ring is open, but does not track the separate popup window.",
+  "evidence": "maybeFadeTimer/maybeFadeAlarms ringOpen check in app-alerts.js; electron/alerts.js",
+  "where": "app-alerts.js + electron/alerts.js isOpen/popup state"
+ },
+ {
+  "module": "Alerts",
+  "name": "Pick where the popup card appears",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Alert card position is fixed by cardBounds().",
+  "evidence": "cardBounds() in electron/alerts.js",
+  "where": "electron/alerts.js cardBounds, settings.alerts popup position, index.html Alerts"
+ },
+ {
+  "module": "Alerts",
+  "name": "Notification shows the kind and timer length",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Desktop notification uses title and message only; tags exist on the card, not in the notification.",
+  "evidence": "notify() app-alerts.js; alertTag()",
+  "where": "app-alerts.js notify/startAlertSound"
+ },
+ {
+  "module": "Alerts",
+  "name": "Merge alerts that fire together",
+  "verdict": "Great",
+  "overlap": 25,
+  "band": "25-49",
+  "reason": "Pending rings queue one alert at a time and a 500 ms dedupe exists, but alerts are never merged.",
+  "evidence": "pendingRings queue in app-alerts.js; createAlertDedupe() overhaul-core.js",
+  "where": "app-alerts.js raiseAlert/pendingRings, overhaul-core.js merge helper"
+ },
+ {
+  "module": "Alerts",
+  "name": "Choose your snooze presets",
+  "verdict": "Great",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "Snooze presets are fixed at 5 and 15 minutes in both windows; no setting.",
+  "evidence": "alert.js EXTRA_SNOOZE; electron/alerts.js SNOOZE_PRESETS; #snooze5/#snooze15",
+  "where": "app-core.js settings, app/alert.js, electron/alerts.js, index.html Alerts"
+ },
+ {
+  "module": "Alerts",
+  "name": "Snooze to the next full hour",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Snooze adds fixed minutes only.",
+  "evidence": "snoozeCurrent() app-alerts.js; snooze buttons alert.js",
+  "where": "overhaul-core.js helper, app-alerts.js snoozeCurrent, alert.js/alert.html"
+ },
+ {
+  "module": "Alerts",
+  "name": "Show snooze countdown on the snoozed notice",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "There is no snoozed notice with a countdown; snoozes fire through checkSnoozes().",
+  "evidence": "checkSnoozes() app-alerts.js; state.snoozes",
+  "where": "app-alerts.js snooze notice, overhaul-core.js helper"
+ },
+ {
+  "module": "Alerts",
+  "name": "Steady red screen option (no flashing)",
+  "verdict": "Great",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "RED ALERT screen always animates (pulse/flash rules in red.css); no steady option.",
+  "evidence": "app/red.css animations; startRedScreen() app-alerts.js",
+  "where": "app/red.css steady class, app-alerts.js/electron alerts payload, Settings Alerts"
+ },
+ {
+  "module": "Alerts",
+  "name": "3-second pause before RED ALERT with Cancel",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "RED ALERT opens at once with no pre-pause or cancel.",
+  "evidence": "openAlert()/startRedScreen() app-alerts.js",
+  "where": "app-alerts.js openAlert + app/alert.html/alert.js"
+ },
+ {
+  "module": "Alerts",
+  "name": "RED ALERT ring count setting (1 / 2 / 3)",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "RED repeat is hard-coded to 3 rings two minutes apart; redAlertTimes() accepts a max.",
+  "evidence": "scheduleRedRepeat() app-alerts.js; redAlertTimes() overhaul-core.js",
+  "where": "app-core.js settings, overhaul-core.js, app-alerts.js scheduleRedRepeat, index.html Alerts"
+ },
+ {
+  "module": "Alerts",
+  "name": "Esc acknowledges RED ALERT",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Escape closes the in-app ring; the separate alert window has no keyboard handler.",
+  "evidence": "dismissRing keydown in app.js; app/alert.js has no key handler",
+  "where": "app/alert.js keydown, app.js ring key handling"
+ },
+ {
+  "module": "Alerts",
+  "name": "Click the alert card body to dismiss after the ring",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Alert card closes only with its Dismiss button.",
+  "evidence": "fadeDismiss handler in app/alert.js",
+  "where": "app/alert.js card click handler, fade.css"
+ },
+ {
+  "module": "Alerts",
+  "name": "Pick the silence length per kind",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "Per-kind silence buttons exist but are fixed to 60 minutes and stored in one browser key.",
+  "evidence": "ALERT_SILENCE_MS = 3600000; injectSoundExtras() app-alerts.js",
+  "where": "app-alerts.js silence API + Sound panel UI"
+ },
+ {
+  "module": "Alerts",
+  "name": "Muted-kind badge on the bell button",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Bell shows DND state only; muted kinds are listed in Sound settings status text.",
+  "evidence": "refreshDndUi() overhaul-ui.js; renderSilenceUi() app-alerts.js",
+  "where": "overhaul-ui.js bell badge, app-alerts.js renderSilenceUi"
+ },
+ {
+  "module": "Alerts",
+  "name": "Bigger clock on the alert card",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Clock is fixed at 46 px in fade.css.",
+  "evidence": "app/fade.css .clock font-size: 46px",
+  "where": "app/fade.css"
+ },
+ {
+  "module": "Alerts",
+  "name": "High-contrast RED ALERT check",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "High contrast mode exists for the main app; the red screen colors are not checked against contrast.",
+  "evidence": "themeContrast() overhaul-core.js; app/red.css; ov-high-contrast CSS",
+  "where": "app/red.css colors, overhaul-core.js contrast helper, theme check"
+ },
+ {
+  "module": "Alerts",
+  "name": "Static alert card when reduced motion is on",
+  "verdict": "Great",
+  "overlap": 25,
+  "band": "25-49",
+  "reason": "The main app has a motion setting and OS reduce-motion CSS; the alert window loads neither.",
+  "evidence": "followSystemMotion in overhaul-ui.js; overhaul.css reduced-motion rule; alert.html loads only fade.css/red.css",
+  "where": "alert.html/fade.css media query, electron/alerts.js payload flag"
+ },
+ {
+  "module": "Alerts",
+  "name": "Escape HTML in alert title and note",
+  "verdict": "Good",
+  "overlap": 95,
+  "band": "75+",
+  "reason": "Alert title and note are already set with textContent in both the card and the in-app ring, so markup cannot run.",
+  "evidence": "textContent in app/alert.js; openAlert() in app-alerts.js",
+  "where": "already done"
+ },
+ {
+  "module": "Alerts",
+  "name": "Separate sound length for reminders",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "One alertSeconds length applies to every kind; melodies are already per kind.",
+  "evidence": "settings.sounds.alertSeconds; startAlertSound() app-alerts.js; #alertSeconds",
+  "where": "app-core.js settings, app-alerts.js startAlertSound, index.html Sound"
+ },
+ {
+  "module": "Alerts",
+  "name": "Louder each RED repeat ring",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "RED repeat already plays each ring, with the same gain every time.",
+  "evidence": "scheduleRedRepeat()/startAlertSound() app-alerts.js",
+  "where": "app-alerts.js scheduleRedRepeat/startAlertSound"
+ },
+ {
+  "module": "Alerts",
+  "name": "Test each alert kind and urgency from Alerts",
+  "verdict": "Great",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "There is one Test the timer alarm button and a Preview card button; no per-kind or per-urgency tests.",
+  "evidence": "#urgencyTest, #previewAlert handlers in app.js; panel-alerts",
+  "where": "index.html panel-alerts, app.js tests, overhaul-core.js sample helper"
+ },
+ {
+  "module": "Alerts",
+  "name": "Preview the fade card for 10 seconds",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "Preview card exists for the finished popup card; no fade-card countdown preview.",
+  "evidence": "#previewAlert in app.js; overlay:alert-preview in electron/main.js",
+  "where": "app.js preview + electron/alerts.js fade preview mode"
+ },
+ {
+  "module": "Alerts",
+  "name": "Recent alerts history list",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "No history of alerts is kept; only state.snoozes and message logs exist.",
+  "evidence": "app-alerts.js; state.snoozes",
+  "where": "app-core.js state, app-alerts.js record + Settings Alerts list"
+ },
+ {
+  "module": "Alerts",
+  "name": "Missed alerts digest after sleep",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Away detection and return delivery exist for reminders (awayHours, powerMonitor idle), but no digest for missed alerts.",
+  "evidence": "pollIdle()/checkReminders() app-tools.js; settings.awayHours; delivery 'return'",
+  "where": "app-alerts.js/app-tools.js missed alert tracking, app-alerts.js digest notice"
+ },
+ {
+  "module": "UI",
+  "name": "Share a theme as a short code",
+  "verdict": "Great",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "My themes are saved locally only; no share code export/import.",
+  "evidence": "my themes in app-settings.js; addMyTheme/normalizeMyThemes in overhaul-core.js",
+  "where": "overhaul-core.js theme code encode/decode, app-settings.js My themes UI"
+ },
+ {
+  "module": "UI",
+  "name": "Suggest the nearest AA accent when contrast fails",
+  "verdict": "Great",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Contrast readout detects below-AA themes; it does not suggest a fixed accent.",
+  "evidence": "themeContrast() overhaul-core.js; refreshContrast()/contrastText() overhaul-ui.js; #ovContrastTest",
+  "where": "overhaul-core.js suggestAccent, overhaul-ui.js contrast area"
+ },
+ {
+  "module": "UI",
+  "name": "Hover preview of a theme preset",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Theme presets apply only on click.",
+  "evidence": "renderThemePresets() app-core.js",
+  "where": "app-core.js renderThemePresets hover handlers"
+ },
+ {
+  "module": "UI",
+  "name": "Day and night theme switch on a schedule",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Themes are static until changed by hand; no schedule.",
+  "evidence": "settings.theme; applyTheme() app-core.js",
+  "where": "overhaul-core.js schedule helper, app.js timer, index.html UI"
+ },
+ {
+  "module": "UI",
+  "name": "Separate text size for tabs, notes and settings",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "One font scale (--fs) drives the whole app.",
+  "evidence": "settings.ui.scale; applyTheme() app-core.js; #fontScale",
+  "where": "app-core.js applyTheme CSS vars, settings.ui schema, index.html UI"
+ },
+ {
+  "module": "UI",
+  "name": "Ctrl+= / Ctrl+- / Ctrl+0 for text size",
+  "verdict": "Great",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Text size is only changed with the slider; no keyboard shortcuts for it.",
+  "evidence": "fontScale handler in app.js; no Ctrl+= key handler",
+  "where": "app.js/app-settings.js keydown handlers"
+ },
+ {
+  "module": "UI",
+  "name": "Font family choice (System / Serif / Mono)",
+  "verdict": "Great",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Font families are fixed in CSS; no setting.",
+  "evidence": "app/styles.css font stacks; settings.ui",
+  "where": "app-core.js applyTheme CSS var, settings.ui fontFamily, index.html UI"
+ },
+ {
+  "module": "UI",
+  "name": "Line density (Compact / Comfortable / Spacious)",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Spacing is fixed in CSS; no density setting.",
+  "evidence": "app/styles.css; settings.ui",
+  "where": "app-core.js data attribute, CSS density rules, index.html UI"
+ },
+ {
+  "module": "UI",
+  "name": "Large hit targets toggle",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "No large hit-target option.",
+  "evidence": "settings.ui; styles.css",
+  "where": "app-core.js class toggle, CSS, index.html UI"
+ },
+ {
+  "module": "UI",
+  "name": "Motion speed setting (Fast / Normal / Slow)",
+  "verdict": "Good",
+  "overlap": 25,
+  "band": "25-49",
+  "reason": "Motion can be turned off (and follows the OS); there is no speed choice.",
+  "evidence": "settings.ui.motion/followSystemMotion; applyTheme(); motionEnabled()",
+  "where": "settings.ui schema, app-core.js/app-settings.js motion vars, CSS, index.html UI"
+ },
+ {
+  "module": "UI",
+  "name": "Mini preview of the hide animation beside the picker",
+  "verdict": "Good",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "A Preview the hide button plays the real hide animation; there is no small preview box beside the picker.",
+  "evidence": "hideAnim select + preview hide button in index.html/app.js",
+  "where": "overhaul-ui.js mini preview element + app.js preview logic"
+ },
+ {
+  "module": "UI",
+  "name": "Separate toggle for bar slide vs hide animation",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "One motion toggle controls bar slide and an independent hideAnim select exists, but slide and hide are not separately toggleable.",
+  "evidence": "settings.ui.motion, settings.ui.hideAnim; motionEnabled()",
+  "where": "settings.ui schema, app-bar.js motion logic, index.html UI"
+ },
+ {
+  "module": "UI",
+  "name": "Opacity preset chips (100 / 90 / 75 / 50%)",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Opacity is set only with a slider.",
+  "evidence": "#uiOpacity range slider; app.js handler",
+  "where": "index.html Transparency group, app.js chips handler"
+ },
+ {
+  "module": "UI",
+  "name": "Separate opacity for the bar and the open card",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "One background opacity applies to both views.",
+  "evidence": "settings.ui.opacity; applyTheme() --app-alpha",
+  "where": "settings.ui schema, applyTheme/applyBarView, index.html UI"
+ },
+ {
+  "module": "UI",
+  "name": "Snap the window to halves and corners",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Window controls move between monitors, pin and fullscreen; no snapping.",
+  "evidence": "moveWindow() app-settings.js; overlay:move in electron/main.js",
+  "where": "electron/main.js snap IPC + app UI"
+ },
+ {
+  "module": "UI",
+  "name": "Choose drawn or emoji per icon",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "One global Drawn icons switch covers all icons; no per-icon choice.",
+  "evidence": "settings.ui.drawnIcons; drawnIconsOn()/iconHtmlFor() overhaul-ui.js",
+  "where": "overhaul-core.js overrides, overhaul-ui.js iconHtmlFor, index.html UI"
+ },
+ {
+  "module": "UI",
+  "name": "Icon stroke weight setting (Thin / Normal / Bold)",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Drawn icons use fixed stroke widths in the SVG markup.",
+  "evidence": "ICON_SVG in overhaul-core.js; iconHtmlFor()",
+  "where": "overhaul-core.js iconHtml strokeWidth, settings.ui, CSS"
+ },
+ {
+  "module": "UI",
+  "name": "More drawn icons for tabs and tools",
+  "verdict": "Good",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "A drawn icon set exists for Study modules, bell and checklist tabs; the 7 tool tabs still have text only.",
+  "evidence": "ICON_SVG/iconHtml() overhaul-core.js; drawnIconsOn(); tabs in index.html",
+  "where": "overhaul-core.js ICON_SVG entries, overhaul-ui.js tab rendering"
+ },
+ {
+  "module": "UI",
+  "name": "Icon gallery in Settings -> UI",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "No icon gallery; drawn icons only appear in Study and Checklist.",
+  "evidence": "ICON_SVG overhaul-core.js; injectIconSetting() overhaul-ui.js",
+  "where": "overhaul-ui.js gallery card in panel-ui"
+ },
+ {
+  "module": "UI",
+  "name": "AA/AAA badge on each theme preset",
+  "verdict": "Great",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Contrast is computed for the active theme (AA pass/fail readout); presets have no AA/AAA badges.",
+  "evidence": "themeContrast() overhaul-core.js; contrastText()/refreshContrast() overhaul-ui.js; renderThemePresets()",
+  "where": "app-core.js renderThemePresets badges, overhaul-core.js themeContrast"
+ },
+ {
+  "module": "UI",
+  "name": "One-click Auto-fix theme contrast",
+  "verdict": "Great",
+  "overlap": 25,
+  "band": "25-49",
+  "reason": "Contrast is measured and warned about, but nothing fixes a failing theme.",
+  "evidence": "themeContrast() overhaul-core.js; refreshContrast() overhaul-ui.js",
+  "where": "overhaul-core.js suggest/fix helper, overhaul-ui.js button, app.js apply"
+ },
+ {
+  "module": "UI",
+  "name": "Color-blind safe accent swatches (Okabe-Ito)",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "An Okabe-Ito palette exists internally for note clusters; no color-blind swatches in the UI.",
+  "evidence": "OKABE_ITO/clusterColor() overhaul-core.js; color inputs in index.html",
+  "where": "overhaul-core.js OKABE_ITO export, index.html swatches, app.js handler"
+ },
+ {
+  "module": "UI",
+  "name": "Check panel vs background contrast too",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Contrast check compares text and accent to background only, not panel to background.",
+  "evidence": "themeContrast() overhaul-core.js",
+  "where": "overhaul-core.js themeContrast, overhaul-ui.js contrastText, CSS border hint"
+ },
+ {
+  "module": "UI",
+  "name": "High contrast forces full opacity",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "High contrast mode exists but leaves background opacity untouched.",
+  "evidence": "ov-high-contrast CSS (overhaul.css); settings.ui.opacity; applyTheme()",
+  "where": "app-core.js applyTheme opacity rule, app-settings.js high contrast toggle"
+ },
+ {
+  "module": "UI",
+  "name": "Undo after Reset UI",
+  "verdict": "Great",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "Reset UI exists and applies defaults at once; there is no undo.",
+  "evidence": "resetUiSection() app-settings.js; #uiSectionReset",
+  "where": "app-settings.js resetUiSection snapshot/undo, toast"
+ },
+ {
+  "module": "UI",
+  "name": "Undo chip for color changes",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Undo chips exist for sliders only; color inputs have no undo.",
+  "evidence": "initSliderUndo() app-settings.js; theme inputs in app.js",
+  "where": "app.js theme input snapshot + undo chip"
+ },
+ {
+  "module": "UI",
+  "name": "Reset only one UI group",
+  "verdict": "Good",
+  "overlap": 60,
+  "band": "50-74",
+  "reason": "Separate Reset to 100% (text) and Reset colors buttons exist plus Reset UI; opacity, motion and window groups have no single-group reset.",
+  "evidence": "#fontReset, #colorReset, #uiSectionReset; resetUiSection()",
+  "where": "index.html UI groups, app-settings.js group reset helpers"
+ },
+ {
+  "module": "UI",
+  "name": "Confirm Reset UI only when something changed",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Reset UI always runs without a confirm or changed-count check.",
+  "evidence": "#uiSectionReset; resetUiSection() app-settings.js",
+  "where": "app-settings.js changed-count + confirm"
+ },
+ {
+  "module": "UI",
+  "name": "Bold hint text toggle for low-vision reading",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Hint text weight is fixed in CSS.",
+  "evidence": ".hint/.setting-hint rules; settings.ui",
+  "where": "settings.ui schema, CSS class, index.html UI"
+ },
+ {
+  "module": "UI",
+  "name": "Last backup age in Your data",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Backup age is shown in the footer (#ovFootBackup) and Backups tab, not in the UI Your data group.",
+  "evidence": "#ovFootBackup overhaul-ui.js; #backupAgeHint app-backups.js; Your data group in index.html",
+  "where": "overhaul-ui.js inject into UI Your data group"
+ },
+ {
+  "module": "UI",
+  "name": "Merge preview before import",
+  "verdict": "Great",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "Merge confirm already lists item counts for backup and current data; it does not show how many items are new or skipped.",
+  "evidence": "importPreviewText()/mergeData handler in app.js; mergeStates() app-core.js",
+  "where": "overhaul-core.js merge diff helper, app.js preview text"
+ },
+ {
+  "module": "UI",
+  "name": "Drop a backup file on the UI panel to import",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Files are chosen through the desktop dialog only; no drag and drop import.",
+  "evidence": "importData/mergeData handlers in app.js; overlay:import-data in electron/main.js",
+  "where": "app.js dragover/drop handlers, IDE/Electron file path bridge"
+ },
+ {
+  "module": "UI",
+  "name": "Pin favorite settings to the top",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Settings have search, no pinning or custom order.",
+  "evidence": "injectSettingsSearch() overhaul-ui.js; settings panels",
+  "where": "settings.ui pinned keys, overhaul-ui.js settings reorder"
+ },
+ {
+  "module": "UI",
+  "name": "Double-click a slider to reset it",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Sliders have an Undo chip but no double-click reset.",
+  "evidence": "initSliderUndo() app-settings.js; range inputs",
+  "where": "app-settings.js dblclick handler using defaults"
+ },
+ {
+  "module": "Update",
+  "name": "Ignore a feed version older than the installed one",
+  "verdict": "Great",
+  "overlap": 60,
+  "band": "50-74",
+  "reason": "electron-updater only reports newer versions and the panel shows Up to date; there is no explicit renderer-side guard if an older version payload arrives.",
+  "evidence": "electron/updater.js wire() update-available; normalizeUpdateInfo() overhaul-core.js; updateStatusText()",
+  "where": "overhaul-core.js semver compare, overhaul-ui.js applyUpdateStatus, electron/updater.js"
+ },
+ {
+  "module": "Update",
+  "name": "Show the release channel (Stable / Pre-release)",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "No release-channel label; versions are shown as-is.",
+  "evidence": "latestText() overhaul-ui.js; normalizeUpdateInfo() overhaul-core.js",
+  "where": "overhaul-core.js channel helper, overhaul-ui.js Update facts"
+ },
+ {
+  "module": "Update",
+  "name": "Show the download size before download",
+  "verdict": "Great",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "The update snapshot has no file size; Download update shows no size.",
+  "evidence": "electron/updater.js snapshot(); dlBtn in overhaul-ui.js",
+  "where": "electron/updater.js update-available release size, preload/normalizeUpdateInfo, overhaul-ui.js"
+ },
+ {
+  "module": "Update",
+  "name": "Release age label (published 2 h ago)",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "releaseDate from the feed is not carried or shown.",
+  "evidence": "electron/updater.js update-available handler; updateInfo in overhaul-ui.js",
+  "where": "electron/updater.js releaseDate, overhaul-core.js age helper, overhaul-ui.js Update facts"
+ },
+ {
+  "module": "Update",
+  "name": "Filter the update log by type",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Log entries are plain text without a type field, so they cannot be filtered.",
+  "evidence": "updateLog entries {at,text} in overhaul-ui.js; updateLogLine()",
+  "where": "overhaul-ui.js log entry type + filter, overhaul-core.js updateLogLine"
+ },
+ {
+  "module": "Update",
+  "name": "Copy the update log",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "No copy action for the update log.",
+  "evidence": "#ovUpdateLog renderUpdateLog() overhaul-ui.js; copyText()",
+  "where": "overhaul-ui.js log group button, copyText"
+ },
+ {
+  "module": "Update",
+  "name": "Export the update log as JSON",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "No export for the update log.",
+  "evidence": "updateLog/loadUpdateLog in overhaul-ui.js",
+  "where": "overhaul-ui.js export button using OVERLAY export"
+ },
+ {
+  "module": "Update",
+  "name": "Clear the update log button",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "The update log has no clear action.",
+  "evidence": "updateLog/renderUpdateLog() overhaul-ui.js; UPDATE_LOG_KEY",
+  "where": "overhaul-ui.js log group button"
+ },
+ {
+  "module": "Update",
+  "name": "Auto-check on startup toggle",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "The app checks GitHub 12 s after startup, with no setting to turn it off.",
+  "evidence": "STARTUP_CHECK_MS/scheduleStartupCheck() electron/updater.js; main.js startup call",
+  "where": "settings schema, electron/updater.js scheduleStartupCheck, overhaul-ui.js Update toggle"
+ },
+ {
+  "module": "Update",
+  "name": "Last checked age in the Update panel",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Log lines carry timestamps, but the panel does not show when the last check ran.",
+  "evidence": "updateLog timestamps; updateInfo; #ovUpdateStatus",
+  "where": "overhaul-ui.js Update facts/status with last-checked time"
+ },
+ {
+  "module": "Update",
+  "name": "Explain check errors (offline / timeout / HTTP)",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "One generic connection message is shown; the raw error is only in the log.",
+  "evidence": "updateStatusText() overhaul-core.js; normalizeUpdateInfo(); recordError() updater.js",
+  "where": "overhaul-core.js explainUpdateError(), overhaul-ui.js status"
+ },
+ {
+  "module": "Update",
+  "name": "Hold update checks while a timer or alert is active",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Checks run regardless of running timers or open alerts.",
+  "evidence": "scheduleStartupCheck()/check() electron/updater.js; runUpdateAction() overhaul-ui.js",
+  "where": "overhaul-core.js busy helper, updater/main gating, overhaul-ui.js"
+ },
+ {
+  "module": "Update",
+  "name": "Visual progress bar in the Update panel",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Percent text exists while downloading; there is no progress bar.",
+  "evidence": "updateStatusText() overhaul-core.js; applyUpdateStatus() overhaul-ui.js",
+  "where": "index.html/overhaul-ui.js progress element + CSS"
+ },
+ {
+  "module": "Update",
+  "name": "Download speed and ETA",
+  "verdict": "Great",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "download-progress carries bytesPerSecond/total, but only percent is sent and shown.",
+  "evidence": "electron/updater.js download-progress handler; snapshot()",
+  "where": "electron/updater.js speed/eta fields, preload, overhaul-core.js formatter, overhaul-ui.js"
+ },
+ {
+  "module": "Update",
+  "name": "Check the installer checksum before install",
+  "verdict": "Good",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "electron-updater checks the sha512 from the feed when it downloads; the app has no separate check or message before install.",
+  "evidence": "electron/updater.js download()/install()",
+  "where": "electron/updater.js file hash check + result in snapshot, UI message"
+ },
+ {
+  "module": "Update",
+  "name": "Install on next quit instead of restarting now",
+  "verdict": "Good",
+  "overlap": 55,
+  "band": "50-74",
+  "reason": "autoInstallOnAppQuit is already true, so the update installs when the app quits normally; the panel only offers Restart and install.",
+  "evidence": "electron/updater.js wire() autoInstallOnAppQuit=true; installBtn in overhaul-ui.js",
+  "where": "overhaul-ui.js Later button, updater.js install options"
+ },
+ {
+  "module": "Update",
+  "name": "Hide the update notice during a RED ALERT or alert ring",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "The update notice is always shown at the top of the app; no alert-state check.",
+  "evidence": "refreshUpdateNotice() overhaul-ui.js; openAlert()/ringOpen in app-alerts.js",
+  "where": "app-alerts.js/app.js alert state event, overhaul-ui.js refreshUpdateNotice"
+ },
+ {
+  "module": "Update",
+  "name": "Snooze the update notice for 1 hour",
+  "verdict": "Good",
+  "overlap": 25,
+  "band": "25-49",
+  "reason": "Dismiss and Skip this version are saved permanently per version; no timed snooze.",
+  "evidence": "dismissUpdateNotice()/syncUpdateSkipUi() overhaul-ui.js; UPDATE_DISMISS_KEY/UPDATE_SKIP_KEY",
+  "where": "overhaul-ui.js notice snooze timestamp + button"
+ },
+ {
+  "module": "Update",
+  "name": "Show download percent inside the notice",
+  "verdict": "Good",
+  "overlap": 25,
+  "band": "25-49",
+  "reason": "The notice only shows available or ready-to-install text; percent is in the panel status line.",
+  "evidence": "refreshUpdateNotice() overhaul-ui.js; updateStatusText() overhaul-core.js",
+  "where": "overhaul-ui.js refreshUpdateNotice"
+ },
+ {
+  "module": "Update",
+  "name": "What's new link opens that release's page",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "A Releases page button opens the generic releases list; there is no per-version release page link.",
+  "evidence": "UPDATE_RELEASES_URL/openUpdateReleases() overhaul-ui.js",
+  "where": "overhaul-core.js release URL helper, overhaul-ui.js notice/button"
+ },
+ {
+  "module": "Update",
+  "name": "Warn before download when disk space is low",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "No disk space check before download.",
+  "evidence": "runUpdateAction('download') overhaul-ui.js; electron/updater.js",
+  "where": "electron/main.js disk check IPC, overhaul-ui.js download flow"
+ },
+ {
+  "module": "Update",
+  "name": "Relative times in the update log (\"5 min ago\")",
+  "verdict": "Good",
+  "overlap": 25,
+  "band": "25-49",
+  "reason": "Log rows show absolute dates; relative age is not shown.",
+  "evidence": "updateLogTime()/renderUpdateLog() overhaul-ui.js",
+  "where": "overhaul-core.js relative time helper, overhaul-ui.js renderUpdateLog"
+ },
+ {
+  "module": "Update",
+  "name": "Auto-retry a failed check once after 30 s",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "A failed check stays in the error state until the user presses Check again.",
+  "evidence": "check() electron/updater.js; runUpdateAction() overhaul-ui.js",
+  "where": "electron/updater.js or overhaul-ui.js retry timer"
+ },
+ {
+  "module": "Update",
+  "name": "Cancel the pending startup check when the user checks manually",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "A startup check is scheduled at 12 s, but a manual check does not cancel it.",
+  "evidence": "scheduleStartupCheck()/destroy() electron/updater.js; check()",
+  "where": "electron/updater.js clear startup timer on manual check"
+ },
+ {
+  "module": "Update",
+  "name": "Do not restart while a RED ALERT is active",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Restart and install has no alert-state guard.",
+  "evidence": "install() electron/updater.js; installBtn handler overhaul-ui.js; ringOpen in app-alerts.js",
+  "where": "overhaul-ui.js/app-alerts.js guard + updater.js install rejection"
+ },
+ {
+  "module": "Update",
+  "name": "Short release-notes preview in the Update panel",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Release notes from the feed are not stored or shown.",
+  "evidence": "electron/updater.js update-available handler; Update panel overhaul-ui.js",
+  "where": "electron/updater.js releaseNotes, overhaul-core.js short preview, overhaul-ui.js"
+ },
+ {
+  "module": "Update",
+  "name": "What changed since your version",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "No release history or since-your-version summary exists.",
+  "evidence": "electron/updater.js check(); updateInfo",
+  "where": "electron/updater.js/overhaul-core.js version diff, overhaul-ui.js"
+ },
+ {
+  "module": "Update",
+  "name": "About details: build, channel, data folder",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "The Update panel shows Installed and Latest only; no build, channel or data folder rows.",
+  "evidence": "injectUpdateControls() overhaul-ui.js; electron/updater.js snapshot()",
+  "where": "electron/main.js app info IPC, overhaul-ui.js facts"
+ },
+ {
+  "module": "Update",
+  "name": "Copy diagnostics with update state",
+  "verdict": "Good",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "Copy diagnostics exists in the footer with state counts; it omits update state.",
+  "evidence": "diagnosticsText() overhaul-core.js; buildFooter() overhaul-ui.js; overlay:copy",
+  "where": "overhaul-core.js diagnosticsText optional update arg, overhaul-ui.js footer call"
+ },
+ {
+  "module": "Update",
+  "name": "Back up and restore update preferences",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Update preferences live in localStorage and are not part of state backup or settings import.",
+  "evidence": "UPDATE_* keys in overhaul-ui.js; sanitizeSettingsImport() overhaul-core.js",
+  "where": "settings/update schema, overhaul-core.js import/export, overhaul-ui.js persistence"
+ },
+ {
+  "module": "Update",
+  "name": "Include update preferences in \"Export settings only\"",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Export settings only exists but covers state settings only; update preferences are outside it.",
+  "evidence": "settingsOnly() overhaul-core.js (SETTING_KEYS); injectSettingsOnlyButton() overhaul-ui.js",
+  "where": "overhaul-core.js settingsOnly + update prefs param, overhaul-ui.js"
+ },
+ {
+  "module": "Update",
+  "name": "Update badge on the Settings hub card",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Settings hub cards have no badges.",
+  "evidence": "hub cards in index.html; applyUpdateStatus() overhaul-ui.js",
+  "where": "overhaul-ui.js hub badge, index.html/cascade"
+ },
+ {
+  "module": "Update",
+  "name": "Escape release notes before showing HTML",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Release notes are not shown at all, so nothing is escaped.",
+  "evidence": "no release-notes rendering; updateInfo in overhaul-ui.js",
+  "where": "overhaul-core.js esc helper + release notes preview"
+ },
+ {
+  "module": "Update",
+  "name": "Reject update links that leave the official repo",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "The Releases button uses a fixed official URL, but open-link accepts any https address and there is no repo check.",
+  "evidence": "UPDATE_RELEASES_URL overhaul-ui.js; overlay:open-link electron/main.js",
+  "where": "overhaul-core.js official link checker, overhaul-ui.js/electron/main.js allowlist"
+ },
+ {
+  "module": "Update",
+  "name": "Auto-download in the background toggle",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "autoDownload is fixed to false; download starts only from the Download update button.",
+  "evidence": "autoDownload=false in electron/updater.js wire(); Download button in overhaul-ui.js",
+  "where": "settings schema, updater.js option, index.html Update toggle"
+ },
+ {
+  "module": "Update",
+  "name": "Update channel picker (Stable / Beta)",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "allowPrerelease is fixed to false; there is no channel control.",
+  "evidence": "allowPrerelease=false in electron/updater.js wire()",
+  "where": "settings schema, updater.js channel option, index.html Update select"
+ },
+ {
+  "module": "Update",
+  "name": "Update status chip in the footer",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "The footer shows version, backup age and clock, but no update status chip.",
+  "evidence": "buildFooter() overhaul-ui.js; applyUpdateStatus()",
+  "where": "overhaul-ui.js footer chip"
+ },
+ {
+  "module": "Update",
+  "name": "Weekly reminder if an update stays skipped",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "A skipped version stays hidden until a newer version appears; no timed reminder.",
+  "evidence": "shouldSkipUpdate() overhaul-core.js; skippedUpdateVersion()/refreshUpdateNotice() overhaul-ui.js",
+  "where": "overhaul-ui.js skip timestamp + refresh"
+ },
+ {
+  "module": "Update",
+  "name": "Quiet install (do not reopen the app after update)",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Install always calls quitAndInstall(true, true), which reopens the app.",
+  "evidence": "install() electron/updater.js",
+  "where": "electron/updater.js install option, settings, overhaul-ui.js"
+ },
+ {
+  "module": "Update",
+  "name": "Differential (delta) downloads",
+  "verdict": "Good",
+  "overlap": 60,
+  "band": "50-74",
+  "reason": "electron-updater uses the feed blockmap and delta download automatically when present; the app has no extra code or result display.",
+  "evidence": "electron/updater.js download() uses up.downloadUpdate()",
+  "where": "electron/updater.js (library default), update log wording"
+ },
+ {
+  "module": "Focus",
+  "name": "Only act inside a chosen time window",
+  "verdict": "Great",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Focus acts at any hour; there is no time window.",
+  "evidence": "focus profiles in shared.js/app-settings.js; pollAuto() electron/main.js",
+  "where": "overhaul-core.js window helper, settings.focus schema, main.js pollAuto, index.html Focus"
+ },
+ {
+  "module": "Focus",
+  "name": "Pause auto-focus during quiet hours",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Quiet hours exist for alerts only and are not read by Focus.",
+  "evidence": "inQuietHours() overhaul-core.js; settings.alerts.quiet; pollAuto() main.js",
+  "where": "overhaul-core.js/shared focus decision, app-settings.js pushAutoConfig, main.js"
+ },
+ {
+  "module": "Focus",
+  "name": "Never act while a timer is about to finish",
+  "verdict": "Great",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Focus does not look at timer state.",
+  "evidence": "pushAutoConfig() app-settings.js; pollAuto() electron/main.js",
+  "where": "overhaul-core.js guard helper, app-settings.js pushAutoConfig timer info, main.js"
+ },
+ {
+  "module": "Focus",
+  "name": "Bring the overlay back when a red alert fires",
+  "verdict": "Great",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "RED ALERT opens in its own alert window; the main overlay stays hidden or dim.",
+  "evidence": "openAlert()/startRedScreen() app-alerts.js; restoreFull() electron/main.js",
+  "where": "app-alerts.js raiseAlert/openAlert calls restore bridge, preload/main.js restore IPC"
+ },
+ {
+  "module": "Focus",
+  "name": "Hold full while a dialog is open",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Inputs pause auto while focused (typing), but open dialogs/modals do not pause it themselves.",
+  "evidence": "pauseAuto typing in app.js; openModal() notes-tools.js; activeModal",
+  "where": "notes-tools.js openModal/closeModal call pauseAuto('dialog')"
+ },
+ {
+  "module": "Focus",
+  "name": "Pause while the command palette is open",
+  "verdict": "Good",
+  "overlap": 55,
+  "band": "50-74",
+  "reason": "Opening the palette focuses its search input, and focused inputs already pause auto via the typing pause; there is no dedicated palette pause.",
+  "evidence": "openPalette() input.focus() app-palette.js; syncTypingPause()/pauseAuto('typing') app.js",
+  "where": "app-palette.js openPalette/closePalette pauseAuto('palette')"
+ },
+ {
+  "module": "Focus",
+  "name": "Pause while the checklist tab has focus",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Only focused text fields pause auto; there is no tab-level pause.",
+  "evidence": "syncTypingPause() app.js; setTab() app-settings.js",
+  "where": "app-settings.js setTab pauseAuto('tab') for the check panel, app.js"
+ },
+ {
+  "module": "Focus",
+  "name": "Keep results up while a notes search has text",
+  "verdict": "Good",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "A focused search box pauses auto through the typing pause; once focus leaves the box with text still in it, auto resumes.",
+  "evidence": "#filterNotes handler app.js; syncTypingPause() app.js",
+  "where": "app.js notes search input state -> pauseAuto('search')"
+ },
+ {
+  "module": "Focus",
+  "name": "Pause while a note is open in Big view",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Typing in the Big-view editor pauses auto while focused; the view itself does not pause it.",
+  "evidence": "openNotesBig()/closeNotesBig() notes-core.js; pauseAuto typing app.js",
+  "where": "notes-core.js openNotesBig/closeNotesBig pauseAuto('notes-big')"
+ },
+ {
+  "module": "Focus",
+  "name": "Grace period after the last key press",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Typing pauses auto only while a field stays focused; there is no timed grace after a key press.",
+  "evidence": "syncTypingPause()/pauseAuto('typing') app.js",
+  "where": "app.js keydown grace timer calling pauseAuto"
+ },
+ {
+  "module": "Focus",
+  "name": "Fade the opacity change over 200 ms",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Window opacity is set in one step; no tween.",
+  "evidence": "dimOpacity()/applyAutoAction()/restoreHover() electron/main.js",
+  "where": "electron/main.js opacity tween"
+ },
+ {
+  "module": "Focus",
+  "name": "Show a DIM chip in the title bar with the restore key",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "The title bar has a quiet chip and timer badge; no focus-state chip.",
+  "evidence": "refreshQuietChip()/markTimerTab() overhaul-ui.js; autoRuntime in app-settings.js",
+  "where": "app-settings.js applyAutoRuntime, overhaul-ui.js chip"
+ },
+ {
+  "module": "Focus",
+  "name": "Separate hover restore for Dim and Click-through",
+  "verdict": "Good",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "One dimRestore setting controls hover restore for both Dim and Click-through.",
+  "evidence": "autoRestoreHover/restoreHover() electron/main.js; dimRestore in shared.js; #dimRestoreToggle",
+  "where": "shared.js focus profile, index.html Focus, app.js, main.js"
+ },
+ {
+  "module": "Focus",
+  "name": "Dim by uses the real overlay opacity as its base",
+  "verdict": "Great",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "Dim by lowers a base opacity, but the renderer always sends baseOpacity 1 instead of settings.ui.opacity.",
+  "evidence": "pushAutoConfig() sends baseOpacity: 1; dimOpacity() in electron/main.js",
+  "where": "app-settings.js pushAutoConfig baseOpacity from settings.ui.opacity"
+ },
+ {
+  "module": "Focus",
+  "name": "Live dim preview while dragging the slider",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Dragging Dim to / Dim by only saves the value; no preview until auto runs.",
+  "evidence": "dimTo/dimBy input handlers in app.js; pushAutoConfig()",
+  "where": "app.js slider input preview via OVERLAY bridge, main.js"
+ },
+ {
+  "module": "Focus",
+  "name": "Reset one focus profile to defaults",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Reset buttons exist only for the hotkey; focus profiles have no reset.",
+  "evidence": "focusHotkeyReset in index.html; defaultFocusProfile() shared.js",
+  "where": "app.js/app-settings.js reset profile button, index.html Focus"
+ },
+ {
+  "module": "Focus",
+  "name": "Copy the main overlay profile to bar mode",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Card and Bar profiles are edited separately; no copy action.",
+  "evidence": "settings.focus.card/bar in shared.js; #focusMode in index.html",
+  "where": "app-settings.js copy action + button in index.html Focus"
+ },
+ {
+  "module": "Focus",
+  "name": "Faster default wait for bar mode",
+  "verdict": "Good",
+  "overlap": 25,
+  "band": "25-49",
+  "reason": "Both card and bar profiles default to the same 3000 ms wait.",
+  "evidence": "defaultFocusProfile() in shared.js; loadFocusSettings()",
+  "where": "shared.js defaultFocusProfile or app-settings.js bar default"
+ },
+ {
+  "module": "Focus",
+  "name": "Bar gear opens Focus on the Bar mode profile",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "The bar gear opens Settings (hub); the Focus bar profile must be picked by hand.",
+  "evidence": "#barSettings handler in app.js; settings.bar.open='settings'",
+  "where": "app.js bar gear open Settings->Focus with settings.focus.mode='bar'"
+ },
+ {
+  "module": "Focus",
+  "name": "One restore keybind per mode",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "One global focus hotkey restores the overlay in either mode.",
+  "evidence": "settings.focus.hotkey; registerFocusHotkey() electron/main.js",
+  "where": "settings.focus hotkeys per mode, app-settings.js, main.js"
+ },
+ {
+  "module": "Focus",
+  "name": "Bring the overlay back after a screen unlock",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "No screen lock/unlock handling exists.",
+  "evidence": "powerMonitor imported in electron/main.js but unused for lock events",
+  "where": "electron/main.js powerMonitor lock-screen/unlock-screen + restoreFull"
+ },
+ {
+  "module": "Focus",
+  "name": "Hotkey to pause focus for 15 minutes",
+  "verdict": "Great",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "A global hotkey exists for restoring only; no pause hotkey.",
+  "evidence": "registerFocusHotkey()/globalShortcut in electron/main.js; settings.focus.hotkey",
+  "where": "electron/main.js pause hotkey, app-settings.js settings + toggle"
+ },
+ {
+  "module": "Focus",
+  "name": "Tray menu: Pause focus for 30 minutes",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "The tray has Hide/Show, Bring back, Move monitor and Quit; no pause item.",
+  "evidence": "buildTrayMenu() electron/main.js",
+  "where": "electron/main.js tray items + autoPausedUntil state"
+ },
+ {
+  "module": "Focus",
+  "name": "Resume focus by itself when the pause ends",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "There is no timed pause to resume from.",
+  "evidence": "autoPaused/autoPause() electron/main.js",
+  "where": "electron/main.js pause-until timer"
+ },
+ {
+  "module": "Focus",
+  "name": "One-time toast explaining the first auto action",
+  "verdict": "Great",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "The Focus tab status text describes the action; no first-action toast is shown.",
+  "evidence": "autoStatusText()/applyAutoRuntime() app-settings.js",
+  "where": "app-settings.js applyAutoRuntime + localStorage flag + overhaul-ui.js toast"
+ },
+ {
+  "module": "Focus",
+  "name": "Status line: time since the last focus action",
+  "verdict": "Good",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "The status line shows whether the overlay is in the auto state and the restore key, but not how long ago it acted.",
+  "evidence": "autoStatusText() app-settings.js; autoStatePayload() main.js",
+  "where": "electron/main.js last-action time in autoStatePayload, app-settings.js autoStatusText"
+ },
+ {
+  "module": "Focus",
+  "name": "Apply the bar focus settings to all detached windows",
+  "verdict": "Great",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Detached windows have their own opacity/action/delay settings; there is no copy from the bar profile.",
+  "evidence": "moduleEntry()/pushModuleConfig() app-settings.js; module auto in electron/main.js",
+  "where": "app-settings.js button + send config to each detached module, index.html Focus/Bar"
+ },
+ {
+  "module": "Focus",
+  "name": "Restore key also brings detached windows back to full",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "restoreFull() restores only the main window; detached windows restore on hover or focus.",
+  "evidence": "restoreFull() electron/main.js; restoreModuleHover()",
+  "where": "electron/main.js restoreFull also resets module auto windows"
+ },
+ {
+  "module": "Focus",
+  "name": "Detached Timer stays full while its timer runs",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Detached module windows dim on pointer leave without checking timer state.",
+  "evidence": "pollModuleAuto() electron/main.js; moduleEntry('timer') app-settings.js",
+  "where": "app-settings.js module sync running flag, electron/main.js pollModuleAuto"
+ },
+ {
+  "module": "Focus",
+  "name": "Bar stays full while a module panel is open",
+  "verdict": "Great",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Bar-open uses the bar focus profile and auto can still act while a panel is open.",
+  "evidence": "barView()/applyBarView() app-bar.js; windowMode bar-open in main.js pollAuto",
+  "where": "electron/main.js/bar state pause while bar-open"
+ },
+ {
+  "module": "Focus",
+  "name": "Never dim the bar while a timer runs",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "No timer check in the bar focus path.",
+  "evidence": "pollAuto() electron/main.js; timer state lives in the renderer",
+  "where": "app-settings.js pushAutoConfig running-timer flag, main.js pollAuto"
+ },
+ {
+  "module": "Focus",
+  "name": "Re-arm after a monitor change",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Display changes update monitor labels and window positions, but do not re-arm auto.",
+  "evidence": "onDisplayChange/setBadge() app-settings.js; moveWindow() main.js",
+  "where": "electron/main.js screen display events reset autoArmed"
+ },
+ {
+  "module": "Focus",
+  "name": "Act on system idle instead of pointer leave",
+  "verdict": "Good",
+  "overlap": 25,
+  "band": "25-49",
+  "reason": "System idle time is read for the Away status, but focus still uses pointer position only.",
+  "evidence": "OVERLAY.getIdleTime / overlay:idle electron/main.js; pollIdle() app-tools.js",
+  "where": "settings.focus idle option, main.js pollAuto using powerMonitor.getSystemIdleTime"
+ },
+ {
+  "module": "Focus",
+  "name": "Do not act while the screen is locked",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "No lock state is tracked in Focus.",
+  "evidence": "electron/main.js powerMonitor not used for lock; pollAuto()",
+  "where": "electron/main.js lock-screen/unlock-screen guard"
+ },
+ {
+  "module": "Focus",
+  "name": "Hold full while a file is dragged over the window",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "No drag-over tracking pauses auto.",
+  "evidence": "pollAuto() electron/main.js; no drag handlers in Focus",
+  "where": "app.js dragenter/dragleave pauseAuto, main.js"
+ },
+ {
+  "module": "Focus",
+  "name": "Keep full while the mouse button is held",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Auto acts once the pointer leaves, even if a button is held (for example a slider drag).",
+  "evidence": "pollAuto()/applyAutoAction() electron/main.js",
+  "where": "app.js pointerdown/pointerup pauseAuto or main.js button state"
+ },
+ {
+  "module": "Focus",
+  "name": "Export and import focus profiles with settings",
+  "verdict": "Good",
+  "overlap": 95,
+  "band": "75+",
+  "reason": "Focus is already a settings key: Export settings only includes it and settings import keeps focus profiles.",
+  "evidence": "SETTING_KEYS includes 'focus' (settingsOnly/sanitizeSettingsImport overhaul-core.js); loadFocusSettings() app-settings.js",
+  "where": "already done"
+ }
+]

@@ -1,0 +1,1562 @@
+[
+ {
+  "module": "Notes",
+  "name": "Paste as plain text (Ctrl+Shift+V)",
+  "verdict": "Great",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Editor paste already inserts plain text only, but no shortcut strips Markdown marks.",
+  "evidence": "app/notes-text.js handleLinePaste",
+  "where": "app/notes-text.js handleLinePaste + keydown"
+ },
+ {
+  "module": "Notes",
+  "name": "New note from clipboard text button",
+  "verdict": "Great",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "No clipboard-to-note action exists; only note creation and title helpers exist.",
+  "evidence": "none (NotesMd.deriveTitle, createNote exist)",
+  "where": "app/notes-ui.js renderCardNotes + app-notes.js"
+ },
+ {
+  "module": "Notes",
+  "name": "Saved \"just now\" indicator in the editor meta",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "The meta flashes \"Saved\" for 1.4 s and shows Edited date, but no relative \"saved N s ago\" age.",
+  "evidence": "app/notes-core.js noteTouch; saveState/Edited meta",
+  "where": "app/notes-core.js noteTouch + app/notes-ui.js meta"
+ },
+ {
+  "module": "Notes",
+  "name": "Daily note button (open or create today's note)",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "No button opens or creates a dated note for today.",
+  "evidence": "none (createNote exists)",
+  "where": "app/notes-ui.js renderCardNotes + app-notes.js"
+ },
+ {
+  "module": "Notes",
+  "name": "Search operator folder:guides includes subfolders",
+  "verdict": "Great",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Search supports only plain text and tag:; folder filtering is by chips, with no folder: operator.",
+  "evidence": "app/notes-md.js noteSearchQuery; app/notes-core.js matchesNoteSearch",
+  "where": "app/notes-md.js noteSearchQuery/matchesNoteQuery"
+ },
+ {
+  "module": "Notes",
+  "name": "Search operators is:pinned and is:locked",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Search has no is: operators; pinned and locked flags exist on notes.",
+  "evidence": "app/notes-md.js noteSearchQuery (tag: only)",
+  "where": "app/notes-md.js noteSearchQuery/matchesNoteQuery"
+ },
+ {
+  "module": "Notes",
+  "name": "Tag chip row above the note cards",
+  "verdict": "Great",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Tags are parsed, shown on cards and searchable with tag:, but there is no tag chip filter row.",
+  "evidence": "app/notes-core.js noteTags; app/notes-ui.js card tags; tag: search",
+  "where": "app/notes-ui.js renderCardNotes/renderCardList"
+ },
+ {
+  "module": "Notes",
+  "name": "Rename a tag across all notes",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Tags come only from #hashtags in text; no rename-tag action.",
+  "evidence": "app/overhaul-core.js noteHashtags",
+  "where": "app/notes-core.js + app/notes-tools.js + UI"
+ },
+ {
+  "module": "Notes",
+  "name": "Insert a table-of-contents block button",
+  "verdict": "Great",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "A tableOfContents helper and Big view outline exist, but no button inserts a TOC block.",
+  "evidence": "app/notes-md.js tableOfContents (unused); outline panel",
+  "where": "app/notes-blocks.js chip rail + app/notes-tools.js"
+ },
+ {
+  "module": "Notes",
+  "name": "Readability score in the editor meta",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "The meta shows word count and reading time only; no readability score.",
+  "evidence": "app/notes-core.js wordCountLabel (words + min read)",
+  "where": "app/notes-ui.js meta + app/notes-md.js helper"
+ },
+ {
+  "module": "Notes",
+  "name": "Reading time left from the cursor position",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Whole-note reading time is shown; reading time left after the cursor is missing.",
+  "evidence": "app/notes-core.js readingMinutesFor/wordCountLabel",
+  "where": "app/notes-ui.js/notes-text.js cursor tracking"
+ },
+ {
+  "module": "Notes",
+  "name": "Backlink context snippets",
+  "verdict": "Great",
+  "overlap": 50,
+  "band": "50-74",
+  "reason": "The \"Linked from\" modal lists notes that link here but shows titles only, with no context snippet.",
+  "evidence": "app/overhaul-ui.js openBacklinksModal; app/overhaul-core.js backlinks",
+  "where": "app/overhaul-core.js backlinks + app/overhaul-ui.js"
+ },
+ {
+  "module": "Notes",
+  "name": "Copy note link button ([[Title]])",
+  "verdict": "Great",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Wiki links render and resolve, but no button copies [[Title]].",
+  "evidence": "app/notes-md.js wiki link rendering",
+  "where": "app/notes-ui.js editor actions"
+ },
+ {
+  "module": "Notes",
+  "name": "Note aliases for wiki links",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Wiki links resolve only by exact note title or folder name; no aliases exist.",
+  "evidence": "app/notes-md.js resolveTarget/brokenWikiLinks",
+  "where": "app/notes-md.js resolveTarget + note data"
+ },
+ {
+  "module": "Notes",
+  "name": "Orphan notes list (no links in or out)",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "The wiki link checker exists for broken links, but there is no orphan-note list.",
+  "evidence": "app/notes-tools.js openLinkCheckerModal; notes-md.js linksInText",
+  "where": "app/notes-md.js + app/notes-tools.js link checker"
+ },
+ {
+  "module": "Notes",
+  "name": "Numeric column totals for Markdown tables",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Markdown tables render, but there are no column totals.",
+  "evidence": "app/notes-md.js table rendering",
+  "where": "app/notes-md.js table rendering"
+ },
+ {
+  "module": "Notes",
+  "name": "Column alignment buttons rewrite the :---: row",
+  "verdict": "Good",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "The renderer already applies left/center/right styles from the separator row, but the table dialog has no alignment buttons.",
+  "evidence": "app/notes-md.js renderMarkdown alignment; openTableModal has no align controls",
+  "where": "app/notes-tools.js openTableModal + app/notes-md.js"
+ },
+ {
+  "module": "Notes",
+  "name": "Copy block as Markdown from the hover bar",
+  "verdict": "Good",
+  "overlap": 60,
+  "band": "50-74",
+  "reason": "Rendered text chunks already have a \"⧉ Markdown\" copy button; only a whole-block hover-bar copy is missing.",
+  "evidence": "app/notes-text.js .nt-chunk-copy; Copy MD button",
+  "where": "app/notes-blocks.js block hover bar"
+ },
+ {
+  "module": "Notes",
+  "name": "YAML front matter option on Markdown export",
+  "verdict": "Great",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Export offers Markdown, text, HTML and ZIP with no YAML front matter option.",
+  "evidence": "app/notes-tools.js openExportModal; notes-md.js noteToMarkdown",
+  "where": "app/notes-tools.js openExportModal + app/notes-md.js"
+ },
+ {
+  "module": "Notes",
+  "name": "Export one note as a JSON file (blocks kept)",
+  "verdict": "Great",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Export formats are md, txt, html and zip only; no per-note JSON export.",
+  "evidence": "app/notes-tools.js openExportModal formats",
+  "where": "app/notes-tools.js openExportModal"
+ },
+ {
+  "module": "Notes",
+  "name": "Import Markdown text as a new note",
+  "verdict": "Great",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "There is no notes import (only whole-backup import in Backups).",
+  "evidence": "none (NotesMd.deriveTitle exists)",
+  "where": "app/notes-tools.js + app/notes-ui.js"
+ },
+ {
+  "module": "Notes",
+  "name": "Append a Linked from backlink list to Markdown export",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Backlinks and Markdown export exist separately; the export adds no Linked from list.",
+  "evidence": "app/overhaul-core.js backlinks; notes-md.js noteToMarkdown",
+  "where": "app/notes-md.js noteToMarkdown/exportAllMarkdown"
+ },
+ {
+  "module": "Notes",
+  "name": "Image width preset chips (25 / 50 / 100%)",
+  "verdict": "Good",
+  "overlap": 55,
+  "band": "50-74",
+  "reason": "Image blocks already resize by drag from 10 to 100%; only quick preset chips are missing.",
+  "evidence": "app/notes-blocks.js image width + resize handle; shared.js width 10-100",
+  "where": "app/notes-blocks.js image block bar"
+ },
+ {
+  "module": "Notes",
+  "name": "Total image size per note in the editor meta",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "No image total in the editor meta; humanSize exists.",
+  "evidence": "app/overhaul-core.js humanSize",
+  "where": "app/notes-core.js/notes-ui.js meta"
+ },
+ {
+  "module": "Notes",
+  "name": "Missing image placeholder with a Find file button",
+  "verdict": "Good",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "A missing image already shows \"Image file is missing.\"; only the Find file button is missing.",
+  "evidence": "app/notes-blocks.js .nt-media-missing",
+  "where": "app/notes-blocks.js hydrateMedia"
+ },
+ {
+  "module": "Notes",
+  "name": "Click an image to zoom (lightbox)",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Images render at block width; a click does nothing, with no zoom or lightbox.",
+  "evidence": "none (notes-blocks.js image render)",
+  "where": "app/notes-blocks.js + app/notes.css"
+ },
+ {
+  "module": "Notes",
+  "name": "Keyboard reorder blocks: Alt+Up / Alt+Down",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Blocks reorder by hover arrows and drag; no keyboard shortcut moves whole blocks (Alt+Arrow only moves caret lines in a text box).",
+  "evidence": "app/notes-blocks.js bar up/down; notes-text.js line 381; moveBlock/moveBlockToEdge",
+  "where": "app/notes-ui.js / app/notes-blocks.js keydown"
+ },
+ {
+  "module": "Notes",
+  "name": "Folder page sort: Title / Updated / Created",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "The folder page uses default order and the card list has a Recent/A-Z toggle; the folder page has no sort control.",
+  "evidence": "app/notes-ui.js renderFolderPage + syncCardTools sort toggle",
+  "where": "app/notes-ui.js renderFolderPage"
+ },
+ {
+  "module": "Notes",
+  "name": "Reading time total for a folder",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "The folder page shows note counts only; notes show word count and reading time.",
+  "evidence": "app/notes-ui.js renderFolderPage; notes-core.js wordCountLabel",
+  "where": "app/notes-ui.js renderFolderPage"
+ },
+ {
+  "module": "Notes",
+  "name": "Bulk move selected notes to a folder",
+  "verdict": "Great",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "No multi-select or bulk move; drag/move of one note and undo move exist.",
+  "evidence": "app/notes-core.js moveNoteToFolder/undoLastMove; tree drag",
+  "where": "app/notes-ui.js card list + app/notes-core.js"
+ },
+ {
+  "module": "Notes",
+  "name": "Merge one note into another",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "No merge-notes action; note duplicate and block duplicate exist.",
+  "evidence": "app/notes-core.js duplicateNote/duplicateBlock",
+  "where": "app/notes-core.js + note actions UI"
+ },
+ {
+  "module": "Notes",
+  "name": "Split a note at the cursor into a new note",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "There is no split-note action.",
+  "evidence": "none",
+  "where": "app/notes-core.js + editor actions"
+ },
+ {
+  "module": "Notes",
+  "name": "Duplicate-note finder panel",
+  "verdict": "Great",
+  "overlap": 75,
+  "band": "75+",
+  "reason": "The Data health dialog already finds and lists exact duplicate note groups with Open buttons.",
+  "evidence": "overhaul-core.js exactDuplicateNotes/dataHealth; overhaul-ui.js openHealthModal",
+  "where": "Already in Data health (only a shortcut would remain)"
+ },
+ {
+  "module": "Notes",
+  "name": "Smart folders / saved searches",
+  "verdict": "Great",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Plain folders and text search exist, but no saved searches or smart folders.",
+  "evidence": "none (folders and search only)",
+  "where": "app/notes-ui.js/notes-core.js"
+ },
+ {
+  "module": "Study",
+  "name": "Save a flashcard deck to Notes as a Markdown list",
+  "verdict": "Great",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "The deck runs in Study, but nothing sends it to Notes as a Markdown list.",
+  "evidence": "overhaul-ui.js buildFlashcards; notes-core.js createNote",
+  "where": "overhaul-ui.js buildFlashcards + notes-md.js"
+ },
+ {
+  "module": "Study",
+  "name": "Reverse a flashcard deck (swap front and back)",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "The deck always shows front then back, with no reverse option.",
+  "evidence": "overhaul-ui.js buildFlashcards",
+  "where": "overhaul-ui.js buildFlashcards + overhaul-core.js"
+ },
+ {
+  "module": "Study",
+  "name": "Shuffle a flashcard deck with a repeatable seed",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "The deck always uses the typed order, with no shuffle.",
+  "evidence": "overhaul-ui.js buildFlashcards",
+  "where": "overhaul-core.js/overhaul-ui.js"
+ },
+ {
+  "module": "Study",
+  "name": "Warn when a deck is cut at the 300-card limit",
+  "verdict": "Great",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "parseFlashcards caps at 300 and reports malformed skipped lines, but does not say how many cards were dropped past 300.",
+  "evidence": "overhaul-core.js parseFlashcards (cards.slice(0, 300))",
+  "where": "overhaul-core.js parseFlashcards + overhaul-ui.js buildFlashcards"
+ },
+ {
+  "module": "Study",
+  "name": "Import flashcards from CSV (quoted fields, comma safe)",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "The parser only splits on \"|\", so CSV rows are skipped.",
+  "evidence": "overhaul-core.js parseFlashcards",
+  "where": "overhaul-core.js parseFlashcards"
+ },
+ {
+  "module": "Study",
+  "name": "Keep the last deck between app restarts",
+  "verdict": "Great",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "The deck lives only in studyState and the hint says \"This deck is not saved.\"; localStorage patterns exist.",
+  "evidence": "overhaul-ui.js studyState.flash (in-memory)",
+  "where": "overhaul-ui.js renderStudy"
+ },
+ {
+  "module": "Study",
+  "name": "Re-queue \"Again\" cards at the end of the same deck run",
+  "verdict": "Great",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "Again already exists but repeats the same card at once (schedule index unchanged) instead of moving it to the end of the run.",
+  "evidence": "overhaul-core.js flashcardSchedule; overhaul-ui.js rating handler",
+  "where": "overhaul-core.js flashcardSchedule + overhaul-ui.js buildFlashcards"
+ },
+ {
+  "module": "Study",
+  "name": "Deck summary with counts per rating at the end",
+  "verdict": "Good",
+  "overlap": 50,
+  "band": "50-74",
+  "reason": "The finished screen already shows Reviewed N times and N cards marked again; Hard/Good/Easy counts are missing.",
+  "evidence": "overhaul-ui.js buildFlashcards end screen",
+  "where": "overhaul-ui.js buildFlashcards"
+ },
+ {
+  "module": "Study",
+  "name": "Deck progress bar and card counter",
+  "verdict": "Good",
+  "overlap": 50,
+  "band": "50-74",
+  "reason": "A \"Card X of N\" counter is already shown; the progress bar and percent are missing.",
+  "evidence": "overhaul-ui.js .ov-card-progress",
+  "where": "overhaul-ui.js buildFlashcards + css"
+ },
+ {
+  "module": "Study",
+  "name": "Keyboard shortcuts for flashcards (Space, 1-4)",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "The deck works with buttons only; no key handlers exist.",
+  "evidence": "overhaul-ui.js buildFlashcards",
+  "where": "overhaul-ui.js buildFlashcards"
+ },
+ {
+  "module": "Study",
+  "name": "Long break after the last cycle",
+  "verdict": "Great",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "The planner makes focus blocks and short breaks only; there is no long-break option.",
+  "evidence": "overhaul-core.js planPomodoro",
+  "where": "overhaul-core.js planPomodoro + MODULES inputs"
+ },
+ {
+  "module": "Study",
+  "name": "Skip breaks (back-to-back focus blocks)",
+  "verdict": "Good",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "Break minutes are clamped to at least 1, so a zero-break plan is not possible.",
+  "evidence": "overhaul-core.js planPomodoro (brk clamp 1-120)",
+  "where": "overhaul-core.js planPomodoro"
+ },
+ {
+  "module": "Study",
+  "name": "Next-day marker when a plan crosses midnight",
+  "verdict": "Good",
+  "overlap": 50,
+  "band": "50-74",
+  "reason": "The plan wraps the clock and shows the end time (for example 00:55), but has no \"(+1 day)\" marker.",
+  "evidence": "overhaul-core.js planPomodoro end clock",
+  "where": "overhaul-core.js planPomodoro"
+ },
+ {
+  "module": "Study",
+  "name": "Pomodoro presets (Classic, Deep Work, Quick Sprint)",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "Inputs default to the Classic values; no preset buttons exist.",
+  "evidence": "overhaul-core.js MODULES pomodoro inputs",
+  "where": "overhaul-ui.js renderStudy + MODULES"
+ },
+ {
+  "module": "Study",
+  "name": "Study time log: merge subjects that differ only by case or spaces",
+  "verdict": "Great",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "studyLog trims subjects but keys them by exact case, so \"Math\" and \"math\" stay separate.",
+  "evidence": "overhaul-core.js studyLog (trim, exact-case Map key)",
+  "where": "overhaul-core.js studyLog"
+ },
+ {
+  "module": "Study",
+  "name": "Study time log: import Stopwatch sessions",
+  "verdict": "Great",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "The study log and stopwatch history exist separately; stopwatch sessions have no subject field and nothing imports them.",
+  "evidence": "overhaul-core.js studyLog; shared.js normalizeStopwatch sessions",
+  "where": "overhaul-core.js + stopwatch history"
+ },
+ {
+  "module": "Study",
+  "name": "Study time log: daily goal with progress percent",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "The study log has no daily goal; Stats has a separate focus-time goal.",
+  "evidence": "none for studyLog (OH.studyLog)",
+  "where": "overhaul-core.js studyLog + overhaul-ui.js"
+ },
+ {
+  "module": "Study",
+  "name": "Weighted grade: drop the lowest score option",
+  "verdict": "Great",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "weightedGrade averages all rows; there is no drop-lowest option.",
+  "evidence": "overhaul-core.js weightedGrade",
+  "where": "overhaul-core.js weightedGrade + runModule"
+ },
+ {
+  "module": "Study",
+  "name": "Weighted grade: GPA-style points beside the letter",
+  "verdict": "Good",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "The result returns percent and letter only; no GPA points.",
+  "evidence": "overhaul-core.js weightedGrade",
+  "where": "overhaul-core.js weightedGrade"
+ },
+ {
+  "module": "Study",
+  "name": "Weighted grade: show what each row adds to the final mark",
+  "verdict": "Good",
+  "overlap": 50,
+  "band": "50-74",
+  "reason": "Rows show \"score at weight\" plus the total grade; per-row contribution points are missing.",
+  "evidence": "overhaul-core.js runModule grades rows",
+  "where": "overhaul-core.js weightedGrade/runModule"
+ },
+ {
+  "module": "Study",
+  "name": "Habit streak: weekly target (for example, 3 days a week)",
+  "verdict": "Good",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "habitStats returns current streak, best and 30-day rate; no weekly target.",
+  "evidence": "overhaul-core.js habitStats",
+  "where": "overhaul-core.js habitStats + runModule"
+ },
+ {
+  "module": "Study",
+  "name": "Habit streak: sort habits by current streak",
+  "verdict": "Good",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "Habit rows stay in typed order; no streak sort.",
+  "evidence": "overhaul-core.js runModule habits",
+  "where": "overhaul-core.js/overhaul-ui.js"
+ },
+ {
+  "module": "Study",
+  "name": "Habit streak: one-click \"Done today\"",
+  "verdict": "Great",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "The module only reads typed rows and a today field; there is no button that marks today done.",
+  "evidence": "overhaul-core.js habitStats; overhaul-ui.js habits module",
+  "where": "overhaul-ui.js + overhaul-core.js"
+ },
+ {
+  "module": "Study",
+  "name": "Habit streak: \"last done\" age and a keep-it-going hint",
+  "verdict": "Good",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "habitStats returns current, best and rate30; no last-done age or hint.",
+  "evidence": "overhaul-core.js habitStats",
+  "where": "overhaul-core.js habitStats"
+ },
+ {
+  "module": "Study",
+  "name": "Formula lookup: fill the formula with its sample values",
+  "verdict": "Great",
+  "overlap": 50,
+  "band": "50-74",
+  "reason": "Formulas carry sample values and a Copy-expr button, but nothing substitutes or evaluates the sample.",
+  "evidence": "overhaul-core.js FORMULAS sample + runModule forms Copy buttons",
+  "where": "overhaul-core.js/overhaul-ui.js"
+ },
+ {
+  "module": "Study",
+  "name": "Formula lookup: typo-tolerant search",
+  "verdict": "Good",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "searchFormulas is a plain substring match; no typo tolerance.",
+  "evidence": "overhaul-core.js searchFormulas",
+  "where": "overhaul-core.js searchFormulas"
+ },
+ {
+  "module": "Study",
+  "name": "Formula lookup: add Pythagorean, quadratic and simple-interest formulas",
+  "verdict": "Good",
+  "overlap": 25,
+  "band": "25-49",
+  "reason": "Formula lookup exists with 8 formulas and the same UI; these three formulas are not in the list.",
+  "evidence": "overhaul-core.js FORMULAS",
+  "where": "overhaul-core.js FORMULAS"
+ },
+ {
+  "module": "Study",
+  "name": "Citation: \"et al.\" for in-text citations with three or more authors",
+  "verdict": "Great",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "formatCitation builds APA/MLA reference and in-text citation for one author; multi-author and et al. are not handled.",
+  "evidence": "overhaul-core.js formatCitation",
+  "where": "overhaul-core.js formatCitation"
+ },
+ {
+  "module": "Study",
+  "name": "Citation: clean DOI links and label them",
+  "verdict": "Good",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "The URL value is appended as typed; there is no DOI normalisation.",
+  "evidence": "overhaul-core.js formatCitation",
+  "where": "overhaul-core.js formatCitation"
+ },
+ {
+  "module": "Study",
+  "name": "Citation: Chicago style option",
+  "verdict": "Good",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "The style picker offers APA 7 and MLA 9 only.",
+  "evidence": "overhaul-core.js formatCitation; MODULES citations options",
+  "where": "overhaul-core.js + MODULES"
+ },
+ {
+  "module": "Study",
+  "name": "Citation: copy the reference and the in-text citation as one block",
+  "verdict": "Good",
+  "overlap": 75,
+  "band": "75+",
+  "reason": "The existing \"Copy result\" button already copies the headline, Reference row, In-text row and note.",
+  "evidence": "overhaul-ui.js renderStudy Copy result; overhaul-core.js runModule citations rows",
+  "where": "Already in Copy result (only a dedicated button would remain)"
+ },
+ {
+  "module": "Study",
+  "name": "Citation: list missing fields before you copy",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "The formatter only errors when the author is missing (and fills n.d. for year); there is no missing-field list.",
+  "evidence": "overhaul-core.js formatCitation",
+  "where": "overhaul-core.js formatCitation/runModule"
+ },
+ {
+  "module": "Study",
+  "name": "Backup doctor: compare backup counts with the current library",
+  "verdict": "Great",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "inspectBackup lists counts from the backup only; no comparison with current state.",
+  "evidence": "overhaul-core.js inspectBackup",
+  "where": "overhaul-core.js inspectBackup/runModule"
+ },
+ {
+  "module": "Study",
+  "name": "Backup doctor: flag duplicate ids inside the backup",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Backup doctor checks format, version and unsafe keys only; duplicate-id checking exists only for current data in dataHealth.",
+  "evidence": "overhaul-core.js inspectBackup; dataHealth (current data only)",
+  "where": "overhaul-core.js inspectBackup"
+ },
+ {
+  "module": "Study",
+  "name": "Backup doctor: warn about a newer backup version",
+  "verdict": "Good",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "inspectBackup prints the version and a format mismatch warning, but does not compare with the app version.",
+  "evidence": "overhaul-core.js inspectBackup",
+  "where": "overhaul-core.js inspectBackup"
+ },
+ {
+  "module": "Study",
+  "name": "Backup doctor: warn about a backup over the 8 MB import limit",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "The 8 MB backup limit exists and the doctor reads the JSON, but the doctor shows no size warning.",
+  "evidence": "shared.js BACKUP_LIMIT; overhaul-core.js inspectBackup",
+  "where": "overhaul-core.js inspectBackup"
+ },
+ {
+  "module": "Study",
+  "name": "Unit converter: add time units (seconds, minutes, hours, days)",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "The converter supports length, mass and temperature; there is no time category.",
+  "evidence": "overhaul-core.js UNIT_TABLES/convertUnit; MODULES unitconvert options",
+  "where": "overhaul-core.js UNIT_TABLES + MODULES"
+ },
+ {
+  "module": "Study",
+  "name": "Unit converter: show the temperature conversion step",
+  "verdict": "Good",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "The converter shows the result only; the temperature working step is not shown.",
+  "evidence": "overhaul-core.js convertUnit/runModule unitconvert",
+  "where": "overhaul-core.js convertUnit/runModule"
+ },
+ {
+  "module": "Study",
+  "name": "Unit converter: swap units button",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "From and To are free-text inputs; there is no swap button.",
+  "evidence": "overhaul-core.js MODULES unitconvert inputs",
+  "where": "overhaul-ui.js renderStudy"
+ },
+ {
+  "module": "Study",
+  "name": "Monthly budget: \"left per day\" for the rest of the month",
+  "verdict": "Great",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "budgetCheck computes income, planned, left and percent only; no days-left or per-day figure.",
+  "evidence": "overhaul-core.js budgetCheck",
+  "where": "overhaul-core.js budgetCheck/runModule"
+ },
+ {
+  "module": "Study",
+  "name": "Monthly budget: flag a category over half of income",
+  "verdict": "Good",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "Rows show amount and percent of income; no over-half flag.",
+  "evidence": "overhaul-core.js budgetCheck rows",
+  "where": "overhaul-core.js budgetCheck"
+ },
+ {
+  "module": "Study",
+  "name": "Text tools: exam answer character counter with \"left\" budget",
+  "verdict": "Good",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "textTools reports words, chars, sentences and reading time; no limit or left budget.",
+  "evidence": "overhaul-core.js textTools",
+  "where": "overhaul-core.js textTools + MODULES texttools"
+ },
+ {
+  "module": "Study",
+  "name": "Ambient focus noise: remember the last noise and volume",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "The noise box exists with White/Pink/Brown and a volume range, but it resets to defaults on every visit.",
+  "evidence": "overhaul-ui.js renderNoiseBox",
+  "where": "overhaul-ui.js renderNoiseBox + settings"
+ },
+ {
+  "module": "Study",
+  "name": "Ambient focus noise: sleep timer that stops the noise",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Noise playback exists, but there is no sleep timer for it.",
+  "evidence": "overhaul-ui.js renderNoiseBox/startNoise",
+  "where": "overhaul-ui.js renderNoiseBox"
+ },
+ {
+  "module": "Study",
+  "name": "Study tab: filter box to find a tool by name or summary",
+  "verdict": "Great",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "The Study nav lists all 11 tools with no filter box.",
+  "evidence": "overhaul-ui.js renderStudy nav",
+  "where": "overhaul-ui.js renderStudy"
+ },
+ {
+  "module": "Sound",
+  "name": "Master volume slider for all alert sounds",
+  "verdict": "Great",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Alert gains are fixed per urgency; only DND provides on/off muting.",
+  "evidence": "app-core.js URGENCY_SOUND; app-alerts.js startAlertSound/playNote",
+  "where": "settings.sounds + Sound panel + app-alerts.js"
+ },
+ {
+  "module": "Sound",
+  "name": "Per-kind volume (timer, alarm, reminder)",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Per-kind sound and per-kind silence exist, but no per-kind volume.",
+  "evidence": "app-alerts.js SILENCE_KINDS; settings.sounds.alert/reminder",
+  "where": "settings.sounds + app-alerts.js + Sound panel"
+ },
+ {
+  "module": "Sound",
+  "name": "Fade the sound out in the last 2 seconds",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "playNote fades each note at its end; the alert loop stops abruptly when the length ends.",
+  "evidence": "app-alerts.js playNote (15 ms ramp); startAlertSound untilMs",
+  "where": "app-alerts.js playMelody"
+ },
+ {
+  "module": "Sound",
+  "name": "Gentle ramp-up at the start of an alert",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Alerts start at full urgency gain; there is no multi-second ramp-up.",
+  "evidence": "app-alerts.js playNote/startAlertSound",
+  "where": "app-alerts.js startAlertSound/playMelody"
+ },
+ {
+  "module": "Sound",
+  "name": "Night volume cap between 22:00 and 07:00",
+  "verdict": "Good",
+  "overlap": 25,
+  "band": "25-49",
+  "reason": "Quiet hours already act by time but mute fully; no night volume cap.",
+  "evidence": "app-core.js inQuietHours; app-alerts.js startAlertSound",
+  "where": "app-alerts.js + Sound panel"
+ },
+ {
+  "module": "Sound",
+  "name": "Test button for the chosen alert sound",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Custom tones can be played in the Tones list and editor, but Sound pickers have no test button.",
+  "evidence": "app-tools.js renderCustomSounds play; app.js melodyPreview",
+  "where": "Sound panel pickers + app.js"
+ },
+ {
+  "module": "Sound",
+  "name": "Test buttons for the hover tick and the click tick",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Hover and click switches exist; there are no test buttons.",
+  "evidence": "app-alerts.js hoverSound/clickSound",
+  "where": "Sound panel + app.js"
+ },
+ {
+  "module": "Sound",
+  "name": "Delete notice names the items that fell back to Standard",
+  "verdict": "Good",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "Deleting a tone resets the two global pickers to default and shows \"Deleted X.\"; per-item overrides are not reset or named.",
+  "evidence": "app-tools.js renderCustomSounds delete handler",
+  "where": "app-tools.js renderCustomSounds delete"
+ },
+ {
+  "module": "Sound",
+  "name": "\"Default sound\" option shows the real tone name",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Pickers label the option \"Default sound\"; the actual default tone (Standard) is not named.",
+  "evidence": "app-tools.js soundOptions; BUILTIN_MELODIES.default",
+  "where": "app-tools.js soundOptions"
+ },
+ {
+  "module": "Sound",
+  "name": "Alert sound length presets (15 / 30 / 60 / 120 s)",
+  "verdict": "Good",
+  "overlap": 50,
+  "band": "50-74",
+  "reason": "A numeric alert sound length field (5-600 s) already exists; only preset chips are missing.",
+  "evidence": "index.html #alertSeconds; app.js change handler",
+  "where": "Sound panel + app.js"
+ },
+ {
+  "module": "Sound",
+  "name": "Visual countdown of the remaining alert sound",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "The alert card shows a timer/progress for the fade lead and TIME when done, but no \"Sound stops in m:ss\" label.",
+  "evidence": "alert.js update(); app-alerts.js",
+  "where": "alert.js + ringing card + alert card"
+ },
+ {
+  "module": "Sound",
+  "name": "Separate alert sound length per kind",
+  "verdict": "Great",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "One alertSeconds value (5-600 s) applies to all kinds; per-kind sound pickers and silence exist.",
+  "evidence": "settings.sounds.alertSeconds; app-alerts.js startAlertSound",
+  "where": "settings.sounds + app-alerts.js + Sound panel"
+ },
+ {
+  "module": "Sound",
+  "name": "Replay sound button on the alert card",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Alert card buttons are Dismiss, Snooze and Open overlay; no replay button.",
+  "evidence": "alert.html; alert.js",
+  "where": "alert.html + alert.js + electron/alerts.js"
+ },
+ {
+  "module": "Sound",
+  "name": "Silence duration choices (15 min / 1 h / 4 h)",
+  "verdict": "Good",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "Per-kind silence exists but is fixed at 60 min; the label caps at \"60 min\".",
+  "evidence": "app-alerts.js ALERT_SILENCE_MS/silenceMinutesText/injectSoundExtras",
+  "where": "app-alerts.js + Sound panel"
+ },
+ {
+  "module": "Sound",
+  "name": "Separate sound for the fade-countdown lead and the final alert",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "One resolved sound plays for the whole alert; the fade card is visual only.",
+  "evidence": "app-alerts.js startAlertSound",
+  "where": "app-alerts.js + alert window"
+ },
+ {
+  "module": "Sound",
+  "name": "Warn before silencing a kind with running timers",
+  "verdict": "Good",
+  "overlap": 25,
+  "band": "25-49",
+  "reason": "Silence buttons act at once without a warning; running timers exist in state.",
+  "evidence": "app-alerts.js injectSoundExtras/setAlertSilence; state.timers",
+  "where": "app-alerts.js injectSoundExtras"
+ },
+ {
+  "module": "Sound",
+  "name": "Quiet hours end time beside the silence buttons",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "Quiet hours settings show start/end and an \"Active now (start-end)\" status; no end-time note beside silence buttons.",
+  "evidence": "app-settings.js quietStatusText; #quietStart/#quietEnd",
+  "where": "app-alerts.js injectSoundExtras + app-settings.js"
+ },
+ {
+  "module": "Sound",
+  "name": "RED ALERT still rings when its kind is silenced",
+  "verdict": "Good",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "Kind silencing mutes every urgency; RED alerts already ignore quiet hours in openAlert.",
+  "evidence": "app-alerts.js isAlertKindSilenced/openAlert",
+  "where": "app-alerts.js raiseAlert/openAlert/startAlertSound"
+ },
+ {
+  "module": "Sound",
+  "name": "Send a test desktop notification",
+  "verdict": "Good",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "Notification permission status and an Allow button exist; there is no test button.",
+  "evidence": "app-alerts.js notify/askNotifications/injectSoundExtras",
+  "where": "app-alerts.js injectSoundExtras"
+ },
+ {
+  "module": "Sound",
+  "name": "Notification body carries the alert tag and timer length",
+  "verdict": "Good",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "notify(title, body) already sends title and message; it does not add the tag or timer length.",
+  "evidence": "app-alerts.js notify/startAlertSound",
+  "where": "app-alerts.js raiseAlert/notify"
+ },
+ {
+  "module": "Sound",
+  "name": "Clicking a desktop notification brings the overlay back",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Notifications are created with no click handler.",
+  "evidence": "app-alerts.js notify",
+  "where": "app-alerts.js notify + OVERLAY.restore"
+ },
+ {
+  "module": "Sound",
+  "name": "Desktop notification only when the overlay is hidden",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Notifications fire whenever permission is granted; no visibility check.",
+  "evidence": "app-alerts.js notify",
+  "where": "app-alerts.js notify/raiseAlert"
+ },
+ {
+  "module": "Sound",
+  "name": "Inline play button beside each sound picker",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Sound pickers are plain selects; playing exists only in the Tones list/editor.",
+  "evidence": "app-tools.js renderSoundSelects/soundOptions",
+  "where": "app-tools.js + app.js"
+ },
+ {
+  "module": "Sound",
+  "name": "Filter the sound pickers when the list is long",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Pickers are native selects with built-ins plus custom tones; no filter.",
+  "evidence": "app-tools.js soundList/renderSoundSelects",
+  "where": "Sound panel pickers"
+ },
+ {
+  "module": "Sound",
+  "name": "Rename a saved tone from the Sound list",
+  "verdict": "Good",
+  "overlap": 55,
+  "band": "50-74",
+  "reason": "A saved tone can be renamed through Tones Edit, name and Update tone; there is no inline rename in the list.",
+  "evidence": "app-tools.js startEditTone/renderCustomSounds; app.js melodySave edit path",
+  "where": "app-tools.js renderCustomSounds"
+ },
+ {
+  "module": "Sound",
+  "name": "Duplicate a saved tone",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Saved tones list has Edit, play and delete only.",
+  "evidence": "app-tools.js renderCustomSounds",
+  "where": "app-tools.js + app.js"
+ },
+ {
+  "module": "Sound",
+  "name": "Keyboard shortcut to toggle Do Not Disturb",
+  "verdict": "Good",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "DND button, timed DND and saved state exist; no hotkey.",
+  "evidence": "overhaul-ui.js DND controls/setTimedDnd",
+  "where": "overhaul-ui.js hotkeys"
+ },
+ {
+  "module": "Sound",
+  "name": "Set one tone for all alert kinds",
+  "verdict": "Good",
+  "overlap": 55,
+  "band": "50-74",
+  "reason": "Sound has two pickers (\"Timer and alarm\" and \"Reminder\"); a one-click set-for-all action is missing.",
+  "evidence": "#alertSoundSelect/#reminderSoundSelect; app.js handlers",
+  "where": "Sound panel + app.js"
+ },
+ {
+  "module": "Sound",
+  "name": "Export a small sound-settings pack",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Only the whole-app backup includes settings; there is no sound-pack export.",
+  "evidence": "app-backups.js (full backup only)",
+  "where": "app-alerts.js + Sound panel"
+ },
+ {
+  "module": "Sound",
+  "name": "Reset all sound settings to defaults",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "No reset for the Sound section; Reset UI only covers settings.ui.",
+  "evidence": "app-settings.js resetUiSection",
+  "where": "Sound panel + app-settings.js"
+ },
+ {
+  "module": "Sound",
+  "name": "Volume slider for the hover and click ticks",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Tick gains are fixed random ranges; there is no volume slider for them.",
+  "evidence": "app-alerts.js hoverSound/clickSound",
+  "where": "app-alerts.js + Sound panel"
+ },
+ {
+  "module": "Sound",
+  "name": "Hover ticks only on main controls",
+  "verdict": "Good",
+  "overlap": 55,
+  "band": "50-74",
+  "reason": "Hover ticks already target only button, select and colour inputs (not sliders), but tabs are buttons and still tick.",
+  "evidence": "app.js pointerover handler (line 1219)",
+  "where": "app.js pointerover handler"
+ },
+ {
+  "module": "Sound",
+  "name": "Different tick pitch for on and off",
+  "verdict": "Good",
+  "overlap": 25,
+  "band": "25-49",
+  "reason": "clickSound uses one random pitch range for all buttons and switches; no on/off distinction.",
+  "evidence": "app-alerts.js clickSound",
+  "where": "app.js click handler + clickSound"
+ },
+ {
+  "module": "Sound",
+  "name": "Shortcut to mute interface ticks only",
+  "verdict": "Good",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "Hover sounds and Click sounds switches already exist; no hotkey.",
+  "evidence": "#hoverSounds/#clickSounds; app.js handlers",
+  "where": "app.js hotkeys"
+ },
+ {
+  "module": "Sound",
+  "name": "Sound diagnostics line",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Notification and silence status lines exist, but no audio diagnostics line.",
+  "evidence": "app-alerts.js notificationStatusText/renderSilenceUi",
+  "where": "Sound panel + app-alerts.js"
+ },
+ {
+  "module": "Sound",
+  "name": "Show a hint when the device has no sound engine",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "unlockAudio silently returns without AudioContext; the ambient noise box shows a toast instead.",
+  "evidence": "app-alerts.js unlockAudio; overhaul-ui.js startNoise",
+  "where": "app-alerts.js + Sound panel"
+ },
+ {
+  "module": "Sound",
+  "name": "Remember the master mute across restarts",
+  "verdict": "Good",
+  "overlap": 70,
+  "band": "50-74",
+  "reason": "DND already mutes all sounds and persists across restarts (timed or on); there is no separate master mute setting.",
+  "evidence": "overhaul-ui.js DND state (overlay_dnd/overlay_dnd_until); app-alerts.js ov-dnd check",
+  "where": "settings.sounds (only if a separate mute is wanted)"
+ },
+ {
+  "module": "Sound",
+  "name": "Sound theme packs (Soft / SCP)",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Individual sound pickers and built-in/custom tones exist; there are no one-click theme packs.",
+  "evidence": "app-tools.js soundList/renderSoundSelects",
+  "where": "Sound panel + app-tools.js"
+ },
+ {
+  "module": "Tones",
+  "name": "Change the tone length (4 / 8 / 12 steps)",
+  "verdict": "Great",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "The editor is fixed at 8 note boxes; no 4/8/12 step choice.",
+  "evidence": "app-tools.js buildMelodyEditor/TONE_EDITOR_DEFAULT",
+  "where": "app-tools.js + index.html tones"
+ },
+ {
+  "module": "Tones",
+  "name": "Trim trailing rests before saving",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Saved tones keep all notes and rests as entered; trailing rests are not trimmed.",
+  "evidence": "app.js melodySave; shared.js normalizeCustomSound",
+  "where": "app.js melodySave"
+ },
+ {
+  "module": "Tones",
+  "name": "Insert a rest in the middle of a tone",
+  "verdict": "Good",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "Every step can already be set to \"—\" (rest) in the 8-step editor, but there is no insert action.",
+  "evidence": "app-tools.js buildMelodyEditor (NOTE_KEYS includes rest)",
+  "where": "tones editor"
+ },
+ {
+  "module": "Tones",
+  "name": "Move a note up or down inside the tone",
+  "verdict": "Good",
+  "overlap": 25,
+  "band": "25-49",
+  "reason": "Notes can only be changed through each dropdown; no reorder buttons.",
+  "evidence": "app-tools.js buildMelodyEditor",
+  "where": "tones editor"
+ },
+ {
+  "module": "Tones",
+  "name": "Double a step to repeat a note",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "There is no duplicate-step action; the user must set another box to the same note.",
+  "evidence": "app-tools.js buildMelodyEditor",
+  "where": "tones editor"
+ },
+ {
+  "module": "Tones",
+  "name": "Show the loop length and step count under the editor",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "The editor shows 8 boxes and speed; the saved list shows note count and ms; no computed loop length.",
+  "evidence": "app-tools.js renderCustomSounds item-meta",
+  "where": "tones panel + app-tools.js"
+ },
+ {
+  "module": "Tones",
+  "name": "Preview a tone with the real alert volume and speed",
+  "verdict": "Good",
+  "overlap": 50,
+  "band": "50-74",
+  "reason": "Preview already plays the draft at its chosen speed and wave; gain is fixed 0.11 instead of urgency gain.",
+  "evidence": "app.js melodyPreview; app-alerts.js playMelody gain",
+  "where": "app.js melodyPreview"
+ },
+ {
+  "module": "Tones",
+  "name": "Stop button for a playing preview",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "Preview plays once; there is no Stop button and no token bump for tone preview.",
+  "evidence": "app.js melodyPreview; app-alerts.js playMelody",
+  "where": "app.js + index.html tones"
+ },
+ {
+  "module": "Tones",
+  "name": "Preset starting points in the tone editor",
+  "verdict": "Good",
+  "overlap": 25,
+  "band": "25-49",
+  "reason": "The editor starts from one default set (Chime notes); there is no preset picker.",
+  "evidence": "app-tools.js TONE_EDITOR_DEFAULT",
+  "where": "tones editor"
+ },
+ {
+  "module": "Tones",
+  "name": "Save a tone and set it as the timer sound in one click",
+  "verdict": "Great",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "Save stores the tone and Sound picks are separate; the save message says \"Now pick it in the Sound tab.\"",
+  "evidence": "app.js melodySave; app-tools.js renderSoundSelects",
+  "where": "app.js melodySave + tones panel"
+ },
+ {
+  "module": "Tones",
+  "name": "Duplicate-name check when saving a tone",
+  "verdict": "Good",
+  "overlap": 25,
+  "band": "25-49",
+  "reason": "Names are trimmed and fall back to \"Tone N\", but duplicates are allowed with no suggestion.",
+  "evidence": "app.js melodySave name handling",
+  "where": "app.js melodySave"
+ },
+ {
+  "module": "Tones",
+  "name": "Rename a saved tone with name checks",
+  "verdict": "Good",
+  "overlap": 50,
+  "band": "50-74",
+  "reason": "Renaming works via Edit, name field and Update tone; blank/duplicate checks are missing.",
+  "evidence": "app-tools.js startEditTone; app.js melodySave edit path",
+  "where": "tones editor"
+ },
+ {
+  "module": "Tones",
+  "name": "Duplicate a saved tone (Tones list)",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Saved tones list has Edit, play and delete only.",
+  "evidence": "app-tools.js renderCustomSounds",
+  "where": "app-tools.js + app.js"
+ },
+ {
+  "module": "Tones",
+  "name": "Export a tone as a share code",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "No share code; only the whole-app backup export includes tones.",
+  "evidence": "none (app-backups.js full backup only)",
+  "where": "tones list + app-tools.js"
+ },
+ {
+  "module": "Tones",
+  "name": "Import a tone from a share code",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "No tone import exists.",
+  "evidence": "none",
+  "where": "tones panel + app-tools.js"
+ },
+ {
+  "module": "Tones",
+  "name": "Export all saved tones as one JSON file",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "No tones-only export; full backup only.",
+  "evidence": "app-backups.js (full backup only)",
+  "where": "tones panel + app-tools.js"
+ },
+ {
+  "module": "Tones",
+  "name": "Import tones from JSON with the 20-tone cap",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "The 20-tone cap exists on save/load, but there is no tone import.",
+  "evidence": "app.js melodySave slice(0, 20); MAX_CUSTOM_SOUNDS",
+  "where": "tones panel + app-tools.js"
+ },
+ {
+  "module": "Tones",
+  "name": "Reject an unsafe tone payload",
+  "verdict": "Good",
+  "overlap": 90,
+  "band": "75+",
+  "reason": "normalizeCustomSound already gives bad ids a safe id, caps names at 24, turns bad notes into rest, clamps numbers to 20-20000 and speed to 0.08-1, and whitelists waves.",
+  "evidence": "shared.js normalizeCustomSound/safeId; app-core.js load normalization",
+  "where": "Already handled by Shared.normalizeCustomSound"
+ },
+ {
+  "module": "Tones",
+  "name": "Transpose a tone up or down an octave",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "No transpose action; notes are picked one by one from C4-C6.",
+  "evidence": "app-tools.js buildMelodyEditor",
+  "where": "tones editor + overhaul-core.js"
+ },
+ {
+  "module": "Tones",
+  "name": "Allow sharp and flat notes (C#5, Bb4)",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "The note picker offers naturals C4-C6 only and the normalizer turns accidentals into rest.",
+  "evidence": "app-core.js NOTE_KEYS/NOTE_FREQ; shared.js normalizeCustomSound regex",
+  "where": "app-core.js NOTE_KEYS + editor + normalizer"
+ },
+ {
+  "module": "Tones",
+  "name": "Chord step (two notes at once)",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Each step holds one note; no chords.",
+  "evidence": "app-alerts.js playMelody; app-core.js NOTE_KEYS",
+  "where": "tones editor + playMelody"
+ },
+ {
+  "module": "Tones",
+  "name": "Tempo slider (80–500 ms per note)",
+  "verdict": "Great",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "Speed is a 3-option select (120/200/320 ms); editing adds the exact current value, but there is no slider or free range.",
+  "evidence": "#melodySpeed; app-tools.js startEditTone",
+  "where": "tones editor"
+ },
+ {
+  "module": "Tones",
+  "name": "Loudness slider per saved tone",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Tones store name, notes, speed and wave only; gain comes from urgency.",
+  "evidence": "shared.js normalizeCustomSound; app-alerts.js startAlertSound gain",
+  "where": "tones editor + normalizer + playMelody"
+ },
+ {
+  "module": "Tones",
+  "name": "Soft attack and release on each note",
+  "verdict": "Good",
+  "overlap": 65,
+  "band": "50-74",
+  "reason": "playNote already ramps in over 15 ms and fades to silence at the end of each note; only a configurable envelope is missing.",
+  "evidence": "app-alerts.js playNote gain ramps",
+  "where": "app-alerts.js playNote"
+ },
+ {
+  "module": "Tones",
+  "name": "Vibrato option for warm tones",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "playNote uses a fixed oscillator frequency; no vibrato.",
+  "evidence": "app-alerts.js playNote",
+  "where": "playNote + tones editor"
+ },
+ {
+  "module": "Tones",
+  "name": "Small waveform preview beside the type picker",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Type is a select with text labels only; no waveform drawing.",
+  "evidence": "index.html #melodyWave",
+  "where": "tones panel + app-tools.js"
+ },
+ {
+  "module": "Tones",
+  "name": "Warn when the 21st tone pushes one out",
+  "verdict": "Great",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "Saving already slices to the newest 20 tones (MAX_CUSTOM_SOUNDS), silently dropping the oldest.",
+  "evidence": "app.js melodySave slice(0, 20); app-core.js MAX_CUSTOM_SOUNDS",
+  "where": "app.js melodySave"
+ },
+ {
+  "module": "Tones",
+  "name": "List built-in tones beside custom ones with a label",
+  "verdict": "Good",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "Built-ins (Standard, Chime, Pulse, Alarm) exist and appear in Sound pickers; Saved tones lists custom tones only.",
+  "evidence": "app-core.js BUILTIN_MELODIES; app-tools.js renderCustomSounds/soundList",
+  "where": "app-tools.js renderCustomSounds"
+ },
+ {
+  "module": "Tones",
+  "name": "Confirm before deleting a tone that is in use",
+  "verdict": "Great",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "Delete is immediate and resets the global picks; no usage count or confirmation.",
+  "evidence": "app-tools.js renderCustomSounds delete handler",
+  "where": "app-tools.js renderCustomSounds"
+ },
+ {
+  "module": "Tones",
+  "name": "Undo a deleted tone for 10 seconds",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Deleting a tone is immediate with no undo.",
+  "evidence": "app-tools.js renderCustomSounds delete handler",
+  "where": "app-tools.js + app.js"
+ },
+ {
+  "module": "Tones",
+  "name": "Refuse to save a tone that is all rests",
+  "verdict": "Great",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Save accepts all-rest notes without a warning.",
+  "evidence": "app.js melodySave; normalizer allows rests",
+  "where": "app.js melodySave"
+ },
+ {
+  "module": "Tones",
+  "name": "Saved-tone badges show where a tone is used",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Saved list rows exist (note count, ms, wave) and usage data exists in settings and items; no usage badges.",
+  "evidence": "app-tools.js renderCustomSounds item-meta; settings.sounds.alert/reminder; timers/alarms/reminders sound fields",
+  "where": "app-tools.js renderCustomSounds"
+ },
+ {
+  "module": "Tones",
+  "name": "Edit link on custom tones in the Sound picker",
+  "verdict": "Good",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "Tone editing already exists through the Tones list Edit; the Sound select has no Edit shortcut.",
+  "evidence": "app-tools.js startEditTone/renderSoundSelects; app.js edit",
+  "where": "Sound panel + app-tools.js"
+ },
+ {
+  "module": "Tones",
+  "name": "Clone a built-in tone into the editor",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "The editor default already matches Chime notes as an unnamed draft; there is no clone action for the four built-ins.",
+  "evidence": "app-tools.js TONE_EDITOR_DEFAULT; app-core.js BUILTIN_MELODIES",
+  "where": "tones editor + app-tools.js"
+ },
+ {
+  "module": "Tones",
+  "name": "Warn when a tone is cut at the 64-note storage cap",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Normalizer and editor cap notes at 64 silently; the editor offers only 8 boxes.",
+  "evidence": "shared.js normalizeCustomSound slice(0, 64); app-tools.js startEditTone",
+  "where": "app-tools.js + app.js"
+ },
+ {
+  "module": "Tones",
+  "name": "Tick \"Use as timer/reminder default\" at save time",
+  "verdict": "Good",
+  "overlap": 25,
+  "band": "25-49",
+  "reason": "Saving and the Sound pickers are separate steps; no default checkboxes.",
+  "evidence": "app.js melodySave; #alertSoundSelect/#reminderSoundSelect",
+  "where": "melodySave + tones panel"
+ },
+ {
+  "module": "Tones",
+  "name": "Sound picker shows the notes of a tone",
+  "verdict": "Good",
+  "overlap": 25,
+  "band": "25-49",
+  "reason": "Sound pickers show names only; notes live in the tone data and Tones list counts.",
+  "evidence": "app-tools.js soundList/soundOptions",
+  "where": "app-tools.js soundList"
+ },
+ {
+  "module": "Tones",
+  "name": "Auto-name an empty tone from its notes",
+  "verdict": "Good",
+  "overlap": 50,
+  "band": "50-74",
+  "reason": "An empty name already falls back to \"Tone N\"; naming from the note sequence is missing.",
+  "evidence": "app.js melodySave fallback name",
+  "where": "app.js melodySave"
+ },
+ {
+  "module": "Tones",
+  "name": "Reorder saved tones with up / down buttons",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Saved tones have no reorder controls; order is fixed (newest first).",
+  "evidence": "app-tools.js renderCustomSounds",
+  "where": "app-tools.js renderCustomSounds"
+ }
+]

@@ -1,0 +1,206 @@
+/* Shared look for the 2.23 Good/Great idea add-ons (app/ideas-*.js). */
+
+.oi-box {
+  border: 1px solid var(--line, #272d34);
+  background: var(--panel, #101317);
+  border-radius: var(--radius, 4px);
+  padding: 8px 10px;
+  margin-top: 8px;
+}
+
+.oi-title {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text, #e3e6ea);
+}
+
+.oi-note,
+.oi-muted {
+  color: var(--muted, #8b939c);
+  font-size: 11px;
+}
+
+.oi-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.oi-btn {
+  font: inherit;
+  font-size: 11.5px;
+  color: var(--text, #e3e6ea);
+  background: var(--panel-2, #151a1f);
+  border: 1px solid var(--line, #272d34);
+  border-radius: var(--radius, 4px);
+  padding: 3px 8px;
+  cursor: pointer;
+}
+
+.oi-btn:hover {
+  border-color: var(--accent-line, rgba(232, 236, 241, 0.42));
+}
+
+.oi-btn:focus-visible,
+.oi-input:focus-visible,
+.oi-select:focus-visible {
+  outline: 2px solid var(--accent, #e8ecf1);
+  outline-offset: 1px;
+}
+
+.oi-btn[disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.oi-btn.primary {
+  border-color: var(--accent-line, rgba(232, 236, 241, 0.42));
+  background: var(--accent-soft, rgba(232, 236, 241, 0.14));
+}
+
+.oi-btn.danger {
+  border-color: var(--danger, #e05555);
+  color: var(--danger, #e05555);
+}
+
+.oi-btn.on {
+  background: var(--accent-soft, rgba(232, 236, 241, 0.14));
+  border-color: var(--accent-line, rgba(232, 236, 241, 0.42));
+}
+
+.oi-input,
+.oi-select,
+.oi-textarea {
+  font: inherit;
+  font-size: 11.5px;
+  color: var(--text, #e3e6ea);
+  background: var(--panel, #101317);
+  border: 1px solid var(--line, #272d34);
+  border-radius: var(--radius, 4px);
+  padding: 3px 6px;
+  min-width: 0;
+}
+
+.oi-textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.oi-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  border: 1px solid var(--line, #272d34);
+  border-radius: 999px;
+  padding: 1px 7px;
+  color: var(--muted, #8b939c);
+  background: var(--panel, #101317);
+  cursor: pointer;
+}
+
+.oi-chip.on {
+  color: var(--text, #e3e6ea);
+  border-color: var(--accent-line, rgba(232, 236, 241, 0.42));
+  background: var(--accent-soft, rgba(232, 236, 241, 0.14));
+}
+
+.oi-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10px;
+  line-height: 1.4;
+  border-radius: 999px;
+  padding: 0 6px;
+  border: 1px solid var(--line, #272d34);
+  color: var(--muted, #8b939c);
+}
+
+.oi-badge.ok {
+  color: var(--ok, #59a97d);
+  border-color: var(--ok, #59a97d);
+}
+
+.oi-badge.warn {
+  color: var(--warn, #c99632);
+  border-color: var(--warn, #c99632);
+}
+
+.oi-badge.danger {
+  color: var(--danger, #e05555);
+  border-color: var(--danger, #e05555);
+}
+
+.oi-hidden {
+  display: none !important;
+}
+
+.oi-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%) translateY(8px);
+  z-index: 9999;
+  max-width: min(92vw, 420px);
+  padding: 6px 12px;
+  border-radius: var(--radius, 4px);
+  border: 1px solid var(--line, #272d34);
+  background: var(--panel-2, #151a1f);
+  color: var(--text, #e3e6ea);
+  font-size: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+.oi-toast.show {
+  opacity: 1;
+  transform: translateX(-50%);
+}
+
+.oi-toast.bad {
+  border-color: var(--danger, #e05555);
+}
+
+.oi-toast.good {
+  border-color: var(--ok, #59a97d);
+}
+
+.oi-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.oi-tight {
+  margin-top: 4px;
+}
+
+.oi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
+}
+
+.oi-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+  font-size: 11.5px;
+}
+
+.oi-kv span:last-child {
+  color: var(--muted, #8b939c);
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oi-toast {
+    transition: none;
+  }
+}

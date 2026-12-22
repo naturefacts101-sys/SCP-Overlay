@@ -1,0 +1,550 @@
+[
+  {
+    "module": "App-wide",
+    "name": "Pin favourite commands to the top of Ctrl+K",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "empty box: recent Notes first [tab:notes, tab:timer]; prepend 1 pinned (Stats) -> [tab:stats, tab:notes]; pinned ids stay in a short list (max 3) and paletteSearch still ranks the rest"
+  },
+  {
+    "module": "App-wide",
+    "name": "Back / forward tab history (Alt+Left / Alt+Right)",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "hub > timer > notes > stats: Alt+Left -> notes, Alt+Left -> timer, Alt+Right -> notes; visiting Calc clears forward (Alt+Right stays calc); stack capped at 20"
+  },
+  {
+    "module": "App-wide",
+    "name": "Palette \"Did you mean\" hint when nothing matches",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "\"remidners\": paletteSearch -> 0 results; nearest title \"Reminders\" (edit distance 2) -> hint \"Did you mean Reminders?\"; \"zzz\" -> no hint"
+  },
+  {
+    "module": "App-wide",
+    "name": "Tab-switch HUD flash after Alt+1…Alt+0",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "Alt+6 -> HUD \"Checklist\" at 400 ms, gone at 900 ms; Alt+7 -> Saved lists; 10 tabs mapped; flashes over content, so Meh/Ok"
+  },
+  {
+    "module": "App-wide",
+    "name": "Live tab tooltips: running timers, due reminders, next alarm",
+    "verdict": "Great",
+    "tags": [
+      "Notifications",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "Reminders (Alt+4) · 1 due today; Alarm (Alt+2) · Tue 07:30 · in 17h 20m; Timer keeps its running count badge; 0 due -> plain tooltip"
+  },
+  {
+    "module": "App-wide",
+    "name": "Typing \"?\" in the palette shows a shortcut cheatsheet",
+    "verdict": "Great",
+    "tags": [
+      "Onboarding",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "\"?\" -> 17 rows: 10 tabs (ALT+1…ALT+0) + CTRL+K, CTRL+SHIFT+F, CTRL+F, F9, F11, CTRL+ALT+M, ESC; keys get kbd badges; normal queries still search commands"
+  },
+  {
+    "module": "App-wide",
+    "name": "Palette commands to open the backups or data folder",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "\"backup\" -> 1 command (Open backups folder); \"folder\" -> 2 commands; \"zzz\" -> 0; Enter returns \"backupOpen\" to the preload bridge"
+  },
+  {
+    "module": "App-wide",
+    "name": "Hold Alt to show quick-key badges on the tabs",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "Alt held -> 10 tab badges (ALT+1…ALT+0); while typing in a field -> 0; released -> 0; \"?\" in the palette lists the same keys today"
+  },
+  {
+    "module": "App-wide",
+    "name": "Shortcut conflict summary across every saved hotkey",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "6 saved keybinds: 1 conflict (Focus mode + Auto show both Control+Alt+O), 1 rejected (\"Control+Alt+ M\"), 3 unique; default quick timer is Control+Alt+T"
+  },
+  {
+    "module": "App-wide",
+    "name": "F1 opens the Help card for the current tab",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "F1 maps 19 tabs: 18 open their own card (calc -> Calc, hub -> Settings); Study has no card so it falls back to Window buttons; 27 cards exist in Help"
+  },
+  {
+    "module": "App-wide",
+    "name": "Backup checksum stamp verified on restore",
+    "verdict": "Great",
+    "tags": [
+      "Data",
+      "Security"
+    ],
+    "basis": "helper",
+    "detail": "envelope stores sha256 971153e8…; restore verifies stamp (OK); 1 changed letter -> f7989632… differs, restore blocked"
+  },
+  {
+    "module": "App-wide",
+    "name": "Data health: one click moves extra duplicate notes to Trash",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "1 duplicate group (Boss + \" boss \") -> kept Boss, moved 1 copy to Trash; notes 3 -> 2, Trash +1; duplicate groups 1 -> 0; current dialog only offers Open 1 / Open 2"
+  },
+  {
+    "module": "App-wide",
+    "name": "Preview which backups are removed when lowering \"Backups to keep\"",
+    "verdict": "Good",
+    "tags": [
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "5 backups, keep 3 -> removes 2 oldest (auto-2 1.4 MB + auto-1 1.2 MB = 2.6 MB freed); keep 0 clamps to 1, keep 99 clamps to 20; preview fits the keep-count hint"
+  },
+  {
+    "module": "App-wide",
+    "name": "Backup verify scan: OK / Check / Broken badge per file",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Security"
+    ],
+    "basis": "helper",
+    "detail": "3 files scanned: manual-1 OK (overlay-backup v1 · 1 notes, 0 timers); auto-2 Broken (\"Not valid JSON\"); auto-3 Check (warning: format \"other\"); runs inspectBackup on read"
+  },
+  {
+    "module": "App-wide",
+    "name": "Automatic backup once after a version change",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Security"
+    ],
+    "basis": "helper",
+    "detail": "stored 2.21.1 -> current 2.22.0: 1 backup reason \"before update\" (keep 5); next start stored 2.22.0 -> none; first install (no stored version) -> none"
+  },
+  {
+    "module": "App-wide",
+    "name": "Corrupt state recovery keeps a copy and starts fresh",
+    "verdict": "Brilliant",
+    "tags": [
+      "Data",
+      "Security"
+    ],
+    "basis": "standalone",
+    "detail": "unreadable JSON -> copied to overlay-state-v3-corrupt-2026-12-21.json, app starts blank with a warning; valid JSON loads normally; \"[]\" rejected as not a state object"
+  },
+  {
+    "module": "App-wide",
+    "name": "Import a settings-only file without touching notes or timers",
+    "verdict": "Great",
+    "tags": [
+      "Data",
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "settings-only file (theme, ui, bar) -> scale 1 -> 1.2, accent -> #ffb347; notes stay 2, timers stay 1; app.js currently rejects format \"overlay-settings\", so it needs its own branch"
+  },
+  {
+    "module": "App-wide",
+    "name": "Import guard: reject JSON deeper than 32 levels or larger than 5 MB",
+    "verdict": "Good",
+    "tags": [
+      "Security",
+      "Performance"
+    ],
+    "basis": "helper",
+    "detail": "41-level nested JSON -> rejected (too deep (41)); 5.0 MB text -> rejected (too large (5.0 MB)); normal backup -> accepted (depth 4, 59 B)"
+  },
+  {
+    "module": "App-wide",
+    "name": "Small \"text only\" backup option (no images)",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Performance"
+    ],
+    "basis": "helper",
+    "detail": "note with 4 blocks (2 text, 1 image, 1 drawing): text-only backup keeps 2 blocks, drops 2 media blocks (ids m1, m2); est. 2.4 MB -> 4.1 KB"
+  },
+  {
+    "module": "App-wide",
+    "name": "Reset all settings (keep data) from Settings with confirm",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "reset covers 13 setting groups; model keys: scale 1.3 -> 1, accent #ffb347 -> #e8ecf1, bar off, quiet off; notes 2, timers 1, lists 1 untouched; unknown and __proto__ keys dropped"
+  },
+  {
+    "module": "App-wide",
+    "name": "First-run 3-step quick start card",
+    "verdict": "Brilliant",
+    "tags": [
+      "Onboarding",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "3 steps: Start a timer / Make a note / Press Ctrl+K; 0 -> 1/3 -> 3/3 hides the card; Skip hides it for good; 3 action buttons + 1 Skip; each button opens the tab it names"
+  },
+  {
+    "module": "App-wide",
+    "name": "One-time \"What's new\" card after a version change",
+    "verdict": "Great",
+    "tags": [
+      "Onboarding",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "stored 2.21.1 vs current 2.22.0 -> show \"What's new in 2.22.0\" once; next launch stored 2.22.0 -> hidden; first install (no stored version) -> hidden; 4 bullets max"
+  },
+  {
+    "module": "App-wide",
+    "name": "Help search box across all cards",
+    "verdict": "Great",
+    "tags": [
+      "Onboarding",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "indexed 409 rows from 27 Help cards; \"backup\" -> 12 rows, \"snooze\" -> 1 row, \"zzz\" -> 0 (\"No match\"); clicking a row opens that card"
+  },
+  {
+    "module": "App-wide",
+    "name": "Copy a help card as Markdown",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "\"Command palette\" -> Markdown 266 chars (7 lines) vs 247 plain: \"# Command palette\", \"## What each part does\", \"- **term** — text\"; uses live rows Ctrl+K + note: words"
+  },
+  {
+    "module": "App-wide",
+    "name": "Help card \"Open tab\" button",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "\"Open\" target: bar card -> Bar, mod-calc card -> Calc, palette card -> none; 18 of 19 tabs reachable from a Help card; only Study has no card yet"
+  },
+  {
+    "module": "App-wide",
+    "name": "Click the footer next-event chip to open that module",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "timer 1:30 + reminder 10:00 -> chip \"Next: 1:30\", click opens Timer; reminder only -> \"Next: 10:00\", click opens Reminders; nothing -> no chip"
+  },
+  {
+    "module": "App-wide",
+    "name": "Pause all alerts for 15 minutes from the title bar",
+    "verdict": "Great",
+    "tags": [
+      "Notifications",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "Pause 15 min at 14:10: muted at 14:10 and 14:20, alerts return at 14:26; at 23:20 quiet hours (22:00-07:00) still apply (true); button shows \"Paused until 14:25\""
+  },
+  {
+    "module": "App-wide",
+    "name": "Tray tooltip shows a live summary",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Integration"
+    ],
+    "basis": "helper",
+    "detail": "\"Overlay — 2 timers running · next 1:30 · 2 reminders today\" (58 chars); idle -> \"Overlay\"; uses nextEventLabel + dueReminderCount; Electron side is 1 tray.setToolTip call"
+  },
+  {
+    "module": "App-wide",
+    "name": "Timer tab badge tooltip lists running timers",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "2 timers -> \"2 running: Eggs 05:00 · Pasta 25:00\"; 4 timers -> \"4 running: A 01:00 · B 02:00 · C 03:00 · +1 more\"; 0 -> \"Timer (Alt+1)\"; times use endsAt - now via Shared.clockLabel"
+  },
+  {
+    "module": "App-wide",
+    "name": "\"While you were away\" summary after the overlay was hidden",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Notifications",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "2 finished + 1 due -> \"While you were away: 2 timers finished, 1 reminder was due.\"; nothing new -> no toast; counts track while hidden; can get noisy with auto-hide on a short delay -> Meh/Ok"
+  },
+  {
+    "module": "App-wide",
+    "name": "Global search also lists settings pages and commands",
+    "verdict": "Great",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Integration"
+    ],
+    "basis": "helper",
+    "detail": "\"color\" -> 1 note + \"Settings: UI — colors, theme, accent\" (2 results); \"quick\" -> 0 notes + \"Start quick timer\" (1); one Ctrl+Shift+F list instead of two searches"
+  },
+  {
+    "module": "App-wide",
+    "name": "Typo-tolerant fuzzy search in the global search modal",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "\"bos gide\" -> fuzzy hit \"Boss Guide\" (7 letters matched); \"wav12\" -> \"Wave 12 plan\"; \"zzz\" -> 0; substring hits stay ahead of fuzzy hits"
+  },
+  {
+    "module": "App-wide",
+    "name": "Scope chips (Notes / Checklists / Folders / Settings) in global search",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "\"plan\" -> All 3 · Notes 1 · Checklists 1 · Folders 1 · Settings 0; Notes chip -> 1 row; keyword suggestions \"Settings\" shown with 0; chips carry counts"
+  },
+  {
+    "module": "App-wide",
+    "name": "Palette query history (last 5 searches)",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "\"cal\",\"calc\",\"tim\",\"cal\" -> [cal, tim, calc] (deduped, newest first); 6+ searches -> 5 kept; shows under recent commands when the box is empty; overlaps existing recents"
+  },
+  {
+    "module": "App-wide",
+    "name": "Palette keyword jump to a settings row",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "\"quiet\" -> Settings: Alerts > Quiet hours (quiet on at 23:00: true); \"transparency\" -> UI > Background opacity; \"zzz\" -> no jump; 4 keywords mapped in the model"
+  },
+  {
+    "module": "App-wide",
+    "name": "Start a timer from any checklist item",
+    "verdict": "Great",
+    "tags": [
+      "Integration",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "item \"Read chapter 3 on cellular…\" (84 chars) -> 25:00 timer, note capped at 80 chars; urgency and sound stay blank"
+  },
+  {
+    "module": "App-wide",
+    "name": "Send a finished timer's note to Notes as a new note",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "timer note \"Revise chapter 3: cells\" -> new note \"Revise chapter 3: cells\" with 1 block (\"Timer ran for 25:00.\"); empty timer note -> button hidden; a finished timer note is not saved to Notes today"
+  },
+  {
+    "module": "App-wide",
+    "name": "Send a calc result into a note",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "\"(12+8)*3\" -> 60; line \"(12+8)*3 = 60\" appended to the open \"Budget\" note: 3 -> 6 words; fmtNum keeps whole numbers clean; no clipboard use"
+  },
+  {
+    "module": "App-wide",
+    "name": "Unified quick-add: \"t \", \"r \", \"l \", \"n \" prefixes in one box",
+    "verdict": "Great",
+    "tags": [
+      "Integration",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "\"t 10 pasta\" -> 10:00 timer; \"r Call Sam @tomorrow\" -> reminder due 2026-12-22; \"l milk\" -> list item; \"n buy milk\" -> note; \"12*3\" -> calc 36; plain words -> no match"
+  },
+  {
+    "module": "App-wide",
+    "name": "Global undo stack for the last 10 actions",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "actions: timer start, note edit, list tick -> Ctrl+Z undoes \"list tick\", then \"note edit\"; 12 more actions cap the stack at 10 (oldest kept: \"change 3\"); a new action clears redo"
+  },
+  {
+    "module": "App-wide",
+    "name": "Reject unsafe backup file names before restore or delete",
+    "verdict": "Great",
+    "tags": [
+      "Security",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "accepted: manual-1.json, auto-2026-12-21.json; rejected: ../evil.json, ..\\evil.json, C:/temp/x.json, a/b.json, .json; 7 cases, guard runs before restore/delete"
+  },
+  {
+    "module": "App-wide",
+    "name": "Error-toast dedupe (same message once per 5 s)",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Performance"
+    ],
+    "basis": "helper",
+    "detail": "same error at 1.0 s -> show, 2.0 s -> dropped, 6.5 s -> show again; different error at 2.1 s -> show; reuses createAlertDedupe(5000) from alerts"
+  },
+  {
+    "module": "App-wide",
+    "name": "Deferred tab rendering (paint a tab on first open)",
+    "verdict": "Good",
+    "tags": [
+      "Performance"
+    ],
+    "basis": "standalone",
+    "detail": "init calls 16 render/draw functions + 6 init functions at startup; lazy tabs paint only Timer's 2 and defer 14 views (Notes, Stats, Calc, Checklist…) to first open"
+  },
+  {
+    "module": "App-wide",
+    "name": "PIN lock after 10 idle minutes",
+    "verdict": "Worse",
+    "tags": [
+      "Security",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "3 wrong tries -> 60 s lockout, then the correct PIN opens; no recovery path (state stays readable on disk), so a forgotten PIN locks the user out -> OS lock is safer; reject"
+  },
+  {
+    "module": "App-wide",
+    "name": "Anonymous usage telemetry with an opt-out",
+    "verdict": "Worse",
+    "tags": [
+      "Data",
+      "Security",
+      "Performance"
+    ],
+    "basis": "standalone",
+    "detail": "12 event types -> 12 events queued (400 bytes); sending needs an endpoint, privacy text and an opt-out, adds offline failure paths, and breaks README \"no telemetry\" -> reject"
+  },
+  {
+    "module": "App-wide",
+    "name": "Compact density mode toggle",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "timer row 111 px at 1.0 -> 100 px at 0.9 -> 89 px at 0.8; about 1 extra row on a 700 px list; 2 padding/gap vars, no layout logic; 10 tabs keep their structure"
+  },
+  {
+    "module": "App-wide",
+    "name": "\"Terminal\" monospace font option for the whole shell",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "html.ov-mono switches the body stack to Cascadia Mono/Consolas; \"Fullscreen\" label ~76 -> 84 px; notes and inputs already use the mono var, so the change is 1 CSS rule + 1 setting"
+  },
+  {
+    "module": "App-wide",
+    "name": "Icons on the 10 tool tabs",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "10 tab icons mapped; 2 already drawn (checklist, tree via iconHtml -> SVG), 8 new line icons needed; drawn off -> emoji (☑); adds ~18 px per tab, so 10 tabs risk a second row at 660 px"
+  },
+  {
+    "module": "App-wide",
+    "name": "Larger focus ring option (2 px -> 3 px) with contrast check",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "ring 2 -> 3 px + 1 px offset; contrast on #0b0c0e: accent 12.2:1 and #e8ecf1 16.5:1 pass 3:1; weak #5c5c5c 2.9:1 is bumped to #e8ecf1"
+  },
+  {
+    "module": "App-wide",
+    "name": "\"Skip to panel\" link and a polite live-region tab announcement",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "first Tab -> \"Skip to panel\" link, Enter jumps to #panel-timer; polite live region says \"Timer tab, 2 timers running\" and \"Stats tab\"; 1 hidden link + 1 aria-live node, no visual change"
+  }
+]

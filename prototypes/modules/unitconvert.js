@@ -25,7 +25,8 @@
     id: 'unitconvert',
     name: 'Unit converter',
     icon: '📐',
-    verdict: 'Worked',
+    verdict: 'Great',
+    tags: ['QOL', 'Accessibility/Ease of use'],
     summary: 'Converts length, mass and temperature units. Useful for science homework without leaving the app.',
     inputs: [
       { key: 'category', label: 'Category', type: 'select', value: 'length', options: [['length', 'Length'], ['mass', 'Mass'], ['temperature', 'Temperature']] },

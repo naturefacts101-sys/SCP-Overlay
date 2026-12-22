@@ -156,7 +156,7 @@ const defaultFocusProfile = () => ({ action: 'off', delayMs: 3000, dimMode: 'to'
 const state = {
   tab: 'timer',
   pinned: true,
-  timer: { duration: DEFAULT_TIMER, note: '', urgency: '', sound: '', repeats: 1 },
+  timer: { duration: DEFAULT_TIMER, note: '', urgency: '', sound: '', repeats: 1, repeatBreak: 0 },
   timerPresets: DEFAULT_TIMER_PRESETS.map((preset) => ({ ...preset })),
   timers: [],
   alarms: [],
@@ -165,7 +165,7 @@ const state = {
   noteOrder: [],
   trash: [],
   stats: { timersDone: 0, alarmsFired: 0, remindersDone: 0, notesAdded: 0 },
-  stopwatch: { elapsed: 0, startedAt: null, running: false, laps: [], sessions: [] },
+  stopwatch: { elapsed: 0, startedAt: null, running: false, laps: [], sessions: [], target: 0 },
   reminders: [],
   snoozes: [],
   settings: {
@@ -178,6 +178,7 @@ const state = {
     stopwatch: { onStart: 'nothing', hotkey: 'Control+Alt+S' },
     quick: normalizeQuick(null),
     theme: { ...DEFAULT_THEME },
+    myThemes: [],
     ui: { scale: 1, opacity: 1, motion: true, followSystemMotion: true, hideAnim: 'suck', startFullscreen: false, highContrast: false, drawnIcons: true },
     focus: { mode: 'card', card: defaultFocusProfile(), bar: defaultFocusProfile(), hotkey: AUTO_HOTKEY },
     bar: { enabled: false, collapsed: false, open: null, modules: MODULES.map((module) => module.id), detached: {}, locked: false, anchor: null, presets: [], hideIdle: true },
@@ -211,6 +212,7 @@ let autoPushTimer = null;
 let barWindowMode = 'card';
 let barPage = 'layout';
 let melodyDraft = ['C5', 'E5', 'G5', 'C6', 'rest', 'rest', 'rest', 'rest'];
+let toneEditId = null;
 let lastAlert = null;
 let lastToolTab = 'timer';
 let barDragSuppress = false;
@@ -272,7 +274,9 @@ function backupMediaIds() {
 async function backupNow(reason = 'manual') {
   if (!OVERLAY || typeof OVERLAY.backupSave !== 'function') return { ok: false, error: 'offline' };
   try {
-    return await OVERLAY.backupSave({ text: JSON.stringify(state), reason, keep: settings.backups.keep, media: backupMediaIds() });
+    let text = JSON.stringify(state);
+    if (window.OverlayIdeasPack && typeof window.OverlayIdeasPack.attachText === 'function') text = window.OverlayIdeasPack.attachText(text);
+    return await OVERLAY.backupSave({ text, reason, keep: settings.backups.keep, media: backupMediaIds() });
   } catch (err) {
     reportError('backup', err);
     return { ok: false, error: 'write' };
@@ -634,6 +638,7 @@ const LOADERS = {
     timer.urgency = URGENCY_LEVELS.includes(value.urgency) ? value.urgency : '';
     timer.sound = typeof value.sound === 'string' ? value.sound.slice(0, 64) : '';
     timer.repeats = clamp(Math.floor(Number(value.repeats) || 1), 1, MAX_REPEATS);
+    timer.repeatBreak = clamp(Math.floor(Number(value.repeatBreak) || 0), 0, 60);
   },
   timers: (value, saved) => {
     if (Array.isArray(value)) {
@@ -741,6 +746,7 @@ function applySettings(raw) {
     if (isObject(raw[key])) mergeKnown(settings[key], raw[key]);
   });
   if (isObject(raw.notes)) settings.notes = normalizeNotesSettings(raw.notes);
+  if (Array.isArray(raw.myThemes)) settings.myThemes = raw.myThemes;
   if (isObject(raw.focus)) loadFocusSettings(raw.focus);
   if (isObject(raw.bar)) mergeKnown(settings.bar, raw.bar);
   if (raw.awayHours !== undefined) settings.awayHours = raw.awayHours;
@@ -753,6 +759,7 @@ function finalizeState() {
   timer.urgency = URGENCY_LEVELS.includes(timer.urgency) ? timer.urgency : '';
   timer.sound = typeof timer.sound === 'string' ? timer.sound.slice(0, 64) : '';
   timer.repeats = clamp(Math.floor(Number(timer.repeats) || 1), 1, MAX_REPEATS);
+  timer.repeatBreak = clamp(Math.floor(Number(timer.repeatBreak) || 0), 0, 60);
   state.timers = state.timers.map(normalizeTimer).filter(Boolean).slice(0, MAX_TIMERS);
   state.timerPresets = (Array.isArray(state.timerPresets) ? state.timerPresets : DEFAULT_TIMER_PRESETS.map((preset) => ({ ...preset })))
     .map(normalizeTimerPreset)
@@ -811,6 +818,9 @@ function finalizeState() {
   settings.theme.accent = safeHex(settings.theme.accent, DEFAULT_THEME.accent);
   settings.theme.background = safeHex(settings.theme.background, DEFAULT_THEME.background);
   settings.theme.text = safeHex(settings.theme.text, DEFAULT_THEME.text);
+  settings.myThemes = window.OverlayOverhaul && typeof window.OverlayOverhaul.normalizeMyThemes === 'function'
+    ? window.OverlayOverhaul.normalizeMyThemes(settings.myThemes)
+    : [];
 
   if (typeof settings.sounds.alert !== 'string') settings.sounds.alert = 'default';
   if (typeof settings.sounds.reminder !== 'string') settings.sounds.reminder = 'default';
@@ -837,19 +847,47 @@ function finalizeState() {
 
 function load() {
   let saved = null;
+  let raw = null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
-    saved = raw ? JSON.parse(raw) : null;
+    raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
   } catch (err) {
-    /* Keep a copy of the damaged text before the next save replaces it. */
+    raw = null;
+    reportError('load', err);
+  }
+  if (raw) window.__overlayStateWasSaved = true;
+  const oh = window.OverlayOverhaul;
+  let parsed = null;
+  if (raw && oh && typeof oh.parseSavedState === 'function') parsed = oh.parseSavedState(raw);
+  if (parsed && parsed.ok) {
+    saved = parsed.value;
+  } else if (parsed && !parsed.ok) {
+    /* Keep a dated copy of the damaged text before the next save replaces it. */
+    let copyKey = `${STORAGE_KEY}:damaged`;
     try {
-      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
-      if (raw) localStorage.setItem(`${STORAGE_KEY}:damaged`, raw.slice(0, 200000));
+      if (typeof oh.corruptStateCopy === 'function') copyKey = oh.corruptStateCopy(raw, localStorage, new Date());
+      localStorage.setItem(`${STORAGE_KEY}:damaged`, raw.slice(0, 200000));
     } catch (copyErr) {
       /* storage may be full */
     }
-    window.__overlayLoadRecovered = true;
-    reportError('load', err);
+    window.__overlayLoadRecovery = { key: copyKey, reason: parsed.reason || 'unreadable JSON' };
+    reportError('load', new Error(`Saved data was damaged (${parsed.reason || 'unreadable JSON'}). A copy was kept as ${copyKey}.`));
+  } else if (raw) {
+    /* Fallback for pages without the shared parser. */
+    try {
+      const value = JSON.parse(raw);
+      if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('not a state object');
+      saved = value;
+    } catch (err) {
+      let copyKey = `${STORAGE_KEY}:damaged`;
+      try {
+        if (oh && typeof oh.corruptStateCopy === 'function') copyKey = oh.corruptStateCopy(raw, localStorage, new Date());
+        localStorage.setItem(`${STORAGE_KEY}:damaged`, raw.slice(0, 200000));
+      } catch (copyErr) {
+        /* storage may be full */
+      }
+      window.__overlayLoadRecovery = { key: copyKey, reason: 'unreadable JSON' };
+      reportError('load', err);
+    }
   }
   if (isObject(saved)) {
     Object.keys(LOADERS).forEach((key) => {
@@ -893,6 +931,8 @@ function flushSave() {
   let text = '';
   try {
     text = JSON.stringify(state);
+    /* Add-on side tables travel with the saved state and its backups. */
+    if (window.OverlayIdeasPack && typeof window.OverlayIdeasPack.attachText === 'function') text = window.OverlayIdeasPack.attachText(text);
     localStorage.setItem(STORAGE_KEY, text);
   } catch (err) {
     /* One immediate retry helps when the storage quota was briefly busy. Keep any damaged copy. */

@@ -1,0 +1,217 @@
+/* 2.23 Good/Great Saved lists add-on styles. Prefix: oi-savedlists-. */
+
+#savedCheckBody .saved-row {
+  flex-wrap: wrap;
+}
+
+.oi-savedlists-row-extra {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 4px;
+  margin-top: 2px;
+  border-top: 1px dashed var(--line-soft, #1b2026);
+  font-size: 11px;
+}
+
+.oi-savedlists-meta {
+  color: var(--muted, #8b939c);
+  font-size: calc(9px * var(--fs, 1));
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.oi-savedlists-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted, #8b939c);
+  font-size: calc(9px * var(--fs, 1));
+  white-space: nowrap;
+}
+
+.oi-savedlists-field > span {
+  color: var(--muted, #8b939c);
+}
+
+.oi-savedlists-field .oi-input,
+.oi-savedlists-field .oi-select {
+  padding: 1px 5px;
+  font-size: calc(10px * var(--fs, 1));
+  max-width: 150px;
+}
+
+.oi-savedlists-pin.on,
+.oi-savedlists-lock.on {
+  border-color: var(--accent-line, rgba(232, 236, 241, 0.42));
+  background: var(--accent-soft, rgba(232, 236, 241, 0.14));
+}
+
+.oi-savedlists-target-chip.ok {
+  color: var(--ok, #59a97d);
+  border-color: color-mix(in srgb, var(--ok, #59a97d) 55%, transparent);
+}
+
+.oi-savedlists-target-chip.warn {
+  color: var(--warn, #c99632);
+  border-color: color-mix(in srgb, var(--warn, #c99632) 55%, transparent);
+}
+
+.oi-savedlists-target-chip.danger {
+  color: var(--danger, #e05555);
+  border-color: color-mix(in srgb, var(--danger, #e05555) 55%, transparent);
+}
+
+.oi-savedlists-top {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0 8px;
+}
+
+.oi-savedlists-recent,
+.oi-savedlists-tools {
+  border: 1px solid var(--line-soft, #1b2026);
+  border-radius: var(--radius, 4px);
+  padding: 6px 8px;
+  background: color-mix(in srgb, var(--panel, #101317) 70%, transparent);
+}
+
+.oi-savedlists-recent .oi-title {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.oi-savedlists-tools details {
+  margin-top: 6px;
+}
+
+.oi-savedlists-tools summary {
+  cursor: pointer;
+  color: var(--muted, #8b939c);
+  font-size: calc(10px * var(--fs, 1));
+}
+
+.oi-savedlists-tools summary:hover {
+  color: var(--text, #e3e6ea);
+}
+
+.oi-savedlists-merge-box .oi-row {
+  margin-top: 4px;
+}
+
+.oi-savedlists-tpl-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.oi-savedlists-tpl-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+}
+
+.oi-savedlists-group-head {
+  list-style: none;
+  padding: 4px 2px 1px;
+  margin: 0;
+  border: 0 !important;
+  background: none !important;
+  color: var(--muted, #8b939c);
+  font-family: var(--mono, monospace);
+  font-size: calc(9px * var(--fs, 1));
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.oi-savedlists-tools + .saved-list .oi-savedlists-group-head:first-child,
+.saved-list > .oi-savedlists-group-head:first-child {
+  padding-top: 0;
+}
+
+.oi-savedlists-clean-tools {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--line-soft, #1b2026);
+  border-radius: var(--radius, 4px);
+  background: color-mix(in srgb, var(--panel, #101317) 70%, transparent);
+}
+
+.oi-savedlists-clean-tools .oi-row {
+  margin-top: 0;
+}
+
+.oi-savedlists-zone-tools {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.oi-savedlists-zone-tools .oi-btn {
+  padding: 1px 6px;
+  font-size: calc(9px * var(--fs, 1));
+}
+
+.chk-zone-head {
+  flex-wrap: wrap;
+}
+
+.oi-savedlists-zone-tick[disabled],
+.oi-savedlists-zone-clear[disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.oi-savedlists-flash {
+  outline: 2px solid var(--accent, #e8ecf1);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.oi-savedlists-next {
+  border-color: var(--accent-line, rgba(232, 236, 241, 0.42));
+}
+
+.oi-savedlists-undo {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(92vw, 440px);
+  padding: 6px 10px;
+  border: 1px solid var(--line, #272d34);
+  border-radius: var(--radius, 4px);
+  background: var(--panel-2, #151a1f);
+  color: var(--text, #e3e6ea);
+  font-size: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.oi-savedlists-filtered {
+  display: none !important;
+}
+
+@media (max-width: 420px) {
+  .oi-savedlists-row-extra,
+  .oi-savedlists-clean-tools .oi-row {
+    gap: 4px;
+  }
+
+  .oi-savedlists-field .oi-input,
+  .oi-savedlists-field .oi-select {
+    max-width: 110px;
+  }
+}

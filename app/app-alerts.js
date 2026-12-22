@@ -8,6 +8,10 @@ let notifyInterval = null;
 let notifyClearTimer = null;
 let lastHoverAt = 0;
 let redRepeat = null;
+let redPauseTimer = null;
+/* Renderer view of the popup card: while it is open a fade card waits. */
+let popupCardOpen = false;
+let popupOpenAt = 0;
 
 function unlockAudio() {
   try {
@@ -77,6 +81,104 @@ function resolvedMelody(kind, soundId) {
   return custom
     ? { name: custom.name, speed: custom.speed, notes: custom.notes, wave: custom.wave || 'sine' }
     : BUILTIN_MELODIES.default;
+}
+
+function popupIsOpen() {
+  if (!popupCardOpen) return false;
+  /* Do not hold fades back forever if the popup window closed another way. */
+  if (Date.now() - popupOpenAt > 10 * 60000) {
+    popupCardOpen = false;
+    return false;
+  }
+  return true;
+}
+
+/* Called by the alerts add-on when the overlay window gets a click or focus. */
+window.oiAlertsPopupClosed = function () {
+  popupCardOpen = false;
+};
+
+/* 2.23 alert extras: display options come from the alerts add-on side table. */
+function alertIdeaPrefs() {
+  try {
+    if (typeof window.oiAlertsPrefs === 'function') return window.oiAlertsPrefs();
+  } catch (err) {
+    /* use the defaults below */
+  }
+  return { pauseBeforeRed: true, steadyRed: false, bigClock: false, highContrastRed: false, popupPosition: 'top-center' };
+}
+
+function alertDisplayExtras() {
+  const prefs = alertIdeaPrefs();
+  return {
+    bigClock: prefs.bigClock === true,
+    steadyRed: prefs.steadyRed === true,
+    highContrastRed: prefs.highContrastRed === true,
+    popupPosition: typeof prefs.popupPosition === 'string' ? prefs.popupPosition : 'top-center',
+  };
+}
+
+/* Each RED repeat ring is a little louder: 0.26, 0.28, then 0.30. */
+function redRingGain(index) {
+  const gains = [0.26, 0.28, 0.3];
+  return gains[Math.max(0, Math.min(2, Math.floor(Number(index) || 0)))];
+}
+
+function alertDetailText(kind, source, tag) {
+  const key = alertKindKey(kind, source);
+  const hint = String(tag || '').trim();
+  if (key === 'timer') {
+    const item = source && source.type === 'timer' && typeof state !== 'undefined' && state.timers
+      ? state.timers.find((entry) => entry.id === source.id)
+      : null;
+    if (item && typeof fmtClock === 'function') return fmtClock(item.duration);
+    if (/^\d+:\d+$/.test(hint)) return hint;
+    return '';
+  }
+  if (key === 'alarm') {
+    const alarm = source && source.type === 'alarm' && typeof state !== 'undefined' && state.alarms
+      ? state.alarms.find((entry) => entry.id === source.id)
+      : null;
+    if (alarm && typeof prettyTime === 'function') return prettyTime(alarm.time);
+    if (/^\d{2}:\d{2}$/.test(hint) && typeof prettyTime === 'function') return prettyTime(hint);
+    return '';
+  }
+  return '';
+}
+
+/* The desktop notification heading says the kind and the timer length. */
+function alertHeadingText(kind, source, tag) {
+  if (source && source.type === 'test') return 'Alert';
+  if (source && source.type === 'snooze') return kind === 'reminder' ? 'Reminder' : 'Alert';
+  const key = alertKindKey(kind, source);
+  const labels = { timer: 'Timer', alarm: 'Alarm', reminder: 'Reminder' };
+  const label = labels[key] || 'Alert';
+  const detail = key === 'reminder' ? '' : alertDetailText(kind, source, tag);
+  return detail ? `${label} · ${detail}` : label;
+}
+
+/* Sound details sent to the alert card so its Replay button can play it. */
+function replaySoundFor(kind, urgency, soundId) {
+  const melody = resolvedMelody(kind === 'reminder' ? 'reminder' : 'alert', soundId);
+  const tone = URGENCY_SOUND[urgency] || URGENCY_SOUND.mild;
+  return {
+    notes: melody.notes.slice(0, 64),
+    speed: melody.speed,
+    wave: melody.wave || 'sine',
+    gain: tone.gain,
+    pace: tone.pace,
+  };
+}
+
+function markAlertHistory(status) {
+  const id = window.__oiLastAlertHistoryId;
+  window.__oiLastAlertHistoryId = '';
+  if (!id || typeof window.oiAlertsHistoryStatus !== 'function') return;
+  try {
+    window.oiAlertsHistoryStatus(id, status);
+  } catch (err) {
+    /* optional */
+  }
 }
 
 function notify(title, body) {
@@ -197,6 +299,9 @@ function renderSilenceUi() {
       ? `Muted: ${muted.join(', ')}. Other alert kinds still ring.`
       : 'Mute one alert kind for an hour. Other kinds still ring.';
   }
+  if (typeof window.oiAlertsSyncMutedBell === 'function') {
+    try { window.oiAlertsSyncMutedBell(); } catch (err) { /* optional */ }
+  }
 }
 
 function notificationStatusText() {
@@ -262,7 +367,7 @@ function injectSoundExtras() {
   if (!silenceTimer) silenceTimer = setInterval(renderSilenceUi, 30000);
 }
 
-function startAlertSound(kind, title, message, urgency = 'mild', soundId = '') {
+function startAlertSound(kind, title, message, urgency = 'mild', soundId = '', source = null, ringIndex = 0, tag = '') {
   if (inQuietHours()) {
     stopAlert();
     return;
@@ -270,15 +375,17 @@ function startAlertSound(kind, title, message, urgency = 'mild', soundId = '') {
   stopAlert();
   const melody = resolvedMelody(kind, soundId);
   const tone = URGENCY_SOUND[urgency] || URGENCY_SOUND.mild;
+  const gain = urgency === 'red' && ringIndex > 0 ? redRingGain(ringIndex) : tone.gain;
   const lengthMs = clamp(Number(settings.sounds.alertSeconds) || 60, 5, 600) * 1000;
   playMelody(melody.notes, melody.speed, {
     wave: melody.wave,
     untilMs: Date.now() + lengthMs,
-    gain: tone.gain,
+    gain,
     pace: tone.pace,
   });
-  notify(title, message);
-  notifyInterval = setInterval(() => notify(title, message), tone.notifyMs);
+  const heading = alertHeadingText(kind, source, tag);
+  notify(heading, message);
+  notifyInterval = setInterval(() => notify(heading, message), tone.notifyMs);
   notifyClearTimer = setTimeout(stopAlert, lengthMs);
 }
 
@@ -308,10 +415,19 @@ function clickSound() {
 /* ---------- Ring dialog ---------- */
 
 function alertUrgency(kind, source) {
-  if (source && URGENCY_LEVELS.includes(source.urgency)) return source.urgency;
-  if (kind === 'reminder') return settings.urgency.reminder;
-  if (source && source.type === 'alarm') return settings.urgency.alarm;
-  return settings.urgency.timer;
+  let value;
+  if (source && URGENCY_LEVELS.includes(source.urgency)) value = source.urgency;
+  else if (kind === 'reminder') value = settings.urgency.reminder;
+  else if (source && source.type === 'alarm') value = settings.urgency.alarm;
+  else value = settings.urgency.timer;
+  if (typeof window.oiAlertsAdjustUrgency === 'function') {
+    try {
+      value = window.oiAlertsAdjustUrgency(value, source);
+    } catch (err) {
+      /* keep the chosen urgency */
+    }
+  }
+  return value;
 }
 
 function alertTag(kind, tag) {
@@ -321,23 +437,101 @@ function alertTag(kind, tag) {
   return 'TIMER';
 }
 
+/* Snooze minutes for the popup cards: a reminder's own value when the Reminders
+   add-on sets one, else 5. */
+function alertSnoozeMinutes(kind, source) {
+  try {
+    if (kind === 'reminder' && source && source.type === 'reminder' && source.id) {
+      const api = window.OverlayIdeasReminders;
+      if (api && typeof api.snoozeMinutesFor === 'function') {
+        const n = Math.round(Number(api.snoozeMinutesFor(source.id)));
+        if (Number.isFinite(n) && n >= 1 && n <= 120) return n;
+      }
+    }
+  } catch (err) {
+    /* keep the default */
+  }
+  return 5;
+}
+
 function startRedScreen(info) {
+  const extras = alertDisplayExtras();
   if ($('redTitle')) $('redTitle').textContent = info.title || 'ALERT';
   if ($('redNote')) $('redNote').textContent = info.message || 'Time is up.';
   document.body.classList.add('red-alert');
+  document.body.classList.toggle('oi-red-steady', extras.steadyRed);
+  document.body.classList.toggle('oi-red-contrast', extras.highContrastRed);
   if (OVERLAY && OVERLAY.redAlert) {
     OVERLAY.redAlert({
       title: info.title || 'ALERT',
       note: info.message || 'Time is up.',
       tag: info.tag || 'SCP FOUNDATION · CONTAINMENT ALERT',
-      snoozeMinutes: 5,
+      snoozeMinutes: alertSnoozeMinutes('reminder', info.source),
+      ...extras,
+      sound: info.sound || null,
     }).catch(() => {});
   }
 }
 
 function stopRedScreen() {
   document.body.classList.remove('red-alert');
+  document.body.classList.remove('oi-red-steady');
+  document.body.classList.remove('oi-red-contrast');
   if (OVERLAY && OVERLAY.stopRedAlert) OVERLAY.stopRedAlert();
+}
+
+/* 3-second pause before the RED ALERT screen opens, with a Cancel button. */
+function cancelRedPause() {
+  if (redPauseTimer) {
+    clearInterval(redPauseTimer.tick);
+    clearTimeout(redPauseTimer.end);
+  }
+  redPauseTimer = null;
+  const box = $('oi-alerts-red-pause');
+  if (box) box.remove();
+}
+
+function startRedPause(onGo) {
+  cancelRedPause();
+  const card = document.querySelector('#ringing .ring-card');
+  if (!card) {
+    onGo();
+    return;
+  }
+  const box = document.createElement('div');
+  box.id = 'oi-alerts-red-pause';
+  box.className = 'oi-alerts-red-pause';
+  box.setAttribute('role', 'status');
+  const text = document.createElement('span');
+  text.id = 'oi-alerts-red-pause-text';
+  const cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.className = 'btn';
+  cancel.id = 'oi-alerts-red-cancel';
+  cancel.textContent = 'Cancel RED ALERT';
+  box.append(text, cancel);
+  const msg = $('ringMsg');
+  if (msg && msg.parentNode === card) msg.insertAdjacentElement('afterend', box);
+  else card.append(box);
+  const endsAt = Date.now() + 3000;
+  const paint = () => {
+    const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+    text.textContent = `RED ALERT in ${left}…`;
+  };
+  paint();
+  const slot = { tick: null, end: null };
+  redPauseTimer = slot;
+  cancel.addEventListener('click', () => {
+    if (redPauseTimer !== slot) return;
+    cancelRedPause();
+  });
+  slot.tick = setInterval(paint, 200);
+  slot.end = setTimeout(() => {
+    if (redPauseTimer !== slot) return;
+    redPauseTimer = null;
+    if (box.parentNode) box.remove();
+    onGo();
+  }, 3000);
 }
 
 /* ---------- RED ALERT repeat (up to 3 rings, 2 minutes apart) ---------- */
@@ -369,8 +563,8 @@ function scheduleRedRepeat(title, message, kind, source) {
         stopRedRepeat();
         return;
       }
-      startAlertSound(kind, title, message, 'red', source && source.sound);
-      startRedScreen({ title, message, tag: alertTag(kind) });
+      startAlertSound(kind, title, message, 'red', source && source.sound, source, slot.index);
+      startRedScreen({ title, message, tag: alertTag(kind), sound: replaySoundFor('red', 'red', source && source.sound), source: source || null });
       /* After the third ring there is nothing left to repeat. */
       if (slot.index >= slot.times.length) stopRedRepeat();
       else arm();
@@ -385,6 +579,7 @@ function scheduleRedRepeat(title, message, kind, source) {
 function openAlert(title, message, kind, source) {
   if (isAlertKindSilenced(kind, source)) return;
   pauseAuto(true);
+  popupCardOpen = false;
   ringOpen = true;
   const urgency = alertUrgency(kind, source);
   currentAlert = { title, message, kind, urgency, source: source || null };
@@ -393,11 +588,18 @@ function openAlert(title, message, kind, source) {
   $('ringing').dataset.urgency = urgency;
   $('ringing').hidden = false;
   $('ringClose').focus();
-  startAlertSound(kind, title, message, urgency, source && source.sound);
+  startAlertSound(kind, title, message, urgency, source && source.sound, source, 0, '');
   if (urgency === 'red' && !inQuietHours()) {
-    startRedScreen({ title, message, tag: alertTag(kind) });
-    scheduleRedRepeat(title, message, kind, source);
+    const sound = replaySoundFor('red', 'red', source && source.sound);
+    const goRed = () => {
+      if (!ringOpen) return;
+      startRedScreen({ title, message, tag: alertTag(kind), sound, source: source || null });
+      scheduleRedRepeat(title, message, kind, source);
+    };
+    if (alertIdeaPrefs().pauseBeforeRed !== false) startRedPause(goRed);
+    else goRed();
   } else {
+    cancelRedPause();
     stopRedScreen();
     stopRedRepeat();
   }
@@ -413,6 +615,21 @@ function raiseAlert(title, message, usingFade, kind = 'alert', source = null, ta
   }
   const urgency = alertUrgency(kind, source);
   lastAlert = { title, message, kind, source: source || null, tag, urgency };
+  if (typeof window.oiAlertsHistoryAdd === 'function') {
+    try {
+      const historyKind = source && source.type === 'test' ? 'alert' : alertKindKey(kind, source);
+      window.__oiLastAlertHistoryId = window.oiAlertsHistoryAdd({
+        title,
+        message,
+        kind: historyKind,
+        urgency,
+        status: 'shown',
+        at: new Date().toISOString(),
+      });
+    } catch (err) {
+      window.__oiLastAlertHistoryId = '';
+    }
+  }
   /* Quiet hours: no sound and no extra windows. The in-app ring holds the notice. */
   if (inQuietHours()) {
     if (ringOpen) {
@@ -423,25 +640,33 @@ function raiseAlert(title, message, usingFade, kind = 'alert', source = null, ta
     return;
   }
   if (usingFade && urgency !== 'red') {
-    startAlertSound(kind, title, message, urgency, source && source.sound);
+    startAlertSound(kind, title, message, urgency, source && source.sound, source, 0, tag);
     return;
   }
   if (urgency === 'red' && OVERLAY && OVERLAY.stopFade) OVERLAY.stopFade();
   if (urgency !== 'red' && settings.alerts.popup && OVERLAY && OVERLAY.showAlert) {
-    startAlertSound(kind, title, message, urgency, source && source.sound);
+    startAlertSound(kind, title, message, urgency, source && source.sound, source, 0, tag);
+    popupCardOpen = true;
+    popupOpenAt = Date.now();
     OVERLAY.showAlert({
       title,
       tag: alertTag(kind, tag),
       note: message,
       urgency,
-      snoozeMinutes: 5,
+      snoozeMinutes: alertSnoozeMinutes(kind, source),
       palette: currentPalette(),
-    }).catch(() => {});
+      ...alertDisplayExtras(),
+      sound: replaySoundFor(kind, urgency, source && source.sound),
+    }).then((ok) => {
+      if (ok === false) popupCardOpen = false;
+    }).catch(() => {
+      popupCardOpen = false;
+    });
     return;
   }
   if (ringOpen) {
     pendingRings.push({ title, message, kind, source });
-    notify(title, message);
+    notify(alertHeadingText(kind, source, tag), message);
     return;
   }
   openAlert(title, message, kind, source);
@@ -449,10 +674,13 @@ function raiseAlert(title, message, usingFade, kind = 'alert', source = null, ta
 
 function closeRing() {
   pauseAuto(false);
+  cancelRedPause();
+  popupCardOpen = false;
   ringOpen = false;
   currentAlert = null;
   lastAlert = null;
   $('ringing').hidden = true;
+  markAlertHistory('dismissed');
   stopRedRepeat();
   stopRedScreen();
   stopAlert();
@@ -467,6 +695,7 @@ function dismissRing() {
 function snoozeCurrent(minutes) {
   const alert = currentAlert || lastAlert;
   if (!alert) return;
+  popupCardOpen = false;
   if (alert.source && alert.source.type === 'test') {
     /* A test alert has no timer or reminder to snooze. */
     lastAlert = null;
@@ -474,6 +703,10 @@ function snoozeCurrent(minutes) {
     return;
   }
   const at = Date.now() + minutes * 60000;
+  if (typeof window.oiAlertsSnoozeNotice === 'function') {
+    try { window.oiAlertsSnoozeNotice(at, alert.title || ''); } catch (err) { /* optional */ }
+  }
+  markAlertHistory('snoozed');
   if (alert.source && alert.source.type === 'reminder') {
     const reminder = state.reminders.find((item) => item.id === alert.source.id);
     if (reminder) {
@@ -519,6 +752,9 @@ function checkSnoozes() {
   const now = Date.now();
   const due = state.snoozes.filter((snooze) => new Date(snooze.at).getTime() <= now);
   if (!due.length) return;
+  if (typeof window.oiAlertsSnoozeDue === 'function') {
+    try { window.oiAlertsSnoozeDue(); } catch (err) { /* optional */ }
+  }
   state.snoozes = state.snoozes.filter((snooze) => new Date(snooze.at).getTime() > now);
   save();
   due.forEach((snooze) =>
@@ -552,7 +788,7 @@ function cancelFade(kind, id) {
 
 function maybeFadeTimer() {
   const lead = fadeLeadMs('timer');
-  if (!lead || fadeKind || ringOpen || inQuietHours() || isAlertKindSilenced('alert', { type: 'timer' })) return;
+  if (!lead || fadeKind || ringOpen || popupIsOpen() || inQuietHours() || isAlertKindSilenced('alert', { type: 'timer' })) return;
   const now = Date.now();
   const candidate = state.timers.find((item) => {
     if (!item.running || item.fadeArmed) return false;
@@ -573,6 +809,8 @@ function maybeFadeTimer() {
     leadMs: candidate.endsAt - now,
     urgency: alertUrgency('alert', candidate),
     palette: currentPalette(),
+    ...alertDisplayExtras(),
+    sound: replaySoundFor('alert', alertUrgency('alert', candidate), candidate.sound),
   }).catch(() => {
     candidate.fadeArmed = false;
     fadeKind = null;
@@ -599,7 +837,7 @@ function nextAlarmMs(alarm) {
 
 function maybeFadeAlarms() {
   const lead = fadeLeadMs('alarm');
-  if (!lead || fadeKind || ringOpen || inQuietHours() || isAlertKindSilenced('alert', { type: 'alarm' })) return;
+  if (!lead || fadeKind || ringOpen || popupIsOpen() || inQuietHours() || isAlertKindSilenced('alert', { type: 'alarm' })) return;
   const now = Date.now();
   state.alarms.forEach((alarm) => {
     if (!alarm.enabled) return;
@@ -622,6 +860,8 @@ function maybeFadeAlarms() {
       leadMs: left,
       urgency: alertUrgency('alert', { type: 'alarm', urgency: alarm.urgency }),
       palette: currentPalette(),
+      ...alertDisplayExtras(),
+      sound: replaySoundFor('alert', alertUrgency('alert', { type: 'alarm', urgency: alarm.urgency }), alarm.sound),
     }).catch(() => {
       alarm.fadeSlot = null;
       fadeKind = null;

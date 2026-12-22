@@ -9,7 +9,8 @@
     id: 'countdown',
     name: 'Event countdown',
     icon: '🗓️',
-    verdict: 'Marginal',
+    verdict: 'Meh/Ok',
+    tags: ['Notifications', 'QOL'],
     summary: 'Lists upcoming dates with days left. Works, but reminders and alarms already cover dated events, so this overlaps them.',
     inputs: [
       { key: 'events', label: 'Events (name | YYYY-MM-DD)', type: 'textarea', value: 'Math exam | 2027-01-10\nBirthday | 2026-12-25\nPast event | 2026-12-01' },

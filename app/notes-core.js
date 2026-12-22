@@ -83,6 +83,28 @@ function wordCountLabel(note) {
   return NotesMd.wordMetaLabel(n, readingMinutesFor(n));
 }
 
+/* Flesch Reading Ease from the note body (not the title). */
+function noteReadability(note) {
+  if (!note) return { words: 0, sentences: 0, syllables: 0, score: 0, label: 'No text' };
+  return NotesMd.readabilityScore(Shared.notePlainText(note.blocks || []));
+}
+
+function readabilityLabel(note) {
+  const info = noteReadability(note);
+  return info.words ? `Readability ${info.score} · ${info.label}` : 'Readability —';
+}
+
+/* Alias map for wiki links: { noteId: ['Other name', ...] }. Kept in an add-on side table. */
+function noteAliasMap() {
+  return window.OverlayIdeasNotes && typeof window.OverlayIdeasNotes.aliases === 'function' ? window.OverlayIdeasNotes.aliases() : {};
+}
+
+/* Text that a [[wiki link]] to this note uses. */
+function noteWikiLink(note) {
+  const title = noteTitle(note).replace(/[\[\]|#]/g, '').trim() || 'Untitled note';
+  return `[[${title}]]`;
+}
+
 /* Hashtags in a note (#topic), lower case and without repeats. */
 function noteTags(note) {
   if (!note) return [];
@@ -241,9 +263,76 @@ function sortedNotes(notes) {
 }
 
 function matchesNoteSearch(note, query) {
+  if (!note) return false;
+  if (typeof NotesMd !== 'undefined' && NotesMd && typeof NotesMd.matchesNoteQuery === 'function') {
+    const folderText = note.folderId && typeof folderById === 'function' && folderById(note.folderId) ? folderPath(note.folderId) : '';
+    return NotesMd.matchesNoteQuery(note, query, noteTags(note), { folderPath: folderText });
+  }
   const q = String(query || '').trim().toLowerCase();
   if (!q) return true;
   return `${noteTitle(note)} ${note.text || ''}`.toLowerCase().includes(q);
+}
+
+/* Create a reminder from a note: its title, due tomorrow at 09:00. */
+function noteRemind(note) {
+  if (!note) return false;
+  const limit = typeof MAX_REMINDERS !== 'undefined' ? MAX_REMINDERS : (Shared && Shared.MAX_REMINDERS) || 200;
+  if (!Array.isArray(state.reminders)) state.reminders = [];
+  if (state.reminders.length >= limit) {
+    setNotesStatus(`You can keep ${limit} reminders. Delete one first.`, 'bad');
+    return false;
+  }
+  const defaults = NotesMd.reminderDefaultsFromNote(noteTitle(note), new Date());
+  const reminder = Shared.normalizeReminder({
+    id: uid(),
+    text: defaults.text,
+    due: defaults.due,
+    repeat: { type: 'none', weekdays: [], monthDays: [] },
+    delivery: 'time',
+    done: false,
+    notified: false,
+    nextDue: defaults.due,
+    lastFired: null,
+    urgency: '',
+    sound: '',
+  });
+  if (!reminder) {
+    setNotesStatus('Could not create a reminder.', 'bad');
+    return false;
+  }
+  state.reminders.push(reminder);
+  save();
+  if (typeof renderReminders === 'function') renderReminders();
+  setNotesStatus(`Reminder added for ${defaults.label}.`, 'good', { transient: true });
+  return true;
+}
+
+/* Send the - [ ] / - [x] task lines of a note to a new checklist. */
+function noteSendTasks(note) {
+  if (!note) return false;
+  const lines = NotesMd.checklistLinesFromText(note.text || Shared.notePlainText(note.blocks || []));
+  if (!lines.length) {
+    setNotesStatus('No checklist lines found. Use - [ ] task or - [x] done.', '', { transient: true });
+    return false;
+  }
+  const Tools = window.Tools;
+  if (!Tools || typeof Tools.checkAction !== 'function' || typeof Tools.blankCheck !== 'function') {
+    setNotesStatus('Checklist is not ready yet.', 'bad');
+    return false;
+  }
+  if (!state.check || !Array.isArray(state.check.lists)) state.check = Tools.blankCheck();
+  const res = NotesMd.addTasksToChecklist(Tools, state.check, noteTitle(note), lines);
+  if (!res || !res.ok) {
+    setNotesStatus((res && res.error) || 'Could not send the tasks.', 'bad');
+    return false;
+  }
+  save();
+  if (typeof renderChecklist === 'function') renderChecklist();
+  const parts = [`${res.added} ${res.added === 1 ? 'task' : 'tasks'} sent to Checklist`];
+  if (res.done) parts.push(`${res.done} done`);
+  if (res.skipped) parts.push(`${res.skipped} skipped`);
+  setNotesStatus(`${parts.join(' · ')}.`, 'good', { transient: true });
+  return true;
 }
 
 /* ---------- Save helpers ---------- */
@@ -267,6 +356,8 @@ function noteTouch(note) {
   }
   const wc = document.querySelector('[data-role="wordCount"]');
   if (wc && notesUi.activeNoteId === note.id) wc.textContent = wordCountLabel(note);
+  const rd = document.querySelector('[data-role="readability"]');
+  if (rd && notesUi.activeNoteId === note.id) rd.textContent = readabilityLabel(note);
 }
 
 /* ---------- Media files ---------- */
@@ -584,6 +675,224 @@ function createNote(folderId) {
   save();
   renderNotes();
   return note;
+}
+
+/* Add a note from parts. Used by Markdown import and the daily note. */
+function addNewNote(opts) {
+  const options = opts && typeof opts === 'object' ? opts : {};
+  if (state.notes.length >= MAX_NOTES) {
+    setNotesStatus(`You can keep ${MAX_NOTES} notes. Delete one first.`, 'bad');
+    return null;
+  }
+  const note = createEmptyNote(options.folderId && folderById(options.folderId) ? options.folderId : null);
+  note.title = String(options.title || '').slice(0, 120);
+  const parts = Array.isArray(options.blocks) && options.blocks.length ? options.blocks : [{ text: '' }];
+  note.blocks = parts.map((block) => ({ id: uid(), type: 'text', text: String((block && block.text) || '').slice(0, Shared.MAX_NOTE_TEXT), htmlOk: false, size: 0 }));
+  note.text = Shared.notePlainText(note.blocks);
+  const now = new Date().toISOString();
+  note.createdAt = now;
+  note.updatedAt = now;
+  state.notes.unshift(note);
+  bumpStat('notesAdded');
+  if (note.folderId) notesUi.collapsed.delete(note.folderId);
+  if (options.open !== false) {
+    notesUi.activeNoteId = note.id;
+    rememberBigNoteId(note.id);
+    notesUi.activeFolderPageId = null;
+    noteNavReset();
+    notesUi.webView = false;
+    notesUi.lineEdit = null;
+    notesUi.pendingHtml = null;
+    notesUi.focusTitle = false;
+    notesUi.listFolder = 'all';
+  }
+  save();
+  renderNotes();
+  return note;
+}
+
+/* Import Markdown text as a new note. The first "# Heading" becomes the title. */
+function createNoteFromMarkdown(markdown, opts) {
+  const raw = String(markdown == null ? '' : markdown);
+  if (!raw.trim()) {
+    setNotesStatus('There is no Markdown text to import.', 'bad');
+    return null;
+  }
+  const options = opts && typeof opts === 'object' ? opts : {};
+  const parsed = NotesMd.importMarkdownToNote(raw, options.title);
+  const note = addNewNote({ title: parsed.title, blocks: parsed.blocks, folderId: options.folderId, open: options.open !== false });
+  if (note) setNotesStatus(`Imported "${noteTitle(note)}".`, 'good', { transient: true });
+  return note;
+}
+
+/* New note from clipboard text. Falls back to the import box when the clipboard is blocked. */
+async function newNoteFromClipboard() {
+  let text = '';
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+      text = await navigator.clipboard.readText();
+    }
+  } catch (err) {
+    text = '';
+  }
+  if (text && String(text).trim()) {
+    const folderId = notesUi.listFolder && folderById(notesUi.listFolder) ? notesUi.listFolder : null;
+    const note = createNoteFromMarkdown(String(text), { folderId });
+    if (note) setNotesStatus(`New note from clipboard: "${noteTitle(note)}".`, 'good', { transient: true });
+    return note;
+  }
+  setNotesStatus('No text in the clipboard, or the clipboard is blocked. Opening the import box…', '');
+  if (typeof openImportMarkdownModal === 'function') openImportMarkdownModal();
+  return null;
+}
+
+/* Open today's daily note, or create it once. */
+function openDailyNote() {
+  const api = window.OverlayIdeasNotes;
+  const today = new Date();
+  const key = api && typeof api.dayKey === 'function' ? api.dayKey(today) : today.toISOString().slice(0, 10);
+  const title = `Daily note ${key}`;
+  const map = api && typeof api.dailyNotes === 'function' ? api.dailyNotes() : {};
+  let note = map[key] ? getNote(map[key]) : null;
+  if (!note) note = state.notes.find((item) => noteTitle(item).toLowerCase() === title.toLowerCase()) || null;
+  if (note) {
+    if (api && typeof api.markDailyNote === 'function') api.markDailyNote(key, note.id);
+    beginNoteEdit(note.id);
+    setNotesStatus("Opened today's daily note.", 'good', { transient: true });
+    return note;
+  }
+  const folderId = notesUi.listFolder && folderById(notesUi.listFolder) ? notesUi.listFolder : null;
+  note = addNewNote({ title, blocks: [{ text: '' }], folderId, open: true });
+  if (note) {
+    if (api && typeof api.markDailyNote === 'function') api.markDailyNote(key, note.id);
+    setNotesStatus("Created today's daily note.", 'good', { transient: true });
+  }
+  return note;
+}
+
+/* Split the open note at the text cursor into a new note. The new note gets
+   the text after the cursor and the blocks that follow. */
+function splitOpenNoteAtCursor() {
+  const note = notesUi.activeNoteId ? getNote(notesUi.activeNoteId) : null;
+  if (!note) return false;
+  if (note.locked) {
+    setNotesStatus('This note is saved and locked. Unlock it before you split it.', 'bad');
+    return false;
+  }
+  if (state.notes.length >= MAX_NOTES) {
+    setNotesStatus(`You can keep ${MAX_NOTES} notes. Delete one first.`, 'bad');
+    return false;
+  }
+  const api = window.OverlayIdeasNotes;
+  const le = notesUi.lineEdit && notesUi.lineEdit.noteId === note.id ? notesUi.lineEdit : null;
+  let block = le ? findBlockById(note.blocks, le.blockId) : null;
+  if (!block) {
+    const firstText = (note.blocks || []).find((item) => item && item.type === 'text');
+    block = firstText || null;
+  }
+  if (!block || block.type !== 'text') {
+    setNotesStatus('Click in a text box first, then press Split here.', '');
+    return false;
+  }
+  const lines = String(block.text || '').replace(/\r\n?/g, '\n').split('\n');
+  const line = le ? Math.min(Math.max(0, le.line), lines.length - 1) : lines.length - 1;
+  const rawLine = lines[line] || '';
+  const col = le && le.selStart != null ? Math.min(Math.max(0, le.selStart), rawLine.length) : rawLine.length;
+  let parts;
+  if (api && typeof api.splitBlockText === 'function') {
+    parts = api.splitBlockText(block.text, line, col);
+  } else {
+    const before = lines.slice(0, line).concat([rawLine.slice(0, col)]).join('\n').replace(/\s+$/, '');
+    const after = [rawLine.slice(col)].concat(lines.slice(line + 1)).join('\n').replace(/^\n+/, '').replace(/\s+$/, '');
+    parts = { before, after };
+  }
+  if (!parts.after.trim()) {
+    setNotesStatus('Put the cursor before some text to split the note.', '');
+    return false;
+  }
+  const topIndex = note.blocks.findIndex((item) => item === block || (typeof subtreeHasBlock === 'function' && subtreeHasBlock(item, block.id)));
+  const isTopText = topIndex >= 0 && note.blocks[topIndex] === block;
+  let tail = [];
+  pushNoteUndo(note);
+  if (isTopText) {
+    tail = note.blocks.slice(topIndex + 1);
+    note.blocks = note.blocks.slice(0, topIndex).concat([block]);
+  } else if (topIndex >= 0) {
+    tail = note.blocks.slice(topIndex + 1);
+    note.blocks = note.blocks.slice(0, topIndex + 1);
+  }
+  block.text = parts.before;
+  const tailCloned = api && typeof api.cloneBlocksWithNewIds === 'function'
+    ? api.cloneBlocksWithNewIds(tail, () => uid())
+    : JSON.parse(JSON.stringify(tail || []));
+  const newBlocks = [{ id: uid(), type: 'text', text: parts.after, htmlOk: false, size: 0 }].concat(tailCloned);
+  const derivedTitle = NotesMd.deriveTitle(parts.after);
+  const newTitle = (derivedTitle || `${noteTitle(note)} (part 2)`).slice(0, 120);
+  const updatedAt = new Date().toISOString();
+  note.updatedAt = updatedAt;
+  note.text = Shared.notePlainText(note.blocks);
+  const newNote = createEmptyNote(note.folderId && folderById(note.folderId) ? note.folderId : null);
+  newNote.title = newTitle;
+  newNote.blocks = newBlocks;
+  newNote.text = Shared.notePlainText(newBlocks);
+  newNote.createdAt = updatedAt;
+  newNote.updatedAt = updatedAt;
+  const sourceIndex = state.notes.findIndex((item) => item.id === note.id);
+  state.notes.splice(sourceIndex < 0 ? 0 : sourceIndex + 1, 0, newNote);
+  bumpStat('notesAdded');
+  notesUi.activeNoteId = newNote.id;
+  rememberBigNoteId(newNote.id);
+  notesUi.activeFolderPageId = null;
+  notesUi.lineEdit = null;
+  notesUi.pendingHtml = null;
+  notesUi.webView = false;
+  notesUi.focusLineEdit = false;
+  noteNavReset();
+  save();
+  renderNotes();
+  setNotesStatus(`Split "${noteTitle(note)}". New note: "${noteTitle(newNote)}".`, 'good', { transient: true });
+  return newNote;
+}
+
+/* Merge one note into the end of another. The source note goes to Trash. */
+function mergeNotesInto(target, source) {
+  if (!target || !source || target.id === source.id) return false;
+  if (source.locked) {
+    setNotesStatus('Unlock the note you want to merge before merging it.', 'bad');
+    return false;
+  }
+  if (target.locked) {
+    setNotesStatus('Unlock the note you merge into first.', 'bad');
+    return false;
+  }
+  const api = window.OverlayIdeasNotes;
+  const title = noteTitle(source);
+  pushNoteUndo(target);
+  target.blocks = api && typeof api.mergedBlocks === 'function'
+    ? api.mergedBlocks(target.blocks, title, source.blocks, () => uid())
+    : (target.blocks || []).concat(source.blocks || []);
+  noteTouch(target);
+  const index = state.notes.findIndex((item) => item.id === source.id);
+  const snapshot = JSON.parse(JSON.stringify(source));
+  const mediaIds = collectNoteMediaIds([source]);
+  state.notes = state.notes.filter((item) => item.id !== source.id);
+  notesUi.history.delete(source.id);
+  notesUi.navStack = notesUi.navStack.filter((entry) => !(entry.kind === 'note' && entry.id === source.id));
+  if (notesUi.webBack && notesUi.webBack.noteId === source.id) notesUi.webBack = null;
+  if (window.OverlayOverhaul && typeof OverlayOverhaul.addTrash === 'function') {
+    const pairs = [...mediaIds].map((mediaId) => [mediaId, '']);
+    state.trash = OverlayOverhaul.addTrash(state.trash || [], snapshot, pairs, index < 0 ? 0 : index);
+  }
+  notesUi.activeNoteId = target.id;
+  rememberBigNoteId(target.id);
+  notesUi.lineEdit = null;
+  notesUi.pendingHtml = null;
+  notesUi.webView = false;
+  noteNavReset();
+  save();
+  renderNotes();
+  setNotesStatus(`Merged "${title}" into "${noteTitle(target)}".`, 'good', { transient: true });
+  return true;
 }
 
 function removeUndoDeleteBar() {
@@ -1297,6 +1606,25 @@ function noteHistory(note) {
   return h;
 }
 
+/* Earlier versions kept with the note (the last 5), separate from the undo stack. */
+function addNoteVersionToHistory(note, snapshot) {
+  if (!note || !snapshot) return false;
+  let data = null;
+  try {
+    data = typeof snapshot === 'string' ? JSON.parse(snapshot) : snapshot;
+  } catch (err) {
+    return false;
+  }
+  if (!data || !Array.isArray(data.blocks)) return false;
+  const title = typeof data.title === 'string' ? data.title.slice(0, 120) : '';
+  const blocks = data.blocks;
+  const history = Array.isArray(note.history) ? note.history : [];
+  const last = history[history.length - 1];
+  if (last && last.title === title && JSON.stringify(last.blocks || []) === JSON.stringify(blocks)) return false;
+  note.history = NotesMd.pushNoteVersion(history, { savedAt: note.updatedAt || new Date().toISOString(), title, blocks });
+  return true;
+}
+
 function pushNoteUndoSnapshot(note, snapshot) {
   if (!note || typeof snapshot !== 'string') return;
   const h = noteHistory(note);
@@ -1305,6 +1633,7 @@ function pushNoteUndoSnapshot(note, snapshot) {
   h.redo = [];
   h.time = 0;
   h.key = '';
+  addNoteVersionToHistory(note, snapshot);
   if (typeof refreshNoteToolbar === 'function') refreshNoteToolbar();
 }
 
@@ -1319,8 +1648,10 @@ function pushNoteUndo(note, key) {
     if (typeof refreshNoteToolbar === 'function') refreshNoteToolbar();
     return;
   }
-  h.undo.push(noteSnapshot(note));
+  const snap = noteSnapshot(note);
+  h.undo.push(snap);
   if (h.undo.length > 50) h.undo.shift();
+  addNoteVersionToHistory(note, snap);
   h.redo = [];
   h.time = now;
   h.key = key || '';
@@ -1371,6 +1702,31 @@ async function applyNoteSnapshot(note, snapshot) {
   }
   if (removed.length) await deleteUnusedMedia(removed);
   noteTouch(note);
+  return true;
+}
+
+/* Put back an earlier version. The state before the restore stays in history. */
+async function restoreNoteVersion(note, index) {
+  if (!note) return false;
+  if (note.locked) {
+    setNotesStatus('This note is saved and locked. Unlock it to restore a version.', 'bad');
+    return false;
+  }
+  const entry = Array.isArray(note.history) ? note.history[index] : null;
+  if (!entry || !Array.isArray(entry.blocks) || !entry.blocks.length) {
+    setNotesStatus('That version is no longer there.', 'bad');
+    return false;
+  }
+  const before = JSON.parse(JSON.stringify({ title: note.title || '', blocks: note.blocks || [] }));
+  addNoteVersionToHistory(note, before);
+  note.title = typeof entry.title === 'string' ? entry.title.slice(0, 120) : '';
+  note.blocks = JSON.parse(JSON.stringify(entry.blocks));
+  if (!Array.isArray(note.blocks) || !note.blocks.length) note.blocks = [makeBlock('text')];
+  notesUi.lineEdit = null;
+  notesUi.pendingHtml = null;
+  noteTouch(note);
+  renderNotes();
+  setNotesStatus('Version restored.', 'good', { transient: true });
   return true;
 }
 
@@ -2052,12 +2408,53 @@ ${rendered}
 `;
 }
 
-/* Build everything the export dialog needs: file name, preview text, and bytes/text. */
-async function prepareExportArtifact(scope, format) {
+/* Save a JSON file for one note: desktop JSON save dialog, browser download otherwise. */
+async function saveNotesJson(text, name) {
+  const fileName = String(name || 'overlay-note.json');
+  const payload = String(text || '');
+  if (OVERLAY && typeof OVERLAY.exportData === 'function') {
+    let reply = null;
+    try {
+      reply = await OVERLAY.exportData({ text: payload, name: fileName });
+    } catch (err) {
+      reply = null;
+    }
+    if (reply && reply.ok) return { ok: true, name: reply.name || fileName, desktop: true };
+    if (reply && reply.canceled) return { ok: false, canceled: true };
+    return { ok: false };
+  }
+  try {
+    if (typeof Blob !== 'function' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') return { ok: false };
+    const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.style.display = 'none';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => {
+      try {
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        /* optional */
+      }
+    }, 2000);
+    return { ok: true, name: fileName, browser: true };
+  } catch (err) {
+    return { ok: false };
+  }
+}
+
+/* Build everything the export dialog needs: file name, preview text, and bytes/text.
+   options: { frontMatter, backlinks } apply to Markdown exports. */
+async function prepareExportArtifact(scope, format, options) {
   const spec = scope && typeof scope === 'object' ? scope : { type: 'all' };
   const type = ['note', 'folder', 'all'].includes(spec.type) ? spec.type : 'all';
+  const exportOpts = options && typeof options === 'object' ? options : {};
   const day = new Date().toISOString().slice(0, 10);
-  const fmt = format === 'txt' ? 'txt' : format === 'zip' ? 'zip' : format === 'html' ? 'html' : 'md';
+  const fmt = format === 'txt' ? 'txt' : format === 'zip' ? 'zip' : format === 'html' ? 'html' : format === 'json' ? 'json' : 'md';
   let note = null;
   let folder = null;
   let notes = state.notes;
@@ -2079,6 +2476,21 @@ async function prepareExportArtifact(scope, format) {
     /* An empty folder still exports its own page. */
   }
   const baseName = type === 'all' ? 'overlay-notes' : type === 'folder' ? safeExportName(folder.name, 'folder') : safeExportName(noteTitle(note), 'note');
+  if (fmt === 'json') {
+    if (type !== 'note' || !note) return { ok: false };
+    const aliases = noteAliasMap();
+    const payload = {
+      format: 'overlay-note',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      folderPath: note.folderId && folderById(note.folderId) ? folderPath(note.folderId) : '',
+      tags: NotesMd.hashtagsInNote ? NotesMd.hashtagsInNote(note) : [],
+      aliases: aliases[note.id] || [],
+      note: JSON.parse(JSON.stringify(note)),
+    };
+    const text = `${JSON.stringify(payload, null, 2)}\n`;
+    return { ok: true, format: 'json', name: `${baseName}-${day}.json`, count: 1, text, previewText: previewSnippet(text) };
+  }
   if (fmt === 'txt') {
     let text = '';
     if (type === 'note') text = noteToPlainText(note);
@@ -2099,6 +2511,9 @@ async function prepareExportArtifact(scope, format) {
     };
   }
   const media = await loadExportMediaMap(notes);
+  const aliases = noteAliasMap();
+  const wantFront = exportOpts.frontMatter === true;
+  const wantBack = exportOpts.backlinks === true;
   if (fmt === 'md') {
     let text = '';
     if (type === 'note') {
@@ -2106,11 +2521,13 @@ async function prepareExportArtifact(scope, format) {
         title: noteTitle(note),
         folderPath: note.folderId ? folderPath(note.folderId) : '',
         date: day,
+        frontMatter: wantFront,
+        backlinks: wantBack ? NotesMd.backlinkTitles(state.notes, note.id, state.noteFolders, aliases) : null,
       });
     } else if (type === 'folder') {
-      text = NotesMd.exportFolderMarkdown(state.notes, state.noteFolders, folder.id, (id) => media[id] || '', { date: day, title: folder.name });
+      text = NotesMd.exportFolderMarkdown(state.notes, state.noteFolders, folder.id, (id) => media[id] || '', { date: day, title: folder.name, frontMatter: wantFront, backlinks: wantBack, aliases, allNotes: state.notes });
     } else {
-      text = NotesMd.exportAllMarkdown(state.notes, state.noteFolders, (id) => media[id] || '', { date: day });
+      text = NotesMd.exportAllMarkdown(state.notes, state.noteFolders, (id) => media[id] || '', { date: day, frontMatter: wantFront, backlinks: wantBack, aliases });
     }
     const name = `${baseName}-${withExportCount(type, count)}${day}.md`;
     return { ok: true, format: 'md', name, count, text, previewText: previewSnippet(text) };
@@ -2171,6 +2588,7 @@ async function prepareExportArtifact(scope, format) {
 async function savePreparedExport(artifact) {
   if (!artifact || !artifact.ok) return { ok: false, empty: Boolean(artifact && artifact.empty) };
   if (artifact.format === 'zip') return saveNotesZip(artifact.bytes, artifact.name);
+  if (artifact.format === 'json') return saveNotesJson(artifact.text, artifact.name);
   return saveNotesFile(artifact.text, artifact.name, artifact.format);
 }
 
@@ -2224,6 +2642,9 @@ function mdOpts(note, allowHtml) {
       if (!key) return null;
       const found = state.notes.find((item) => noteTitle(item).toLowerCase() === key);
       if (found) return { id: found.id, title: noteTitle(found) };
+      const aliasMap = noteAliasMap();
+      const byAlias = state.notes.find((item) => Array.isArray(aliasMap[item.id]) && aliasMap[item.id].some((alias) => String(alias).trim().toLowerCase() === key));
+      if (byAlias) return { id: byAlias.id, title: noteTitle(byAlias) };
       const folder = folderByWikiTarget(target);
       return folder ? { kind: 'folder', id: folder.id, title: folder.name } : null;
     },

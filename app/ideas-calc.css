@@ -1,0 +1,131 @@
+/* 2.23 Good/Great ideas for Calc (app/ideas-calc.js, app/tools-calc-ui.js). */
+
+.oi-calc-opts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 10px;
+  margin-top: 6px;
+  font-size: calc(9px * var(--fs, 1));
+  color: var(--muted, #8b939c);
+}
+
+.oi-calc-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.oi-calc-opt input[type="checkbox"] {
+  margin: 0;
+  cursor: pointer;
+}
+
+.oi-calc-opt .oi-select {
+  padding: 1px 4px;
+  font-size: calc(9px * var(--fs, 1));
+}
+
+.oi-calc-hint {
+  margin: 4px 0 0;
+}
+
+/* Long answers (tip split, unit prices, factor trees) use a smaller size. */
+.calc-out.oi-calc-long {
+  font-size: calc(14px * var(--fs, 1));
+  letter-spacing: 0;
+  line-height: 1.3;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.oi-calc-line-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.oi-calc-line-search .tool-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 3px 6px;
+  font-size: calc(10px * var(--fs, 1));
+}
+
+.oi-calc-line-search .oi-muted {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.oi-calc-note-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.oi-calc-note-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.oi-calc-note-chips:empty {
+  display: none;
+}
+
+.oi-calc-note-row .oi-muted {
+  font-size: calc(9px * var(--fs, 1));
+}
+
+.oi-calc-cycle {
+  margin: 4px 0 0;
+}
+
+.calc-plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.oi-calc-plan-save {
+  margin-top: 6px;
+}
+
+.calc-plans {
+  margin-top: 6px;
+}
+
+.oi-calc-plan-empty {
+  margin: 6px 0 0;
+}
+
+.calc-totals li {
+  align-items: center;
+}
+
+.calc-totals li b {
+  margin-left: auto;
+}
+
+.calc-total-copy {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  line-height: 1;
+}
+
+@media (max-width: 420px) {
+  .oi-calc-opts {
+    gap: 4px 8px;
+  }
+}

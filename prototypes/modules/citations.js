@@ -11,7 +11,8 @@
     id: 'citations',
     name: 'Citation formatter',
     icon: '📚',
-    verdict: 'Worked',
+    verdict: 'Good',
+    tags: ['QOL', 'Integration'],
     summary: 'Formats a book, article or web page as an APA or MLA reference. Handy for essays next to Notes.',
     inputs: [
       { key: 'style', label: 'Style', type: 'select', value: 'APA', options: [['APA', 'APA 7'], ['MLA', 'MLA 9']] },

@@ -1,0 +1,136 @@
+/* 2.23 Good/Great ideas add-on: Sound + Tones. */
+
+.oi-sound-extras .setting-row {
+  margin-top: 8px;
+}
+
+.oi-sound-range {
+  width: 100%;
+  accent-color: var(--accent, #e8ecf1);
+  margin: 4px 0 0;
+}
+
+.oi-sound-val {
+  color: var(--muted, #8b939c);
+  font-weight: 500;
+}
+
+.oi-sound-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 4px 12px;
+  margin-top: 6px;
+}
+
+.oi-sound-grid .field {
+  margin-top: 4px;
+}
+
+.oi-sound-actions {
+  flex-wrap: wrap;
+}
+
+.oi-sound-actions .btn {
+  flex: 1 1 44%;
+}
+
+.oi-sound-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.oi-sound-filter-row .oi-input {
+  flex: 1 1 120px;
+}
+
+.oi-sound-hint {
+  border: 1px solid var(--warn, #c99632);
+  border-radius: var(--radius, 4px);
+  padding: 5px 8px;
+  color: var(--warn, #c99632);
+}
+
+#oi-sound-diag {
+  margin-top: 8px;
+}
+
+.oi-tones-wave {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 20px;
+  color: var(--muted, #8b939c);
+  grid-column: 1;
+  margin-top: 2px;
+}
+
+.oi-tones-tools {
+  border-top: 1px dashed var(--line, #272d34);
+  margin-top: 8px;
+  padding-top: 4px;
+}
+
+.oi-tones-tools .oi-row {
+  margin-top: 5px;
+}
+
+.oi-tones-tools .oi-select {
+  max-width: 190px;
+}
+
+.oi-tones-tools .oi-sound-range {
+  flex: 1 1 80px;
+  width: auto;
+  min-width: 70px;
+  margin: 0;
+}
+
+.oi-tones-tools .oi-btn.on {
+  color: var(--accent, #e8ecf1);
+  border-color: var(--accent-line, rgba(232, 236, 241, 0.42));
+  background: var(--accent-soft, rgba(232, 236, 241, 0.14));
+}
+
+#oi-tones-transfer .oi-input {
+  flex: 1 1 150px;
+}
+
+.oi-file-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  cursor: pointer;
+}
+
+.oi-file-btn:focus-within {
+  outline: 2px solid var(--accent, #e8ecf1);
+  outline-offset: 1px;
+}
+
+#customSoundList .item {
+  flex-wrap: wrap;
+}
+
+.oi-tone-actions {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.oi-tone-actions .oi-btn {
+  padding: 2px 7px;
+  font-size: 10.5px;
+}
+
+@media (max-width: 420px) {
+  .oi-sound-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -299,6 +299,12 @@ function handleLineKeydown(event, note, block, ta) {
   const start = ta.selectionStart;
   const end = ta.selectionEnd;
 
+  /* Ctrl+Shift+V marks the paste that follows as plain text. */
+  if ((event.ctrlKey || event.metaKey) && event.shiftKey && String(event.key || '').toLowerCase() === 'v') {
+    notesUi.pastePlainUntil = Date.now() + 2500;
+    return;
+  }
+
   const applyLines = (next, newLine, caret) => {
     block.text = next.join('\n');
     notesUi.lineEdit = { noteId: note.id, blockId: block.id, line: newLine, selStart: caret, selEnd: caret };
@@ -428,8 +434,12 @@ function handleLinePaste(event, note, block, ta) {
   const le = notesUi.lineEdit;
   if (!le || le.noteId !== note.id || le.blockId !== block.id) return;
   event.preventDefault();
-  const text = (event.clipboardData && event.clipboardData.getData('text/plain')) || '';
+  let text = (event.clipboardData && event.clipboardData.getData('text/plain')) || '';
   if (!text) return;
+  /* Ctrl+Shift+V (or Shift+Paste) strips Markdown marks before inserting. */
+  const plainWanted = Boolean(event.shiftKey) || Boolean(notesUi.pastePlainUntil && Date.now() <= notesUi.pastePlainUntil);
+  notesUi.pastePlainUntil = 0;
+  if (plainWanted && typeof NotesMd.stripMarkdownMarks === 'function') text = NotesMd.stripMarkdownMarks(text);
   const line = le.line;
   const start = ta.selectionStart;
   const end = ta.selectionEnd;
@@ -649,9 +659,70 @@ function refreshNoteToolbar() {
   if (note && root) syncNoteToolbar(root, note);
 }
 
+/* Markdown table of contents for a note, from its headings. */
+function tocMarkdownForNote(note) {
+  if (!note || typeof NotesMd === 'undefined' || !NotesMd) return '';
+  const md = NotesMd.blocksToMarkdown(note.blocks || [], () => '');
+  return typeof NotesMd.tableOfContents === 'function' ? NotesMd.tableOfContents(md) : '';
+}
+
+/* Insert a table of contents at the active cursor line in the current text box. */
+function insertTocAtCursor(note) {
+  if (!note || note.locked) return;
+  const toc = tocMarkdownForNote(note);
+  if (!toc) {
+    setNotesStatus('Add headings first (H1, H2 or H3), then insert the table of contents.', '');
+    return;
+  }
+  const snapBefore = noteSnapshot(note);
+  const { block, line } = activeBlockForTool(note);
+  const lines = String(block.text || '').replace(/\r\n?/g, '\n').split('\n');
+  const raw = lines[line] === undefined ? '' : lines[line];
+  const tocLines = toc.split('\n');
+  let insertAt = line;
+  if (raw.trim()) {
+    lines.splice(line + 1, 0, '', ...tocLines, '');
+    insertAt = line + 2 + tocLines.length;
+  } else {
+    lines.splice(line, 1, ...tocLines, '');
+    insertAt = line + tocLines.length + 1;
+  }
+  const joined = lines.join('\n');
+  if (joined.length > Shared.MAX_NOTE_TEXT) {
+    setNotesStatus('This text block is full. Shorten it or add another text block.', 'bad');
+    return;
+  }
+  block.text = joined;
+  notesUi.lineEdit = { noteId: note.id, blockId: block.id, line: insertAt, selStart: 0, selEnd: 0 };
+  notesUi.focusLineEdit = true;
+  pushNoteUndoSnapshot(note, snapBefore);
+  noteTouch(note);
+  renderNotes();
+  setNotesStatus('Table of contents added.', 'good', { transient: true });
+}
+
+/* Add a new text block with the table of contents at the end of the note. */
+function insertTocBlock(note) {
+  if (!note || note.locked) return;
+  const toc = tocMarkdownForNote(note);
+  if (!toc) {
+    setNotesStatus('Add headings first (H1, H2 or H3), then add the table of contents.', '');
+    return;
+  }
+  pushNoteUndo(note);
+  const block = { id: uid(), type: 'text', text: toc, htmlOk: false, size: 0 };
+  note.blocks.push(block);
+  notesUi.lineEdit = { noteId: note.id, blockId: block.id, line: 0, selStart: 0, selEnd: 0 };
+  notesUi.focusLineEdit = true;
+  noteTouch(note);
+  renderNotes();
+  setNotesStatus('Table of contents added.', 'good', { transient: true });
+}
+
 function applyToolbar(note, action, color) {
   if (!note || note.locked) return;
   if (action === 'h1') return toggleHeading(note, 1);
+  if (action === 'toc') return insertTocAtCursor(note);
   if (action === 'h2') return toggleHeading(note, 2);
   if (action === 'h3') return toggleHeading(note, 3);
   if (action === 'smaller') return changeTextSize(note, -1);

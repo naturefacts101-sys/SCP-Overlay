@@ -1,0 +1,271 @@
+[
+  {
+    "module": "Prototype module: Flashcards (flashcards)",
+    "name": "Flashcards [🃏]",
+    "verdict": "Brilliant",
+    "tags": [
+      "QOL",
+      "Integration",
+      "Onboarding"
+    ],
+    "detail": "3 valid cards + 1 skipped line -> \"3 cards ready · 1 line skipped\"; bad-only input -> \"No cards yet\""
+  },
+  {
+    "module": "Prototype module: Pomodoro planner (pomodoro)",
+    "name": "Pomodoro planner [🍅]",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Integration",
+      "Notifications"
+    ],
+    "detail": "4 focus blocks · 2h 10m · ends 11:10; timeline rows=4 (first 09:00–09:25 focus 25m · ...)"
+  },
+  {
+    "module": "Prototype module: Unit converter (unitconvert)",
+    "name": "Unit converter [📐]",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "detail": "5 km -> \"5 km = 3.106856 mi\"; 100 C -> \"100 c = 212 f\"; wrong-category units -> \"Pick units that match the category\""
+  },
+  {
+    "module": "Prototype module: Weighted grade calculator (grades)",
+    "name": "Weighted grade calculator [📊]",
+    "verdict": "Great",
+    "tags": [
+      "QOL"
+    ],
+    "detail": "80/90 with 50/50 weights -> \"Weighted grade 85% (B)\"; 70 at weight 30 -> scaled, note warns about the missing weight"
+  },
+  {
+    "module": "Prototype module: Habit streak tracker (habits)",
+    "name": "Habit streak tracker [🔥]",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Data",
+      "Notifications"
+    ],
+    "detail": "4-day run -> \"Current streak 4 days · best 4\"; gap with no recent days -> \"Current streak 0 days · best 2\""
+  },
+  {
+    "module": "Prototype module: Study time log (timetracker)",
+    "name": "Study time log [⏱️]",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Data",
+      "Integration"
+    ],
+    "detail": "60 + 90 min -> \"2h 30m total · 2 subjects · top: Biology\"; Biology 60% and Math 40% rows shown; invalid lines -> \"No sessions\""
+  },
+  {
+    "module": "Prototype module: Citation formatter (citations)",
+    "name": "Citation formatter [📚]",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Integration"
+    ],
+    "detail": "APA -> Doe, J. (2024). Study habits that stick. Overlay Press. https://example....; MLA -> Doe, J. \"Study habits that stick.\" Overlay Press, 2024."
+  },
+  {
+    "module": "Prototype module: Monthly budget checker (budget)",
+    "name": "Monthly budget checker [💷]",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "detail": "planned 1230 of 1500 -> \"Left to spend: 270.00\"; planned 1200 of 1000 -> \"Over budget by 200.00\""
+  },
+  {
+    "module": "Prototype module: Backup doctor (backupdoctor)",
+    "name": "Backup doctor [🩺]",
+    "verdict": "Great",
+    "tags": [
+      "Data",
+      "Security"
+    ],
+    "detail": "valid backup -> \"overlay-backup v1 · 1 notes, 0 timers\"; bad JSON -> \"Not valid JSON\"; odd payload -> warnings \"format \"other\"; unsafe key names found...\""
+  },
+  {
+    "module": "Prototype module: Event countdown (countdown)",
+    "name": "Event countdown [🗓️]",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Notifications",
+      "QOL"
+    ],
+    "detail": "2 upcoming events · next: Birthday in 7 days; past event filtered; order [Birthday, Math exam]"
+  },
+  {
+    "module": "Prototype module: Markdown table from CSV (markdowntable)",
+    "name": "Markdown table from CSV [📋]",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Integration",
+      "Data"
+    ],
+    "detail": "Table 3 rows × 3 columns; quoted comma kept inside the cell; TSV -> \"Table 2 rows × 2 columns\""
+  },
+  {
+    "module": "Prototype module: Text tools (texttools)",
+    "name": "Text tools [🔤]",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "detail": "25 words · 134 characters · ~1 min read; top words: scanner (2), finds (1), weak (1)"
+  },
+  {
+    "module": "Prototype module: Random topic picker (picker)",
+    "name": "Random topic picker [🎲]",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "detail": "seed 7 -> [D, B] both times; seed 9 -> [C, B]"
+  },
+  {
+    "module": "Prototype module: Formula sheet lookup (formulas)",
+    "name": "Formula sheet lookup [🧮]",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Integration",
+      "Accessibility/Ease of use"
+    ],
+    "detail": "query \"area\" -> \"1 formula found\"; query \"zzz\" -> \"No formula matches \"zzz\"\""
+  },
+  {
+    "module": "Prototype module: Ambient sound mixer (ambient)",
+    "name": "Ambient sound mixer [🌧️]",
+    "verdict": "Worse",
+    "tags": [
+      "Look/Feel",
+      "Customization"
+    ],
+    "detail": "2 active channels (state only); clamping: rain 500 -> 100%, noise -3 -> 0%; no sound engine connected"
+  },
+  {
+    "module": "Prototype module: Mini task board (kanban)",
+    "name": "Mini task board [🗂️]",
+    "verdict": "Worse",
+    "tags": [
+      "Look/Feel",
+      "Data"
+    ],
+    "detail": "4 tasks · 2 todo, 1 doing, 1 done; unknown status \"weird\" fell into To do; board preview 7 lines"
+  },
+  {
+    "module": "Prototype module: Typing speed test (typingtest)",
+    "name": "Typing speed test [⌨️]",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "detail": "5 words in 30 s -> \"10 WPM · 100% accuracy · 0 errors\"; \"abce\" for \"abcd\" -> \"1 WPM · 75% accuracy · 1 error\"; empty typed / 0 s guarded"
+  },
+  {
+    "module": "Prototype module: Date calculator (datecalc)",
+    "name": "Date calculator [📅]",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "detail": "21 Dec → 10 Jan: \"20 days between · 14 weekdays · +30 days = 2027-01-20 (Wed)\"; leap: \"2 days between · 2 weekdays · +1 day = 2028-02-29 (Tue)\"; reversed: \"-9 days between · -6 weekdays · +0 days = 2027-01-10 (Sun)\"; 30 Feb rejected"
+  },
+  {
+    "module": "Prototype module: Priority matrix (prioritymatrix)",
+    "name": "Priority matrix [🎯]",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Integration"
+    ],
+    "detail": "default -> \"4 tasks · Do first 1 · Schedule 1 · Delegate 1 · Drop 1\"; 2 bad lines skipped -> \"2 tasks · Do first 1 · Schedule 1 · Delegate 0 · Drop 0\"; bad-only input -> \"No valid tasks\""
+  },
+  {
+    "module": "Prototype module: Number base converter (baseconv)",
+    "name": "Number base converter [🔢]",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "detail": "255 -> \"255 base 10 = FF base 16\"; -255 -> \"-255 base 10 = -FF base 16\"; digit 2 in base 2 -> \"Digit \"2\" does not fit base 2\"; 20-digit input -> \"That number is too big (max 9,007,199,254,740,991)\""
+  },
+  {
+    "module": "Prototype module: Routine planner (routine)",
+    "name": "Routine planner [🧭]",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Integration",
+      "Accessibility/Ease of use"
+    ],
+    "detail": "07:30 + 4 steps -> \"4 steps · 50m total · ends 08:20\"; late routine -> \"2 steps · 55m total · ends 00:25 (next day)\"; bad time / no steps guarded"
+  },
+  {
+    "module": "Prototype module: Quadratic solver (quadratic)",
+    "name": "Quadratic solver [📈]",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "detail": "x²-3x+2 -> \"Two real roots: x = 1 and x = 2\" at vertex (1.5, -0.25); x²-2x+5 -> \"Two complex roots: x = 1 ± 2i\"; Δ=0 -> \"One repeated root: x = 1\"; a=0 cases and bad input handled"
+  },
+  {
+    "module": "Prototype module: Bionic reading converter (bionic)",
+    "name": "Bionic reading converter [👓]",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Look/Feel",
+      "QOL"
+    ],
+    "detail": "default -> \"23 of 25 words bolded · Markdown ready\" (The -> **T**he, scanner -> **sca**nner, \"on\" plain); short words -> \"1 of 4 words bolded · Markdown ready\"; empty / no letters guarded"
+  },
+  {
+    "module": "Prototype module: Text diff checker (textdiff)",
+    "name": "Text diff checker [🔍]",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Data",
+      "Integration"
+    ],
+    "detail": "default -> \"+3 added · -2 removed · 2 same\"; same text (trailing space ignored) -> \"No differences · 1 line same\"; one empty side -> \"+1 added · -0 removed · 0 same\""
+  },
+  {
+    "module": "Prototype module: Checklist extractor (checklistextract)",
+    "name": "Checklist extractor [☑️]",
+    "verdict": "Great",
+    "tags": [
+      "Integration",
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "detail": "default -> \"4 tasks extracted · 3 open, 1 done\" with state kept; TODO + [X] -> \"3 tasks extracted · 2 open, 1 done\"; no task lines -> \"No checklist lines found\""
+  },
+  {
+    "module": "Prototype module: Readability scorer (readability)",
+    "name": "Readability scorer [📖]",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "detail": "short sentence -> \"Flesch 116.1 · Very easy (5th grade)\"; default paragraph -> \"Flesch 87.1 · Easy (6th grade)\"; text without punctuation counted as 1 sentence"
+  }
+]

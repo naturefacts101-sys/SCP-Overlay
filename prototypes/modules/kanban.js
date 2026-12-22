@@ -5,6 +5,7 @@
     name: 'Mini task board',
     icon: '🗂️',
     verdict: 'Worse',
+    tags: ['Look/Feel', 'Data'],
     summary: 'Sorts "task | status" lines into To do / Doing / Done columns. It works, but it duplicates Checklists with zones and needs its own storage.',
     inputs: [
       { key: 'rows', label: 'Tasks (title | todo/doing/done)', type: 'textarea', value: 'Read chapter 3 | done\nPractice questions | doing\nMake flashcards | todo\nReview notes | todo' },

@@ -1,0 +1,320 @@
+/* 2.23 Good/Great ideas: Study tab add-on (app/ideas-study.js). */
+
+.oi-hidden {
+  display: none !important;
+}
+
+.oi-study-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.oi-study-filter .oi-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 5px 8px;
+}
+
+.oi-study-filter .oi-note {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.oi-study-more {
+  margin-top: 14px;
+}
+
+.oi-study-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.oi-study-tool {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  padding: 10px;
+}
+
+.oi-study-tool-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.oi-study-tool-ico {
+  flex: 0 0 auto;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.oi-study-tool-title {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.oi-study-tool > .oi-note {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.oi-study-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.oi-study-fields .ov-field {
+  gap: 2px;
+}
+
+.oi-study-fields .ov-field label {
+  font-size: 10.5px;
+}
+
+.oi-study-fields .oi-input,
+.oi-study-fields .oi-textarea {
+  width: 100%;
+  min-height: 0;
+  font-size: 12px;
+  padding: 4px 6px;
+}
+
+.oi-study-fields .oi-textarea {
+  resize: vertical;
+  min-height: 46px;
+  line-height: 1.4;
+}
+
+.oi-study-actions {
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.oi-study-actions .btn {
+  font-size: 11.5px;
+  padding: 3px 8px;
+}
+
+.oi-study-status {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.oi-study-result.ov-study-out {
+  margin-top: 4px;
+  padding: 8px;
+  max-height: 300px;
+  overflow: auto;
+}
+
+.oi-study-result .ov-study-headline {
+  font-size: 12px;
+  margin: 0 0 5px;
+}
+
+.oi-study-result .ov-table {
+  font-size: 11.5px;
+  margin: 4px 0;
+}
+
+.oi-study-result .ov-table td {
+  padding: 3px 4px;
+}
+
+.oi-study-result .nt-modal-sub {
+  margin: 5px 0 0;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.oi-study-steps {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-soft);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text);
+}
+
+.oi-study-bionic {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+  font-size: 12.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.oi-study-bionic strong {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.oi-study-diff {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-soft);
+  max-height: 170px;
+  overflow: auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.oi-study-diff-add {
+  color: var(--ok);
+}
+
+.oi-study-diff-rem {
+  color: var(--danger);
+}
+
+.oi-study-diff-same {
+  color: var(--muted);
+}
+
+.oi-study-quads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.oi-study-quad {
+  min-width: 0;
+  border: 1px solid var(--line-soft);
+  border-left-width: 3px;
+  border-radius: 6px;
+  background: var(--panel);
+  padding: 6px 8px;
+}
+
+.oi-study-quad-0 {
+  border-left-color: var(--danger);
+}
+
+.oi-study-quad-1 {
+  border-left-color: var(--warn);
+}
+
+.oi-study-quad-2 {
+  border-left-color: var(--accent-strong);
+}
+
+.oi-study-quad-3 {
+  border-left-color: var(--line);
+}
+
+.oi-study-quad h5 {
+  margin: 0 0 3px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.oi-study-quad ul {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.oi-study-quad .oi-note {
+  margin: 0;
+}
+
+.oi-study-meter {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line-soft);
+  overflow: hidden;
+  margin: 4px 0 6px;
+}
+
+.oi-study-meter > span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 180ms ease;
+}
+
+.oi-study-tt .oi-row {
+  gap: 6px;
+}
+
+.oi-study-tt .oi-kv {
+  padding: 0;
+}
+
+.oi-study-tt .oi-note {
+  line-height: 1.4;
+}
+
+.oi-study-flash-opts .oi-row {
+  gap: 6px;
+}
+
+.oi-study-seed {
+  width: 86px;
+}
+
+.oi-study-csv {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.oi-study-csv .oi-textarea {
+  min-height: 46px;
+  resize: vertical;
+}
+
+.oi-study-csv .oi-btn {
+  align-self: flex-start;
+}
+
+.oi-study-noise-sleep {
+  margin-top: 6px;
+}
+
+.oi-bad {
+  color: var(--danger) !important;
+}
+
+@media (max-width: 520px) {
+  .oi-study-filter {
+    flex-wrap: wrap;
+  }
+
+  .oi-study-quads {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oi-study-meter > span {
+    transition: none;
+  }
+}

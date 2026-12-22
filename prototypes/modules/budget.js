@@ -4,7 +4,8 @@
     id: 'budget',
     name: 'Monthly budget checker',
     icon: '💷',
-    verdict: 'Worked',
+    verdict: 'Good',
+    tags: ['QOL', 'Data'],
     summary: 'Compares planned spending with income and shows what is left. Simple enough to keep a student budget in check.',
     inputs: [
       { key: 'income', label: 'Income', type: 'number', value: 1500 },

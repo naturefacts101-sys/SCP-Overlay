@@ -1,0 +1,441 @@
+/* 2.23 Good/Great ideas: UI settings (app/ideas-ui.js). */
+
+/* Separate text size for tabs, notes and settings. --oi-base-fs mirrors the
+   main text size slider; each section multiplies it by its own factor. */
+.tabs {
+  --fs: calc(var(--oi-base-fs, 1) * var(--oi-fs-tabs, 1));
+}
+
+.settings-bar,
+#panel-hub,
+#panel-sound,
+#panel-tones,
+#panel-alerts,
+#panel-ui,
+#panel-update,
+#panel-focus,
+#panel-bar,
+#panel-backups {
+  --fs: calc(var(--oi-base-fs, 1) * var(--oi-fs-settings, 1));
+}
+
+#panel-notes,
+#notesBig {
+  --fs: calc(var(--oi-base-fs, 1) * var(--oi-fs-notes, 1));
+}
+
+/* Notes control sizes follow the Notes text size too. */
+html[data-nt-size="small"] #panel-notes,
+html[data-nt-size="small"] #notesBig {
+  --nt-row-min: calc(25px * var(--oi-fs-notes, 1));
+  --nt-label-fs: calc(10.5px * var(--oi-fs-notes, 1));
+  --nt-icon-fs: calc(11px * var(--oi-fs-notes, 1));
+  --nt-count-fs: calc(8px * var(--oi-fs-notes, 1));
+  --nt-btn-fs: calc(8.5px * var(--oi-fs-notes, 1));
+  --nt-chip-fs: calc(9.5px * var(--oi-fs-notes, 1));
+  --nt-meta-fs: calc(9px * var(--oi-fs-notes, 1));
+  --nt-tool-h: calc(22px * var(--oi-fs-notes, 1));
+  --nt-tool-fs: calc(9px * var(--oi-fs-notes, 1));
+  --nt-card-title: calc(12px * var(--oi-fs-notes, 1));
+}
+
+html[data-nt-size="medium"] #panel-notes,
+html[data-nt-size="medium"] #notesBig {
+  --nt-row-min: calc(32px * var(--oi-fs-notes, 1));
+  --nt-label-fs: calc(12px * var(--oi-fs-notes, 1));
+  --nt-icon-fs: calc(13px * var(--oi-fs-notes, 1));
+  --nt-count-fs: calc(9px * var(--oi-fs-notes, 1));
+  --nt-btn-fs: calc(10px * var(--oi-fs-notes, 1));
+  --nt-chip-fs: calc(10.5px * var(--oi-fs-notes, 1));
+  --nt-meta-fs: calc(10px * var(--oi-fs-notes, 1));
+  --nt-tool-h: calc(26px * var(--oi-fs-notes, 1));
+  --nt-tool-fs: calc(10px * var(--oi-fs-notes, 1));
+  --nt-card-title: calc(13px * var(--oi-fs-notes, 1));
+}
+
+html[data-nt-size="large"] #panel-notes,
+html[data-nt-size="large"] #notesBig {
+  --nt-row-min: calc(42px * var(--oi-fs-notes, 1));
+  --nt-label-fs: calc(14px * var(--oi-fs-notes, 1));
+  --nt-icon-fs: calc(17px * var(--oi-fs-notes, 1));
+  --nt-count-fs: calc(11px * var(--oi-fs-notes, 1));
+  --nt-btn-fs: calc(12px * var(--oi-fs-notes, 1));
+  --nt-chip-fs: calc(12.5px * var(--oi-fs-notes, 1));
+  --nt-meta-fs: calc(11.5px * var(--oi-fs-notes, 1));
+  --nt-tool-h: calc(32px * var(--oi-fs-notes, 1));
+  --nt-tool-fs: calc(11.5px * var(--oi-fs-notes, 1));
+  --nt-card-title: calc(14px * var(--oi-fs-notes, 1));
+}
+
+/* Bar opacity while the bar is closed. The open card keeps --app-alpha. */
+body.bar:not(.bar-open):not(.bar-mini) .app {
+  background:
+    radial-gradient(120% 70% at 100% 0%, var(--accent-glow), transparent 60%),
+    rgba(var(--bg-rgb, 7, 8, 9), var(--oi-bar-alpha, var(--app-alpha, 1)));
+}
+
+/* Icon stroke weight (CSS wins over the SVG stroke-width attribute). */
+.ov-ico {
+  stroke-width: var(--oi-icon-stroke, 1.7);
+}
+
+/* Line density. */
+html[data-oi-density="compact"] .group {
+  margin-top: 6px;
+  padding: 8px 10px 9px;
+}
+
+html[data-oi-density="compact"] .setting-row {
+  margin-top: 3px;
+}
+
+html[data-oi-density="compact"] .panel-head {
+  padding-bottom: 6px;
+}
+
+html[data-oi-density="compact"] .group-title {
+  margin-bottom: 2px;
+}
+
+html[data-oi-density="spacious"] .group {
+  margin-top: 14px;
+  padding: 14px 15px 16px;
+}
+
+html[data-oi-density="spacious"] .setting-row {
+  margin-top: 10px;
+}
+
+html[data-oi-density="spacious"] .panel-head {
+  padding-bottom: 14px;
+}
+
+html[data-oi-density="spacious"] .group-title {
+  margin-bottom: 6px;
+}
+
+/* Large hit targets. */
+html.oi-large-targets .btn {
+  min-height: 34px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+html.oi-large-targets .oi-btn {
+  min-height: 30px;
+  padding: 6px 10px;
+}
+
+html.oi-large-targets .icon-btn {
+  min-width: 28px;
+  min-height: 28px;
+}
+
+html.oi-large-targets .tab {
+  padding: 11px 9px;
+}
+
+html.oi-large-targets .panel-help {
+  width: 26px;
+  height: 26px;
+}
+
+html.oi-large-targets .switch {
+  width: 42px;
+  height: 24px;
+}
+
+html.oi-large-targets .switch span {
+  width: 18px;
+  height: 18px;
+  top: 2px;
+  left: 2px;
+}
+
+html.oi-large-targets .switch.on span {
+  transform: translateX(18px);
+}
+
+html.oi-large-targets .oi-input,
+html.oi-large-targets .oi-select,
+html.oi-large-targets input[type="text"],
+html.oi-large-targets input[type="number"],
+html.oi-large-targets input[type="time"],
+html.oi-large-targets select {
+  min-height: 30px;
+}
+
+html.oi-large-targets .oi-chip {
+  padding: 4px 10px;
+}
+
+html.oi-large-targets .oi-ui-pin-btn {
+  padding: 4px 8px;
+}
+
+html.oi-large-targets .setting-row {
+  gap: 12px;
+}
+
+/* Bold hint text for easier reading. */
+html.oi-bold-hints .hint,
+html.oi-bold-hints .setting-hint,
+html.oi-bold-hints .oi-note,
+html.oi-bold-hints .oi-muted,
+html.oi-bold-hints .ov-field-hint {
+  font-weight: 650;
+  color: var(--muted);
+}
+
+/* UI extras layout. */
+.oi-ui-setting {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.oi-ui-setting > .grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+html[data-oi-density="compact"] .oi-ui-setting {
+  margin-top: 3px;
+}
+
+html[data-oi-density="spacious"] .oi-ui-setting {
+  margin-top: 10px;
+}
+
+.oi-ui-sub {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.oi-ui-sub > .mini-label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.oi-ui-range {
+  flex: 1 1 90px;
+  min-width: 70px;
+}
+
+.oi-ui-scale-row {
+  flex-wrap: nowrap;
+}
+
+.oi-ui-scale-label {
+  flex: 0 0 56px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.oi-ui-opacity-presets {
+  margin-top: 8px;
+}
+
+.oi-ui-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 5px;
+}
+
+.oi-ui-code-row .oi-input {
+  flex: 1 1 140px;
+}
+
+.oi-ui-sched-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.oi-ui-sched-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10px;
+  color: var(--muted);
+  min-width: 0;
+}
+
+.oi-ui-sched-field .oi-input,
+.oi-ui-sched-field .oi-select {
+  width: 100%;
+}
+
+.oi-ui-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.oi-ui-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  cursor: pointer;
+  padding: 0;
+}
+
+.oi-ui-swatch:hover,
+.oi-ui-swatch:focus-visible {
+  border-color: var(--text);
+}
+
+.oi-ui-snap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.oi-ui-snap-grid .oi-btn {
+  width: 100%;
+}
+
+.oi-ui-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 5px;
+  margin-top: 5px;
+}
+
+.oi-ui-icon-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  min-width: 0;
+}
+
+.oi-ui-icon-art {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+}
+
+.oi-ui-icon-art .ov-ico {
+  width: 22px;
+  height: 22px;
+}
+
+.oi-ui-icon-name {
+  font-size: 9px;
+  color: var(--muted);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oi-ui-pinned-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.oi-ui-pinned-row {
+  padding: 2px 0 2px 7px;
+  border-left: 2px solid var(--accent-line);
+}
+
+.oi-ui-pin-btn {
+  margin-left: 4px;
+  font: inherit;
+  font-size: 9px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 2px 6px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.oi-ui-pin-btn:hover,
+.oi-ui-pin-btn:focus-visible {
+  color: var(--text);
+  border-color: var(--accent-line);
+}
+
+.oi-ui-pin-btn[aria-pressed="true"] {
+  color: var(--text);
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+
+.oi-ui-theme-code-btn {
+  font-size: 9px;
+  padding: 2px 6px;
+  margin-left: 2px;
+  flex: 0 0 auto;
+}
+
+.oi-ui-drop {
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  padding: 9px 10px;
+  text-align: center;
+  margin-top: 4px;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.oi-ui-drop-title {
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.oi-ui-drop .setting-hint {
+  margin-top: 2px;
+}
+
+.oi-ui-drop:hover {
+  border-color: var(--accent-line);
+}
+
+#panel-ui.oi-ui-dropping .oi-ui-drop,
+.oi-ui-drop:hover {
+  border-color: var(--accent);
+}
+
+#panel-ui.oi-ui-dropping .oi-ui-drop {
+  background: var(--accent-soft);
+}
+
+#panel-ui.oi-ui-dropping {
+  outline: 1px dashed var(--accent-line);
+  outline-offset: -3px;
+}
+
+.oi-ui-drop-actions {
+  margin-top: 6px;
+}
+
+@media (max-width: 420px) {
+  .oi-ui-code-row .oi-input {
+    flex-basis: 100%;
+  }
+
+  .oi-ui-scale-label {
+    flex-basis: 48px;
+  }
+}

@@ -14,6 +14,130 @@ const NAME_RE = /^(auto|manual|before-import|before-restore)-(\d{4})-(\d{2})-(\d
 const DIR_RE = /^(auto|manual|before-import|before-restore)-(\d{4})-(\d{2})-(\d{2})T(\d{2})-(\d{2})-(\d{2})-(\d{3})Z$/;
 const MEDIA_FILE_RE = /^[A-Za-z0-9_-]{1,64}\.(png|jpg|jpeg|webp|gif)$/;
 const LOG_TAIL_CHARS = 20000;
+const KINDS = REASONS;
+const FOLDER_WARN_BYTES = 100 * 1024 * 1024;
+const FOLDER_LIMIT_BYTES = 200 * 1024 * 1024;
+const LOG_MAX_AGE_DAYS = 30;
+const MAX_META_ENTRIES = 500;
+
+function newestFirst(a, b) {
+  return a.savedAt < b.savedAt ? 1 : a.savedAt > b.savedAt ? -1 : a.name < b.name ? 1 : -1;
+}
+
+/* Per-kind keep counts, 1 to 20. A blank value means "use the base count". */
+function cleanKindMap(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  KINDS.forEach((kind) => {
+    if (!Object.prototype.hasOwnProperty.call(raw, kind) || raw[kind] === '' || raw[kind] == null) return;
+    const n = Number(raw[kind]);
+    if (Number.isFinite(n)) out[kind] = Shared.normalizeBackupCount(n);
+  });
+  return out;
+}
+
+/* A name map (pins, checksums) holds only real backup names, with a cap. */
+function cleanNameMap(raw, validValue) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  const names = Array.isArray(raw) ? raw : Object.keys(raw).filter((key) => raw[key]);
+  names.forEach((name) => {
+    const key = String(name || '');
+    if (!NAME_RE.test(key) && !DIR_RE.test(key)) return;
+    if (Object.keys(out).length >= MAX_META_ENTRIES) return;
+    if (validValue) {
+      const value = raw[key];
+      if (!validValue(value)) return;
+      out[key] = value;
+    } else out[key] = true;
+  });
+  return out;
+}
+
+function cleanOptions(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const days = Number(src.autoMaxAgeDays);
+  return {
+    monthlySnapshots: src.monthlySnapshots !== false,
+    autoMaxAgeDays: Number.isFinite(days) ? Math.min(365, Math.max(0, Math.floor(days))) : 0,
+  };
+}
+
+/* Which backups stay and which go. Pins are kept and are extra. One snapshot
+   per month is kept first and counts toward the kind's keep count. Auto backups
+   past the age limit go unless they are pinned. Used by prune() and preview. */
+function prunePlan(items, config) {
+  const list = (Array.isArray(items) ? items : []).filter((item) => item && typeof item.name === 'string');
+  const cfg = config && typeof config === 'object' ? config : {};
+  const base = Shared.normalizeBackupCount(cfg.keep);
+  const byKind = cfg.keepByKind && typeof cfg.keepByKind === 'object' ? cfg.keepByKind : {};
+  const pins = cfg.pins && typeof cfg.pins === 'object' ? cfg.pins : {};
+  const opts = cfg.options && typeof cfg.options === 'object' ? cfg.options : {};
+  const monthly = opts.monthlySnapshots !== false;
+  const maxAge = Math.max(0, Number(opts.autoMaxAgeDays) || 0);
+  const now = Number.isFinite(Number(cfg.now)) ? Number(cfg.now) : Date.now();
+  const keep = [];
+  const remove = [];
+  KINDS.forEach((kind) => {
+    const rows = list.filter((item) => item.reason === kind).sort(newestFirst);
+    if (!rows.length) return;
+    const limit = Number.isFinite(Number(byKind[kind])) ? Shared.normalizeBackupCount(byKind[kind]) : base;
+    const keepSet = new Set();
+    const dropSet = new Set();
+    const months = new Set();
+    const newestMonth = String((rows[0] && rows[0].savedAt) || '').slice(0, 7);
+    let counted = 0;
+    rows.forEach((item) => {
+      if (pins[item.name]) {
+        /* Pins are extra: they stay and do not use up the keep count. */
+        keepSet.add(item.name);
+        return;
+      }
+      const at = Date.parse(String(item.savedAt || ''));
+      if (kind === 'auto' && maxAge > 0 && Number.isFinite(at) && now - at > maxAge * 86400000) {
+        dropSet.add(item.name);
+        return;
+      }
+      if (monthly) {
+        const month = String(item.savedAt || '').slice(0, 7);
+        if (month && !months.has(month)) {
+          months.add(month);
+          keepSet.add(item.name);
+          /* The newest month uses the keep count; older months are extra. */
+          if (month === newestMonth) counted += 1;
+        }
+      }
+    });
+    rows.forEach((item) => {
+      if (counted >= limit) return;
+      if (dropSet.has(item.name) || keepSet.has(item.name)) return;
+      keepSet.add(item.name);
+      counted += 1;
+    });
+    rows.forEach((item) => {
+      if (keepSet.has(item.name) && !dropSet.has(item.name)) keep.push(item.name);
+      else remove.push(item.name);
+    });
+  });
+  return { keep, remove };
+}
+
+/* Drop log lines that carry a timestamp older than the age limit. Lines with
+   no readable timestamp stay. */
+function trimLogByAge(text, now, days) {
+  const maxDays = days === undefined ? LOG_MAX_AGE_DAYS : Math.max(0, Number(days) || 0);
+  const cut = (Number.isFinite(Number(now)) ? Number(now) : Date.now()) - maxDays * 86400000;
+  const kept = String(text || '')
+    .split(/\r?\n/)
+    .filter((line) => line.trim() !== '')
+    .filter((line) => {
+      const m = /^\[([^\]]+)\]/.exec(line);
+      if (!m) return true;
+      const at = Date.parse(m[1]);
+      return !Number.isFinite(at) || at >= cut;
+    });
+  return kept.length ? `${kept.join('\n')}\n` : '';
+}
 
 function createBackups(options) {
   const opts = options && typeof options === 'object' ? options : {};
@@ -21,7 +145,13 @@ function createBackups(options) {
   const logFile = opts.logFile;
   const mediaDir = opts.mediaDir || null;
   let media = opts.media || null;
-  let keep = Shared.DEFAULT_BACKUPS;
+  const meta = {
+    keep: Shared.DEFAULT_BACKUPS,
+    keepByKind: {},
+    pins: {},
+    checksums: {},
+    options: cleanOptions(null),
+  };
 
   function ensureDir() {
     try {
@@ -38,20 +168,70 @@ function createBackups(options) {
   function loadMeta() {
     try {
       const raw = JSON.parse(fs.readFileSync(metaPath(), 'utf8'));
-      keep = Shared.normalizeBackupCount(raw && raw.keep);
+      meta.keep = Shared.normalizeBackupCount(raw && raw.keep);
+      meta.keepByKind = cleanKindMap(raw && raw.keepByKind);
+      meta.pins = cleanNameMap(raw && raw.pins);
+      meta.checksums = cleanNameMap(raw && raw.checksums, (value) => /^[0-9a-f]{64}$/.test(String(value || '')));
+      meta.options = cleanOptions(raw && raw.options);
     } catch (err) {
-      keep = Shared.DEFAULT_BACKUPS;
+      meta.keep = Shared.DEFAULT_BACKUPS;
+      meta.keepByKind = {};
+      meta.pins = {};
+      meta.checksums = {};
+      meta.options = cleanOptions(null);
     }
-    return keep;
+    return meta.keep;
   }
 
   function saveMeta() {
     ensureDir();
     try {
-      fs.writeFileSync(metaPath(), JSON.stringify({ keep }), 'utf8');
+      fs.writeFileSync(
+        metaPath(),
+        JSON.stringify({ keep: meta.keep, keepByKind: meta.keepByKind, pins: meta.pins, checksums: meta.checksums, options: meta.options }),
+        'utf8'
+      );
     } catch (err) {
       /* the count is still kept in memory */
     }
+  }
+
+  /* Accept a number (base keep count) or an object with keep, keepByKind,
+     pins and options. A plain number never clears the per-kind counts. */
+  function applyKeep(value, persist) {
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      if (value.keep !== undefined) meta.keep = Shared.normalizeBackupCount(value.keep);
+      if (value.keepByKind !== undefined) meta.keepByKind = cleanKindMap(value.keepByKind);
+      if (value.pins !== undefined) meta.pins = cleanNameMap(value.pins);
+      if (value.options !== undefined) meta.options = cleanOptions(Object.assign({}, meta.options, value.options));
+    } else if (value !== undefined) {
+      meta.keep = Shared.normalizeBackupCount(value);
+    }
+    if (persist !== false) saveMeta();
+    return meta.keep;
+  }
+
+  function checksumOf(name) {
+    if (DIR_RE.test(name)) return fileChecksum(path.join(dir, name, 'state.json'));
+    return fileChecksum(path.join(dir, name));
+  }
+
+  /* Verify a backup's stored stamp before it is read. A file with no stamp
+     (made before this check existed) gets a stamp on first use. */
+  function verifyChecksum(name) {
+    const actual = checksumOf(name);
+    const expected = meta.checksums[name] || '';
+    if (expected && actual && expected !== actual) return { ok: false, error: 'checksum', expected, actual };
+    if (!expected && actual) {
+      meta.checksums[name] = actual;
+      saveMeta();
+    }
+    return null;
+  }
+
+  function folderStats() {
+    const size = dirSize(dir);
+    return { size, warnBytes: FOLDER_WARN_BYTES, limitBytes: FOLDER_LIMIT_BYTES, level: size >= FOLDER_LIMIT_BYTES ? 'over' : size >= FOLDER_WARN_BYTES ? 'warn' : 'ok' };
   }
 
   function dirSize(folder) {
@@ -97,7 +277,7 @@ function createBackups(options) {
     return { name, reason: match[1], savedAt, size };
   }
 
-  /* Newest first. */
+  /* Newest first. Every row carries its pin, checksum stamp and zero-byte flag. */
   function list() {
     ensureDir();
     let files = [];
@@ -106,10 +286,29 @@ function createBackups(options) {
     } catch (err) {
       return [];
     }
-    return files
+    let dirty = false;
+    const rows = files
       .map(describe)
       .filter(Boolean)
-      .sort((a, b) => (a.savedAt < b.savedAt ? 1 : a.savedAt > b.savedAt ? -1 : a.name < b.name ? 1 : -1));
+      .sort(newestFirst)
+      .map((item) => {
+        const actual = checksumOf(item.name);
+        let stamp = meta.checksums[item.name] || '';
+        if (!stamp && actual) {
+          stamp = actual;
+          meta.checksums[item.name] = actual;
+          dirty = true;
+        }
+        return Object.assign({}, item, {
+          pinned: Boolean(meta.pins[item.name]),
+          zero: !(item.size > 0),
+          checksum: stamp,
+          checksumShort: stamp ? stamp.slice(0, 12) : '',
+          checksumOk: !stamp || stamp === actual,
+        });
+      });
+    if (dirty) saveMeta();
+    return rows;
   }
 
   function removeEntry(name) {
@@ -131,13 +330,27 @@ function createBackups(options) {
 
   function prune(limit) {
     const removed = [];
-    const keepCount = Math.max(1, Shared.normalizeBackupCount(limit === undefined ? keep : limit));
-    list()
-      .slice(keepCount)
-      .forEach((item) => {
-        removeEntry(item.name);
-        if (!fs.existsSync(path.join(dir, item.name))) removed.push(item.name);
-      });
+    const items = list();
+    let cfg;
+    if (typeof limit === 'number') {
+      cfg = { keep: Shared.normalizeBackupCount(limit), pins: meta.pins, options: { monthlySnapshots: false, autoMaxAgeDays: 0 }, now: Date.now() };
+    } else if (limit && typeof limit === 'object') {
+      cfg = Object.assign({ pins: meta.pins, options: meta.options, now: Date.now() }, limit);
+    } else {
+      cfg = { keep: meta.keep, keepByKind: meta.keepByKind, pins: meta.pins, options: meta.options, now: Date.now() };
+    }
+    const plan = prunePlan(items, cfg);
+    let metaChanged = false;
+    plan.remove.forEach((name) => {
+      removeEntry(name);
+      if (!fs.existsSync(path.join(dir, name))) {
+        removed.push(name);
+        if (meta.pins[name] || meta.checksums[name]) metaChanged = true;
+        delete meta.pins[name];
+        delete meta.checksums[name];
+      }
+    });
+    if (metaChanged) saveMeta();
     return removed;
   }
 
@@ -157,14 +370,10 @@ function createBackups(options) {
     const mediaIds = Array.isArray(settings.media)
       ? settings.media.filter((id) => typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id)).slice(0, 5000)
       : [];
-    if (settings.keep !== undefined) {
-      const next = Shared.normalizeBackupCount(settings.keep);
-      if (next !== keep) {
-        keep = next;
-        saveMeta();
-      }
-    }
+    if (settings.keep !== undefined) applyKeep(settings.keep, true);
     ensureDir();
+    /* Automatic backups stop when the folder passes the size limit. */
+    if (reason === 'auto' && dirSize(dir) >= FOLDER_LIMIT_BYTES) return { ok: false, error: 'folder-full' };
     /* Saves in the same millisecond get the next millisecond, so every name
        is unique and still sorts by time. */
     let ms = Math.max(Date.now(), lastStampMs + 1);
@@ -204,8 +413,13 @@ function createBackups(options) {
         }
         return { ok: false, error: 'write' };
       }
-      const removed = prune(keep);
-      return { ok: true, name: base, kept: keep, removed: removed.length, media: true };
+      const sum = checksumOf(base);
+      if (sum) {
+        meta.checksums[base] = sum;
+        saveMeta();
+      }
+      const removed = prune();
+      return { ok: true, name: base, kept: meta.keep, removed: removed.length, removedNames: removed, media: true };
     }
     const name = `${base}.json`;
     try {
@@ -213,8 +427,13 @@ function createBackups(options) {
     } catch (err) {
       return { ok: false, error: 'write' };
     }
-    const removed = prune(keep);
-    return { ok: true, name, kept: keep, removed: removed.length };
+    const sum = checksumOf(name);
+    if (sum) {
+      meta.checksums[name] = sum;
+      saveMeta();
+    }
+    const removed = prune();
+    return { ok: true, name, kept: meta.keep, removed: removed.length, removedNames: removed };
   }
 
   function read(name) {
@@ -227,10 +446,12 @@ function createBackups(options) {
         const stateFile = path.join(folder, 'state.json');
         const stateStat = fs.statSync(stateFile);
         if (!stateStat.isFile() || stateStat.size > Shared.BACKUP_LIMIT) return { ok: false, error: 'too-big' };
+        const bad = verifyChecksum(key);
+        if (bad) return bad;
         const text = fs.readFileSync(stateFile, 'utf8');
         if (text.length > Shared.BACKUP_LIMIT) return { ok: false, error: 'too-big' };
         /* Images are restored by restoreMedia only after the user confirms. */
-        return { ok: true, name: key, text, media: true };
+        return { ok: true, name: key, text, media: true, checksum: meta.checksums[key] || '' };
       } catch (err) {
         return { ok: false, error: 'read' };
       }
@@ -240,9 +461,11 @@ function createBackups(options) {
       const file = path.join(dir, key);
       const stat = fs.statSync(file);
       if (!stat.isFile() || stat.size > Shared.BACKUP_LIMIT) return { ok: false, error: 'too-big' };
+      const bad = verifyChecksum(key);
+      if (bad) return bad;
       const text = fs.readFileSync(file, 'utf8');
       if (text.length > Shared.BACKUP_LIMIT) return { ok: false, error: 'too-big' };
-      return { ok: true, name: key, text };
+      return { ok: true, name: key, text, checksum: meta.checksums[key] || '' };
     } catch (err) {
       return { ok: false, error: 'read' };
     }
@@ -290,17 +513,47 @@ function createBackups(options) {
     try {
       if (DIR_RE.test(key)) fs.rmSync(path.join(dir, key), { recursive: true, force: true });
       else fs.unlinkSync(path.join(dir, key));
+      delete meta.pins[key];
+      delete meta.checksums[key];
+      saveMeta();
       return { ok: true };
     } catch (err) {
       return { ok: false, error: 'delete' };
     }
   }
 
+  /* Keep count, per-kind counts, pins and options. A number sets the base
+     count; an object merges any of them. The result is always pruned. */
   function setKeep(value) {
-    keep = Shared.normalizeBackupCount(value);
+    applyKeep(value, true);
+    const removed = prune();
+    return {
+      ok: true,
+      keep: meta.keep,
+      keepByKind: Object.assign({}, meta.keepByKind),
+      pins: Object.keys(meta.pins),
+      options: Object.assign({}, meta.options),
+      removed: removed.length,
+      removedNames: removed,
+    };
+  }
+
+  function setPinned(name, on) {
+    const key = String(name || '');
+    if (!NAME_RE.test(key) && !DIR_RE.test(key)) return { ok: false, error: 'name' };
+    if (on) meta.pins[key] = true;
+    else delete meta.pins[key];
     saveMeta();
-    prune(keep);
-    return { ok: true, keep };
+    return { ok: true, name: key, pinned: Boolean(on) };
+  }
+
+  function getConfig() {
+    return {
+      keep: meta.keep,
+      keepByKind: Object.assign({}, meta.keepByKind),
+      pins: Object.assign({}, meta.pins),
+      options: Object.assign({}, meta.options),
+    };
   }
 
   /* ---------- Error log ---------- */
@@ -320,7 +573,8 @@ function createBackups(options) {
       } catch (err) {
         /* the first log line makes the file */
       }
-      /* Keep the newest part when the log grows too big. */
+      /* Keep the newest part when the log grows too big. Drop old lines too. */
+      current = trimLogByAge(current);
       const max = 64 * 1024;
       let next = current + line;
       if (next.length > max) next = next.slice(next.length - Math.floor(max * 0.75));
@@ -333,16 +587,31 @@ function createBackups(options) {
 
   function readLog() {
     try {
-      return { ok: true, text: fs.readFileSync(logFile, 'utf8').slice(-LOG_TAIL_CHARS) };
+      return { ok: true, text: trimLogByAge(fs.readFileSync(logFile, 'utf8')).slice(-LOG_TAIL_CHARS) };
     } catch (err) {
       return { ok: true, text: '' };
     }
   }
 
+  /* Clearing the log keeps one copy beside it: overlay-errors.log.bak. */
   function clearLog() {
     try {
+      let current = '';
+      try {
+        current = fs.readFileSync(logFile, 'utf8');
+      } catch (err) {
+        current = '';
+      }
+      const hadText = current.trim() !== '';
+      if (hadText) {
+        try {
+          fs.writeFileSync(`${logFile}.bak`, current.slice(-LOG_TAIL_CHARS), 'utf8');
+        } catch (backupErr) {
+          /* the copy is a best effort; still clear the log */
+        }
+      }
       fs.writeFileSync(logFile, '', 'utf8');
-      return { ok: true };
+      return { ok: true, copyKept: hadText };
     } catch (err) {
       return { ok: false };
     }
@@ -362,7 +631,10 @@ function createBackups(options) {
     remove,
     prune,
     setKeep,
-    getKeep: () => keep,
+    setPinned,
+    getConfig,
+    folderStats,
+    getKeep: () => meta.keep,
     appendLog,
     readLog,
     clearLog,
@@ -412,4 +684,18 @@ function summarizeBackup(item, now) {
   return parts.join(' · ');
 }
 
-module.exports = { createBackups, fileChecksum, formatBackupSize, backupAgeLabel, summarizeBackup };
+module.exports = {
+  createBackups,
+  fileChecksum,
+  formatBackupSize,
+  backupAgeLabel,
+  summarizeBackup,
+  prunePlan,
+  trimLogByAge,
+  cleanKindMap,
+  cleanOptions,
+  KINDS,
+  FOLDER_WARN_BYTES,
+  FOLDER_LIMIT_BYTES,
+  LOG_MAX_AGE_DAYS,
+};

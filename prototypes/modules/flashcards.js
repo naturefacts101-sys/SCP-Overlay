@@ -4,7 +4,8 @@
     id: 'flashcards',
     name: 'Flashcards',
     icon: '🃏',
-    verdict: 'Worked',
+    verdict: 'Brilliant',
+    tags: ['QOL', 'Integration', 'Onboarding'],
     summary: 'Turns "front | back" lines into a card deck and shows the first review steps. Useful for active recall from notes.',
     inputs: [
       { key: 'cards', label: 'Cards (one per line: front | back)', type: 'textarea', value: 'What is the scanner for? | Finding weak points\nWhen does the boss enrage? | At 30% HP\nHow many waves? | 12' },

@@ -822,6 +822,22 @@ function openNotesSettings() {
     detectStatus.className = 'nt-status';
     modal.append(detectStatus);
 
+    modal.append(modalSub('Links'));
+    const linksBtn = document.createElement('button');
+    linksBtn.type = 'button';
+    linksBtn.className = 'btn';
+    linksBtn.id = 'notesCheckLinks';
+    linksBtn.textContent = 'Check wiki links';
+    linksBtn.addEventListener('click', () => {
+      ctx.close();
+      openLinkCheckerModal();
+    });
+    const linksRow = document.createElement('div');
+    linksRow.className = 'nt-browser-row';
+    linksRow.style.gridTemplateColumns = '1fr';
+    linksRow.append(linksBtn);
+    modal.append(linksRow);
+
     modal.append(modalSub('Live preview test'));
     const labBtn = document.createElement('button');
     labBtn.type = 'button';
@@ -838,6 +854,307 @@ function openNotesSettings() {
     modal.append(labRow);
 
     modal.append(modalFoot([['Close', 'primary', () => ctx.close()]]));
+  });
+}
+
+/* ---------- Version history ---------- */
+function historyWhen(iso) {
+  const date = new Date(iso);
+  if (!Number.isFinite(date.getTime())) return '';
+  return date.toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function openNoteHistory(note) {
+  const live = (note && getNote(note.id)) || note;
+  if (!live) return;
+  const history = Array.isArray(live.history) ? live.history.slice(-NotesMd.NOTE_VERSION_LIMIT) : [];
+  openModal((modal, ctx) => {
+    modal.classList.add('wide');
+    modal.append(modalHead('Version history', ctx.close));
+    modal.append(modalSub('Overlay keeps the last 5 earlier versions of a note. Restore brings back its title and text.'));
+    if (!history.length) {
+      const empty = document.createElement('p');
+      empty.className = 'nt-modal-sub nt-history-empty';
+      empty.textContent = 'No earlier versions yet. Edit this note to start history.';
+      modal.append(empty);
+    } else {
+      const list = document.createElement('div');
+      list.className = 'nt-history-list';
+      for (let i = history.length - 1; i >= 0; i -= 1) {
+        const entry = history[i];
+        const row = document.createElement('div');
+        row.className = 'nt-history-row';
+        const info = document.createElement('div');
+        info.className = 'nt-history-info';
+        const title = document.createElement('b');
+        title.className = 'nt-history-title';
+        title.textContent = entry.title || 'Untitled note';
+        const preview = document.createElement('span');
+        preview.className = 'nt-history-preview';
+        preview.textContent = NotesMd.versionPreview(entry, 60);
+        const meta = document.createElement('span');
+        meta.className = 'nt-history-meta';
+        const words = NotesMd.countWords(NotesMd.blocksToMarkdown(entry.blocks || []));
+        meta.textContent = `${historyWhen(entry.savedAt)} · ${words} ${words === 1 ? 'word' : 'words'}`;
+        info.append(title, preview, meta);
+        const restore = document.createElement('button');
+        restore.type = 'button';
+        restore.className = 'btn slim nt-history-restore';
+        restore.textContent = 'Restore';
+        restore.dataset.historyIndex = String(i);
+        if (live.locked) {
+          restore.disabled = true;
+          restore.title = 'Unlock this note to restore a version.';
+        }
+        restore.addEventListener('click', async () => {
+          ctx.close();
+          await restoreNoteVersion(live, i);
+        });
+        row.append(info, restore);
+        list.append(row);
+      }
+      modal.append(list);
+    }
+    modal.append(modalFoot([['Close', 'primary', () => ctx.close()]]));
+  });
+}
+
+/* ---------- Wiki link checker and orphan notes ---------- */
+function openLinkCheckerModal() {
+  const aliasMap = typeof noteAliasMap === 'function' ? noteAliasMap() : {};
+  const broken = NotesMd.brokenWikiLinks(state.notes || [], state.noteFolders || [], aliasMap);
+  const orphans = NotesMd.orphanNotes(state.notes || [], state.noteFolders || [], aliasMap);
+  openModal((modal, ctx) => {
+    modal.classList.add('wide');
+    modal.append(modalHead('Wiki links', ctx.close));
+    if (!broken.length && !orphans.length) {
+      modal.append(modalSub('No broken wiki links and no orphan notes. Every [[link]] finds a note or folder.'));
+      modal.append(modalFoot([['Close', 'primary', () => ctx.close()]]));
+      return;
+    }
+    if (broken.length) {
+      modal.append(modalSub(`${broken.length} broken wiki ${broken.length === 1 ? 'link' : 'links'}. Pick one to open its note.`));
+      const list = document.createElement('div');
+      list.className = 'nt-linkcheck-list';
+      broken.forEach((entry) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'nt-linkcheck-row';
+        b.title = `Open "${entry.noteTitle}"`;
+        const target = document.createElement('span');
+        target.className = 'nt-linkcheck-target';
+        target.textContent = `[[${entry.target}]]${entry.count > 1 ? ` ×${entry.count}` : ''}`;
+        const src = document.createElement('span');
+        src.className = 'nt-linkcheck-src';
+        src.textContent = `in ${entry.noteTitle}`;
+        b.append(target, src);
+        b.addEventListener('click', () => {
+          ctx.close();
+          openInternalTarget('note', entry.noteId);
+        });
+        list.append(b);
+      });
+      modal.append(list);
+    } else {
+      modal.append(modalSub('No broken wiki links. Every [[link]] finds a note or folder.'));
+    }
+    if (orphans.length) {
+      const head = document.createElement('p');
+      head.className = 'nt-modal-sub oi-notes-orphan-head';
+      head.textContent = `${orphans.length} orphan ${orphans.length === 1 ? 'note' : 'notes'} (no links in or out). Pick one to open it.`;
+      modal.append(head);
+      const list = document.createElement('div');
+      list.className = 'nt-linkcheck-list oi-notes-orphan-list';
+      orphans.forEach((entry) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'nt-linkcheck-row';
+        b.title = `Open "${entry.title}"`;
+        const name = document.createElement('span');
+        name.className = 'nt-linkcheck-target';
+        name.textContent = entry.title;
+        const tag = document.createElement('span');
+        tag.className = 'nt-linkcheck-src';
+        tag.textContent = 'no links';
+        b.append(name, tag);
+        b.addEventListener('click', () => {
+          ctx.close();
+          openInternalTarget('note', entry.id);
+        });
+        list.append(b);
+      });
+      modal.append(list);
+    }
+    modal.append(modalFoot([['Close', 'primary', () => ctx.close()]]));
+  });
+}
+
+/* Import pasted Markdown text as a new note. */
+function openImportMarkdownModal() {
+  openModal((modal, ctx) => {
+    modal.classList.add('wide');
+    modal.append(modalHead('Import Markdown', ctx.close));
+    modal.append(modalSub('Paste Markdown text. A first "# Heading" line becomes the note title.'));
+    const titleInput = textField('text', '', 'Note title (optional)', 120);
+    modal.append(formRow('Title', titleInput));
+    const area = document.createElement('textarea');
+    area.className = 'nt-textarea oi-notes-importarea';
+    area.rows = 10;
+    area.placeholder = '# My notes\n\nPaste Markdown here…';
+    area.setAttribute('aria-label', 'Markdown text to import');
+    modal.append(area);
+    const err = document.createElement('p');
+    err.className = 'nt-status bad';
+    err.hidden = true;
+    modal.append(err);
+    const submit = () => {
+      const text = area.value;
+      if (!text.trim()) {
+        err.textContent = 'Paste some Markdown text first.';
+        err.hidden = false;
+        area.focus();
+        return;
+      }
+      const folderId = notesUi.big
+        ? notesUi.activeFolderId && folderById(notesUi.activeFolderId) ? notesUi.activeFolderId : null
+        : notesUi.listFolder && folderById(notesUi.listFolder) ? notesUi.listFolder : null;
+      ctx.close();
+      if (typeof createNoteFromMarkdown === 'function') createNoteFromMarkdown(text, { title: titleInput.value.trim(), folderId });
+    };
+    modal.append(modalFoot([['Cancel', '', () => ctx.close()], ['Import note', 'primary', submit]]));
+  });
+}
+
+/* Other names that [[wiki links]] can use for a note. */
+function openAliasesModal(note) {
+  if (!note) return;
+  const api = window.OverlayIdeasNotes;
+  const current = api && typeof api.aliasesForNote === 'function' ? api.aliasesForNote(note.id) : [];
+  openModal((modal, ctx) => {
+    modal.classList.add('narrow');
+    modal.append(modalHead(`Aliases for "${noteTitle(note)}"`, ctx.close));
+    modal.append(modalSub('Other names that [[wiki links]] can use to open this note. Separate them with commas.'));
+    const input = textField('text', current.join(', '), 'e.g. Boss, Wave 5 guide', 400);
+    modal.append(formRow('Aliases', input));
+    const submit = () => {
+      const list = api && typeof api.setAliases === 'function' ? api.setAliases(note.id, input.value) : [];
+      ctx.close();
+      renderNotes();
+      setNotesStatus(list.length ? `Saved ${list.length} ${list.length === 1 ? 'alias' : 'aliases'} for "${noteTitle(note)}".` : 'Aliases cleared.', 'good', { transient: true });
+    };
+    modal.append(modalFoot([['Cancel', '', () => ctx.close()], ['Save', 'primary', submit]]));
+  }, { enterSubmit: true });
+}
+
+/* Rename one #hashtag in every note. */
+function openRenameTagModal() {
+  const counts = new Map();
+  (state.notes || []).forEach((note) => {
+    noteTags(note).forEach((tag) => counts.set(tag, (counts.get(tag) || 0) + 1));
+  });
+  const tags = Array.from(counts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  if (!tags.length) {
+    setNotesStatus('No tags yet. Add #tags in your notes first.', '');
+    return;
+  }
+  openModal((modal, ctx) => {
+    modal.classList.add('narrow');
+    modal.append(modalHead('Rename tag', ctx.close));
+    modal.append(modalSub('Every note with the chosen #tag changes to the new name.'));
+    const sel = selectField(tags.map(([tag, count]) => [tag, `#${tag} (${count})`]));
+    modal.append(formRow('Tag', sel));
+    const input = textField('text', '', 'new-tag-name', 31);
+    modal.append(formRow('New name', input));
+    const err = document.createElement('p');
+    err.className = 'nt-status bad';
+    err.hidden = true;
+    modal.append(err);
+    const submit = () => {
+      const from = sel.value;
+      const raw = input.value.trim().replace(/^#/, '');
+      if (!/^[A-Za-z][A-Za-z0-9_-]{0,30}$/.test(raw)) {
+        err.textContent = 'Use letters, numbers, _ or - only. Start with a letter.';
+        err.hidden = false;
+        input.focus();
+        return;
+      }
+      const to = raw.toLowerCase();
+      if (to === from) {
+        err.textContent = 'That is the same tag.';
+        err.hidden = false;
+        input.focus();
+        return;
+      }
+      if (typeof NotesMd.renameTagInMarkdown !== 'function') {
+        err.textContent = 'Tag rename is not ready yet.';
+        err.hidden = false;
+        return;
+      }
+      let notesChanged = 0;
+      let tagsChanged = 0;
+      (state.notes || []).forEach((note) => {
+        let changed = 0;
+        const inTitle = NotesMd.renameTagInMarkdown(note.title || '', from, to);
+        if (inTitle.count) {
+          note.title = inTitle.text;
+          changed += inTitle.count;
+        }
+        walkBlocks(note.blocks || [], (block) => {
+          if (block && block.type === 'text' && typeof block.text === 'string' && block.text.includes('#')) {
+            const res = NotesMd.renameTagInMarkdown(block.text, from, to);
+            if (res.count) {
+              block.text = res.text;
+              changed += res.count;
+            }
+          }
+        });
+        if (changed) {
+          notesChanged += 1;
+          tagsChanged += changed;
+          noteTouch(note);
+        }
+      });
+      ctx.close();
+      save();
+      renderNotes();
+      setNotesStatus(`Renamed #${from} to #${to} in ${notesChanged} ${notesChanged === 1 ? 'note' : 'notes'} (${tagsChanged} ${tagsChanged === 1 ? 'tag' : 'tags'}).`, 'good', { transient: true });
+    };
+    modal.append(modalFoot([['Cancel', '', () => ctx.close()], ['Rename', 'primary', submit]]));
+  }, { enterSubmit: true });
+}
+
+/* Append one note to the end of another note. */
+function openMergeNoteModal(note) {
+  if (!note) return;
+  if (note.locked) {
+    setNotesStatus('Unlock this note before merging it into another note.', 'bad');
+    return;
+  }
+  const others = sortedNotes((state.notes || []).filter((item) => item.id !== note.id && !item.locked));
+  if (!others.length) {
+    setNotesStatus('No unlocked note to merge into yet. Make another note first.', '');
+    return;
+  }
+  openModal((modal, ctx) => {
+    modal.classList.add('wide');
+    modal.append(modalHead(`Merge "${noteTitle(note)}" into another note`, ctx.close));
+    modal.append(modalSub('This note is added to the end of the note you pick. The picked note keeps its title. This note then moves to Trash.'));
+    const sel = selectField(others.map((item) => [item.id, `${noteTitle(item)}${item.folderId && folderById(item.folderId) ? ` · ${folderById(item.folderId).name}` : ''}`]));
+    modal.append(formRow('Merge into', sel));
+    modal.append(
+      modalFoot([
+        ['Cancel', '', () => ctx.close()],
+        [
+          'Merge',
+          'primary',
+          () => {
+            const target = getNote(sel.value);
+            ctx.close();
+            if (target) mergeNotesInto(target, note);
+          },
+        ],
+      ])
+    );
   });
 }
 
@@ -904,10 +1221,32 @@ function openExportModal(scope) {
     modal.append(modalSub('Pick a format. The preview shows what will be saved.'));
     const formatSel = selectField(
       type === 'note'
-        ? [['md', 'Markdown (.md)'], ['txt', 'Plain text (.txt)'], ['html', 'Web page (.html)'], ['zip', 'ZIP bundle (.zip)']]
+        ? [['md', 'Markdown (.md)'], ['txt', 'Plain text (.txt)'], ['html', 'Web page (.html)'], ['zip', 'ZIP bundle (.zip)'], ['json', 'JSON (.json) — blocks kept']]
         : [['md', 'Markdown (.md) — one file'], ['txt', 'Plain text (.txt) — one file'], ['html', 'Web page (.html) — one file'], ['zip', 'ZIP bundle (.zip) — notes, folders and images']]
     );
     modal.append(formRow('Format', formatSel));
+    const optionsBox = document.createElement('div');
+    optionsBox.className = 'oi-notes-exportopts';
+    const fmLabel = document.createElement('label');
+    fmLabel.className = 'oi-notes-check';
+    fmLabel.title = 'Adds title, folder, dates and tags at the top of the Markdown file';
+    const fmCheck = document.createElement('input');
+    fmCheck.type = 'checkbox';
+    fmCheck.id = 'oiNotesExportFront';
+    fmLabel.append(fmCheck, document.createTextNode(' Add YAML front matter'));
+    const blLabel = document.createElement('label');
+    blLabel.className = 'oi-notes-check';
+    blLabel.title = 'Adds a Linked from list of notes that link to this note';
+    const blCheck = document.createElement('input');
+    blCheck.type = 'checkbox';
+    blCheck.id = 'oiNotesExportBacklinks';
+    blLabel.append(blCheck, document.createTextNode(' Add Linked from backlinks'));
+    optionsBox.append(fmLabel, blLabel);
+    modal.append(optionsBox);
+    const exportOptions = () => ({ frontMatter: fmCheck.checked, backlinks: blCheck.checked });
+    const syncExportOptions = () => {
+      optionsBox.hidden = formatSel.value !== 'md';
+    };
     const error = document.createElement('p');
     error.className = 'nt-status bad';
     error.hidden = true;
@@ -931,7 +1270,7 @@ function openExportModal(scope) {
       saveBtn.disabled = true;
       let next = null;
       try {
-        next = await prepareExportArtifact({ type, id: spec.id }, formatSel.value);
+        next = await prepareExportArtifact({ type, id: spec.id }, formatSel.value, exportOptions());
       } catch (err) {
         next = null;
       }
@@ -982,7 +1321,13 @@ function openExportModal(scope) {
       }
     });
 
-    formatSel.addEventListener('change', () => refresh());
+    formatSel.addEventListener('change', () => {
+      syncExportOptions();
+      refresh();
+    });
+    fmCheck.addEventListener('change', () => refresh());
+    blCheck.addEventListener('change', () => refresh());
+    syncExportOptions();
     const foot = document.createElement('div');
     foot.className = 'nt-modal-foot';
     const cancel = document.createElement('button');

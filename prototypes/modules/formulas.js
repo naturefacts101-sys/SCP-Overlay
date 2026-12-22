@@ -14,7 +14,8 @@
     id: 'formulas',
     name: 'Formula sheet lookup',
     icon: '🧮',
-    verdict: 'Marginal',
+    verdict: 'Good',
+    tags: ['QOL', 'Integration', 'Accessibility/Ease of use'],
     summary: 'Searches a small built-in formula list. Quick reference is nice, but it overlaps Help and users quickly want editable formulas.',
     inputs: [
       { key: 'query', label: 'Search formulas', type: 'text', value: 'area' },

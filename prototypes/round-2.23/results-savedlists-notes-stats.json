@@ -1,0 +1,1610 @@
+[
+  {
+    "module": "Saved lists",
+    "name": "Search saved lists by name or title",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "query \"shop\" -> 2 of 3 saved lists (Shopping, Shop returns)"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Sort saved lists by name, progress or newest",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "orders: name bca, progress acb, newest acb"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Progress bar and percentage on each saved list row",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "clean tick 1 of 3 -> checkProgress 1/3 (33%)"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Filter saved lists by state (Not started / In progress / Done)",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "0/2, 1/2, 2/2 -> Not started 1, In progress 1, Done 1"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Pin a saved list to the top",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "Medicines pinned -> row order [Medicines, Shopping, Packing]"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Folders or groups for saved lists",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "camping: Tent, Stove · school: Exam notes"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Rename a saved list without touching its contents",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "name \"Holiday food\" · list title \"Shopping\" · items 3 unchanged"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Duplicate a saved list snapshot",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "savedCopyName -> \"Shopping copy\"; clone keeps 3 items with a new id"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Recently opened saved lists section",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "open order -> Recent: Packing, Shopping, Medicines"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Drag saved list rows to reorder them",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "drag Medicines to top -> [Medicines, Shopping, Packing]; needs pointer + keyboard reorder pair"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Zone-level progress in the saved clean view",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "Kitchen 1/2 · Bathroom 1/1 (clean view shows only the top total today)"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Tick a whole zone at once in the saved view",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "one zone click -> Kitchen 2/2 ticked, top total +1"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Hide ticked items toggle in the clean view",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "4 items, 2 ticked -> 2 shown (Eggs, Bread)"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Tree saved lists: tick nodes and raw materials",
+    "verdict": "Brilliant",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "toggle-clean on a tree node -> ok=false (items only); prototype node ticks -> Sword target 1/1, 1 of 1 top nodes"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Clear ticks for one zone only",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "reset Kitchen -> Kitchen 0/2, Bathroom 1/1 kept"
+  },
+  {
+    "module": "Saved lists",
+    "name": "All-done banner with the final total",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "5 of 5 ticked -> checkProgress 100% -> \"All done · 5/5\""
+  },
+  {
+    "module": "Saved lists",
+    "name": "Jump to the next unchecked item",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "Milk ticked -> next unchecked is \"Eggs\""
+  },
+  {
+    "module": "Saved lists",
+    "name": "Keyboard tick navigation in the clean view",
+    "verdict": "Great",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "ArrowDown x2 -> focus \"Bread\"; Space toggles twice -> 0 ticked"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Tick toast with the number left",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Notifications",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "after tick -> \"Ticked: Milk — 2 left\""
+  },
+  {
+    "module": "Saved lists",
+    "name": "Undo the last clean-view tick",
+    "verdict": "Great",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "toggle \"Eggs\" -> true, undo -> false"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Export one saved list as Markdown with its ticks",
+    "verdict": "Good",
+    "tags": [
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "clean tick Milk -> \"# Shopping / _Weekend_ / \""
+  },
+  {
+    "module": "Saved lists",
+    "name": "Export all saved lists as one JSON file",
+    "verdict": "Good",
+    "tags": [
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "2 saved lists -> 218 chars; format overlay-saved-lists v1"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Import saved lists from JSON with validation",
+    "verdict": "Great",
+    "tags": [
+      "Data",
+      "Security"
+    ],
+    "basis": "standalone",
+    "detail": "2 entries -> 1 imported (Shopping), 1 skipped (items not an array)"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Copy just the unchecked item names",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Integration",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "unchecked copied -> \"Eggs, Bread\""
+  },
+  {
+    "module": "Saved lists",
+    "name": "CSV of saved list tick states",
+    "verdict": "Good",
+    "tags": [
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "3 rows, 3 columns; row 2 = \"Shopping,Milk,yes\""
+  },
+  {
+    "module": "Saved lists",
+    "name": "New checklist from a saved list keeps due dates",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Integration"
+    ],
+    "basis": "helper",
+    "detail": "built-in strips due -> [,,]; prototype keeps [2026-12-24,,]"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Add unchecked saved items back to the checklist (restock)",
+    "verdict": "Brilliant",
+    "tags": [
+      "Integration",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "saved had Milk ticked; restock into list with Bread -> added 1 (Eggs), skipped 1"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Send a saved list to Notes as a Markdown block",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "checklistMarkdown -> text block 83 chars, starts \"# Shopping\""
+  },
+  {
+    "module": "Saved lists",
+    "name": "Merge two saved lists with duplicate items removed",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "4 + 3 items (2 shared) -> 5 items: Milk, Eggs, Bread, Jam, Tea"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Compare two saved lists (item diff)",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "+1 added (Tea), -1 removed (Eggs), 2 same"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Saved date and source shown on each saved list",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "normalizeCheck drops savedAt/source -> prototype meta row \"Shopping · 2026-12-21\" (saved 2026-12-21)"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Lock a saved list against Clear all ticks and Delete",
+    "verdict": "Good",
+    "tags": [
+      "Security"
+    ],
+    "basis": "standalone",
+    "detail": "locked delete -> \"Unlock first.\"; after unlock -> ok=true"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Undo bar after deleting a saved list",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Security"
+    ],
+    "basis": "standalone",
+    "detail": "delete Shopping -> 1 left; Undo -> 2 again [Shopping, Packing]"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Confirm before Clear all ticks",
+    "verdict": "Good",
+    "tags": [
+      "Security",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "Cancel -> still 1 tick; Confirm (clean-reset) -> 0 ticks"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Duplicate-name warning when saving a copy",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "save-clean x3 from \"Shopping\" -> \"Shopping\", \"Shopping copy\", \"Shopping copy 2\""
+  },
+  {
+    "module": "Saved lists",
+    "name": "Session note on a saved list (\"Trip 2026\")",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "session note shown under the title: \"Shopping · Trip 2026\" (stored beside cleanDone, list text untouched)"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Target date with days-left chip on saved lists",
+    "verdict": "Great",
+    "tags": [
+      "Notifications",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "target 2026-12-26 from 2026-12-21 -> \"in 5 days\""
+  },
+  {
+    "module": "Saved lists",
+    "name": "Next list button when a saved list is finished",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "Shopping finished (1 of 3) -> Next: Packing"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Text size A- / A+ for the clean view",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Look/Feel",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "A+ steps -> 115%, 132%, 140% (max 140%)"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Refresh a saved snapshot and keep the current ticks",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "refresh after adding Jam -> kept 2 ticks; 2 items start unticked (Bread, Jam)"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Saved lists count on the tab and bar",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Notifications",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "1 saved list -> tab title \"Saved lists 1\" / bar chip \"Saved 1\""
+  },
+  {
+    "module": "Saved lists",
+    "name": "Most-used saved list in Stats",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Data",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "tick tally -> top: Shopping (5 ticks), next Packing 1"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Delete all finished saved lists in one click",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "3 saved lists (2 finished) -> removed 2, kept Medicines; needs Undo"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Open a saved list from the command palette",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "palette entry \"Saved list: Shopping\" -> opens clean view (action clean-open)"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Tick saved items from a detached module window",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "module action toggle-clean -> cleanDone.a.i1 = true"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Save a saved list as a custom template",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Integration"
+    ],
+    "basis": "helper",
+    "detail": "built-in templates 4 -> custom \"Shopping\" template with 3 items"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Reset ticks for every saved list at once",
+    "verdict": "Worse",
+    "tags": [
+      "Data",
+      "Security",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "one press wipes 3 ticks across 2 lists with no undo; bad trade-off for a rare need"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Auto-delete saved lists after 30 days",
+    "verdict": "Worse",
+    "tags": [
+      "Data",
+      "Security"
+    ],
+    "basis": "standalone",
+    "detail": "45-day-old Shopping removed, Packing kept -> silent data loss for a list used once a year"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Search items inside the open saved list",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "query \"milk\" -> 3 of 6 items: Milk, Milk rolls, Milk chocolate"
+  },
+  {
+    "module": "Saved lists",
+    "name": "Share a saved list as a compact code",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Data",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "code 158 chars -> round-trip \"Shopping\", 3 items"
+  },
+  {
+    "module": "Notes",
+    "name": "Paste as plain text (Ctrl+Shift+V)",
+    "verdict": "Great",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "clipboard Markdown -> \"Wave 5 | Use the scanner at the gate (https://example.com).\""
+  },
+  {
+    "module": "Notes",
+    "name": "New note from clipboard text button",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "clipboard 38 chars -> title \"Boss timing\", 1 text block (38 chars)"
+  },
+  {
+    "module": "Notes",
+    "name": "Saved \"just now\" indicator in the editor meta",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "2 s, 12 s, 125 s -> \"Saved just now\", \"Saved 12 s ago\", \"Saved 2 min ago\""
+  },
+  {
+    "module": "Notes",
+    "name": "Snippet expansion: ;date, ;time, ;today",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "\"Lab ;today at ;time\" -> \"Lab 2026-12-21 at 07:45\"; short words stay literal"
+  },
+  {
+    "module": "Notes",
+    "name": "Daily note button (open or create today's note)",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "existing today note -> opens n1; no note -> creates \"2026-12-21\""
+  },
+  {
+    "module": "Notes",
+    "name": "Search operator tag:boss",
+    "verdict": "Brilliant",
+    "tags": [
+      "QOL",
+      "Integration"
+    ],
+    "basis": "helper",
+    "detail": "notes #boss, #food -> query \"tag:boss\" hits 1 of 2 (Boss Guide)"
+  },
+  {
+    "module": "Notes",
+    "name": "Search operator folder:guides includes subfolders",
+    "verdict": "Great",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "folder:guides -> subtree [f1, f2] -> 2 of 3 notes"
+  },
+  {
+    "module": "Notes",
+    "name": "Search operators is:pinned and is:locked",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "is:pinned -> 2 of 3; is:locked -> 2 of 3; is:pinned is:locked -> 1 (C)"
+  },
+  {
+    "module": "Notes",
+    "name": "Tag chip row above the note cards",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "tags -> chips: #boss 2, #food 1, #wave 1"
+  },
+  {
+    "module": "Notes",
+    "name": "Rename a tag across all notes",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "#boss -> #enemy in 2 notes (3 places); tags now enemy | enemy | food"
+  },
+  {
+    "module": "Notes",
+    "name": "Heading outline panel in Big view",
+    "verdict": "Brilliant",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "4 headings -> outline: Boss Guide / Wave 5 / Loot / Rare drops"
+  },
+  {
+    "module": "Notes",
+    "name": "Insert a table-of-contents block button",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Integration"
+    ],
+    "basis": "helper",
+    "detail": "3 headings -> TOC text block: \"- [Boss Guide](#boss-guide) | - [Wave 5](#wave-5) | - [Loot](#loot)\""
+  },
+  {
+    "module": "Notes",
+    "name": "Readability score in the editor meta",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "15 words, 3 sentences -> Flesch 111.5 (Very easy)"
+  },
+  {
+    "module": "Notes",
+    "name": "Top words in the open note",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "wave x3, scanner x2, boss x1"
+  },
+  {
+    "module": "Notes",
+    "name": "Reading time left from the cursor position",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "80 words after the cursor -> 1 min left (whole note 450 words -> 3 min)"
+  },
+  {
+    "module": "Notes",
+    "name": "Link checker lists broken wiki links",
+    "verdict": "Brilliant",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "2 wiki links -> 1 broken: Missing Page"
+  },
+  {
+    "module": "Notes",
+    "name": "Backlink context snippets",
+    "verdict": "Great",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "1 backlink from \"Wave notes\"; snippet \"[[Boss Guide]] for the 30% enrage.\""
+  },
+  {
+    "module": "Notes",
+    "name": "Copy note link button ([[Title]])",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "clipboard <- \"[[Boss Guide]]\" (1 click in the editor header)"
+  },
+  {
+    "module": "Notes",
+    "name": "Note aliases for wiki links",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "[[boss]] -> \"Boss Guide\" via alias \"boss\"; [[unknown]] -> not found"
+  },
+  {
+    "module": "Notes",
+    "name": "Orphan notes list (no links in or out)",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "3 notes, 1 wiki link -> 1 orphan: Solo idea"
+  },
+  {
+    "module": "Notes",
+    "name": "Numeric column totals for Markdown tables",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "Qty column 2, 3, x -> total 5 (non-numbers skipped)"
+  },
+  {
+    "module": "Notes",
+    "name": "Sort Markdown table rows A-Z by column",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "Name column -> [Axe, Rope, Stove]"
+  },
+  {
+    "module": "Notes",
+    "name": "Column alignment buttons rewrite the :---: row",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "separator row -> renderMarkdown styles left, center, right (3 columns)"
+  },
+  {
+    "module": "Notes",
+    "name": "Auto-numbered headings (1, 1.1, 1.2)",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "1 Boss Guide / 1.1 Wave 5 / 1.2 Loot / 1.2.1 Rare drops"
+  },
+  {
+    "module": "Notes",
+    "name": "Copy block as Markdown from the hover bar",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "text block -> clipboard \"Hello **x**\" (11 chars)"
+  },
+  {
+    "module": "Notes",
+    "name": "YAML front matter option on Markdown export",
+    "verdict": "Great",
+    "tags": [
+      "Data",
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "front matter adds 7 lines: --- | title: Boss Guide | tags: [boss] | folder: f1 | date: 2026-12-21 | ---"
+  },
+  {
+    "module": "Notes",
+    "name": "Export one note as a JSON file (blocks kept)",
+    "verdict": "Great",
+    "tags": [
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "note JSON 356 chars; keys format, version, note; blocks 1"
+  },
+  {
+    "module": "Notes",
+    "name": "Import Markdown text as a new note",
+    "verdict": "Great",
+    "tags": [
+      "Data",
+      "Integration"
+    ],
+    "basis": "helper",
+    "detail": "Markdown 40 chars -> note \"Boss Guide\", 1 block, heading moved to the title"
+  },
+  {
+    "module": "Notes",
+    "name": "Append a Linked from backlink list to Markdown export",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Integration"
+    ],
+    "basis": "helper",
+    "detail": "Markdown export with 1 backlink -> adds \"## Linked from\" + \"- Wave notes\" (52 chars)"
+  },
+  {
+    "module": "Notes",
+    "name": "Export reminder after 7 days without an export",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Notifications",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "last export 8 days ago -> reminder due=true"
+  },
+  {
+    "module": "Notes",
+    "name": "Image width preset chips (25 / 50 / 100%)",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "normalizeNoteBlock image widths -> 25%, 50%, 100%"
+  },
+  {
+    "module": "Notes",
+    "name": "Total image size per note in the editor meta",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "2 media refs on one block -> humanSize: 1.5 KB, 2.1 MB"
+  },
+  {
+    "module": "Notes",
+    "name": "Missing image placeholder with a Find file button",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "2 image blocks, 1 file loaded -> 1 placeholder (img_2)"
+  },
+  {
+    "module": "Notes",
+    "name": "Click an image to zoom (lightbox)",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "click cycle 100% -> 150% -> 200% (capped), click again stays 200%"
+  },
+  {
+    "module": "Notes",
+    "name": "Keyboard reorder blocks: Alt+Up / Alt+Down",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "Alt+Up on block c -> [a, c, b]; OH.moveBlock only does top/bottom"
+  },
+  {
+    "module": "Notes",
+    "name": "Folder page sort: Title / Updated / Created",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "Title -> [Alpha,Boss,Loot]; Updated -> [Loot,Boss,Alpha]"
+  },
+  {
+    "module": "Notes",
+    "name": "Reading time total for a folder",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "2 notes, 12 words -> \"Guides: 2 notes · 12 words · 1 min read\""
+  },
+  {
+    "module": "Notes",
+    "name": "Bulk move selected notes to a folder",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "2 selected notes -> folder f9; f1 keeps 1, f2 loses 1"
+  },
+  {
+    "module": "Notes",
+    "name": "Merge one note into another",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "2 + 1 blocks -> merged note has 3 blocks with a fresh id on the pasted block"
+  },
+  {
+    "module": "Notes",
+    "name": "Split a note at the cursor into a new note",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "cursor before block 3 -> first note 2 blocks, second note 1 block (c)"
+  },
+  {
+    "module": "Notes",
+    "name": "Create a reminder from the open note",
+    "verdict": "Brilliant",
+    "tags": [
+      "Integration",
+      "Notifications"
+    ],
+    "basis": "helper",
+    "detail": "normalizeReminder -> \"Boss Guide\" due 2026-12-22 09:00 (not done)"
+  },
+  {
+    "module": "Notes",
+    "name": "Send note checklist lines to Checklist",
+    "verdict": "Brilliant",
+    "tags": [
+      "Integration",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "3 task lines -> bulk-add 3; tick state carried: Eggs done"
+  },
+  {
+    "module": "Notes",
+    "name": "Review date tag (review: 2026-12-24) with due count",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Notifications",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "3 review dates -> 1 due, 2 later; card chip \"Review due\""
+  },
+  {
+    "module": "Notes",
+    "name": "Reading progress bar in Big view",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "scroll 200 of 400 px -> 50%; end -> 100%"
+  },
+  {
+    "module": "Notes",
+    "name": "Per-note version history (keep the last 5)",
+    "verdict": "Brilliant",
+    "tags": [
+      "Data",
+      "Security"
+    ],
+    "basis": "standalone",
+    "detail": "6 edits -> keeps [v2, v3, v4, v5, v6]; restore v4 -> text back to v4"
+  },
+  {
+    "module": "Notes",
+    "name": "Duplicate-note finder panel",
+    "verdict": "Great",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "3 notes (2 identical) -> exactDuplicateNotes finds 1 group of 2"
+  },
+  {
+    "module": "Notes",
+    "name": "Smart folders / saved searches",
+    "verdict": "Great",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "smart folder \"Has images\" -> 2 of 3; \"Locked\" -> 1 of 3"
+  },
+  {
+    "module": "Notes",
+    "name": "Link preview cards for web links (fetch title and image)",
+    "verdict": "Worse",
+    "tags": [
+      "Integration",
+      "Security",
+      "Performance"
+    ],
+    "basis": "standalone",
+    "detail": "2 web links would each need a network fetch (offline app, slow, leaks opened links); rejected as done"
+  },
+  {
+    "module": "Notes",
+    "name": "AI summary button for the open note",
+    "verdict": "Worse",
+    "tags": [
+      "Integration",
+      "Security"
+    ],
+    "basis": "standalone",
+    "detail": "note 2400 chars would leave the device to a cloud AI; no engine or key in the app; rejected as done"
+  },
+  {
+    "module": "Notes",
+    "name": "Live spell-check underlines in the editor",
+    "verdict": "Worse",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Performance"
+    ],
+    "basis": "standalone",
+    "detail": "needs a dictionary engine (not in the app); toy 2-word dict flags 1 of 3 words; rejected as done"
+  },
+  {
+    "module": "Stats",
+    "name": "Weekly focus goal with a progress bar",
+    "verdict": "Brilliant",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "last 7 days 6 h of a 10 h goal -> 60% bar"
+  },
+  {
+    "module": "Stats",
+    "name": "This week vs last week change",
+    "verdict": "Great",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "previous 7 days 4.0 h, last 7 days 6.0 h -> +50%"
+  },
+  {
+    "module": "Stats",
+    "name": "Best day in the last 7 days",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "peak 2026-12-15 with 2 h (next 2026-12-20 with 1.5 h)"
+  },
+  {
+    "module": "Stats",
+    "name": "Daily average saved focus time (7 days)",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "6.0 h over 7 days -> 51 min/day"
+  },
+  {
+    "module": "Stats",
+    "name": "Current vs best day streak",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Notifications"
+    ],
+    "basis": "helper",
+    "detail": "current streak 4 days, best 5 days (11-15 Dec)"
+  },
+  {
+    "module": "Stats",
+    "name": "Most-used timer duration",
+    "verdict": "Great",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "4 timers -> top duration 25 min (3 of 4)"
+  },
+  {
+    "module": "Stats",
+    "name": "Average timer length",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "10, 20, 30, 20 min -> average 20 min"
+  },
+  {
+    "module": "Stats",
+    "name": "Timer completion rate",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "3 of 4 timers finished (75%)"
+  },
+  {
+    "module": "Stats",
+    "name": "Enabled alarms and the next ring",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "1 of 2 enabled -> next Tue 07:00 · in 19h 0m"
+  },
+  {
+    "module": "Stats",
+    "name": "Next 7 days planner card",
+    "verdict": "Great",
+    "tags": [
+      "Integration",
+      "Notifications",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "checklist: 1 overdue, 1 today, 1 tomorrow · reminders next 24 h: 2 · next alarm Tue 07:00"
+  },
+  {
+    "module": "Stats",
+    "name": "Top tags across all notes",
+    "verdict": "Great",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "#boss 2, #loot 1, #wave 1"
+  },
+  {
+    "module": "Stats",
+    "name": "Largest notes (top 3 by words)",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "Boss Guide 7w, Wave list 6w, Loot 3w"
+  },
+  {
+    "module": "Stats",
+    "name": "Stale notes (not opened or edited in 30 days)",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "2 of 3 notes older than 30 days (Old A, Old B)"
+  },
+  {
+    "module": "Stats",
+    "name": "Total reading time for all notes",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "12 words in 2 notes -> about 1 min to read all notes"
+  },
+  {
+    "module": "Stats",
+    "name": "Locked notes count in the Library card",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Security"
+    ],
+    "basis": "helper",
+    "detail": "4 notes -> 2 locked; Library already shows the pinned count, not locked"
+  },
+  {
+    "module": "Stats",
+    "name": "Folder word-count ranking",
+    "verdict": "Great",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "Guides 10 words, Hidden 3 words"
+  },
+  {
+    "module": "Stats",
+    "name": "Notes share by folder (%)",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "Guides 2 of 4 notes (50%); Hidden 25%; Unfiled 25%"
+  },
+  {
+    "module": "Stats",
+    "name": "Broken wiki links count",
+    "verdict": "Great",
+    "tags": [
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "3 notes -> 1 broken link (Missing Page)"
+  },
+  {
+    "module": "Stats",
+    "name": "Orphan notes count",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "4 notes -> 2 orphans (Solo A, Solo B)"
+  },
+  {
+    "module": "Stats",
+    "name": "Notes with images count",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "2 notes contain 3 images via blockMediaIds"
+  },
+  {
+    "module": "Stats",
+    "name": "Checklist completion by list",
+    "verdict": "Great",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "Groceries 2/4 (50%)"
+  },
+  {
+    "module": "Stats",
+    "name": "Overdue checklist items count",
+    "verdict": "Great",
+    "tags": [
+      "Notifications",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "4 dated items -> 2 overdue (2026-12-19, 2026-12-20) via dueLabel"
+  },
+  {
+    "module": "Stats",
+    "name": "Checklist items due today and tomorrow",
+    "verdict": "Good",
+    "tags": [
+      "Notifications"
+    ],
+    "basis": "helper",
+    "detail": "4 dated items -> today 2, tomorrow 1"
+  },
+  {
+    "module": "Stats",
+    "name": "Zone completion across checklists",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "Kitchen 1/2 · Bathroom 2/2"
+  },
+  {
+    "module": "Stats",
+    "name": "Checklist template usage",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "2 of 3 lists match one of 4 built-in templates"
+  },
+  {
+    "module": "Stats",
+    "name": "Reminder completion rate",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "4 of 6 reminders done (67%)"
+  },
+  {
+    "module": "Stats",
+    "name": "Reminders due in the next 7 days",
+    "verdict": "Great",
+    "tags": [
+      "Notifications"
+    ],
+    "basis": "helper",
+    "detail": "3 of 5 reminders due in the next 7 days (1 later, 1 done)"
+  },
+  {
+    "module": "Stats",
+    "name": "Next 3 reminders list",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Notifications"
+    ],
+    "basis": "helper",
+    "detail": "next 3: Old task 12-20 · Lab report 12-21 · Read chapter 12-22"
+  },
+  {
+    "module": "Stats",
+    "name": "Repeating reminders count",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "2 of 3 repeat (Daily:daily, Weekly:weekly)"
+  },
+  {
+    "module": "Stats",
+    "name": "Alerts rung today from a daily snapshot",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "cumulative alarmsFired 3 -> 5 -> +2 today (needs one saved snapshot per day)"
+  },
+  {
+    "module": "Stats",
+    "name": "Next milestone for timers finished",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "37 finished -> next milestone 50 (74%)"
+  },
+  {
+    "module": "Stats",
+    "name": "Focus-hours milestone",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "8.5 h saved -> next milestone 10 h (85%); then 20 h"
+  },
+  {
+    "module": "Stats",
+    "name": "Daily focus goal ring",
+    "verdict": "Brilliant",
+    "tags": [
+      "QOL",
+      "Notifications"
+    ],
+    "basis": "helper",
+    "detail": "today 1 h of a 2 h goal -> 50% ring"
+  },
+  {
+    "module": "Stats",
+    "name": "Reset today's counters in one tap",
+    "verdict": "Worse",
+    "tags": [
+      "Data",
+      "Security",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "one tap zeroes timersDone 5, alarmsFired 2, remindersDone 4, notesAdded 3 with no undo"
+  },
+  {
+    "module": "Stats",
+    "name": "Notes added this week",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "3 of 4 notes created in the last 7 days (createdAt kept by normalizeNote)"
+  },
+  {
+    "module": "Stats",
+    "name": "Export a stats JSON snapshot",
+    "verdict": "Good",
+    "tags": [
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "JSON snapshot 122 chars; keys format, version, savedAt, cards"
+  },
+  {
+    "module": "Stats",
+    "name": "Export stats as a Markdown report",
+    "verdict": "Great",
+    "tags": [
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "10 lines, 206 chars, 6 metric rows"
+  },
+  {
+    "module": "Stats",
+    "name": "Add the new stats to the CSV export",
+    "verdict": "Great",
+    "tags": [
+      "Data",
+      "Integration"
+    ],
+    "basis": "helper",
+    "detail": "statsCsv 7 rows -> 11 rows after adding focus hours, streak, note words, saved lists"
+  },
+  {
+    "module": "Stats",
+    "name": "Daily snapshot history with deltas",
+    "verdict": "Brilliant",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "yesterday -> today: +3 notes, +1 timer, +25 min focus"
+  },
+  {
+    "module": "Stats",
+    "name": "Copy a single stat row",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "click row -> clipboard \"Notes: 5 (320 words)\""
+  },
+  {
+    "module": "Stats",
+    "name": "Compact stats mode (one list, no cards)",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "5 cards, 24 rows -> 1 flat list, 24 rows"
+  },
+  {
+    "module": "Stats",
+    "name": "Reorder stats cards and remember the order",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "saved order -> [Stopwatch, Library, Today, Counters]"
+  },
+  {
+    "module": "Stats",
+    "name": "Updated timestamp with a Refresh button",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Performance"
+    ],
+    "basis": "standalone",
+    "detail": "Updated 42 s ago -> Refresh -> \"Updated just now\""
+  },
+  {
+    "module": "Stats",
+    "name": "Screen-reader table fallback for the cards",
+    "verdict": "Great",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "4 rows -> 1 <table>, 2 columns, header cells for each label"
+  },
+  {
+    "module": "Stats",
+    "name": "Click a card to open its tab",
+    "verdict": "Great",
+    "tags": [
+      "Integration",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "card -> tab: Stopwatch -> stopwatch, Library -> notes, Today -> timer (5 targets)"
+  },
+  {
+    "module": "Stats",
+    "name": "Empty-state quick actions",
+    "verdict": "Great",
+    "tags": [
+      "Onboarding",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "no data yet -> Start a 25 min timer · New note · New checklist (3 actions)"
+  },
+  {
+    "module": "Stats",
+    "name": "Storage breakdown by section",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "JSON sizes -> notes 4.2 KB, checklists 1.1 KB, timers 512 B"
+  },
+  {
+    "module": "Stats",
+    "name": "Focus score combining timers, tasks and streak",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "90 focus min + 6/10 tasks + 3-day streak -> score 68/100 (weights are arbitrary)"
+  },
+  {
+    "module": "Stats",
+    "name": "Polling refresh every 30 seconds",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Performance"
+    ],
+    "basis": "standalone",
+    "detail": "a 30 s poll forces up to 2 renders/min while the tab is open (120 over an hour); saves already re-render"
+  },
+  {
+    "module": "Stats",
+    "name": "Animated count-up on every stats card",
+    "verdict": "Worse",
+    "tags": [
+      "Look/Feel",
+      "Performance"
+    ],
+    "basis": "standalone",
+    "detail": "12 cards x 30 frames = 360 DOM updates per open; needs reduced-motion off-switch for no real gain"
+  }
+]

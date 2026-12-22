@@ -198,27 +198,52 @@ function paletteCaptureItem(query) {
       parsed = null;
     }
   }
-  if (!parsed || parsed.kind !== 'note' || !parsed.text) return null;
-  return {
-    id: 'capture:note',
-    transient: true,
-    group: 'Note',
-    label: `New note: ${parsed.text}`,
-    hint: 'Enter',
-    run: () => {
-      setTab('notes');
-      const note = typeof createNote === 'function' ? createNote(null) : null;
-      if (!note) return;
-      note.title = parsed.text;
-      note.updatedAt = new Date().toISOString();
-      if (typeof notesUi !== 'undefined' && notesUi) {
-        notesUi.focusTitle = false;
-        notesUi.lineEdit = null;
-      }
-      save();
-      renderNotes();
-    },
-  };
+  if (parsed && parsed.kind === 'note' && parsed.text) {
+    return {
+      id: 'capture:note',
+      transient: true,
+      group: 'Note',
+      label: `New note: ${parsed.text}`,
+      hint: 'Enter',
+      run: () => {
+        setTab('notes');
+        const note = typeof createNote === 'function' ? createNote(null) : null;
+        if (!note) return;
+        note.title = parsed.text;
+        note.updatedAt = new Date().toISOString();
+        if (typeof notesUi !== 'undefined' && notesUi) {
+          notesUi.focusTitle = false;
+          notesUi.lineEdit = null;
+        }
+        save();
+        renderNotes();
+      },
+    };
+  }
+  /* "timer 10 min for tea" or "25m study" starts a timer. */
+  let timerPlan = null;
+  if (window.OverlayOverhaul && typeof OverlayOverhaul.parseNaturalTimer === 'function') {
+    try {
+      timerPlan = OverlayOverhaul.parseNaturalTimer(text);
+    } catch (err) {
+      timerPlan = null;
+    }
+  }
+  if (timerPlan && timerPlan.durationMs) {
+    const clock = typeof fmtClock === 'function' ? fmtClock(timerPlan.durationMs) : `${timerPlan.minutes} min`;
+    return {
+      id: 'capture:timer',
+      transient: true,
+      group: 'Timer',
+      label: `Start ${clock} timer${timerPlan.note ? ` — ${timerPlan.note}` : ''}`,
+      hint: 'Enter',
+      run: () => {
+        if (typeof startCapturedTimer === 'function') startCapturedTimer(timerPlan);
+        else setTab('timer');
+      },
+    };
+  }
+  return null;
 }
 
 /* A sum typed into the palette shows its answer, with a Copy action. */
@@ -383,6 +408,7 @@ function openPalette() {
   paletteIndex = 0;
   box.hidden = false;
   input.value = '';
+  if (typeof quickStartMark === 'function') quickStartMark('palette');
   renderPalette();
   input.focus();
 }

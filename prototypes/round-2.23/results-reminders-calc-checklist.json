@@ -1,0 +1,1570 @@
+[
+  {
+    "module": "Reminders",
+    "name": "Snooze a reminder by 10 minutes from the row",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "09:00 due + 10 min -> 09:10; monthly repeat kept, snoozeCount=1"
+  },
+  {
+    "module": "Reminders",
+    "name": "\"Tomorrow 9:00\" snooze chip for overdue reminders",
+    "verdict": "Great",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "overdue Mon 09:00 at Mon 18:30 -> chip sets Tue Dec 22 09:00 (keeps delivery and sound)"
+  },
+  {
+    "module": "Reminders",
+    "name": "Skip one occurrence of a repeating reminder",
+    "verdict": "Great",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "daily at 09:00, skip pressed at 08:00 -> nextDue Tue Dec 22 09:00; done=false, notified=false"
+  },
+  {
+    "module": "Reminders",
+    "name": "Done on a repeating reminder rolls to the next date",
+    "verdict": "Great",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "done at 09:05 -> done=false, nextDue Tue Dec 22 09:00, 1 history entry (current app keeps it done)"
+  },
+  {
+    "module": "Reminders",
+    "name": "Undo a deleted reminder for 10 seconds",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "delete Beta then undo -> same object back at index 1; order Alpha,Beta,Gamma"
+  },
+  {
+    "module": "Reminders",
+    "name": "Repeat every N days (every 3 days)",
+    "verdict": "Great",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "daily-style repeat with step 3: after Dec 21 10:00 -> Thu Dec 24 09:00, then Sun Dec 27 09:00"
+  },
+  {
+    "module": "Reminders",
+    "name": "Repeat every N weeks on the same weekday",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "step 3 weeks: -> Mon Jan 11 09:00, Mon Feb 1 09:00; biweekly already covers the common 2-week case"
+  },
+  {
+    "module": "Reminders",
+    "name": "Yearly repeat for birthdays",
+    "verdict": "Great",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "Dec 25 09:00: from Dec 21 -> Fri Dec 25 09:00; from Dec 26 -> Sat Dec 25 09:00 2027"
+  },
+  {
+    "module": "Reminders",
+    "name": "Repeat until an end date",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "until Jan 1: 5 occurrences Dec 28..Jan 1; next after Jan 1 -> none"
+  },
+  {
+    "module": "Reminders",
+    "name": "Several times per day in one reminder (09:00, 21:00)",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "times 09:00 + 21:00: after 10:00 -> 21:00; after 21:30 -> Tue Dec 22 09:00"
+  },
+  {
+    "module": "Reminders",
+    "name": "Explicit \"last day of the month\" repeat",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "-> Thu Dec 31 09:00, Sun Jan 31 09:00, Sun Feb 28 09:00; lets a reminder on the 30th still fall on Feb 28"
+  },
+  {
+    "module": "Reminders",
+    "name": "First Monday of each month repeat",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "first Monday 09:00: from Dec 21 -> Mon Jan 4 09:00; then Mon Feb 1 09:00"
+  },
+  {
+    "module": "Reminders",
+    "name": "Remaining-occurrence count (\"8 left\")",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "daily Dec 21..31 = 11 dates; 3 done (Dec 21-23) -> 8 left; badge \"8 left\""
+  },
+  {
+    "module": "Reminders",
+    "name": "Pause all repeats for 7 days",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "pause on Dec 20 12:00 -> daily 09:00 resumes Mon Dec 28 09:00; 7 alerts skipped"
+  },
+  {
+    "module": "Reminders",
+    "name": "Natural-language date input (\"tomorrow 9am\", \"fri 18:00\")",
+    "verdict": "Brilliant",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "from Wed Dec 23 10:00: tomorrow 9am -> Thu Dec 24 09:00; fri 18:00 -> Fri Dec 25 18:00; in 3 days -> Sat Dec 26 10:00; dec 25 9:30 -> 09:30"
+  },
+  {
+    "module": "Reminders",
+    "name": "Quick due chips: Later today, Tonight, Tomorrow 9:00, Mon 9:00",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "from Wed 10:00 -> Later today 13:00, Tonight 20:00, Tomorrow 09:00, Mon Dec 28 09:00"
+  },
+  {
+    "module": "Reminders",
+    "name": "Default due time = the next full hour",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "10:20 -> 11:00; 10:00 -> 11:00; small help, the date box still needs a day"
+  },
+  {
+    "module": "Reminders",
+    "name": "Inline edit reminder text with the 120-character cap",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "150 chars -> 120 kept; inline edit trims \" Pay rent early \" -> \"Pay rent early\""
+  },
+  {
+    "module": "Reminders",
+    "name": "Edit due or repeat and recompute the next due",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "due moved Dec 25 09:00 -> Dec 28 10:30, repeat daily: nextDue Mon Dec 28 10:30, notified reset"
+  },
+  {
+    "module": "Reminders",
+    "name": "Duplicate reminder (\"Copy\")",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "copy keeps text/due/monthly, gets new id (copy_payre...) and done=false"
+  },
+  {
+    "module": "Reminders",
+    "name": "Paste several reminders at once (\"Pay rent | 2026-12-31 09:00 | monthly\")",
+    "verdict": "Brilliant",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "3 lines -> 2 reminders (Pay rent monthly Dec 31 09:00; Call mom Dec 24 18:00), 1 skipped"
+  },
+  {
+    "module": "Reminders",
+    "name": "Warn when the same reminder is already added",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "same text + same due -> blocked as duplicate; same text on a new date -> allowed"
+  },
+  {
+    "module": "Reminders",
+    "name": "Hashtags in reminder text become tags (#study #money)",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "\"Pay rent #money #home #money\" -> text \"Pay rent\", tags [money, home] (deduped, 2 tags)"
+  },
+  {
+    "module": "Reminders",
+    "name": "Reminder templates (\"Pay rent on the 1st\", \"Water plants every 3 days\")",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "3 templates fill text + due + repeat: rent -> Jan 1 09:00 monthly; plants -> every 3 days 09:00; review -> Fri 17:00 weekly"
+  },
+  {
+    "module": "Reminders",
+    "name": "\"remind: pay rent tomorrow 9am\" from the command palette",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "\"remind: pay rent tomorrow 9am\" -> text \"pay rent\", due Thu Dec 24 09:00; empty \"remind:\" -> no match"
+  },
+  {
+    "module": "Reminders",
+    "name": "Search reminders by repeat or date word, not only the title",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "query \"monthly\" -> 0 with filterReminders today; extended matcher -> 1 (Pay rent); \"fri\" -> 1 (Call mom)"
+  },
+  {
+    "module": "Reminders",
+    "name": "Group rows as Overdue / Today / Tomorrow / Later / Done",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "5 rows -> Overdue [A], Today [B], Tomorrow [C], Later [D], Done [E]"
+  },
+  {
+    "module": "Reminders",
+    "name": "Fold Done rows into a \"Done · 3\" section",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "5 reminders -> 2 active rows + folded \"Done · 3\" section"
+  },
+  {
+    "module": "Reminders",
+    "name": "Sort reminders by next due, A–Z, or newest",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "due [Beta,Gamma,Alpha]; A-Z [Alpha,Beta,Gamma]; newest [Gamma,Beta,Alpha]"
+  },
+  {
+    "module": "Reminders",
+    "name": "Pin reminders to the top",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "pinned Jan 10 row jumps above Dec 24 and Dec 30 rows -> [Zeta pinned, Sooner, Later]"
+  },
+  {
+    "module": "Reminders",
+    "name": "Header summary \"3 active · 1 overdue · next in 1h\"",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Notifications"
+    ],
+    "basis": "helper",
+    "detail": "4 reminders -> \"3 active · 1 overdue · next in 45:00\"; dueReminderCount=2"
+  },
+  {
+    "module": "Reminders",
+    "name": "\"Overdue by 2 days\" age label in the row",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "due Dec 21 09:00 -> \"overdue by 2 days\"; due 08:00 -> \"overdue by 2 h\""
+  },
+  {
+    "module": "Reminders",
+    "name": "Weekday mini-map (S M T W T F S) on custom repeat rows",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "weekdays 1,3,5 -> \"· M · W · F ·\"; text label stays for screen readers"
+  },
+  {
+    "module": "Reminders",
+    "name": "Next-occurrence preview while adding (\"Next: Thu, Dec 24, 09:00\")",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "daily 09:00 typed at Wed Dec 23 10:00 -> \"Next: Thu Dec 24, 09:00\" before Add is pressed"
+  },
+  {
+    "module": "Reminders",
+    "name": "\"Today\" filter chip next to reminder search",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "Today chip -> 2 of 4 rows (A, B): hides done-today (D) and tomorrow (C)"
+  },
+  {
+    "module": "Reminders",
+    "name": "Friendly due label \"Fri, Dec 25 · 09:00\"",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "Dec 25 09:00 -> \"Fri, Dec 25 · 09:00\"; today 18:00 -> \"Today · 18:00\""
+  },
+  {
+    "module": "Reminders",
+    "name": "Heads-up alert 10 minutes before a reminder",
+    "verdict": "Good",
+    "tags": [
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "09:00 reminder -> heads-up at 08:50; 08:49 no alert, 08:50 fires once, done reminder fires none"
+  },
+  {
+    "module": "Reminders",
+    "name": "Red urgent reminders break through quiet hours",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Security"
+    ],
+    "basis": "helper",
+    "detail": "23:30 inQuietHours=true; red reminder fires, mild reminder waits until 07:00"
+  },
+  {
+    "module": "Reminders",
+    "name": "Daily digest reminder (\"Today: 3 reminders\") at a chosen hour",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "08:00 digest -> \"Today: 3 reminders — Pay rent, Call mom, Water plants\""
+  },
+  {
+    "module": "Reminders",
+    "name": "One missed-reminders summary after sleep or launch",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "resume at 14:00 with 3 overdue -> one alert \"3 reminders missed\" / \"Pay rent, Call mom +1 more\" instead of 3 popups"
+  },
+  {
+    "module": "Reminders",
+    "name": "Quiet reminder flag (badge only, no sound)",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "quiet=true -> sound=none, notify=false, badge=true; quiet=false -> sound=chime, notify=true"
+  },
+  {
+    "module": "Reminders",
+    "name": "Custom snooze length per reminder in Options",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "30 min -> 09:30; unset -> 09:10; 5000 clamped to 1440 min"
+  },
+  {
+    "module": "Reminders",
+    "name": "Alert tag adds repeat and next date (\"Reminder · Monthly\")",
+    "verdict": "Worse",
+    "tags": [
+      "Notifications",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "tag grows 8 -> 42 chars (\"Reminder · Monthly · next Fri Dec 25 09:00\"); repeats row text and crowds the alert card"
+  },
+  {
+    "module": "Reminders",
+    "name": "Delivery \"at next app start\" option",
+    "verdict": "Worse",
+    "tags": [
+      "Notifications",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "closed at 09:00, opened 10:30 -> launch and return both fire at 10:30; adds a third option that overlaps \"on return\""
+  },
+  {
+    "module": "Reminders",
+    "name": "Per-reminder \"show even while away\" override",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "away=true: normal on-return reminder waits; override fires at the set time; away=false never waits"
+  },
+  {
+    "module": "Reminders",
+    "name": "Export reminders as an .ics calendar file",
+    "verdict": "Great",
+    "tags": [
+      "Data",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "2 VEVENTs: Pay rent monthly + Water plants weekly; DTSTART:20261231T090000Z; 16 lines"
+  },
+  {
+    "module": "Reminders",
+    "name": "Import reminders from an .ics file",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "2 VEVENTs -> Pay rent (monthly, Dec 31 09:00) + Call mom (Dec 24 18:00); malformed DTSTART would be skipped"
+  },
+  {
+    "module": "Reminders",
+    "name": "Convert a reminder into a note",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "Pay rent -> note \"Pay rent\" with 2 text blocks (\"Due: Fri Dec 25 09:00\", \"Repeats: monthly\")"
+  },
+  {
+    "module": "Reminders",
+    "name": "Palette search finds reminders and opens the filtered list",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "query \"rent\" -> 1 item (\"Pay rent · Thu Dec 31\"); Enter opens Reminders with filter \"Pay\""
+  },
+  {
+    "module": "Reminders",
+    "name": "Mini month calendar marks days with reminders",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "Dec 2026: 24 (1), 25 (2), 31 (1); 3 marked days in a 31-day grid"
+  },
+  {
+    "module": "Calc",
+    "name": "Ans holds the last answer for chained sums",
+    "verdict": "Brilliant",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "2+2 -> 4; then \"Ans*3\" with ans=4 -> 12; raw \"Ans*3\" with no stored answer -> null"
+  },
+  {
+    "module": "Calc",
+    "name": "Undo the last sheet action, not only Clear",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "add, add, remove -> undo restores 2 lines; second undo back to 1 line (current app only undoes Clear)"
+  },
+  {
+    "module": "Calc",
+    "name": "Search lines on the current sheet",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "\"pipes\" -> 2 of 3 lines (24, 4); \"wood\" -> 1 (wood*2); \"zzz\" -> 0"
+  },
+  {
+    "module": "Calc",
+    "name": "Copy the sheet as CSV (expr,value,note)",
+    "verdict": "Good",
+    "tags": [
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "3 lines -> header + 3 rows; first row \"wood*2,24,Pipes\", last \"9/3,3,Rope\""
+  },
+  {
+    "module": "Calc",
+    "name": "Send the sheet to Notes as a Markdown table",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "4-line Markdown table + totals \"Pipes: 28, Rope: 3\"; total 107 chars pasted as one note block"
+  },
+  {
+    "module": "Calc",
+    "name": "Percent change: pctchange(80, 100) -> +25%",
+    "verdict": "Great",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "pctchange(80,100) -> +25%; pctchange(100,80) -> -20%; zero start -> null"
+  },
+  {
+    "module": "Calc",
+    "name": "Tip split: tip(42.50, 15, 3) -> tip, total, each",
+    "verdict": "Great",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "42.50, 15%, 3 people -> \"tip 6.38 · total 48.88 · each 16.29\""
+  },
+  {
+    "module": "Calc",
+    "name": "Unit price compare: 3 for 5 vs 5 for 8",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "3 for 5 vs 5 for 8 -> \"1.667 vs 1.600 · B cheaper by 4%\""
+  },
+  {
+    "module": "Calc",
+    "name": "Days between two dates: daysbetween(2026-12-21, 2027-01-01)",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "Dec 21 -> Jan 1 = \"11 days\"; reversed order -> \"11 days (end is earlier)\""
+  },
+  {
+    "module": "Calc",
+    "name": "Time sum: 2h 30m + 45m -> 3h 15m",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "2h 30m + 45m -> 195 min -> \"3h 15m\"; \"1.5h\" -> 90 min"
+  },
+  {
+    "module": "Calc",
+    "name": "Fraction display toggle: 0.75 shows 3/4",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "0.75 -> 3/4; 0.3333333 -> 1/3; 2 -> 2; toggle is off by default"
+  },
+  {
+    "module": "Calc",
+    "name": "Rounding selector for the shown answer (2 / 4 / 6 dp)",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "1/3 at 2/4/6 dp -> 0.33 / 0.3333 / 0.333333; the exact value in memory is unchanged"
+  },
+  {
+    "module": "Calc",
+    "name": "Simplify a fraction: simplify(12/18) -> 2/3",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "12/18 -> 2/3; 10/4 -> 5/2; 1/3 stays 1/3"
+  },
+  {
+    "module": "Calc",
+    "name": "Ratio simplifier: ratio(10, 15) -> 2:3",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "(10, 15) -> 2:3; (1.5, 2.5, 4) -> 3:5:8"
+  },
+  {
+    "module": "Calc",
+    "name": "Words under big answers (\"1.23 million\")",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "1234567 -> \"1.23 million\"; 2500000000 -> \"2.5 billion\"; 500 -> no line (small extra text under the answer)"
+  },
+  {
+    "module": "Calc",
+    "name": "Prime factorization: factor(360) -> 2^3 × 3^2 × 5",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "factor(360) -> 2^3 × 3^2 × 5; factor(97) -> 97 (prime); factor(1) -> 1"
+  },
+  {
+    "module": "Calc",
+    "name": "One-line stats: stats(2,4,4,5,9) -> mean, median, mode, range",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "stats(2,4,4,5,9) -> mean 4.8, median 4, mode 4, range 7, n=5"
+  },
+  {
+    "module": "Calc",
+    "name": "Round to a step: nearest(25, 47) -> 50",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "nearest(25,47) -> 50; nearest(10,123) -> 120; nearest(25,12) -> 0"
+  },
+  {
+    "module": "Calc",
+    "name": "Paste numbers to sum: 12, 8, 4.5 -> 24.5",
+    "verdict": "Great",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "5 lines -> 4 numbers, sum 1024.5, 1 skipped (\"not a number\")"
+  },
+  {
+    "module": "Calc",
+    "name": "Copy one note total from the Totals list",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "Totals [Pipes: 28, Rope: 3] -> click copy \"Pipes: 28\""
+  },
+  {
+    "module": "Calc",
+    "name": "Variable cycle detection: a = b+1, b = a+1",
+    "verdict": "Good",
+    "tags": [
+      "Security",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "varScope gives {} for a↔b; prototype detector reports \"cycle: a -> b -> a\" before using a value"
+  },
+  {
+    "module": "Calc",
+    "name": "Typing @ lists variable names for insertion",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "\"@co\" with vars cost, rope -> [cost] (today calcSuggestions shows functions: cos, cot, cosd)"
+  },
+  {
+    "module": "Calc",
+    "name": "Save named build plans (cost picks + count)",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "save \"House\" (count 3, costs a+b) -> change to 7 buildings, restore -> 3 buildings, total 126"
+  },
+  {
+    "module": "Calc",
+    "name": "Build plan: quantity per cost (2× a per building)",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "a=12, b=30 × 3 buildings: base total 126; with qty a×2 -> a 72, b 90, total 162"
+  },
+  {
+    "module": "Calc",
+    "name": "Build plan +10 / −10 buttons",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "1 -> +10 = 11; 3 -> −10 = 1 (clamped); 996 -> +10 = 1000; the slider and number box already cover this"
+  },
+  {
+    "module": "Calc",
+    "name": "Build plan CSV export (cost, unit, total)",
+    "verdict": "Good",
+    "tags": [
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "Build × 3 -> 3 CSV rows: \"a,12,36 | b,30,90\""
+  },
+  {
+    "module": "Calc",
+    "name": "Copy the build plan as plain text",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "plan text: \"Build × 3 | - a × 36 | - b × 90 | Total: 126\""
+  },
+  {
+    "module": "Calc",
+    "name": "Enchant: books needed for N target books",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "level 7 from 5: 4 level-5 books; for 2 targets -> 8; from level 1 -> 64"
+  },
+  {
+    "module": "Calc",
+    "name": "Stack: free slots left in whole stacks",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "150 items, stack 64 -> 2 full + 22; 3 stacks hold 192, so 42 free slots"
+  },
+  {
+    "module": "Calc",
+    "name": "Stack: stacks needed including the partial one",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "150 items -> 3 stacks (2 full + 1 partial); 128 -> 2 stacks; the line already shows 2 + 22"
+  },
+  {
+    "module": "Calc",
+    "name": "Enchant reverse ladder: what 20 level-1 books make",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "20 × level 1 -> 1×L5 + 1×L3, leftover 0; a second L5 needs 32 books"
+  },
+  {
+    "module": "Calc",
+    "name": "Base converter: bit count and nibble grouping",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "0xFF -> 8 bits \"1111 1111\"; 5 -> 3 bits \"101\""
+  },
+  {
+    "module": "Calc",
+    "name": "Sound effect on every Calc key press",
+    "verdict": "Worse",
+    "tags": [
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "6 keys -> 6 sounds; Sound settings already has click ticks and tones, so this doubles audio and distracts during study"
+  },
+  {
+    "module": "Calc",
+    "name": "Base converter error names the bad digit",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "base 8 input 129 -> today \"That digit does not fit base 8.\"; prototype \"\"9\" is not an octal digit (0–7 only).\""
+  },
+  {
+    "module": "Calc",
+    "name": "Accept the π symbol typed or pasted",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "today \"π\" -> null, \"2π\" -> null; mapping π -> pi gives 3.141593 and 6.283185"
+  },
+  {
+    "module": "Calc",
+    "name": "Auto-close brackets when typing \"(\"",
+    "verdict": "Great",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "\"(2+3\" -> (2+3) -> 5; \"((4+1)*2\" -> ((4+1)*2) -> 10; extra \")\" stays as typed"
+  },
+  {
+    "module": "Calc",
+    "name": "Error hint points at the problem (\"Unexpected ) at position 4\")",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "today all three say \"That expression is not valid.\"; prototype: \"Unexpected ) at position 4.\" / \"Missing ) at the end.\" / \"Missing number after the last operator.\""
+  },
+  {
+    "module": "Calc",
+    "name": "Excel-style leading or trailing \"=\" accepted",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "\"= 2+2\" -> 4; \"2+2 =\" -> 4; raw \"= 2+2\" is null today"
+  },
+  {
+    "module": "Calc",
+    "name": "Mixed fraction answer (\"1 1/4\") in fraction mode",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "1.25 -> 1 1/4; 0.75 -> 3/4; -2.5 -> -2 1/2"
+  },
+  {
+    "module": "Calc",
+    "name": "Plot every formula in a side graph",
+    "verdict": "Worse",
+    "tags": [
+      "Look/Feel",
+      "Performance"
+    ],
+    "basis": "standalone",
+    "detail": "y=2x+1 -> 5 points (-2,-3)..(2,5); needs a canvas, axes and zoom in a 360 px panel; a text calculator has no room"
+  },
+  {
+    "module": "Calc",
+    "name": "Simple mode mini history strip (last 5 answers)",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "6 simple lines -> strip shows 5: [8+0=8, 7+0=7, 6+0=6, 5+0=5, 4+0=4]"
+  },
+  {
+    "module": "Calc",
+    "name": "Tap a past simple line to reuse it",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "tap \"25*4\" in history -> input \"25*4\", error cleared, answer 100"
+  },
+  {
+    "module": "Calc",
+    "name": "Note autocomplete from existing note labels",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "labels [Pipes, Rope]; typing \"pi\" -> suggests \"Pipes\""
+  },
+  {
+    "module": "Calc",
+    "name": "Live note total preview while typing the note",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "typing \"pip\" in the note box -> \"Pipes: 28\" (before the line is added)"
+  },
+  {
+    "module": "Calc",
+    "name": "Confirm before deleting a saved sheet with 5+ lines",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "6 lines -> confirm \"Delete saved sheet \"Plan\" and its 6 lines?\"; 1 line -> deletes at once"
+  },
+  {
+    "module": "Calc",
+    "name": "Recent expressions in suggestions",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "typing \"12\" -> calcSuggestions gives 0; with recent lines -> [12*4, 12+30]"
+  },
+  {
+    "module": "Calc",
+    "name": "Paste CSV lines into the sheet (\"Pipes, 12\")",
+    "verdict": "Good",
+    "tags": [
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "3 lines -> 2 rows (Pipes 12, Rope 8), 1 skipped; total 20 in 2 note groups"
+  },
+  {
+    "module": "Calc",
+    "name": "Copy answer with its expression (\"25*4 = 100\")",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "Copy button with \"with line\" option -> \"25*4 = 100\" instead of just \"100\""
+  },
+  {
+    "module": "Calc",
+    "name": "PIN-lock a saved sheet",
+    "verdict": "Worse",
+    "tags": [
+      "Security",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "PIN and lines both sit in plain saved state (91 chars, readable); a client-side PIN is cosmetic, so rejected"
+  },
+  {
+    "module": "Calc",
+    "name": "Saved-sheet search includes line text, not only names",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "query \"wood\" -> 0 by sheet name (today); with line text -> 1 sheet (\"Plan\", line 2*2 Wood)"
+  },
+  {
+    "module": "Checklist",
+    "name": "High-priority flag on items, sorted High first",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "1 of 3 flagged High -> [Urgent task, Low task, Mid task]; flag needs an item field in normalizeCheck"
+  },
+  {
+    "module": "Checklist",
+    "name": "Per-item note under an item (200 chars)",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "item note held at 200 chars; normalizeCheck drops unknown fields, so it needs a shared-schema field (like due)"
+  },
+  {
+    "module": "Checklist",
+    "name": "Quantity on simple items (\"2x Milk\")",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "3 inputs -> 2x Milk (qty 2), 3 × Planks (qty 3), Rope (qty 1); shows \"Milk ×2\""
+  },
+  {
+    "module": "Checklist",
+    "name": "Quick due chips: Today, Tomorrow, +1 week, Clear",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "chips on Mon Dec 21 -> Today 2026-12-21, Tomorrow 2026-12-22, +1 week 2026-12-28, Clear -> '' (all valid)"
+  },
+  {
+    "module": "Checklist",
+    "name": "\"2 overdue\" count in the header and tab badge",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "4 items -> 1 overdue, 1 due today; done past item hidden; badge text \"Checklist · 1 overdue\""
+  },
+  {
+    "module": "Checklist",
+    "name": "Fold done items to the bottom (\"Completed · 3\")",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "4 items, 2 ticked -> open [B, D] + folded \"Completed · 2\" [A, C]"
+  },
+  {
+    "module": "Checklist",
+    "name": "Sort items by due date (undated last)",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "3 items -> [Dec 20, Dec 22, No date]; undated items stay at the end"
+  },
+  {
+    "module": "Checklist",
+    "name": "Move overdue items to the top",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "Dec 19 item moves ahead of Later and Today -> [Late, Later, Today]"
+  },
+  {
+    "module": "Checklist",
+    "name": "Search inside the open list (item filter)",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "query \"milk\" -> filterCheckLists finds 0 lists; item filter shows 2 of 4 rows (Milk, Milk 2%)"
+  },
+  {
+    "module": "Checklist",
+    "name": "\"Hide done\" toggle in the open list",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "1 ticked of 4 -> 3 rows shown; toggle label switches to \"Show done (1)\""
+  },
+  {
+    "module": "Checklist",
+    "name": "One-level sub-items under a checklist item",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "3 items -> \"Clean room\", \"  Dust desk\", \"Vacuum\"; child indents 16 px under Clean room"
+  },
+  {
+    "module": "Checklist",
+    "name": "Due date with a time (\"Today 18:00\")",
+    "verdict": "Good",
+    "tags": [
+      "Notifications"
+    ],
+    "basis": "helper",
+    "detail": "date 2026-12-21 + time 18:00 -> \"Today 18:00\"; validDue takes a date only, so time needs a second field"
+  },
+  {
+    "module": "Checklist",
+    "name": "Unlimited nested sub-items in simple checklists",
+    "verdict": "Worse",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "5 levels -> 90 px indent, only 270 px for text at 360 px wide; crafting trees already cover deep hierarchies"
+  },
+  {
+    "module": "Checklist",
+    "name": "Link a checklist item to a note",
+    "verdict": "Good",
+    "tags": [
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "item noteId n1 -> \"Boss guide\"; a small note chip opens the note and shows its title"
+  },
+  {
+    "module": "Checklist",
+    "name": "Bulk select items (tick or delete several)",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "select A + C -> tick 2 at once (A,C); delete selected -> 2 rows left (B, D)"
+  },
+  {
+    "module": "Checklist",
+    "name": "\"Remind me at due\" turns a due item into a reminder",
+    "verdict": "Great",
+    "tags": [
+      "Integration",
+      "Notifications"
+    ],
+    "basis": "helper",
+    "detail": "2 items due Dec 22 -> 2 reminders at 09:00 (\"Pay rent\", \"Call bank\"); item without a due date is skipped"
+  },
+  {
+    "module": "Checklist",
+    "name": "Save the current list as a custom template",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "4 built-in templates; saved \"Lab\" (2 items) in a separate custom map so reset/update keeps it"
+  },
+  {
+    "module": "Checklist",
+    "name": "Template preview shows item counts before creating",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Onboarding"
+    ],
+    "basis": "helper",
+    "detail": "4 templates -> \"To-do · 3 items\", \"Groceries · 4 items\", \"Packing · 4 items\", \"Cleaning · 4 items · 2 zones\"; picker today shows names only"
+  },
+  {
+    "module": "Checklist",
+    "name": "Import Markdown checkboxes (- [ ] / - [x]) into a new list",
+    "verdict": "Great",
+    "tags": [
+      "Integration",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "5 lines -> 4 items, 2 ticked (Eggs, Bread), 1 plain line skipped; done state kept"
+  },
+  {
+    "module": "Checklist",
+    "name": "\"Roll over unfinished items\" into a new list",
+    "verdict": "Brilliant",
+    "tags": [
+      "QOL",
+      "Integration"
+    ],
+    "basis": "helper",
+    "detail": "4 items, 2 ticked -> new list \"Weekly · next\" gets Dust, Windows (unticked); old list keeps its 4 items"
+  },
+  {
+    "module": "Checklist",
+    "name": "Merge another list into the open one (skip duplicates)",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "merge [Eggs, Bread] into [Milk, Eggs] -> added 1 (Bread), skipped 1 duplicate; 3 items"
+  },
+  {
+    "module": "Checklist",
+    "name": "Export the list as CSV (text, zone, done, due)",
+    "verdict": "Good",
+    "tags": [
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "2 items -> \"Milk,Cold,false, | Eggs,,true,2026-12-22\""
+  },
+  {
+    "module": "Checklist",
+    "name": "Export as plain text with ☐ / ☑ boxes",
+    "verdict": "Good",
+    "tags": [
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "3 items, 1 done -> \"☑ Tent / ☐ Rope / ☐ Stove\" (21 chars)"
+  },
+  {
+    "module": "Checklist",
+    "name": "Export all lists as one Markdown document",
+    "verdict": "Good",
+    "tags": [
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "2 lists -> 7 Markdown lines with 2 headings and one \"---\" divider"
+  },
+  {
+    "module": "Checklist",
+    "name": "Archive a list instead of deleting it",
+    "verdict": "Good",
+    "tags": [
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "2 lists -> archive the active empty one: open lists 1, archived 1 (restorable), active falls back to old list"
+  },
+  {
+    "module": "Checklist",
+    "name": "Trash and restore for a deleted list",
+    "verdict": "Good",
+    "tags": [
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "delete Camp (2 items) -> undo puts the same id, title and items back at index 1"
+  },
+  {
+    "module": "Checklist",
+    "name": "Progress bar in the Saved lists clean view",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "2 of 5 clean ticks -> 40% bar beside \"2/5 done\" (clean view has the text count only)"
+  },
+  {
+    "module": "Checklist",
+    "name": "Hide ticked items in the Saved lists clean view",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "2 ticked of 5 -> 3 rows shown; toggle reads \"Show 2 ticked\" and ticks stay saved"
+  },
+  {
+    "module": "Checklist",
+    "name": "Rename a saved list",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "rename \"Chores\" -> \"Weekend chores\" updates the saved name and its title (the open list stays \"Chores\")"
+  },
+  {
+    "module": "Checklist",
+    "name": "\"Update saved copy\" from the open list",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "open list gains \"Windows\" and 1 tick -> update stores 3 items and clears 2 old clean ticks; name/id kept"
+  },
+  {
+    "module": "Checklist",
+    "name": "Compare a saved list with the open list",
+    "verdict": "Good",
+    "tags": [
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "open vs saved -> 1 new item (Windows), 1 now ticked (A); \"Update saved copy\" can sit beside the count"
+  },
+  {
+    "module": "Checklist",
+    "name": "Star a saved list to keep it on top",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "Zeta starred -> [Zeta, Alpha, Beta]; other saved lists keep their order"
+  },
+  {
+    "module": "Checklist",
+    "name": "Fold zones in the Saved lists clean view",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "fold Kitchen in clean view -> 2 items hidden, \"0/2\" count stays; saved zone order untouched"
+  },
+  {
+    "module": "Checklist",
+    "name": "Copy saved-list progress as text (\"4 of 9 done\")",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "4 ticks of 9 -> copy text \"4 of 9 done\" (the view already shows \"4/9 done\")"
+  },
+  {
+    "module": "Checklist",
+    "name": "Sort saved lists by name or by most complete",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "name [Alpha,Bills,Camp]; most complete [Bills,Camp,Alpha]; newest [Alpha,Camp,Bills]; small list, search already helps"
+  },
+  {
+    "module": "Checklist",
+    "name": "Tree: fold all / expand all nodes",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "3 nodes -> fold all closes 3, expand all reopens 3; raw totals stay \"Wood 2, Glue 3\""
+  },
+  {
+    "module": "Checklist",
+    "name": "Tree: duplicate a branch with its ingredients",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "duplicate Plank branch -> 2 roots with fresh ids; raw materials double to Wood 4, Glue 6"
+  },
+  {
+    "module": "Checklist",
+    "name": "Tree: search nodes by name",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "query \"wood\" -> 2 matches with paths: [Plank > Wood, Table > Wood]"
+  },
+  {
+    "module": "Checklist",
+    "name": "Tree: raw materials gathered progress (\"1 of 2\")",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "1 of 2 raw materials gathered (Wood ticked) -> header \"1 of 2 gathered · 50%\""
+  },
+  {
+    "module": "Checklist",
+    "name": "Tree: raw material prices and total cost",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "Wood 2×$3 + Glue 3×$2 = $12.00; prices kept in a small raw-name map"
+  },
+  {
+    "module": "Checklist",
+    "name": "\"Send raw materials to a simple checklist\"",
+    "verdict": "Great",
+    "tags": [
+      "Integration",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "Plank tree -> new list \"Plank materials\" with 2 items (Wood × 2, Glue × 3) to tick while gathering"
+  },
+  {
+    "module": "Checklist",
+    "name": "\"Send the checklist to Notes as Markdown\"",
+    "verdict": "Great",
+    "tags": [
+      "Integration",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "list -> Markdown \"# Camp | - [x] Tent | - [ ] Rope\" (28 chars) fits one note block"
+  },
+  {
+    "module": "Checklist",
+    "name": "Sum numbers in ticked items with Calc",
+    "verdict": "Good",
+    "tags": [
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "ticked items carry 12, 8, 2 -> total 22; unticked \"5 rope\" and text-only items ignored"
+  },
+  {
+    "module": "Checklist",
+    "name": "Create reminders for items due today",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "Notifications"
+    ],
+    "basis": "helper",
+    "detail": "4 due items (1 done, 1 tomorrow) -> 2 reminders today at 12:00; done and later items skipped"
+  },
+  {
+    "module": "Checklist",
+    "name": "List tags (#camping) with filter chips",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "3 lists -> tags [outdoor, trip]; chip \"#trip\" -> 1 list (Camping), \"#outdoor\" -> 2"
+  },
+  {
+    "module": "Checklist",
+    "name": "\"Mark all done\" with one undo",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "3 items (1 done) -> Mark all done = 3/3; undo restores 1/3 with a 1-slot snapshot"
+  },
+  {
+    "module": "Checklist",
+    "name": "Ticking an item deletes it right away",
+    "verdict": "Worse",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "tick Milk -> list 3 -> 2 items, text gone; no undo copy kept; auto-clear-all or manual delete is safer"
+  },
+  {
+    "module": "Checklist",
+    "name": "\"Delete all done items\" button",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "4 items, 2 done -> removed 2 done (A, C), 2 open left (B, D) in one click"
+  },
+  {
+    "module": "Checklist",
+    "name": "Weekly auto-reset for a repeating list",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Notifications"
+    ],
+    "basis": "helper",
+    "detail": "last reset Mon Dec 14 -> on Mon Dec 21 10:00: 2 ticks cleared, 3 texts kept, lastReset 2026-12-21"
+  },
+  {
+    "module": "Checklist",
+    "name": "Share a list as a link that carries its text",
+    "verdict": "Worse",
+    "tags": [
+      "Security",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "20 items -> 985-char link; base64 decodes to plain text, so anyone with the link reads the list; rejected"
+  }
+]

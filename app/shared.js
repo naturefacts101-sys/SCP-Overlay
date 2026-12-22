@@ -138,10 +138,13 @@
   function normalizeTimer(raw) {
     if (!isObject(raw)) return null;
     const duration = clamp(Number(raw.duration) || DEFAULT_TIMER, 1000, MAX_DURATION);
-    const remaining = Number.isFinite(Number(raw.remaining)) ? clamp(Number(raw.remaining), 0, duration) : duration;
-    let endsAt = Number.isFinite(Number(raw.endsAt)) && Number(raw.endsAt) > 0 ? Number(raw.endsAt) : null;
-    if (endsAt) endsAt = Math.min(endsAt, Date.now() + duration);
     const repeats = clamp(Math.floor(Number(raw.repeats) || 1), 1, MAX_REPEATS);
+    const repeatBreak = clamp(Math.floor(Number(raw.repeatBreak) || 0), 0, 60);
+    const phase = raw.phase === 'break' && repeats > 1 && repeatBreak > 0 ? 'break' : 'work';
+    const cap = phase === 'break' ? repeatBreak * 60000 : duration;
+    const remaining = Number.isFinite(Number(raw.remaining)) ? clamp(Number(raw.remaining), 0, cap) : cap;
+    let endsAt = Number.isFinite(Number(raw.endsAt)) && Number(raw.endsAt) > 0 ? Number(raw.endsAt) : null;
+    if (endsAt) endsAt = Math.min(endsAt, Date.now() + cap);
     return {
       id: safeId(raw.id),
       duration,
@@ -154,6 +157,9 @@
       fadeArmed: false,
       repeats,
       repeatIndex: clamp(Math.floor(Number(raw.repeatIndex) || 1), 1, repeats),
+      repeatBreak,
+      phase,
+      followUp: clamp(Math.floor(Number(raw.followUp) || 0), 0, 240),
       pinned: Boolean(raw.pinned),
     };
   }
@@ -230,7 +236,8 @@
         endedAt: isoOrNull(s.endedAt) || new Date().toISOString(),
         laps: Math.max(0, Math.floor(Number(s.laps) || 0)),
       }));
-    return { elapsed, startedAt, running: Boolean(source.running && startedAt), laps, sessions };
+    const target = clamp(Math.max(0, Number(source.target) || 0), 0, 86400000);
+    return { elapsed, startedAt, running: Boolean(source.running && startedAt), laps, sessions, target };
   }
 
   function normalizeCustomSound(raw) {
@@ -265,7 +272,7 @@
   }
 
   function defaultFocusProfile() {
-    return { action: 'off', delayMs: 3000, dimMode: 'to', dimTo: 0.24, dimBy: 0.6, dimRestore: true };
+    return { action: 'off', delayMs: 3000, dimMode: 'to', dimTo: 0.24, dimBy: 0.6, dimRestore: true, fullscreenAct: true };
   }
 
   function normalizeFocusProfile(raw, fallback) {
@@ -278,6 +285,7 @@
       dimTo: clamp(Number(source.dimTo) || base.dimTo, 0.05, 1),
       dimBy: clamp(Number(source.dimBy) || base.dimBy, 0.05, 0.95),
       dimRestore: source.dimRestore !== false && source.restoreHover !== false,
+      fullscreenAct: typeof source.fullscreenAct === 'boolean' ? source.fullscreenAct : base.fullscreenAct !== false,
     };
   }
 
@@ -305,11 +313,21 @@
     const presets = (Array.isArray(source.presets) ? source.presets : [])
       .filter((preset) => isObject(preset) && Array.isArray(preset.modules))
       .slice(0, MAX_BAR_PRESETS)
-      .map((preset) => ({
-        id: safeId(preset.id),
-        name: String(preset.name || 'Bar').slice(0, 40),
-        modules: [...new Set(preset.modules.filter((id) => ids.has(id) && !UNSAFE_KEYS.has(id)))],
-      }));
+      .map((preset) => {
+        const presetDetached = {};
+        if (isObject(preset.detached)) {
+          Object.keys(preset.detached).forEach((id) => {
+            if (!ids.has(id) || UNSAFE_KEYS.has(id)) return;
+            presetDetached[id] = normalizeDetachedConfig(preset.detached[id]);
+          });
+        }
+        return {
+          id: safeId(preset.id),
+          name: String(preset.name || 'Bar').slice(0, 40),
+          modules: [...new Set(preset.modules.filter((id) => ids.has(id) && !UNSAFE_KEYS.has(id)))],
+          detached: presetDetached,
+        };
+      });
     return { enabled, collapsed, open, modules, detached, locked: Boolean(source.locked), anchor, presets, hideIdle: source.hideIdle !== false };
   }
 
@@ -524,6 +542,15 @@
     const title = typeof raw.title === 'string' ? raw.title.trim().slice(0, 120) : '';
     const folderId = safeNoteId(raw.folderId) || null;
     const targetWords = clamp(Math.floor(Number(raw.targetWords) || 0), 0, 100000);
+    const history = (Array.isArray(raw.history) ? raw.history : [])
+      .filter((entry) => isObject(entry))
+      .map((entry) => ({
+        savedAt: isoOrNull(entry.savedAt) || created,
+        title: typeof entry.title === 'string' ? entry.title.trim().slice(0, 120) : '',
+        blocks: normalizeBlockList(entry.blocks && entry.blocks.length ? entry.blocks : [], 0),
+      }))
+      .filter((entry) => entry.blocks.length > 0)
+      .slice(-5);
     return {
       id: safeId(raw.id),
       title,
@@ -535,6 +562,7 @@
       createdAt: created,
       updatedAt: isoOrNull(raw.updatedAt) || created,
       targetWords,
+      history,
     };
   }
 
@@ -604,11 +632,23 @@
   function normalizeStats(raw) {
     const source = isObject(raw) ? raw : {};
     const count = (value) => clamp(Math.floor(Number(value) || 0), 0, 1000000000);
+    const goal = (value, fallback, max) => clamp(Number.isFinite(Number(value)) ? Number(value) : fallback, 0, max);
     return {
       timersDone: count(source.timersDone),
       alarmsFired: count(source.alarmsFired),
       remindersDone: count(source.remindersDone),
       notesAdded: count(source.notesAdded),
+      focusGoalDaily: goal(source.focusGoalDaily, 2, 24),
+      focusGoalWeekly: goal(source.focusGoalWeekly, 10, 168),
+      snapshots: (Array.isArray(source.snapshots) ? source.snapshots : [])
+        .filter((entry) => isObject(entry) && typeof entry.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(entry.day))
+        .slice(-14)
+        .map((entry) => ({
+          day: entry.day,
+          notes: count(entry.notes),
+          timersDone: count(entry.timersDone),
+          focusMin: count(entry.focusMin),
+        })),
     };
   }
 

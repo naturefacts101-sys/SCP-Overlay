@@ -1,0 +1,1608 @@
+[
+  {
+    "module": "Alerts",
+    "name": "Smart urgency from note text",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "\"Pasta !!!\" -> red; \"Call mom\" -> mild; \"URGENT: lab report\" -> alert; \"RED ALERT: fire drill\" -> red"
+  },
+  {
+    "module": "Alerts",
+    "name": "Night profile for urgency",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "23:30 timer alert -> mild; 09:00 timer alert -> alert"
+  },
+  {
+    "module": "Alerts",
+    "name": "Confirm before saving RED ALERT",
+    "verdict": "Good",
+    "tags": [
+      "Security",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "mild->red true; alert->red true; red->red false; red->mild false"
+  },
+  {
+    "module": "Alerts",
+    "name": "Urgency picker shows a one-line preview",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Onboarding",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "mild -> \"small card + normal sound\"; alert -> \"red edge + louder sound\"; red -> \"full-screen red with seal\""
+  },
+  {
+    "module": "Alerts",
+    "name": "Reset urgences to Mild button",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "3 changed -> mild/mild/mild; 0 changed -> button disabled"
+  },
+  {
+    "module": "Alerts",
+    "name": "Quiet-hours day picker (weeknights only)",
+    "verdict": "Great",
+    "tags": [
+      "Customization",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "Sat 23:30 false, Mon 23:30 true, Sat 06:30 false, Mon 06:30 true"
+  },
+  {
+    "module": "Alerts",
+    "name": "Let RED ALERT bypass quiet hours",
+    "verdict": "Great",
+    "tags": [
+      "Notifications",
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "23:30 quiet=true; mild -> silent, alert -> silent, red -> bypass"
+  },
+  {
+    "module": "Alerts",
+    "name": "Quiet-hours countdown in the status line",
+    "verdict": "Great",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "Quiet until 07:00 (7h 30m left); Quiet until 07:00 (30m left)"
+  },
+  {
+    "module": "Alerts",
+    "name": "Quiet-hours badge on the Settings hub card",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "23:30 -> \"Quiet\"; 09:00 -> hidden; 06:59 -> \"Quiet\"; 07:00 -> hidden; the Settings hub card has no quiet badge today"
+  },
+  {
+    "module": "Alerts",
+    "name": "5-minute warning before quiet hours",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "21:56 -> \"Quiet hours start in 4 minutes.\"; 21:50 -> no notice"
+  },
+  {
+    "module": "Alerts",
+    "name": "Fade in before reminders too",
+    "verdict": "Great",
+    "tags": [
+      "Customization",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "reminder due 20:00:00, 20 s lead -> not at 19:59:39 (21 s left), armed at 19:59:41 (19 s left)"
+  },
+  {
+    "module": "Alerts",
+    "name": "Per-urgency fade lead (red earlier)",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "base 30 s -> mild 30s, alert 45s, red 60s"
+  },
+  {
+    "module": "Alerts",
+    "name": "Snooze from the fade card during the lead phase",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "T-20s press Snooze 5m -> due 20:05:00, fade card hidden, popup skipped"
+  },
+  {
+    "module": "Alerts",
+    "name": "Fade lead longer than the timer: clamp and warn",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Security"
+    ],
+    "basis": "standalone",
+    "detail": "timer 15 s + lead 30 s -> lead 15 s + warning \"fade starts at once\"; timer 10 min -> lead 30 s"
+  },
+  {
+    "module": "Alerts",
+    "name": "Skip the fade card while the popup card is open",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Performance"
+    ],
+    "basis": "standalone",
+    "detail": "popupOpen=false -> fade shown; popupOpen=true -> fade skipped (no double card)"
+  },
+  {
+    "module": "Alerts",
+    "name": "Pick where the popup card appears",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "top-right (1544,16); bottom-right (1544,944); center (780,480)"
+  },
+  {
+    "module": "Alerts",
+    "name": "Popup card closes itself after 60 s",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "opened 0s -> closes at 60s; press Snooze -> timer cleared, no auto-close"
+  },
+  {
+    "module": "Alerts",
+    "name": "Notification shows the kind and timer length",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "\"Timer · 5:00\" / \"Alarm · 07:30\" / \"Reminder\""
+  },
+  {
+    "module": "Alerts",
+    "name": "Merge alerts that fire together",
+    "verdict": "Great",
+    "tags": [
+      "Notifications",
+      "Performance"
+    ],
+    "basis": "standalone",
+    "detail": "timer@0s + reminder@1.2s + alarm@12s -> groups: \"Timer + Reminder\", \"Alarm\""
+  },
+  {
+    "module": "Alerts",
+    "name": "Copy message button on the alert card",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "copied \"Timer — Pasta is ready\" (22 chars); long notes cap at 200"
+  },
+  {
+    "module": "Alerts",
+    "name": "Choose your snooze presets",
+    "verdict": "Great",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "defaults [5,15] with primary 5 -> extras [15]; custom [10,30] -> extras [10,30]"
+  },
+  {
+    "module": "Alerts",
+    "name": "Snooze to the next full hour",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "10:20 -> 11:00 (40m); 11:45 -> 12:00 (15m); 10:00 -> 11:00 (60m)"
+  },
+  {
+    "module": "Alerts",
+    "name": "Warn after the third snooze",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "count 1 -> \"Snooze 5m\"; count 3 -> \"Snooze again (4th)\" + hint \"Snoozed 3 times.\""
+  },
+  {
+    "module": "Alerts",
+    "name": "Show snooze countdown on the snoozed notice",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "snoozed 5m at 10:00 -> \"Back in 5:00\"; at 10:03 -> \"Back in 2:00\""
+  },
+  {
+    "module": "Alerts",
+    "name": "Snooze from the tray icon",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Integration",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "2 min after alert -> \"Snooze 10 min\" due 10:12; 6 min after -> no tray item (needs tray menu)"
+  },
+  {
+    "module": "Alerts",
+    "name": "Steady red screen option (no flashing)",
+    "verdict": "Great",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "10 s: flash 20 pulses vs steady 0 pulses (static red screen)"
+  },
+  {
+    "module": "Alerts",
+    "name": "Custom RED ALERT headline template",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "template \"{kind} · {time}\" -> \"TIMER · 14:05\"; empty template -> fallback \"ALERT\""
+  },
+  {
+    "module": "Alerts",
+    "name": "3-second pause before RED ALERT with Cancel",
+    "verdict": "Good",
+    "tags": [
+      "Security",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "Cancel at 2 s -> card stays; no cancel -> red at 3s"
+  },
+  {
+    "module": "Alerts",
+    "name": "RED ALERT ring count setting (1 / 2 / 3)",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Notifications"
+    ],
+    "basis": "helper",
+    "detail": "max 1 -> 1 ring, max 2 -> 2 rings, max 9 -> 3 (clamp); gap 120000 ms"
+  },
+  {
+    "module": "Alerts",
+    "name": "Esc acknowledges RED ALERT",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "Escape while red -> dismiss; Enter -> ignored; not red -> Escape ignored"
+  },
+  {
+    "module": "Alerts",
+    "name": "Click the alert card body to dismiss after the ring",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "time-up card, click body -> dismiss; during lead -> ignored; click a button -> ignored; only the buttons work today"
+  },
+  {
+    "module": "Alerts",
+    "name": "Pick the silence length per kind",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "30 min -> 10:30; 60 min -> 11:00; 180 min -> 13:00"
+  },
+  {
+    "module": "Alerts",
+    "name": "Auto-unmute notice when silence ends",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "until 11:00 -> 10:59 silent, 11:00 \"Timer alerts are on again.\""
+  },
+  {
+    "module": "Alerts",
+    "name": "Muted-kind badge on the bell button",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "one muted -> dot=true, title \"Timer muted (42 min left)\"; none -> dot=false"
+  },
+  {
+    "module": "Alerts",
+    "name": "Mute this kind from the alert card",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "press Mute on a timer alert -> 60 min; next timer rings=false, next alarm rings=true"
+  },
+  {
+    "module": "Alerts",
+    "name": "Bigger clock on the alert card",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "clock 44 -> 64 px; \"T-25:00\" ~185 -> ~269 px wide, fits 360 px card"
+  },
+  {
+    "module": "Alerts",
+    "name": "High-contrast RED ALERT check",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "white #ffffff on red #b00000 = 7.4:1 (passes AAA); current bright red fails"
+  },
+  {
+    "module": "Alerts",
+    "name": "Show when the alert was scheduled",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "timer 10:00 + 5 min -> \"Started 10:00 · ends 10:05\""
+  },
+  {
+    "module": "Alerts",
+    "name": "Static alert card when reduced motion is on",
+    "verdict": "Great",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "system + OS reduce on -> static; full -> animated; reduce -> static (true/false/true)"
+  },
+  {
+    "module": "Alerts",
+    "name": "Escape HTML in alert title and note",
+    "verdict": "Good",
+    "tags": [
+      "Security"
+    ],
+    "basis": "helper",
+    "detail": "\"<img src=x onerror=1>\" -> \"&lt;img src=x onerror=1&gt;\" (27 chars, no live tag)"
+  },
+  {
+    "module": "Alerts",
+    "name": "Separate sound length for reminders",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "alertSeconds 60 for timer, 20 for reminder -> reminder stops 40 s earlier"
+  },
+  {
+    "module": "Alerts",
+    "name": "Louder each RED repeat ring",
+    "verdict": "Good",
+    "tags": [
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "ring 1/2/3 gain = 0.26 / 0.28 / 0.3 (capped at 0.30 by playMelody clamp)"
+  },
+  {
+    "module": "Alerts",
+    "name": "Test each alert kind and urgency from Alerts",
+    "verdict": "Great",
+    "tags": [
+      "Onboarding",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "9 test buttons (3 kinds x 3 urgencies); sample alarm/alert -> tag \"ALARM\""
+  },
+  {
+    "module": "Alerts",
+    "name": "Preview the fade card for 10 seconds",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "fake due +10 s: at 5 s progress 50%, at 10.5 s hidden=true"
+  },
+  {
+    "module": "Alerts",
+    "name": "Flash the taskbar on an alert",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Notifications",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "unfocused -> 3 flashes then clear on focus; focused -> 0 (needs flashFrame bridge)"
+  },
+  {
+    "module": "Alerts",
+    "name": "Recent alerts history list",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "7 alerts -> last 5 kept; 4 dismissed, 1 snoozed"
+  },
+  {
+    "module": "Alerts",
+    "name": "Missed alerts digest after sleep",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "wake 30 min later -> \"2 alerts missed while away: Timer, Reminder\" (one card instead of 2)"
+  },
+  {
+    "module": "Alerts",
+    "name": "Read the alert note aloud",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "\"Timer. Pasta is ready\" (21 chars, cap 200); no speech engine hooked in this prototype"
+  },
+  {
+    "module": "Alerts",
+    "name": "Every alert fills the screen",
+    "verdict": "Worse",
+    "tags": [
+      "Look/Feel",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "5 mild alerts -> 5 full-screen blocks, 5 dismisses needed; one grouped card needs 1"
+  },
+  {
+    "module": "Alerts",
+    "name": "Auto-snooze every alert by 5 minutes",
+    "verdict": "Worse",
+    "tags": [
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "3 due alerts -> 0 shown on time, 3 delayed 5 min (a deadline can be missed)"
+  },
+  {
+    "module": "UI",
+    "name": "Save custom themes (My themes)",
+    "verdict": "Brilliant",
+    "tags": [
+      "Customization",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "save \"Lab\" -> 1 slot; 11 saves -> 8 kept (oldest dropped); apply sets 3 colors at once"
+  },
+  {
+    "module": "UI",
+    "name": "Share a theme as a short code",
+    "verdict": "Great",
+    "tags": [
+      "Integration",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "Amber -> code \"I2YwYjI0YSwjMGMwOTA0LCNmMWU1Y2Y\" (31 chars) -> accent #f0b24a; invalid code -> null"
+  },
+  {
+    "module": "UI",
+    "name": "Suggest the nearest AA accent when contrast fails",
+    "verdict": "Great",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "accent #333333 = 1.6:1 fails -> suggest #e8ecf1 = 16.9:1 passes AA"
+  },
+  {
+    "module": "UI",
+    "name": "Hover preview of a theme preset",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "hover Amber -> accent #f0b24a (not saved); leave -> #e8ecf1; click -> saved"
+  },
+  {
+    "module": "UI",
+    "name": "Day and night theme switch on a schedule",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "08:00 -> Foundation; 21:00 -> Crimson (day 07:00-19:00 Foundation, else Crimson)"
+  },
+  {
+    "module": "UI",
+    "name": "Separate text size for tabs, notes and settings",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "13 px base -> tabs 14.3 px, notes 16.3 px, settings 13 px (range 80-170%)"
+  },
+  {
+    "module": "UI",
+    "name": "Ctrl+= / Ctrl+- / Ctrl+0 for text size",
+    "verdict": "Great",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "Ctrl+= -> 105% -> 110%; Ctrl+0 -> 100%; 15 more steps clamp at 170%"
+  },
+  {
+    "module": "UI",
+    "name": "Font family choice (System / Serif / Mono)",
+    "verdict": "Great",
+    "tags": [
+      "Customization",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "System -> system-ui; Serif -> Georgia; Mono -> ui-monospace"
+  },
+  {
+    "module": "UI",
+    "name": "Line density (Compact / Comfortable / Spacious)",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "13 px row height -> Compact 29 px, Comfortable 37 px, Spacious 45 px"
+  },
+  {
+    "module": "UI",
+    "name": "Large hit targets toggle",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "button 30 -> 44 px; tab 32 -> 44 px; 3/3 sample controls >= 36 px"
+  },
+  {
+    "module": "UI",
+    "name": "Motion speed setting (Fast / Normal / Slow)",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Performance"
+    ],
+    "basis": "standalone",
+    "detail": "base 240 ms -> fast 144 ms, normal 240 ms, slow 336 ms"
+  },
+  {
+    "module": "UI",
+    "name": "Mini preview of the hide animation beside the picker",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "choose shrink -> preview 800 ms; none -> 0 ms; shows in a small box, no window hide"
+  },
+  {
+    "module": "UI",
+    "name": "Separate toggle for bar slide vs hide animation",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "slide off + fade -> bar 0 ms, hide fade; slide on -> bar 240 ms"
+  },
+  {
+    "module": "UI",
+    "name": "Follow reduced-transparency system setting",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "saved 70%, OS reduce-transparency on -> 100%; off -> 70%"
+  },
+  {
+    "module": "UI",
+    "name": "Turn off button hover lift",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "hover lift translateY(-1px) on 12 rules -> 0 when calm; :hover color stays"
+  },
+  {
+    "module": "UI",
+    "name": "Opacity preset chips (100 / 90 / 75 / 50%)",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "chip 75% -> slider 75, label \"75%\", opacity 0.75; Undo -> 100%"
+  },
+  {
+    "module": "UI",
+    "name": "Separate opacity for the bar and the open card",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "bar 0.85 -> 0.85 in bar view; card 1 -> 1 in card view"
+  },
+  {
+    "module": "UI",
+    "name": "Blur behind the overlay (acrylic)",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel",
+      "Performance"
+    ],
+    "basis": "standalone",
+    "detail": "Win11 + GPU -> blur 12px at 80%; Win10 or weak GPU -> opaque 100% (no blur) (needs bridge)"
+  },
+  {
+    "module": "UI",
+    "name": "Snap the window to halves and corners",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "1920x1040 work area, 1000x700 window -> left (0,340), right (920,340)"
+  },
+  {
+    "module": "UI",
+    "name": "Remember window size and position",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "saved x=3000,w=380 on 1920 screen -> x=1540, w=380; size and y kept"
+  },
+  {
+    "module": "UI",
+    "name": "Choose drawn or emoji per icon",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "override bell:false -> 🔔 (emoji); checklist stays <svg… (SVG)"
+  },
+  {
+    "module": "UI",
+    "name": "Icon stroke weight setting (Thin / Normal / Bold)",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "bell SVG stroke-width 1.7 -> thin 1.3, bold 2.1"
+  },
+  {
+    "module": "UI",
+    "name": "More drawn icons for tabs and tools",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "7 new tab icons (timer/alarm/stopwatch/reminders/calc/checklist/notes) -> 7 unique SVG strings, 18 px"
+  },
+  {
+    "module": "UI",
+    "name": "Icon-only tab strip",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "10 tabs: labels 780 px vs icons only 400 px (48% smaller); tooltip keeps the tab name"
+  },
+  {
+    "module": "UI",
+    "name": "Icon gallery in Settings -> UI",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "15 drawn icons in ICON_SVG render as SVG; unknown id -> fallback \"?\""
+  },
+  {
+    "module": "UI",
+    "name": "AA/AAA badge on each theme preset",
+    "verdict": "Great",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "6 presets -> AA 6/6, AAA 6/6; lowest accent Crimson 7.4:1"
+  },
+  {
+    "module": "UI",
+    "name": "One-click Auto-fix theme contrast",
+    "verdict": "Great",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "text 2.1:1 accent 1.6:1 fails -> fixed text 16:1 accent 16.9:1 passes AA"
+  },
+  {
+    "module": "UI",
+    "name": "Color-blind safe accent swatches (Okabe-Ito)",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "8 swatches -> 7/8 reach 3:1 on #070809; #000000 = 1:1 fails (swap with #9aa3ad)"
+  },
+  {
+    "module": "UI",
+    "name": "Check panel vs background contrast too",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "panel #111318 on background #070809 = 1.08:1 -> below 1.2, show a subtle border hint"
+  },
+  {
+    "module": "UI",
+    "name": "High contrast forces full opacity",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "high contrast on + saved opacity 60% -> 100%; off -> 60%"
+  },
+  {
+    "module": "UI",
+    "name": "Undo after Reset UI",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "reset 1.25x / Amber / emoji -> defaults; Undo -> scale 1.25, accent #f0b24a, drawnIcons=false (toast 8 s)"
+  },
+  {
+    "module": "UI",
+    "name": "Undo chip for color changes",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "accent #e8ecf1 -> #f0b24a -> Undo -> #e8ecf1; canUndo=false"
+  },
+  {
+    "module": "UI",
+    "name": "Reset only one UI group",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "reset Text -> scale 1, opacity kept 0.8; reset Colors -> accent #e8ecf1, scale kept 1.3"
+  },
+  {
+    "module": "UI",
+    "name": "Confirm Reset UI only when something changed",
+    "verdict": "Good",
+    "tags": [
+      "Security",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "unchanged -> 0 diffs, button disabled; 3 changed -> confirm \"Reset 3 changed UI settings?\""
+  },
+  {
+    "module": "UI",
+    "name": "Remember scroll position of each Settings section",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "UI scrolled 420 px, Alerts 180 px -> return to UI restores 420 px; new section starts at 0 px"
+  },
+  {
+    "module": "UI",
+    "name": "Bold hint text toggle for low-vision reading",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "hint weight 400 -> 600; muted text #9aa1ad on #070809 = 7.7:1 (AA pass), so heavier glyphs stay readable"
+  },
+  {
+    "module": "UI",
+    "name": "Last backup age in Your data",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Onboarding"
+    ],
+    "basis": "helper",
+    "detail": "2 h old -> \"2 h ago\"; 30 s old -> \"just now\"; none -> \"never\""
+  },
+  {
+    "module": "UI",
+    "name": "Merge preview before import",
+    "verdict": "Great",
+    "tags": [
+      "Data",
+      "Security"
+    ],
+    "basis": "helper",
+    "detail": "current 1 note + incoming 2 -> +1 new note, 1 duplicate skipped"
+  },
+  {
+    "module": "UI",
+    "name": "Password-protect an export",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Security",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "AES-256-GCM: right password -> ok (12 B ciphertext); wrong password -> null (needs file format + import support)"
+  },
+  {
+    "module": "UI",
+    "name": "Drop a backup file on the UI panel to import",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "drop valid backup -> \"overlay-backup v1 · 1 notes, 0 timers\"; bad JSON -> \"Not valid JSON\""
+  },
+  {
+    "module": "UI",
+    "name": "Compact settings rows",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "14 rows: normal padding 10 -> 700 px, compact padding 6 -> 588 px (saves 112 px)"
+  },
+  {
+    "module": "UI",
+    "name": "Advanced fold for rarely used settings",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "closed -> 12 basic rows, 4 advanced hidden; search \"fade\" -> all 16 rows visible"
+  },
+  {
+    "module": "UI",
+    "name": "Pin favorite settings to the top",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "pin [colorAccent, uiOpacity] -> order colorAccent, uiOpacity, fontScale …; unpin restores source order"
+  },
+  {
+    "module": "UI",
+    "name": "Current UI summary chips at the top",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "default -> \"100% text · 100% opacity · Foundation · Drawn icons\"; changed -> \"110% text · 80% opacity · Foundation · Drawn icons\""
+  },
+  {
+    "module": "UI",
+    "name": "Double-click a slider to reset it",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "scale 125% -> double-click -> 100%; Undo -> 125%"
+  },
+  {
+    "module": "UI",
+    "name": "Custom CSS box in UI settings",
+    "verdict": "Worse",
+    "tags": [
+      "Security"
+    ],
+    "basis": "standalone",
+    "detail": "3/3 hostile CSS samples pass a naive box; can hide controls with no undo"
+  },
+  {
+    "module": "UI",
+    "name": "Animated smoke background on every panel",
+    "verdict": "Worse",
+    "tags": [
+      "Performance",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "60 particles at 60 fps = 3600 updates/s; overlays text, raises CPU and needs reduced-motion work"
+  },
+  {
+    "module": "UI",
+    "name": "Auto-changing accent colour every hour",
+    "verdict": "Worse",
+    "tags": [
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "24 h -> 24 accent changes (#ff7070 -> #b49bf7); \"selected\" accent stops being a stable cue"
+  },
+  {
+    "module": "UI",
+    "name": "Text scale up to 300%",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "10 tabs: 100% -> 780 px / 1 row; 170% -> 1326 px / 2 rows; 300% -> 2340 px / 3 rows"
+  },
+  {
+    "module": "UI",
+    "name": "Text scale down to 60%",
+    "verdict": "Worse",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "60% -> 7.8 px base text (below the 12 px readable minimum); small labels become unreadable"
+  },
+  {
+    "module": "Update",
+    "name": "Ignore a feed version older than the installed one",
+    "verdict": "Great",
+    "tags": [
+      "Security",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "2.22.0 -> 2.23.0: offer; 2.22.0 -> 2.22.0: ignore; 2.22.0 -> 2.21.1: ignore; 2.22.0 -> 2.22.1: offer"
+  },
+  {
+    "module": "Update",
+    "name": "Show the release channel (Stable / Pre-release)",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "2.23.0 -> Stable; 2.23.0-beta.1 -> Pre-release; \"2..3 <x>\" -> invalid"
+  },
+  {
+    "module": "Update",
+    "name": "Skip this version button",
+    "verdict": "Brilliant",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "skip 2.22.0 -> notice hidden for 2.22.0, shown for 2.23.0; stored key skipVersion=2.22.0"
+  },
+  {
+    "module": "Update",
+    "name": "Show the download size before download",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "feed file size 80760143 bytes -> \"77.0 MB\" shown next to Download update"
+  },
+  {
+    "module": "Update",
+    "name": "Release age label (published 2 h ago)",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "releaseDate now-2h -> \"2 h ago\"; now-5min -> \"5 min ago\"; now-3d -> \"3 d ago\""
+  },
+  {
+    "module": "Update",
+    "name": "Filter the update log by type",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "4 log lines -> check, check, error, download; filter \"error\" -> 1 row"
+  },
+  {
+    "module": "Update",
+    "name": "Copy the update log",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "2 entries -> 2 lines, 85 chars: \"12-21 07:32 · Checking GitHub for updates.\""
+  },
+  {
+    "module": "Update",
+    "name": "Export the update log as JSON",
+    "verdict": "Good",
+    "tags": [
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "2 entries -> JSON 189 chars; parses back with format overlay-update-log, 2 entries"
+  },
+  {
+    "module": "Update",
+    "name": "Clear the update log button",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "5 entries -> clear -> 0 entries; empty list shows \"No update checks yet.\"; button disabled when empty"
+  },
+  {
+    "module": "Update",
+    "name": "Log count line (n of 40 kept)",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "40 entries + 1 -> 40 kept, oldest dropped; label \"40 of 40 saved\""
+  },
+  {
+    "module": "Update",
+    "name": "Auto-check on startup toggle",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "STARTUP_CHECK_MS=12000; autoCheck off -> 0 timer, on -> 1 timer at 12 s"
+  },
+  {
+    "module": "Update",
+    "name": "Last checked age in the Update panel",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Onboarding"
+    ],
+    "basis": "helper",
+    "detail": "5 min ago -> \"Last checked 5 min ago\"; 2 h -> \"2 h ago\"; never -> \"never\""
+  },
+  {
+    "module": "Update",
+    "name": "Explain check errors (offline / timeout / HTTP)",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "\"You are offline. Connect to the internet and try again.\" / \"GitHub did not answer in time. Try again in a moment.\" / \"The release feed was not found. Check the Releases page.\""
+  },
+  {
+    "module": "Update",
+    "name": "Cool down the Check button for 5 s",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Performance",
+      "Security"
+    ],
+    "basis": "standalone",
+    "detail": "clicks at 0 s / 3 s / 5.1 s -> 2 requests (5 s cooldown); 2 clicks ignored"
+  },
+  {
+    "module": "Update",
+    "name": "Hold update checks while a timer or alert is active",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "1 timer running -> deferred; alert ring open -> deferred; idle -> check runs"
+  },
+  {
+    "module": "Update",
+    "name": "Visual progress bar in the Update panel",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "37 -> width 37%, aria-valuenow 37, label \"37%\"; -5 -> 0; 150 -> 100; \"x\" -> 0; percent text already exists, a visual bar is new"
+  },
+  {
+    "module": "Update",
+    "name": "Pause and resume a download",
+    "verdict": "Worse",
+    "tags": [
+      "QOL",
+      "Performance"
+    ],
+    "basis": "helper",
+    "detail": "while downloading (30%) updater keys: status, check, download, install, scheduleStartupCheck, destroy, snapshot; no pause/resume API exists"
+  },
+  {
+    "module": "Update",
+    "name": "Download speed and ETA",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Performance"
+    ],
+    "basis": "helper",
+    "detail": "progress event -> state downloading 25% -> \"2.0 MB/s · 29 s left\""
+  },
+  {
+    "module": "Update",
+    "name": "Check the installer checksum before install",
+    "verdict": "Good",
+    "tags": [
+      "Security"
+    ],
+    "basis": "standalone",
+    "detail": "sha512 match -> ok; 1-byte change -> rejected (hash NHgYs8sRoSph…); needs main-process file hash"
+  },
+  {
+    "module": "Update",
+    "name": "Install on next quit instead of restarting now",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "downloaded -> autoInstallOnAppQuit=true, quitAndInstall calls=0; \"Later\" waits for normal quit"
+  },
+  {
+    "module": "Update",
+    "name": "Hide the update notice during a RED ALERT or alert ring",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "available + idle -> shown; ring open -> hidden; RED ALERT -> hidden"
+  },
+  {
+    "module": "Update",
+    "name": "Snooze the update notice for 1 hour",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "snooze 2.23.0 at 10:00 -> 10:59 hidden, 11:00 shown; 2.23.1 shows at once"
+  },
+  {
+    "module": "Update",
+    "name": "Show download percent inside the notice",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "available -> \"Overlay 2.23.0 is available.\" [Update]; downloading -> \"Overlay 2.23.0 is downloading… 42%.\" [Downloading…]"
+  },
+  {
+    "module": "Update",
+    "name": "Keyboard: Enter updates, Esc dismisses the notice",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "focus in notice: Enter -> download, Escape -> dismiss; outside notice -> ignored"
+  },
+  {
+    "module": "Update",
+    "name": "What's new link opens that release's page",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "Integration"
+    ],
+    "basis": "helper",
+    "detail": "2.23.0 -> naturefacts101-sys/SCP-Overlay/releases/tag/v2.23.0; unsafe latest -> fallback /releases"
+  },
+  {
+    "module": "Update",
+    "name": "Warn before download when disk space is low",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Security"
+    ],
+    "basis": "standalone",
+    "detail": "77.0 MB installer, 40.0 MB free -> \"Not enough disk space: 77.0 MB needed, 40.0 MB free.\"; 500.0 MB free -> \"Download\"; needs a main-process disk check"
+  },
+  {
+    "module": "Update",
+    "name": "Relative times in the update log (\"5 min ago\")",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "entries 5 min / 2 h / 3 d old -> \"5 min ago\", \"2 h ago\", \"3 d ago\", \"just now\"; log lines keep the fixed date today"
+  },
+  {
+    "module": "Update",
+    "name": "Auto-retry a failed check once after 30 s",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Performance"
+    ],
+    "basis": "standalone",
+    "detail": "check fails -> state error, retry set at 30 s -> state latest (2 checks total)"
+  },
+  {
+    "module": "Update",
+    "name": "Cancel the pending startup check when the user checks manually",
+    "verdict": "Good",
+    "tags": [
+      "Performance"
+    ],
+    "basis": "standalone",
+    "detail": "startup timer at 20 ms + manual check -> today 2 checks; prototype cancels the startup timer -> 1 check"
+  },
+  {
+    "module": "Update",
+    "name": "Do not restart while a RED ALERT is active",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Security"
+    ],
+    "basis": "standalone",
+    "detail": "updater reaches downloaded; prototype guard: RED alert open -> blocked (\"Wait for the RED ALERT to end\"), closed -> allowed; current install() has no RED check"
+  },
+  {
+    "module": "Update",
+    "name": "Short release-notes preview in the Update panel",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "4 bullets -> \"Calc fix; Update hub; Drawn icons (+1 more)\""
+  },
+  {
+    "module": "Update",
+    "name": "What changed since your version",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "current 2.21.0 -> 2 releases since: 2.22.0, 2.23.0"
+  },
+  {
+    "module": "Update",
+    "name": "Show skipped versions",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "skip 6 versions -> 5 kept (cap 5): 2.27.0, 2.26.0, 2.25.0, 2.24.0, 2.23.0"
+  },
+  {
+    "module": "Update",
+    "name": "About details: build, channel, data folder",
+    "verdict": "Good",
+    "tags": [
+      "Onboarding",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "4 rows: Version 2.22.0 · Build installed (NSIS) · Data folder %APPDATA%/overlay-study-tool · Startup check 12 s"
+  },
+  {
+    "module": "Update",
+    "name": "Copy diagnostics with update state",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "\"Overlay 2.22.0 | notes=1, folders=0, lists=0 | errors=0 | update=downloaded:2.23.0\" (82 chars)"
+  },
+  {
+    "module": "Update",
+    "name": "Back up and restore update preferences",
+    "verdict": "Good",
+    "tags": [
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "current sanitizeImport keeps [ui] (drops update); adding \"update\" key keeps autoCheck=false, skip=2.22.0"
+  },
+  {
+    "module": "Update",
+    "name": "Include update preferences in \"Export settings only\"",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Security"
+    ],
+    "basis": "helper",
+    "detail": "current settingsOnly settings keys: [theme, ui]; prototype adds update {\"autoCheck\":false,\"skip\":\"2.22.0\",\"channel\":\"beta\"}"
+  },
+  {
+    "module": "Update",
+    "name": "Update badge on the Settings hub card",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "available -> \"2.23.0\"; downloading 37% -> \"37%\"; latest -> hidden; downloaded -> \"Restart\"; the hub card shows no badge today"
+  },
+  {
+    "module": "Update",
+    "name": "Escape release notes before showing HTML",
+    "verdict": "Good",
+    "tags": [
+      "Security"
+    ],
+    "basis": "helper",
+    "detail": "\"<img src=x onerror=alert(1)>\" -> \"&lt;img src=x onerror=alert(1)&gt;\""
+  },
+  {
+    "module": "Update",
+    "name": "Reject update links that leave the official repo",
+    "verdict": "Good",
+    "tags": [
+      "Security",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "official link ok=true; evil.example ok=false; github.com/other/repo ok=false"
+  },
+  {
+    "module": "Update",
+    "name": "Auto-download in the background toggle",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Performance"
+    ],
+    "basis": "helper",
+    "detail": "wired autoDownload=false; toggle apply(true) -> true; apply(false) -> false (needs 1-line option)"
+  },
+  {
+    "module": "Update",
+    "name": "Update channel picker (Stable / Beta)",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "wired allowPrerelease=false; beta -> allowPrerelease=true, channel=\"beta\""
+  },
+  {
+    "module": "Update",
+    "name": "Update status chip in the footer",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "available -> \"Update 2.23.0\"; downloading -> \"40%\"; latest -> hidden; error -> \"Update error\""
+  },
+  {
+    "module": "Update",
+    "name": "Weekly reminder if an update stays skipped",
+    "verdict": "Good",
+    "tags": [
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "dismissed day 0: day 3 hidden, day 8 shown again; newer 2.24.0 shows at once"
+  },
+  {
+    "module": "Update",
+    "name": "Quiet install (do not reopen the app after update)",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "current install -> quitAndInstall(true, true); quiet option -> quitAndInstall(true, false)"
+  },
+  {
+    "module": "Update",
+    "name": "Differential (delta) downloads",
+    "verdict": "Good",
+    "tags": [
+      "Performance",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "feed: full 77.0 MB + blockmap 84.3 KB; electron-updater can fetch delta blocks (actual delta size untested)"
+  },
+  {
+    "module": "Update",
+    "name": "Roll back to the previous version",
+    "verdict": "Worse",
+    "tags": [
+      "Data",
+      "Security"
+    ],
+    "basis": "helper",
+    "detail": "wired allowDowngrade=false; 2.23.0 -> 2.22.0 blocked by electron-updater; needs a manual signed installer"
+  },
+  {
+    "module": "Update",
+    "name": "Self-update the portable exe",
+    "verdict": "Worse",
+    "tags": [
+      "Performance",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "portable gate -> state disabled (portable); running exe is locked, so only manual download works"
+  },
+  {
+    "module": "Update",
+    "name": "Hot-swap app code without a restart",
+    "verdict": "Worse",
+    "tags": [
+      "Performance"
+    ],
+    "basis": "standalone",
+    "detail": "31 renderer scripts + Electron main process stay loaded; no hot-swap path, so a restart is required"
+  },
+  {
+    "module": "Update",
+    "name": "Auto-install countdown with no cancel (10…0)",
+    "verdict": "Worse",
+    "tags": [
+      "Security",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "10 s countdown -> forced restart at 10 s, 0 cancel options; can fire mid-edit or mid-timer"
+  }
+]

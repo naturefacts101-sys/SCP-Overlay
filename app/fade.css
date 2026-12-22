@@ -193,3 +193,29 @@ body[data-urgency="alert"] .tag {
 body[data-urgency="red"] .card {
   border-color: #ff4d4d;
 }
+
+/* 2.23 Good/Great ideas: bigger clock option for the alert card (46 px -> 64 px). */
+body.oi-alert-big-clock .clock {
+  font-size: 64px;
+  letter-spacing: 0;
+}
+
+body.oi-alert-big-clock .clock.done {
+  letter-spacing: 4px;
+}
+
+@media (max-width: 380px) {
+  body.oi-alert-big-clock .clock {
+    font-size: 54px;
+  }
+}
+
+/* 2.23: extra chips (next-hour snooze, Replay sound) wrap as three per row. */
+.actions .btn {
+  flex: 1 1 calc(33.333% - 6px);
+  min-width: 0;
+}
+
+.red-actions .btn {
+  min-width: 0;
+}

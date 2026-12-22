@@ -1,0 +1,109 @@
+/* 2.23 Good/Great ideas: Alarm extras (app/ideas-alarm.js). */
+
+.oi-alarm-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 2px 0 4px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line, #272d34);
+}
+
+.oi-alarm-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.oi-alarm-num {
+  width: 58px;
+}
+
+.oi-alarm-tools {
+  margin-top: 8px;
+}
+
+.oi-alarm-tools .oi-input[type="date"],
+.oi-alarm-setup .oi-input[type="date"] {
+  width: auto;
+  max-width: 140px;
+}
+
+.oi-alarm-tools textarea {
+  margin-top: 4px;
+}
+
+.oi-alarm-dup {
+  border-color: var(--warn, #c99632);
+}
+
+.oi-alarm-missed {
+  border-left: 3px solid var(--warn, #c99632);
+}
+
+.oi-alarm-paused-banner {
+  border-left: 3px solid var(--accent-line, rgba(232, 236, 241, 0.42));
+}
+
+.oi-alarm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.oi-alarm-chips:empty {
+  display: none;
+}
+
+.oi-alarm-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.oi-alarm-opt-block {
+  flex-basis: 100%;
+  width: 100%;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line-soft, #1b2026);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.oi-alarm-paused .group-title {
+  margin-top: 10px;
+}
+
+.oi-alarm-history {
+  margin-top: 8px;
+}
+
+.oi-alarm-history-list {
+  padding: 4px 0 2px;
+}
+
+/* Hold-to-confirm delete feedback on the alarm X button. */
+#panel-alarm li[data-alarm] .icon-btn.tiny.oi-alarm-holding {
+  border-color: var(--danger, #e05555);
+  color: var(--danger, #e05555);
+  opacity: 1;
+  animation: oi-alarm-hold-pulse 750ms linear forwards;
+}
+
+@keyframes oi-alarm-hold-pulse {
+  from { transform: scale(1); }
+  to { transform: scale(0.86); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #panel-alarm li[data-alarm] .icon-btn.tiny.oi-alarm-holding {
+    animation: none;
+    background: var(--accent-soft, rgba(232, 236, 241, 0.14));
+  }
+}

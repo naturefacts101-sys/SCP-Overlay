@@ -409,6 +409,16 @@ function renderOneBlock(note, block, cpath, index, depth, locked) {
     canvas.dataset.crop = block.crop ? JSON.stringify(block.crop) : '';
     canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', block.name || block.alt || 'Note image');
+    /* Click the picture to zoom it in a lightbox. */
+    canvas.title = 'Click to zoom';
+    canvas.style.cursor = 'zoom-in';
+    canvas.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (window.OverlayIdeasNotes && typeof window.OverlayIdeasNotes.openLightbox === 'function') {
+        window.OverlayIdeasNotes.openLightbox(note, block, canvas);
+      }
+    });
     box.append(canvas);
     if (!locked) {
       const handle = document.createElement('div');
@@ -848,6 +858,19 @@ function fillChipRail(root, note) {
     chip.addEventListener('dragend', () => clearNoteDrag(root));
     rail.append(chip);
   });
+  /* Table of contents chip: builds a TOC from the headings in this note. */
+  const tocChip = document.createElement('button');
+  tocChip.type = 'button';
+  tocChip.className = 'nt-chip';
+  tocChip.dataset.add = 'toc';
+  tocChip.title = 'Add a table of contents from the headings in this note';
+  tocChip.innerHTML = '<span class="nt-chip-ic" aria-hidden="true">☰</span><span class="nt-chip-lb">Contents</span>';
+  tocChip.addEventListener('click', (event) => {
+    event.stopPropagation();
+    if (note.locked) return;
+    if (typeof insertTocBlock === 'function') insertTocBlock(note);
+  });
+  rail.append(tocChip);
 }
 
 function clearDropMarkers(root) {

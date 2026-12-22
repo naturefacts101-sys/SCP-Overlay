@@ -5,6 +5,7 @@
     name: 'Ambient sound mixer',
     icon: '🌧️',
     verdict: 'Worse',
+    tags: ['Look/Feel', 'Customization'],
     summary: 'Prototypes a rain / noise / cafe mixer state. No audio is generated and it overlaps the existing alert sounds, so it is not worth adding as done.',
     inputs: [
       { key: 'rain', label: 'Rain level (0–100)', type: 'number', value: 60 },

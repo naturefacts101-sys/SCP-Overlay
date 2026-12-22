@@ -23,7 +23,8 @@
     id: 'markdowntable',
     name: 'Markdown table from CSV',
     icon: '📋',
-    verdict: 'Marginal',
+    verdict: 'Meh/Ok',
+    tags: ['QOL', 'Integration', 'Data'],
     summary: 'Pastes CSV or tab-separated rows into a clean Markdown table. Works, but the existing Table dialog already covers most of this.',
     inputs: [
       { key: 'data', label: 'CSV or tab-separated data (first row = header)', type: 'textarea', value: 'Item, Qty, Note\nTent, 2, "4 person, green"\nRope, 1, 10 m' },

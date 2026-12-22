@@ -11,6 +11,25 @@
     <link rel="stylesheet" href="notes.css" />
     <link rel="stylesheet" href="red.css" />
     <link rel="stylesheet" href="overhaul.css" />
+    <link rel="stylesheet" href="ideas.css" />
+    <link rel="stylesheet" href="ideas-timer.css" />
+    <link rel="stylesheet" href="ideas-stopwatch.css" />
+    <link rel="stylesheet" href="ideas-alarm.css" />
+    <link rel="stylesheet" href="ideas-reminders.css" />
+    <link rel="stylesheet" href="ideas-calc.css" />
+    <link rel="stylesheet" href="ideas-checklist.css" />
+    <link rel="stylesheet" href="ideas-savedlists.css" />
+    <link rel="stylesheet" href="ideas-notes.css" />
+    <link rel="stylesheet" href="ideas-study.css" />
+    <link rel="stylesheet" href="ideas-sound.css" />
+    <link rel="stylesheet" href="ideas-alerts.css" />
+    <link rel="stylesheet" href="ideas-ui.css" />
+    <link rel="stylesheet" href="ideas-update.css" />
+    <link rel="stylesheet" href="ideas-focus.css" />
+    <link rel="stylesheet" href="ideas-bar.css" />
+    <link rel="stylesheet" href="ideas-backups.css" />
+    <link rel="stylesheet" href="ideas-stats.css" />
+    <link rel="stylesheet" href="ideas-appwide.css" />
   </head>
   <body>
     <div class="app">
@@ -112,6 +131,22 @@
           <button class="btn primary" id="ovUpdateNoticeGo" type="button">Update</button>
           <button class="icon-btn" id="ovUpdateNoticeDismiss" type="button" title="Dismiss" aria-label="Dismiss update notice">×</button>
         </div>
+        <div class="ov-state-warning" id="ovStateWarning" role="alert" hidden>
+          <span class="ov-state-warning-text" id="ovStateWarningText"></span>
+          <button class="icon-btn" id="ovStateWarningDismiss" type="button" title="Dismiss" aria-label="Dismiss warning">×</button>
+        </div>
+        <section class="quickstart" id="quickStart" aria-labelledby="quickStartTitle" hidden>
+          <div class="quickstart-head">
+            <div class="quickstart-title" id="quickStartTitle">Quick start <span class="quickstart-count" id="quickStartCount">0/3</span></div>
+            <button class="btn slim" id="quickStartSkip" type="button">Skip</button>
+          </div>
+          <p class="quickstart-sub">Tick each step as you try it. The card hides when all three are done.</p>
+          <div class="quickstart-steps" role="group" aria-label="Quick start steps">
+            <button class="quickstart-step" type="button" data-qs="timer" aria-pressed="false"><span class="quickstart-tick" aria-hidden="true"></span><span>Start a timer</span></button>
+            <button class="quickstart-step" type="button" data-qs="note" aria-pressed="false"><span class="quickstart-tick" aria-hidden="true"></span><span>Make a note</span></button>
+            <button class="quickstart-step" type="button" data-qs="palette" aria-pressed="false"><span class="quickstart-tick" aria-hidden="true"></span><span>Press Ctrl+K</span></button>
+          </div>
+        </section>
         <section class="panel" id="panel-hub" role="tabpanel" aria-label="Settings" hidden>
           <div class="panel-head">
             <div class="panel-title">Settings</div>
@@ -187,6 +222,10 @@
             <select id="timerSound" aria-label="Sound for the next timer"></select>
             <select id="timerRepeat" aria-label="Repeat count for the next timer"><option value="1">Once</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option><option value="5">5×</option><option value="6">6×</option><option value="7">7×</option><option value="8">8×</option><option value="9">9×</option><option value="10">10×</option><option value="11">11×</option><option value="12">12×</option><option value="13">13×</option><option value="14">14×</option><option value="15">15×</option><option value="16">16×</option><option value="17">17×</option><option value="18">18×</option><option value="19">19×</option><option value="20">20×</option></select>
           </div>
+          <div class="inline-input timer-break-row" id="timerRepeatBreakRow" hidden>
+            <input id="timerRepeatBreak" type="number" min="0" max="60" step="1" value="0" aria-label="Break between rounds in minutes" />
+            <span>min break between rounds (0 = back to back)</span>
+          </div>
           <div class="actions">
             <button class="btn primary" id="timerStart" type="button">Start timer</button>
             <button class="btn" id="timerReset" type="button">Clear finished</button>
@@ -253,6 +292,7 @@
           <div class="readout">
             <div class="big" id="swText">00:00.00</div>
             <div class="sub" id="swSub">READY</div>
+            <div class="sub sw-target" id="swTargetLabel" hidden></div>
           </div>
           <div class="actions">
             <button class="btn primary" id="swStart" type="button">Start</button>
@@ -260,6 +300,10 @@
             <button class="btn" id="swReset" type="button" disabled>Reset</button>
           </div>
           <p class="hint">Reset saves the run to history.</p>
+          <label class="field sw-target-field">
+            <span class="mini-label">Target time (min, 0 = none)</span>
+            <input id="swTarget" type="number" min="0" max="1440" step="1" placeholder="None" aria-label="Stopwatch target time in minutes" />
+          </label>
           <div class="list-head"><span class="mini-label">Laps</span><button class="link-btn" id="copyLaps" type="button" hidden>Copy</button></div>
           <div class="lap-stats" id="lapStats" hidden></div>
           <ul class="list" id="lapList"></ul>
@@ -307,6 +351,10 @@
                 <option value="custom">Custom…</option>
               </select>
             </div>
+            <div class="due-words">
+              <input id="reminderDueText" type="text" maxlength="40" placeholder="Or type a date: tomorrow 9am" aria-label="Type a reminder date in words" />
+              <p class="setting-hint" id="reminderDueHint" hidden></p>
+            </div>
             <select id="reminderDelivery" aria-label="Delivery">
               <option value="time">Deliver at the set time</option>
               <option value="return">Deliver after first PC interaction</option>
@@ -338,6 +386,15 @@
             <p class="field-error" id="reminderError" hidden></p>
             <button class="btn primary" type="submit">Add reminder</button>
           </form>
+          <details class="paste-box" id="reminderPasteBox">
+            <summary>Paste several reminders</summary>
+            <p class="setting-hint">One per line: task | YYYY-MM-DD HH:MM | daily. Repeat is optional (daily, weekly, biweekly, monthly).</p>
+            <textarea id="reminderPasteText" rows="3" maxlength="8000" placeholder="Pay rent | 2026-12-31 09:00 | monthly" aria-label="Reminders to paste"></textarea>
+            <div class="actions tight">
+              <button class="btn slim" id="reminderPasteAdd" type="button">Add reminders</button>
+            </div>
+            <p class="setting-hint" id="reminderPasteStatus" role="status"></p>
+          </details>
           <input class="filter-input" id="filterReminders" type="search" maxlength="60" placeholder="Search reminders…" aria-label="Search reminders" />
           <ul class="list" id="reminderList"></ul>
           <p class="empty" id="reminderEmpty">No reminders yet.</p>
@@ -405,6 +462,17 @@
               <select id="reminderSoundSelect" aria-label="Reminder sound"></select>
             </label>
           </div>
+
+          <div class="group" id="dndGroup">
+            <div class="group-title">Do not disturb</div>
+            <p class="setting-hint">Mute app sounds now. A timed DND turns itself off when the time is up.</p>
+            <div class="actions tight">
+              <button class="btn slim" id="dnd30Btn" type="button">30 min</button>
+              <button class="btn slim" id="dnd60Btn" type="button">1 hour</button>
+              <button class="btn slim" id="dndOffBtn" type="button">Turn off</button>
+            </div>
+            <p class="setting-hint" id="dndStatus" role="status">Do not disturb is off.</p>
+          </div>
         </section>
 
         <section class="panel" id="panel-tones" role="tabpanel" aria-labelledby="tab-tones" hidden>
@@ -434,7 +502,9 @@
             <div class="actions tight">
               <button class="btn" id="melodyPreview" type="button">Preview</button>
               <button class="btn primary" id="melodySave" type="button">Save tone</button>
+              <button class="btn slim" id="toneEditCancel" type="button" hidden>Cancel edit</button>
             </div>
+            <p class="setting-hint" id="toneEditHint" hidden></p>
             <p class="setting-hint" id="soundStatus">Pick notes, then save the tone.</p>
           </div>
 
@@ -649,6 +719,15 @@
               <label class="color-field"><span class="mini-label">Text</span><input id="colorText" type="color" value="#e3e6ea" /></label>
             </div>
             <button class="btn" id="colorReset" type="button">Reset colors</button>
+            <div class="ov-my-themes" id="myThemesBox">
+              <div class="mini-label">My themes</div>
+              <div class="inline-input ov-my-theme-save">
+                <input id="myThemeName" type="text" maxlength="24" placeholder="Theme name" aria-label="Theme name" />
+                <button class="btn slim" id="myThemeSave" type="button">Save current theme</button>
+              </div>
+              <div class="theme-presets" id="myThemeList" role="group" aria-label="My saved themes"></div>
+              <p class="setting-hint" id="myThemeStatus" role="status">Save the three colors you have now. Keeps the newest 8.</p>
+            </div>
           </div>
 
           <div class="group">
@@ -697,6 +776,13 @@
               <button type="button" data-action="hide">Hide</button>
             </div>
             <p class="setting-hint">Dim makes the window see-through and stops clicks. Click-through only stops clicks.</p>
+            <div class="setting-row">
+              <div class="grow">
+                <div class="setting-name">Act at once in fullscreen apps</div>
+                <div class="setting-hint">When another app is fullscreen, act right away even if the pointer is over Overlay. On the desktop, the pointer rule stays the same.</div>
+              </div>
+              <button class="switch" id="fullscreenActToggle" type="button" role="switch" aria-pressed="true" aria-label="Act at once in fullscreen apps"><span></span></button>
+            </div>
             <label class="field">
               <span class="mini-label">Wait before it acts</span>
               <div class="range-row">
@@ -844,7 +930,7 @@
           <div class="bar-page" id="barPagePresets" hidden>
             <div class="group">
               <div class="group-title">Saved bar presets</div>
-              <p class="setting-hint">A preset saves which modules sit on the bar.</p>
+              <p class="setting-hint">A preset saves which modules sit on the bar, and which modules are detached.</p>
               <div class="calc-add">
                 <input class="tool-input" id="barPresetName" type="text" maxlength="40" placeholder="Preset name" aria-label="Bar preset name" />
                 <button class="btn" id="barPresetSave" type="button">Save preset</button>
@@ -1086,6 +1172,26 @@
     <script src="app-palette.js"></script>
     <script src="help.js"></script>
     <script src="overhaul-ui.js"></script>
+    <script src="ideas-pack.js"></script>
     <script src="app.js"></script>
+    <script src="ideas-kit.js"></script>
+    <script src="ideas-timer.js"></script>
+    <script src="ideas-stopwatch.js"></script>
+    <script src="ideas-alarm.js"></script>
+    <script src="ideas-reminders.js"></script>
+    <script src="ideas-calc.js"></script>
+    <script src="ideas-checklist.js"></script>
+    <script src="ideas-savedlists.js"></script>
+    <script src="ideas-notes.js"></script>
+    <script src="ideas-study.js"></script>
+    <script src="ideas-sound.js"></script>
+    <script src="ideas-alerts.js"></script>
+    <script src="ideas-ui.js"></script>
+    <script src="ideas-update.js"></script>
+    <script src="ideas-focus.js"></script>
+    <script src="ideas-bar.js"></script>
+    <script src="ideas-backups.js"></script>
+    <script src="ideas-stats.js"></script>
+    <script src="ideas-appwide.js"></script>
   </body>
 </html>

@@ -1,14 +1,28 @@
 'use strict';
 
 (function () {
-  const ORDER = { Worked: 0, Marginal: 1, Worse: 2 };
-  const mods = (window.OverlayProtoModules || []).slice().sort((a, b) => (ORDER[a.verdict] - ORDER[b.verdict]) || a.name.localeCompare(b.name));
+  const ORDER = { Brilliant: 0, Great: 1, Good: 2, 'Meh/Ok': 3, Worse: 4 };
+  const CLASS = { Brilliant: 'Brilliant', Great: 'Great', Good: 'Good', 'Meh/Ok': 'meh-ok', Worse: 'Worse' };
+  const mods = (window.OverlayProtoModules || []).slice().sort((a, b) => {
+    const oa = ORDER[a.verdict] == null ? 9 : ORDER[a.verdict];
+    const ob = ORDER[b.verdict] == null ? 9 : ORDER[b.verdict];
+    return (oa - ob) || a.name.localeCompare(b.name);
+  });
   const list = document.getElementById('modList');
   const panel = document.getElementById('modPanel');
   let activeId = null;
 
   const esc = (value) =>
     String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const pillClass = (verdict) => CLASS[verdict] || 'Worse';
+  const modTags = (mod) => (Array.isArray(mod.tags) ? mod.tags : []);
+
+  function tagsHtml(tags, limit) {
+    const list = Array.isArray(tags) ? tags : [];
+    const shown = limit ? list.slice(0, limit) : list;
+    const more = limit && list.length > limit ? '<span class="tag">+' + (list.length - limit) + '</span>' : '';
+    return shown.map((t) => '<span class="tag">' + esc(t) + '</span>').join('') + more;
+  }
 
   function defaultValues(mod) {
     const out = {};
@@ -41,7 +55,8 @@
       btn.type = 'button';
       btn.className = 'modbtn' + (mod.id === activeId ? ' active' : '');
       btn.dataset.mod = mod.id;
-      btn.innerHTML = '<span class="ico" aria-hidden="true">' + esc(mod.icon) + '</span><span class="nm">' + esc(mod.name) + '</span><span class="pill ' + esc(mod.verdict) + '">' + esc(mod.verdict) + '</span>';
+      btn.title = modTags(mod).join(', ');
+      btn.innerHTML = '<span class="ico" aria-hidden="true">' + esc(mod.icon) + '</span><span class="nm">' + esc(mod.name) + '</span><span class="pill ' + pillClass(mod.verdict) + '">' + esc(mod.verdict) + '</span><span class="modtags">' + tagsHtml(modTags(mod), 2) + '</span>';
       btn.addEventListener('click', () => select(mod.id));
       list.append(btn);
     });
@@ -86,8 +101,9 @@
       })
       .join('');
     panel.innerHTML =
-      '<div class="panel-head"><h2>' + esc(mod.icon) + ' ' + esc(mod.name) + '</h2><span class="pill ' + esc(mod.verdict) + '">' + esc(mod.verdict) + '</span></div>' +
+      '<div class="panel-head"><h2>' + esc(mod.icon) + ' ' + esc(mod.name) + '</h2><span class="pill ' + pillClass(mod.verdict) + '">' + esc(mod.verdict) + '</span></div>' +
       '<p class="summary">' + esc(mod.summary) + '</p>' +
+      '<div class="tags" aria-label="Tags">' + tagsHtml(modTags(mod)) + '</div>' +
       '<div class="fields">' + fields + '</div>' +
       '<button class="run" type="button" id="modRun">Run</button>' +
       '<div class="result" aria-live="polite"></div>';

@@ -4,7 +4,8 @@
     id: 'grades',
     name: 'Weighted grade calculator',
     icon: '📊',
-    verdict: 'Worked',
+    verdict: 'Great',
+    tags: ['QOL'],
     summary: 'Works out a weighted course grade from scores and weights and flags when the weights do not add up to 100%.',
     inputs: [
       { key: 'rows', label: 'Items (name | score | weight%)', type: 'textarea', value: 'Homework | 80 | 20\nQuizzes | 90 | 30\nFinal exam | 85 | 50' },

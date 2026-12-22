@@ -4,12 +4,25 @@
 
 (function () {
   const C = window.ToolsCore;
-  const { esc, clamp, num, factorial, evalExpr, fmtNum, sheetText, copyText, stackParts, ENCHANT_MAX, enchantCombine, enchantNeeded, enchantLadder, parseAssign, varScope, calcTotals, buildPlan, calcAction } = C;
+  const {
+    esc, clamp, num, factorial, evalExpr, fmtNum, sheetText, copyText, stackParts, ENCHANT_MAX, enchantCombine, enchantNeeded,
+    enchantLadder, parseAssign, lastAnswer, varScope, calcTotals, buildPlan, calcAction, formatAnswer, explainCalcError, sheetCsv,
+    sheetMarkdown, sheetMatches, lineMatches, noteLabels, noteLabelSuggestions, notePreview, planCsv, planText, insertParenAt,
+    parenKey, varCycle, cycleText, calcExtraSuggestions, needsDeleteConfirm, deleteConfirmText,
+  } = C;
+
+  function sheetHay(sheet) {
+    return [sheet.name, ...(sheet.entries || []).map((entry) => `${entry.expr} ${entry.label || ''} ${fmtNum(entry.value)}`)].join(' ').toLowerCase();
+  }
+  function toast(text, kind) {
+    const ui = window.OverlayOverhaulUI;
+    if (ui && typeof ui.toast === 'function') ui.toast(text, kind);
+  }
 
   /* ---------- Calculator UI ---------- */
 
   const draft = {
-    calc: { expr: '', label: '', noteInit: false, sheetName: '', enchant: null, error: '', result: null, preview: [] },
+    calc: { expr: '', label: '', noteInit: false, sheetName: '', enchant: null, error: '', result: null, preview: [], lineFilter: '', planName: '' },
     check: { open: {}, addChild: null, error: '', itemDraft: '', lastSavedId: null },
   };
 
@@ -32,12 +45,13 @@
 
   function calcHtml(calc, opts) {
     const store = calc.mode === 'simple' ? calc.simple || { entries: [], undo: null } : calc;
+    const display = calc.display && typeof calc.display === 'object' ? calc.display : { fraction: false, round: 0, copyMode: 'line' };
     const entries = store.entries
       .map(
         (entry) => `
         <li class="calc-line" data-id="${esc(entry.id)}">
           <div class="calc-line-main">
-            <span class="calc-line-expr">${esc(entry.expr)} <b>= ${esc(fmtNum(entry.value))}</b></span>
+            <span class="calc-line-expr">${esc(entry.expr)} <b>= ${esc(formatAnswer(entry.expr, entry.value, display))}</b></span>
             ${entry.label ? `<span class="calc-line-label">${esc(entry.label)}</span>` : ''}
           </div>
           <button type="button" class="calc-x" data-act="line-edit" data-id="${esc(entry.id)}" title="Edit line" aria-label="Edit line">✎</button>
@@ -47,16 +61,16 @@
       .join('');
     const totals = calcTotals(store.entries)
       .map(
-        (group) => `<li><span>${esc(group.label)}</span><b>${esc(fmtNum(group.total, 3))}</b></li>`
+        (group) => `<li><span>${esc(group.label)}</span><b>${esc(fmtNum(group.total, 3))}</b><button type="button" class="calc-x calc-total-copy" data-act="copy-total" data-label="${esc(group.label)}" data-total="${esc(fmtNum(group.total, 3))}" title="Copy this note total" aria-label="Copy total for ${esc(group.label)}">⧉</button></li>`
       )
       .join('');
     const sheetQuery = sheetFilter.trim().toLowerCase();
-    const shownSheets = calc.sheets.filter((sheet) => !sheetQuery || String(sheet.name || '').toLowerCase().includes(sheetQuery));
+    const shownSheets = calc.sheets.filter((sheet) => sheetMatches(sheet, sheetQuery));
     const sheetEmptyText = !calc.sheets.length ? 'No saved sheets.' : shownSheets.length ? '' : `No sheets match "${sheetFilter.trim()}".`;
     const sheets = shownSheets
       .map(
         (sheet) => `
-        <li class="saved-row" data-sheet="${esc(sheet.name)}" data-id="${esc(sheet.id)}">
+        <li class="saved-row" data-sheet="${esc(sheet.name)}" data-id="${esc(sheet.id)}" data-hay="${esc(sheetHay(sheet))}">
           <span class="saved-name">${esc(sheet.name)}</span>
           <span class="saved-meta">${sheet.entries.length} lines</span>
           <button type="button" class="mini-btn" data-act="load-sheet" data-id="${esc(sheet.id)}">Load</button>
@@ -129,6 +143,17 @@
         </li>`
       )
       .join('');
+    const cycle = varCycle(calc.vars);
+    const savedPlans = (calc.plans || [])
+      .map(
+        (saved) => `<li class="saved-row" data-plan-id="${esc(saved.id)}">
+          <span class="saved-name">${esc(saved.name)}</span>
+          <span class="saved-meta">${saved.count} × · ${saved.costs.length} cost${saved.costs.length === 1 ? '' : 's'}</span>
+          <button type="button" class="mini-btn" data-act="load-plan" data-id="${esc(saved.id)}">Load</button>
+          <button type="button" class="calc-x" data-act="del-plan" data-id="${esc(saved.id)}" title="Delete saved plan" aria-label="Delete saved plan ${esc(saved.name)}">×</button>
+        </li>`
+      )
+      .join('');
 
     const previewHtml = preview.length
       ? `<div class="calc-preview">
@@ -146,8 +171,12 @@
 
     const exprText = String(draft.calc.expr || '').trim();
     const outValue = draft.calc.result === null || draft.calc.result === undefined ? null : draft.calc.result;
-    const outText = !exprText ? '0' : outValue === null ? '—' : esc(fmtNum(outValue));
+    const outRaw = !exprText ? '0' : outValue === null ? '—' : formatAnswer(exprText, outValue, display);
+    const outText = esc(outRaw);
+    const outLong = outRaw.length > 14 ? ' oi-calc-long' : '';
     const canCopy = Boolean(exprText) && outValue !== null;
+    const copyTitle = display.copyMode === 'answer' ? 'Copy the answer' : 'Copy the expression and answer';
+    const ansValue = lastAnswer(calc);
 
     return `
       ${modeHtml}
@@ -155,24 +184,49 @@
         <input class="calc-input" data-role="expr" type="text" spellcheck="false" autocomplete="off" value="${esc(draft.calc.expr)}" aria-label="Expression" />
         <div class="calc-suggest" data-role="calcSuggest" hidden></div>
         <div class="calc-out-row">
-          <output class="calc-out${outValue === null && exprText ? ' bad' : ''}" data-role="out">${outText}</output>
-          <button type="button" class="mini-btn" data-act="copy-result"${canCopy ? '' : ' disabled'} title="${canCopy ? 'Copy the answer' : 'Nothing to copy yet'}">Copy</button>
+          <output class="calc-out${outValue === null && exprText ? ' bad' : ''}${outLong}" data-role="out">${outText}</output>
+          ${ansValue !== null ? `<span class="calc-ans" data-role="ansHint" title="Ans holds the last answer. Type Ans in the next sum.">Ans = ${esc(fmtNum(ansValue))}</span>` : ''}
+          <button type="button" class="mini-btn" data-act="copy-result"${canCopy ? '' : ' disabled'} title="${canCopy ? copyTitle : 'Nothing to copy yet'}">Copy</button>
         </div>
+        <div class="oi-calc-opts" role="group" aria-label="Answer display and copy">
+          <label class="oi-calc-opt"><input type="checkbox" data-role="fracToggle"${display.fraction ? ' checked' : ''} /> Fraction answers</label>
+          <label class="oi-calc-opt">Round
+            <select class="oi-select" data-role="roundSel" aria-label="Round answers">
+              <option value="0"${!display.round ? ' selected' : ''}>Auto</option>
+              <option value="2"${display.round === 2 ? ' selected' : ''}>2 dp</option>
+              <option value="4"${display.round === 4 ? ' selected' : ''}>4 dp</option>
+              <option value="6"${display.round === 6 ? ' selected' : ''}>6 dp</option>
+            </select>
+          </label>
+          <label class="oi-calc-opt">Copy
+            <select class="oi-select" data-role="copyModeSel" aria-label="What Copy copies">
+              <option value="line"${display.copyMode !== 'answer' ? ' selected' : ''}>with line</option>
+              <option value="answer"${display.copyMode === 'answer' ? ' selected' : ''}>answer only</option>
+            </select>
+          </label>
+        </div>
+        <p class="tool-error oi-calc-hint" data-role="exprError" hidden></p>
       </div>
       <div class="calc-pad">
         ${KEYS.map(([label, act]) => `<button type="button" data-key="${esc(act)}"${act === 'equals' ? ' class="eq"' : ''}>${esc(label)}</button>`).join('')}
       </div>
-      <p class="tool-hint">^ power · mod remainder · % percent · n! factorial · words like "half of fifty" work.${depth ? ' Type a = 12 to save a variable. Paste several lines at once to preview them.' : ' Press = or Enter to save a line. Pick In depth for variables and sheets.'}</p>
+      <p class="tool-hint">^ power · mod remainder · % percent · n! factorial · words like "half of fifty" work. Ans repeats the last answer.${depth ? ' Type a = 12 to save a variable. Paste several lines at once to preview them.' : ' Press = or Enter to save a line. Pick In depth for variables and sheets.'}</p>
       ${depth ? `
       <div class="calc-add">
-        <input class="tool-input" data-role="label" type="text" maxlength="40" placeholder="Note (optional)" value="${esc(draft.calc.label)}" aria-label="Note for this line" />
+        <input class="tool-input" data-role="label" type="text" maxlength="40" placeholder="Note (optional)" value="${esc(draft.calc.label)}" aria-label="Note for this line" list="oiCalcNoteList" autocomplete="off" />
         <button type="button" class="tool-btn primary" data-act="add">Add to sheet</button>
+      </div>
+      <datalist id="oiCalcNoteList">${noteLabels(calc).map((label) => `<option value="${esc(label)}"></option>`).join('')}</datalist>
+      <div class="oi-calc-note-row">
+        <div class="oi-calc-note-chips" data-role="noteChips"></div>
+        <span class="oi-muted" data-role="notePreview"></span>
       </div>
       <p class="tool-error" data-role="error"${draft.calc.error ? '' : ' hidden'}>${esc(draft.calc.error)}</p>
       ${previewHtml}
 
       <div class="tool-head"><span>Variables</span>${calc.vars.length ? '<button type="button" class="mini-btn" data-act="copy-vars" title="Copy the variable table as CSV">Copy CSV</button>' : ''}</div>
       <ul class="calc-vars">${vars || '<li class="tool-empty">No variables. Type a = 12, then press Add.</li>'}</ul>
+      ${cycle ? `<p class="tool-note warn oi-calc-cycle" role="status">${esc(cycleText(cycle))}</p>` : ''}
 
       <div class="tool-head"><span>Build plan</span><span>Per building: ${esc(fmtNum(plan.unit, 3))}</span></div>
       <div class="calc-plan">
@@ -183,15 +237,30 @@
         <div class="calc-chips">${planChips || '<span class="tool-note">Make a variable first. Then pick the costs below.</span>'}</div>
         <ul class="calc-plan-list">${planRows || '<li class="tool-empty">Pick the variables that hold a cost. For example a = pipes, b = rope.</li>'}</ul>
         <div class="calc-plan-total"><span data-role="planHead">Total for ${plan.count}</span><b data-role="planTotal">${esc(fmtNum(plan.total, 3))}</b></div>
-        ${opts && opts.canList ? '<button type="button" class="tool-btn" data-act="plan-list">Send to a checklist</button>' : ''}
+        <div class="calc-plan-actions">
+          <button type="button" class="mini-btn" data-act="copy-plan" title="Copy the build plan as plain text">Copy text</button>
+          <button type="button" class="mini-btn" data-act="plan-csv" title="Copy the build plan as CSV (cost, unit, total)">Copy CSV</button>
+          ${opts && opts.canList ? '<button type="button" class="tool-btn" data-act="plan-list">Send to a checklist</button>' : ''}
+        </div>
+        <div class="calc-add oi-calc-plan-save">
+          <input class="tool-input" data-role="planName" type="text" maxlength="40" placeholder="Plan name" value="${esc(draft.calc.planName || '')}" aria-label="Build plan name" />
+          <button type="button" class="tool-btn" data-act="save-plan">Save plan</button>
+        </div>
+        ${savedPlans ? `<ul class="saved-list calc-plans" aria-label="Saved build plans">${savedPlans}</ul>` : '<p class="tool-empty oi-calc-plan-empty">No saved plans yet.</p>'}
       </div>
 
       <div class="tool-head"><span>Sheet</span><span class="calc-head-btns">
         ${calc.undo && calc.undo.length ? '<button type="button" class="mini-btn" data-act="undo">Undo</button>' : ''}
         <button type="button" class="mini-btn" data-act="copy-sheet">Copy</button>
+        <button type="button" class="mini-btn" data-act="copy-csv" title="Copy the sheet as CSV (expr, value, note)">Copy CSV</button>
+        <button type="button" class="mini-btn" data-act="sheet-to-note" title="Send the sheet to Notes as a Markdown table">To Notes</button>
         <button type="button" class="mini-btn" data-act="clear">Clear</button>
       </span></div>
-      <ul class="calc-lines">${entries || '<li class="tool-empty">No lines yet. Do the math, then add it.</li>'}</ul>
+      <div class="oi-calc-line-search">
+        <input class="tool-input" data-role="lineSearch" type="search" maxlength="60" placeholder="Search lines…" aria-label="Search lines on this sheet" value="${esc(draft.calc.lineFilter || '')}" />
+        <span class="oi-muted" data-role="lineCount"></span>
+      </div>
+      <ul class="calc-lines">${entries || '<li class="tool-empty">No lines yet. Do the math, then add it.</li>'}${entries ? '<li class="tool-empty" data-role="lineEmpty" hidden>No lines match.</li>' : ''}</ul>
       ${totals ? `<div class="calc-totals"><div class="tool-head"><span>Total</span></div><ul>${totals}</ul></div>` : ''}
 
       <div class="calc-add">
@@ -267,6 +336,51 @@
     const suggest = host.querySelector('[data-role="calcSuggest"]');
     const label = host.querySelector('[data-role="label"]');
     const sheetName = host.querySelector('[data-role="sheetName"]');
+    const exprError = host.querySelector('[data-role="exprError"]');
+    const lineSearch = host.querySelector('[data-role="lineSearch"]');
+    const lineCount = host.querySelector('[data-role="lineCount"]');
+    const lineEmpty = host.querySelector('[data-role="lineEmpty"]');
+    const noteChips = host.querySelector('[data-role="noteChips"]');
+    const notePreviewEl = host.querySelector('[data-role="notePreview"]');
+    const getDisplay = () => (calc.display && typeof calc.display === 'object' ? calc.display : { fraction: false, round: 0, copyMode: 'line' });
+
+    const updateNoteHints = () => {
+      if (!label) return;
+      const scope = varScope(calc);
+      const current = input.value.trim();
+      const assign = calc.mode === 'simple' ? null : parseAssign(current);
+      let draftValue = null;
+      if (current && !assign) {
+        const v = evalExpr(current, scope);
+        draftValue = v === null ? null : v;
+      }
+      const prev = notePreview(calc.entries, label.value, draftValue);
+      if (notePreviewEl) notePreviewEl.textContent = prev.text || '';
+      if (noteChips) {
+        const list = noteLabelSuggestions(noteLabels(calc), label.value);
+        noteChips.innerHTML = '';
+        list.forEach((name) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'oi-chip';
+          chip.dataset.act = 'pick-label';
+          chip.dataset.label = name;
+          chip.textContent = name;
+          chip.title = `Use note "${name}"`;
+          noteChips.appendChild(chip);
+        });
+      }
+    };
+    if (noteChips) {
+      noteChips.addEventListener('click', (event) => {
+        const chip = event.target && event.target.closest ? event.target.closest('[data-act="pick-label"]') : null;
+        if (!chip || !label) return;
+        label.value = chip.dataset.label || '';
+        draft.calc.label = label.value;
+        updateNoteHints();
+        label.focus();
+      });
+    }
 
     host.querySelectorAll('[data-act="calc-mode"]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -292,17 +406,33 @@
       const assign = calc.mode === 'simple' ? null : parseAssign(text);
       const scope = varScope(calc);
       const value = assign ? evalExpr(assign.expr, scope) : evalExpr(text, scope);
+      const display = getDisplay();
       draft.calc.expr = text;
       draft.calc.result = value;
       const empty = text.trim() === '';
-      out.textContent = value === null ? (empty ? '0' : '—') : assign ? `${assign.name} = ${fmtNum(value)}` : fmtNum(value);
+      out.textContent = value === null ? (empty ? '0' : '—') : assign ? `${assign.name} = ${formatAnswer(assign.expr, value, display)}` : formatAnswer(text, value, display);
       out.classList.toggle('bad', value === null && !empty);
+      out.classList.toggle('oi-calc-long', out.textContent.length > 14);
+      if (exprError) {
+        const bad = !empty && value === null;
+        exprError.hidden = !bad;
+        exprError.textContent = bad ? explainCalcError(assign ? assign.expr : text, scope) : '';
+      }
       if (copyResult) {
         copyResult.disabled = value === null;
-        copyResult.title = value === null ? 'Nothing to copy yet' : 'Copy the answer';
+        copyResult.title = value === null ? 'Nothing to copy yet' : display.copyMode === 'answer' ? 'Copy the answer' : 'Copy the expression and answer';
       }
       if (suggest) {
-        const items = window.OverlayOverhaul && typeof OverlayOverhaul.calcSuggestions === 'function' ? OverlayOverhaul.calcSuggestions(text) : [];
+        const base = window.OverlayOverhaul && typeof OverlayOverhaul.calcSuggestions === 'function' ? OverlayOverhaul.calcSuggestions(text) : [];
+        const extra = typeof calcExtraSuggestions === 'function' ? calcExtraSuggestions(text) : [];
+        const seen = new Set();
+        const items = [];
+        [...base, ...extra].forEach((item) => {
+          if (!item || seen.has(item.name)) return;
+          seen.add(item.name);
+          items.push(item);
+        });
+        items.splice(6);
         suggest.innerHTML = '';
         suggest.hidden = !items.length;
         items.forEach((item) => {
@@ -327,6 +457,7 @@
           suggest.append(b);
         });
       }
+      updateNoteHints();
     };
 
     const baseInput = host.querySelector('[data-role="baseInput"]');
@@ -338,7 +469,9 @@
           return;
         }
         const res = window.OverlayOverhaul && typeof OverlayOverhaul.baseConvertText === 'function' ? OverlayOverhaul.baseConvertText(baseInput.value) : { ok: false, error: 'Converter is not loaded.' };
-        baseOut.textContent = res.ok ? `BIN ${res.bin} · OCT ${res.oct} · DEC ${res.dec} · HEX ${res.hex}` : res.error || 'Could not convert.';
+        baseOut.textContent = res.ok
+          ? `${res.bitCount || 0} bit${res.bitCount === 1 ? '' : 's'} · BIN ${res.bits || res.bin} · OCT ${res.oct} · DEC ${res.dec} · HEX ${res.hex}`
+          : res.error || 'Could not convert.';
         baseOut.classList.toggle('warn', !res.ok);
       };
       baseInput.addEventListener('input', showBase);
@@ -377,6 +510,7 @@
       draft.calc.result = null;
       out.textContent = '0';
       out.classList.remove('bad');
+      out.classList.remove('oi-calc-long');
       if (copyResult) {
         copyResult.disabled = true;
         copyResult.title = 'Nothing to copy yet';
@@ -387,6 +521,22 @@
 
     input.addEventListener('input', showValue);
     input.addEventListener('keydown', (event) => {
+      if ((event.key === '(' || event.key === ')') && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        const start = input.selectionStart == null ? input.value.length : input.selectionStart;
+        const end = input.selectionEnd == null ? start : input.selectionEnd;
+        const res = parenKey(input.value, start, end, event.key);
+        if (res.handled) {
+          event.preventDefault();
+          input.value = res.value;
+          try {
+            input.setSelectionRange(res.caret, res.caret);
+          } catch (err) {
+            /* optional */
+          }
+          showValue();
+          return;
+        }
+      }
       if (event.key === 'Enter') {
         event.preventDefault();
         if (calc.mode === 'simple') {
@@ -430,11 +580,18 @@
     if (label) {
       label.addEventListener('input', () => {
         draft.calc.label = label.value;
+        updateNoteHints();
       });
     }
     if (sheetName) {
       sheetName.addEventListener('input', () => {
         draft.calc.sheetName = sheetName.value;
+      });
+    }
+    const planName = host.querySelector('[data-role="planName"]');
+    if (planName) {
+      planName.addEventListener('input', () => {
+        draft.calc.planName = planName.value;
       });
     }
 
@@ -446,6 +603,16 @@
         else if (act === 'equals') {
           if (!commitSimple()) showValue();
           return;
+        } else if (act === 'ins:(') {
+          const start = input.selectionStart == null ? input.value.length : input.selectionStart;
+          const end = input.selectionEnd == null ? start : input.selectionEnd;
+          const ins = insertParenAt(input.value, start, end);
+          input.value = ins.value;
+          try {
+            input.setSelectionRange(ins.caret, ins.caret);
+          } catch (err) {
+            /* optional */
+          }
         } else if (act.startsWith('ins:')) input.value += act.slice(4);
         input.focus();
         showValue();
@@ -499,7 +666,12 @@
       copyResult.addEventListener('click', (event) => {
         const value = draft.calc.result;
         if (value === null || value === undefined || !input.value.trim()) return;
-        copyText(String(value)).then((ok) => {
+        const expr = input.value.trim();
+        const display = getDisplay();
+        const assign = calc.mode === 'simple' ? null : parseAssign(expr);
+        const answer = assign ? `${assign.name} = ${formatAnswer(assign.expr, value, display)}` : formatAnswer(expr, value, display);
+        const text = assign || display.copyMode === 'answer' ? answer : `${expr} = ${answer}`;
+        copyText(text).then((ok) => {
           flash(event.currentTarget, ok ? 'Copied' : 'Copy');
         });
       });
@@ -526,7 +698,8 @@
         const q = sheetFilter.trim().toLowerCase();
         let shownCount = 0;
         host.querySelectorAll('.saved-row[data-sheet]').forEach((row) => {
-          const hit = !q || String(row.dataset.sheet || '').toLowerCase().includes(q);
+          const hay = String(row.dataset.hay || row.dataset.sheet || '').toLowerCase();
+          const hit = !q || hay.includes(q);
           row.hidden = !hit;
           if (hit) shownCount += 1;
         });
@@ -540,7 +713,7 @@
     const copySheet = host.querySelector('[data-act="copy-sheet"]');
     if (copySheet) {
       copySheet.addEventListener('click', (event) => {
-        copyText(sheetText(calc)).then((ok) => {
+        copyText(sheetText(calc, getDisplay())).then((ok) => {
           flash(event.currentTarget, ok ? 'Copied' : 'Copy');
         });
       });
@@ -549,11 +722,46 @@
     if (copySimple) {
       copySimple.addEventListener('click', (event) => {
         const lines = (calc.simple && calc.simple.entries ? calc.simple.entries : [])
-          .map((entry) => `${entry.expr} = ${fmtNum(entry.value)}`)
+          .map((entry) => `${entry.expr} = ${formatAnswer(entry.expr, entry.value, getDisplay())}`)
           .reverse();
         copyText(lines.join('\n')).then((ok) => flash(event.currentTarget, ok ? 'Copied' : 'Copy'));
       });
     }
+    const copyCsvBtn = host.querySelector('[data-act="copy-csv"]');
+    if (copyCsvBtn) {
+      copyCsvBtn.addEventListener('click', (event) => {
+        copyText(sheetCsv(calc)).then((ok) => flash(event.currentTarget, ok ? 'Copied' : 'Copy CSV'));
+      });
+    }
+    const sheetToNote = host.querySelector('[data-act="sheet-to-note"]');
+    if (sheetToNote) {
+      sheetToNote.addEventListener('click', async (event) => {
+        const md = sheetMarkdown(calc);
+        const makeNote = typeof window.createNote === 'function' ? window.createNote : null;
+        if (!makeNote) {
+          const ok = await copyText(md);
+          flash(event.currentTarget, ok ? 'Copied' : 'To Notes');
+          if (ok) toast('Markdown copied — paste it into a note.', 'good');
+          return;
+        }
+        const note = makeNote(null);
+        if (!note) return;
+        const id = C.uid ? C.uid() : `b_${Date.now().toString(36)}`;
+        note.blocks = [{ id, type: 'text', text: md, htmlOk: false, size: md.length }];
+        note.title = 'Calc sheet';
+        if (typeof window.noteTouch === 'function') window.noteTouch(note);
+        if (typeof window.save === 'function') window.save();
+        if (typeof window.renderNotes === 'function') window.renderNotes();
+        flash(event.currentTarget, 'Sent to Notes');
+        toast('Sheet sent to Notes.', 'good');
+      });
+    }
+    host.querySelectorAll('[data-act="copy-total"]').forEach((btn) => {
+      btn.addEventListener('click', (event) => {
+        const text = `${btn.dataset.label}: ${btn.dataset.total}`;
+        copyText(text).then((ok) => flash(event.currentTarget, ok ? '✓' : '⧉'));
+      });
+    });
     const addPreview = host.querySelector('[data-act="add-preview"]');
     if (addPreview) {
       addPreview.addEventListener('click', () => {
@@ -641,6 +849,11 @@
     });
     host.querySelectorAll('[data-act="del-sheet"]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        const sheet = calc.sheets.find((item) => item.id === btn.dataset.id);
+        if (needsDeleteConfirm(sheet)) {
+          const ask = typeof window.confirm === 'function' ? window.confirm : () => true;
+          if (!ask(deleteConfirmText(sheet))) return;
+        }
         mutate({ action: 'delete-saved', id: btn.dataset.id });
         ensure();
       });
@@ -832,9 +1045,91 @@
       });
     }
 
+    /* ---------- 2.23: line search, display options, saved plans ---------- */
+    const applyLineFilter = () => {
+      const q = String(draft.calc.lineFilter || '').trim().toLowerCase();
+      const map = new Map((calc.entries || []).map((entry) => [entry.id, entry]));
+      let shown = 0;
+      let total = 0;
+      host.querySelectorAll('.calc-line').forEach((row) => {
+        const entry = map.get(row.dataset.id);
+        if (entry) total += 1;
+        const hit = !q || (entry ? lineMatches(entry, q) : true);
+        row.hidden = !hit;
+        if (hit) shown += 1;
+      });
+      if (lineCount) lineCount.textContent = q ? `${shown} of ${total} line${total === 1 ? '' : 's'}` : '';
+      if (lineEmpty) lineEmpty.hidden = !(q && shown === 0 && total > 0);
+    };
+    if (lineSearch) {
+      lineSearch.addEventListener('input', () => {
+        draft.calc.lineFilter = lineSearch.value.slice(0, 60);
+        applyLineFilter();
+      });
+    }
+    applyLineFilter();
+
+    const fracToggle = host.querySelector('[data-role="fracToggle"]');
+    if (fracToggle) {
+      fracToggle.addEventListener('change', () => {
+        mutate({ action: 'display', fields: { fraction: fracToggle.checked } });
+        ensure();
+      });
+    }
+    const roundSel = host.querySelector('[data-role="roundSel"]');
+    if (roundSel) {
+      roundSel.addEventListener('change', () => {
+        mutate({ action: 'display', fields: { round: roundSel.value } });
+        ensure();
+      });
+    }
+    const copyModeSel = host.querySelector('[data-role="copyModeSel"]');
+    if (copyModeSel) {
+      copyModeSel.addEventListener('change', () => {
+        mutate({ action: 'display', fields: { copyMode: copyModeSel.value } });
+        ensure();
+      });
+    }
+
+    const savePlanBtn = host.querySelector('[data-act="save-plan"]');
+    if (savePlanBtn) {
+      savePlanBtn.addEventListener('click', () => {
+        const result = mutate({ action: 'save-plan', name: (planName && planName.value) || draft.calc.planName });
+        if (result && result.ok) {
+          draft.calc.planName = '';
+          ensure();
+        }
+      });
+    }
+    host.querySelectorAll('[data-act="load-plan"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const result = mutate({ action: 'load-plan', id: btn.dataset.id });
+        if (result && result.ok) ensure();
+      });
+    });
+    host.querySelectorAll('[data-act="del-plan"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        mutate({ action: 'delete-plan', id: btn.dataset.id });
+        ensure();
+      });
+    });
+    const copyPlan = host.querySelector('[data-act="copy-plan"]');
+    if (copyPlan) {
+      copyPlan.addEventListener('click', (event) => {
+        copyText(planText(buildPlan(calc))).then((ok) => flash(event.currentTarget, ok ? 'Copied' : 'Copy text'));
+      });
+    }
+    const planCsvBtn = host.querySelector('[data-act="plan-csv"]');
+    if (planCsvBtn) {
+      planCsvBtn.addEventListener('click', (event) => {
+        copyText(planCsv(buildPlan(calc))).then((ok) => flash(event.currentTarget, ok ? 'Copied' : 'Copy CSV'));
+      });
+    }
+
     /* The main Calc panel keeps the binding so Alt+M can toggle the mode. */
     if (host.id === 'calcBody') calcBinding = { host, calc, handlers };
     if (input.value.trim()) showValue();
+    else updateNoteHints();
   }
 
   /* Alt+M flips between Simple and In depth while the Calc tab is open. */

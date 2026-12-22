@@ -234,20 +234,37 @@ function renderCardNotes() {
     <div class="nt-row-actions">
       <button class="btn primary" type="button" data-card="newNote">+ New note</button>
       <button class="btn" type="button" data-card="newFolder">+ Folder</button>
+      <button class="btn" type="button" data-card="clipNote" title="Make a new note from the text in your clipboard">From clipboard</button>
+      <button class="btn" type="button" data-card="dailyNote" title="Open or create today's daily note">Daily note</button>
+      <button class="btn" type="button" data-card="importMd" title="Import Markdown text as a new note">Import…</button>
+      <button class="btn" type="button" data-card="links" title="Find broken wiki links and orphan notes">Links</button>
       <button class="btn" type="button" data-card="openBig">Big view</button>
       <button class="btn" type="button" data-card="sort" title="Sort the card list by title (A to Z) or by recent edit">Sort: Recent</button>
       <button class="btn" type="button" data-card="density" title="Compact cards show less space between notes">Compact</button>
       <button class="btn" type="button" data-card="settings" title="Notes settings" aria-label="Notes settings">⚙</button>
     </div>
-    <input class="nt-mini-input" id="filterNotes" type="search" maxlength="60" placeholder="Search notes… (Ctrl+F)" aria-label="Search notes" value="${esc(noteFilter)}" />
+    <div class="oi-notes-searchrow">
+      <input class="nt-mini-input" id="filterNotes" type="search" maxlength="60" placeholder="Search notes, folder:, tag:, is:pinned… (Ctrl+F)" title="Search title and text. Use tag:boss for hashtags, folder:guides for a folder and its subfolders, is:pinned or is:locked for flags." aria-label="Search notes" value="${esc(noteFilter)}" />
+      <button class="btn" type="button" data-card="saveSearch" title="Save the current search as a smart folder">☆ Save search</button>
+    </div>
+    <div id="noteSmartChips" class="oi-notes-chiprow" aria-label="Smart folders" hidden></div>
+    <div id="noteTagChips" class="oi-notes-chiprow" aria-label="Note tags" hidden></div>
     <div id="noteFolderChips">${folderChipsHtml('filter', notesUi.listFolder)}</div>
     <div class="list-head"><span class="mini-label">Notes</span><span class="range-val" id="noteCount">${state.notes.length}</span></div>
     <div id="notesCardList"></div>
     <p class="nt-status" data-role="cardStatus">${esc(notesUi.status)}</p>`;
   syncCardTools(host);
   renderCardList();
+  if (typeof renderNoteTopChips === 'function') renderNoteTopChips();
   host.querySelector('[data-card="newNote"]').addEventListener('click', () => createNote(cardTargetFolder()));
   host.querySelector('[data-card="newFolder"]').addEventListener('click', () => newFolder(cardTargetFolder()));
+  host.querySelector('[data-card="clipNote"]').addEventListener('click', () => newNoteFromClipboard());
+  host.querySelector('[data-card="dailyNote"]').addEventListener('click', () => openDailyNote());
+  host.querySelector('[data-card="importMd"]').addEventListener('click', () => openImportMarkdownModal());
+  host.querySelector('[data-card="links"]').addEventListener('click', () => openLinkCheckerModal());
+  host.querySelector('[data-card="saveSearch"]').addEventListener('click', () => {
+    if (typeof saveCurrentSearchAsSmartFolder === 'function') saveCurrentSearchAsSmartFolder();
+  });
   host.querySelector('[data-card="openBig"]').addEventListener('click', () => openNotesBig(true));
   host.querySelector('[data-card="settings"]').addEventListener('click', () => openNotesSettings());
   host.querySelector('[data-card="sort"]').addEventListener('click', () => {
@@ -355,6 +372,7 @@ function renderCardList() {
     count.textContent = filtered ? `${notes.length} / ${state.notes.length}` : String(state.notes.length);
     count.title = `${notes.length} shown of ${state.notes.length} notes`;
   }
+  if (typeof renderNoteTopChips === 'function') renderNoteTopChips();
   if (!notes.length) {
     const emptyMsg = state.notes.length
       ? `${q ? `No notes match "${esc(q)}"` : 'No notes in this folder'}${filtered ? ` (0 of ${state.notes.length} shown)` : ''}.`
@@ -821,6 +839,7 @@ function renderSidebarTree() {
     if (hint) hint.textContent = `Matching: ${found.length} of ${state.notes.length}`;
     bindTreeEvents(wrap);
     syncMoveUndoBtn();
+    if (typeof renderNoteTopChips === 'function') renderNoteTopChips();
     return;
   }
   wrap.dataset.treeSearch = '';
@@ -831,6 +850,7 @@ function renderSidebarTree() {
   if (hint) hint.textContent = `${state.notes.length} ${state.notes.length === 1 ? 'note' : 'notes'} · ${state.noteFolders.length} ${state.noteFolders.length === 1 ? 'folder' : 'folders'}`;
   bindTreeEvents(wrap);
   syncMoveUndoBtn();
+  if (typeof renderNoteTopChips === 'function') renderNoteTopChips();
 }
 
 function renderBigMain() {
@@ -987,13 +1007,17 @@ function renderBigNotes() {
           <button class="btn primary" type="button" data-side="newNote">+ Note</button>
           <button class="btn" type="button" data-side="newFolder">+ Folder</button>
           <button class="btn" type="button" data-side="web">Web view</button>
+          <button class="btn" type="button" data-side="daily" title="Open or create today's daily note">Daily note</button>
+          <button class="btn" type="button" data-side="import" title="Import Markdown text as a new note">Import…</button>
+          <button class="btn" type="button" data-side="links" title="Check wiki links and orphan notes">Check links</button>
           <button class="btn" type="button" data-side="settings" title="Notes settings" aria-label="Notes settings">⚙</button>
           <button class="btn" type="button" data-side="density" title="Compact cards in the card list">Compact</button>
           <button class="btn" type="button" data-side="collapseAll" title="Collapse all folders" aria-label="Collapse all folders">⊟</button>
           <button class="btn" type="button" data-side="expandAll" title="Expand all folders" aria-label="Expand all folders">⊞</button>
           <button class="btn" type="button" data-side="hideSidebar" title="Hide sidebar" aria-label="Hide sidebar">◧</button>
         </div>
-        <input class="nt-mini-input nt-search" id="noteSideSearch" type="search" maxlength="60" placeholder="Search notes… (Ctrl+F)" aria-label="Search notes" />
+        <input class="nt-mini-input nt-search" id="noteSideSearch" type="search" maxlength="60" placeholder="Search notes, folder:, tag:, is:pinned… (Ctrl+F)" title="Search title and text. Use tag:boss for hashtags, folder:guides for a folder and its subfolders, is:pinned or is:locked for flags." aria-label="Search notes" />
+        <div id="noteSideChips" class="oi-notes-chiprow oi-notes-sidechips" aria-label="Smart folders and tags" hidden></div>
         <div class="nt-drop-hint" data-role="dropHint" hidden></div>
         <div class="nt-recent" id="notesRecent"></div>
         <div class="nt-tree-wrap" id="notesTreeWrap"></div>
@@ -1030,6 +1054,9 @@ function renderBigNotes() {
       renderNotes();
     });
     host.querySelector('[data-side="settings"]').addEventListener('click', () => openNotesSettings());
+    host.querySelector('[data-side="daily"]').addEventListener('click', () => openDailyNote());
+    host.querySelector('[data-side="import"]').addEventListener('click', () => openImportMarkdownModal());
+    host.querySelector('[data-side="links"]').addEventListener('click', () => openLinkCheckerModal());
     host.querySelector('[data-side="density"]').addEventListener('click', () => {
       settings.notes.cardDensity = settings.notes.cardDensity === 'compact' ? 'comfortable' : 'compact';
       save();
@@ -1173,6 +1200,41 @@ function startLineEdit(note, blockId, line) {
   renderNotes();
 }
 
+/* Scroll to a heading line from the Big view outline. */
+function scrollToOutlineHeading(blockId, line) {
+  if (!blockId || !Number.isFinite(line)) return false;
+  const host = notesUi.big ? $('notesBigMain') : $('notesCardHost');
+  if (!host) return false;
+  const find = () => host.querySelector(`.nt-chunk[data-block-id="${blockId}"][data-line="${line}"], .nt-line-input[data-block-id="${blockId}"][data-line="${line}"]`);
+  let target = find();
+  if (!target) {
+    const more = host.querySelector('.nt-more-btn');
+    if (more) {
+      more.click();
+      target = find();
+    }
+  }
+  if (!target) {
+    const blockEl = host.querySelector(`.nt-block[data-block-id="${blockId}"]`);
+    if (blockEl) target = blockEl;
+  }
+  if (!target) return false;
+  const smooth = typeof motionEnabled === 'function' ? motionEnabled() : settings.ui.motion !== false;
+  try {
+    target.scrollIntoView({ block: 'center', inline: 'nearest', behavior: smooth ? 'smooth' : 'auto' });
+  } catch (err) {
+    /* scrolling is optional */
+  }
+  target.classList.remove('nt-outline-hit');
+  void target.offsetWidth;
+  target.classList.add('nt-outline-hit');
+  clearTimeout(scrollToOutlineHeading.timer);
+  scrollToOutlineHeading.timer = setTimeout(() => {
+    if (target.isConnected) target.classList.remove('nt-outline-hit');
+  }, 1500);
+  return true;
+}
+
 function buildNoteEditor(host, note, opts) {
   const big = Boolean(opts && opts.big);
   const locked = Boolean(note.locked);
@@ -1187,6 +1249,15 @@ function buildNoteEditor(host, note, opts) {
   const folderChips = locked
     ? `<span class="nt-ed-folder-static">Folder: ${esc(note.folderId && folderById(note.folderId) ? folderPath(note.folderId) : 'No folder')}</span>`
     : `<div class="nt-ed-folder" data-role="editorFolderChips"><span class="nt-ed-folder-label">Folder</span>${folderChipsHtml('editor', note.folderId || '')}</div>`;
+  const outline = big && typeof NotesMd.outlineFromBlocks === 'function' ? NotesMd.outlineFromBlocks(note.blocks) : [];
+  const outlineHtml = outline.length
+    ? `<nav class="nt-outline" aria-label="Outline"><span class="nt-outline-title">Outline</span><ol class="nt-outline-list">${outline
+        .map(
+          (h, i) =>
+            `<li class="nt-outline-li" style="--nt-ol:${Math.max(0, Math.min(5, h.level - 1))}"><button class="nt-outline-item" type="button" data-outline-index="${i}" data-outline-block="${esc(h.blockId)}" data-outline-line="${h.line}" title="Go to ${esc(h.text)}">${esc(h.text)}</button></li>`
+        )
+        .join('')}</ol></nav>`
+    : '';
   const toolbarHtml = locked
     ? ''
     : `
@@ -1214,6 +1285,7 @@ function buildNoteEditor(host, note, opts) {
       <button class="nt-tool" type="button" data-tool="jump" title="Jump: turn words into a link that goes to a marker in this note">Jump</button>
       <button class="nt-tool" type="button" data-tool="table" title="Insert a table">Table</button>
       <button class="nt-tool" type="button" data-tool="tree" title="Insert a tree (nested list)">Tree</button>
+      <button class="nt-tool" type="button" data-tool="toc" title="Insert a table of contents from this note's headings">Contents</button>
       <button class="nt-tool nt-cheat-btn" type="button" data-tool="help" title="Markdown cheat sheet" aria-label="Markdown cheat sheet">?</button>
       <span class="nt-tool-sep"></span>
       <button class="nt-tool" type="button" data-tool="undo" title="Undo (Ctrl+Z)">Undo</button>
@@ -1225,6 +1297,7 @@ function buildNoteEditor(host, note, opts) {
       ${big ? '' : '<button class="btn nt-back-btn" type="button" data-ed="back">‹ Notes</button>'}
       ${titleHtml}
       <div class="nt-ed-actions">
+        <button class="btn nt-remind-btn" type="button" data-ed="remind" title="Add a reminder for tomorrow at 09:00">Remind</button>
         <button class="btn nt-export-btn" type="button" data-ed="export" title="Export this note as Markdown, plain text, or a ZIP bundle">Export…</button>
         <button class="btn nt-dup-btn" type="button" data-ed="duplicate" title="Make a copy of this note">⧉ Copy</button>
         <button class="nt-icon-btn${note.pinned ? ' on' : ''}" type="button" data-ed="pin" title="${note.pinned ? 'Unpin' : 'Pin to top'}" aria-label="Pin note">${note.pinned ? '★' : '☆'}</button>
@@ -1240,13 +1313,22 @@ function buildNoteEditor(host, note, opts) {
       ${folderChips}
       <span data-role="saveState">Autosaved</span>
       <span data-role="wordCount" title="Words in the title and body">${esc(wordCountLabel(note))}</span>
+      <span data-role="readability" title="Flesch Reading Ease of the note text">${esc(typeof readabilityLabel === 'function' ? readabilityLabel(note) : '')}</span>
+      <span data-role="imageSize" title="Total size of images in this note">Images: …</span>
       <span>Edited ${esc(noteDate(note.updatedAt))}</span>
       <span class="nt-ed-meta-acts">
+        <button class="btn slim" type="button" data-ed="history" title="Earlier versions of this note">History</button>
+        <button class="btn slim" type="button" data-ed="sendTasks" title="Create a checklist from the - [ ] task lines in this note">Send tasks</button>
         <button class="btn slim" type="button" data-ed="copyMd" title="Copy this whole note as Markdown">Copy MD</button>
         <button class="btn slim" type="button" data-ed="copyText" title="Copy this whole note as plain text, without Markdown marks">Copy text</button>
+        <button class="btn slim" type="button" data-ed="copyLink" title="Copy a [[wiki link]] to this note">Copy link</button>
+        <button class="btn slim" type="button" data-ed="aliases" title="Other names that [[wiki links]] can use for this note">Aliases</button>
+        <button class="btn slim" type="button" data-ed="merge" title="${locked ? 'Unlock this note before merging it' : 'Add this note to the end of another note'}" ${locked ? 'disabled' : ''}>Merge…</button>
+        <button class="btn slim" type="button" data-ed="split" title="${locked ? 'Unlock this note before splitting it' : 'Split this note at the cursor into a new note'}" ${locked ? 'disabled' : ''}>Split here</button>
       </span>
     </div>
     ${toolbarHtml}
+    ${outlineHtml}
     <div class="nt-work">
       ${locked ? '' : '<aside class="nt-rail" data-role="rail" aria-label="Add blocks"></aside>'}
       <div class="nt-canvas">
@@ -1262,6 +1344,9 @@ function buildNoteEditor(host, note, opts) {
   host.append(root);
   bindNoteEditor(root, note, big);
   syncNoteToolbar(root, note);
+  if (window.OverlayIdeasNotes && typeof window.OverlayIdeasNotes.updateImageSize === 'function') {
+    window.OverlayIdeasNotes.updateImageSize(root, note);
+  }
 }
 
 function bindNoteEditor(root, note, big) {
@@ -1302,6 +1387,36 @@ function bindNoteEditor(root, note, big) {
       }
     });
   }
+  const remindBtn = root.querySelector('[data-ed="remind"]');
+  if (remindBtn) {
+    remindBtn.addEventListener('click', () => {
+      if (remindBtn.disabled) return;
+      remindBtn.disabled = true;
+      noteRemind(note);
+      setTimeout(() => {
+        if (remindBtn.isConnected) remindBtn.disabled = false;
+      }, 700);
+    });
+  }
+  const tasksBtn = root.querySelector('[data-ed="sendTasks"]');
+  if (tasksBtn) {
+    tasksBtn.addEventListener('click', () => {
+      if (tasksBtn.disabled) return;
+      tasksBtn.disabled = true;
+      noteSendTasks(note);
+      setTimeout(() => {
+        if (tasksBtn.isConnected) tasksBtn.disabled = false;
+      }, 500);
+    });
+  }
+  const historyBtn = root.querySelector('[data-ed="history"]');
+  if (historyBtn) historyBtn.addEventListener('click', () => openNoteHistory(note));
+  root.querySelectorAll('[data-outline-index]').forEach((btn) => {
+    btn.addEventListener('click', (event) => {
+      event.preventDefault();
+      scrollToOutlineHeading(btn.dataset.outlineBlock, Number(btn.dataset.outlineLine));
+    });
+  });
   const pinBtn = root.querySelector('[data-ed="pin"]');
   if (pinBtn) pinBtn.addEventListener('click', () => toggleNotePin(note));
   const exportBtn = root.querySelector('[data-ed="export"]');
@@ -1347,6 +1462,39 @@ function bindNoteEditor(root, note, big) {
       }
       copyTextBtn.disabled = false;
       setNotesStatus(ok ? 'Copied the note as plain text.' : 'Could not copy the note.', ok ? 'good' : 'bad', { transient: true });
+    });
+  }
+  const copyLinkBtn = root.querySelector('[data-ed="copyLink"]');
+  if (copyLinkBtn) {
+    copyLinkBtn.addEventListener('click', async () => {
+      const link = typeof noteWikiLink === 'function' ? noteWikiLink(note) : `[[${noteTitle(note)}]]`;
+      copyLinkBtn.disabled = true;
+      let ok = false;
+      try {
+        ok = await copyNoteText(link);
+      } catch (err) {
+        ok = false;
+      }
+      copyLinkBtn.disabled = false;
+      setNotesStatus(ok ? `Copied ${link}.` : 'Could not copy the link.', ok ? 'good' : 'bad', { transient: true });
+    });
+  }
+  const aliasesBtn = root.querySelector('[data-ed="aliases"]');
+  if (aliasesBtn) {
+    aliasesBtn.addEventListener('click', () => {
+      if (typeof openAliasesModal === 'function') openAliasesModal(note);
+    });
+  }
+  const mergeBtn = root.querySelector('[data-ed="merge"]');
+  if (mergeBtn) {
+    mergeBtn.addEventListener('click', () => {
+      if (typeof openMergeNoteModal === 'function') openMergeNoteModal(note);
+    });
+  }
+  const splitBtn = root.querySelector('[data-ed="split"]');
+  if (splitBtn) {
+    splitBtn.addEventListener('click', () => {
+      if (typeof splitOpenNoteAtCursor === 'function') splitOpenNoteAtCursor();
     });
   }
   const lockBtn = root.querySelector('[data-ed="lock"]');

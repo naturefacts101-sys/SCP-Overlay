@@ -1,0 +1,135 @@
+/* 2.23 Good/Great ideas: Backups extras */
+
+.oi-backups-keepbox {
+  margin-top: 8px;
+}
+
+.oi-backups-keep-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.oi-backups-keep-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.oi-backups-keep-input {
+  width: 100%;
+}
+
+.oi-backups-keep-options {
+  margin-top: 8px;
+}
+
+.oi-backups-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--muted, #8b939c);
+  cursor: pointer;
+}
+
+.oi-backups-check input {
+  accent-color: var(--accent, #e8ecf1);
+}
+
+.oi-backups-summary {
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+
+.oi-backups-preview {
+  margin-top: 2px;
+}
+
+.oi-backups-preview.oi-warn,
+.oi-warn {
+  color: var(--warn, #c99632);
+}
+
+.oi-backups-folder-warn {
+  color: var(--warn, #c99632);
+}
+
+.oi-backups-folder-warn.bad {
+  color: var(--danger, #e05555);
+}
+
+.oi-backups-pickwrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.oi-backups-pick {
+  margin-top: 3px;
+  accent-color: var(--accent, #e8ecf1);
+}
+
+.oi-backups-itembody {
+  min-width: 0;
+}
+
+.oi-backups-badge {
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.oi-backups-sum {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  color: var(--dim, #626a73);
+  white-space: nowrap;
+}
+
+.oi-backups-logbar {
+  margin: 6px 0;
+}
+
+.oi-backups-logsearch {
+  flex: 1 1 150px;
+  min-width: 110px;
+}
+
+.oi-backups-dropping {
+  outline: 2px dashed var(--accent-line, rgba(232, 236, 241, 0.42));
+  outline-offset: -6px;
+  background: var(--accent-soft, rgba(232, 236, 241, 0.06));
+}
+
+.oi-backups-logbar .oi-note {
+  margin-top: 4px;
+}
+
+.backup-item .row-actions {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.oi-backups-hub-count {
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.oi-backups-hub-count.danger {
+  color: var(--danger, #e05555);
+  border-color: var(--danger, #e05555);
+}
+
+.oi-backups-hub-count.ok {
+  color: var(--muted, #8b939c);
+}
+
+@media (max-width: 520px) {
+  .oi-backups-keep-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

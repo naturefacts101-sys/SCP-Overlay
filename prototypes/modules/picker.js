@@ -13,7 +13,8 @@
     id: 'picker',
     name: 'Random topic picker',
     icon: '🎲',
-    verdict: 'Marginal',
+    verdict: 'Meh/Ok',
+    tags: ['QOL', 'Customization'],
     summary: 'Picks topics from a list with a repeatable seed, so the same seed gives the same picks. Fun, but not a core study tool.',
     inputs: [
       { key: 'items', label: 'Topics / students (one per line)', type: 'textarea', value: 'Boss attack patterns\nEnchant costs\nWave 5 bugs\nAmmo budget\nHealing items\nMap routes' },

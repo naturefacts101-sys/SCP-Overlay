@@ -1,0 +1,1582 @@
+[
+  {
+    "module": "Stats",
+    "name": "This week vs last week change",
+    "verdict": "Great",
+    "overlap": 30,
+    "band": "25-49",
+    "reason": "Stats shows last-7-day focus time and a bar per day, but no previous 7 days or change %.",
+    "evidence": "app/app-stats.js statsFocusSummary/statsSparkline; Last 7 days card",
+    "where": "app/app-stats.js statsHtml + app/overhaul-core.js helper"
+  },
+  {
+    "module": "Stats",
+    "name": "Best day in the last 7 days",
+    "verdict": "Good",
+    "overlap": 35,
+    "band": "25-49",
+    "reason": "Sparkline bars already show per-day hours in tooltips, but no best-day label.",
+    "evidence": "app/app-stats.js statsSparkline",
+    "where": "app/app-stats.js Last 7 days card"
+  },
+  {
+    "module": "Stats",
+    "name": "Daily average saved focus time (7 days)",
+    "verdict": "Good",
+    "overlap": 25,
+    "band": "25-49",
+    "reason": "Stats shows the 7-day total; the per-day average is not shown.",
+    "evidence": "app/app-stats.js statsFocusSummary; Last 7 days card",
+    "where": "app/app-stats.js Last 7 days card"
+  },
+  {
+    "module": "Stats",
+    "name": "Current vs best day streak",
+    "verdict": "Good",
+    "overlap": 40,
+    "band": "25-49",
+    "reason": "Current day streak is shown in the Stopwatch card; best streak is not.",
+    "evidence": "app/app-stats.js statsDayStreak; Stopwatch card Day streak",
+    "where": "app/app-stats.js Stopwatch card"
+  },
+  {
+    "module": "Stats",
+    "name": "Most-used timer duration",
+    "verdict": "Great",
+    "overlap": 10,
+    "band": "<25",
+    "reason": "No timer-duration statistics exist.",
+    "evidence": "none",
+    "where": "app/app-stats.js + app/overhaul-core.js"
+  },
+  {
+    "module": "Stats",
+    "name": "Timer completion rate",
+    "verdict": "Good",
+    "overlap": 25,
+    "band": "25-49",
+    "reason": "Counters shows timers finished, but there is no started count or rate.",
+    "evidence": "app/app-stats.js Counters Timers finished",
+    "where": "app/app-stats.js + app/overhaul-core.js"
+  },
+  {
+    "module": "Stats",
+    "name": "Enabled alarms and the next ring",
+    "verdict": "Good",
+    "overlap": 40,
+    "band": "25-49",
+    "reason": "Today card shows the next alarm time; enabled alarm count is not shown.",
+    "evidence": "app/app-stats.js Today card Next alarm",
+    "where": "app/app-stats.js Today card"
+  },
+  {
+    "module": "Stats",
+    "name": "Next 7 days planner card",
+    "verdict": "Great",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Today card shows a few current counts, but no 7-day planner (overdue, tomorrow, next 24 h).",
+    "evidence": "app/app-stats.js Today card",
+    "where": "app/app-stats.js new card"
+  },
+  {
+    "module": "Stats",
+    "name": "Top tags across all notes",
+    "verdict": "Great",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Notes compute and show hashtags; Stats has no tag counts.",
+    "evidence": "app/overhaul-core.js noteHashtags; note cards",
+    "where": "app/app-stats.js + app/overhaul-core.js"
+  },
+  {
+    "module": "Stats",
+    "name": "Largest notes (top 3 by words)",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "Library card shows total note words only.",
+    "evidence": "app/app-stats.js Library Words in notes",
+    "where": "app/app-stats.js"
+  },
+  {
+    "module": "Stats",
+    "name": "Stale notes (not opened or edited in 30 days)",
+    "verdict": "Good",
+    "overlap": 10,
+    "band": "<25",
+    "reason": "No stale-note check exists.",
+    "evidence": "none",
+    "where": "app/app-stats.js + app/overhaul-core.js"
+  },
+  {
+    "module": "Stats",
+    "name": "Total reading time for all notes",
+    "verdict": "Good",
+    "overlap": 35,
+    "band": "25-49",
+    "reason": "Editor meta shows per-note reading time and Stats shows total words; no total reading time.",
+    "evidence": "app/notes-ui.js editor meta; app/app-stats.js Library",
+    "where": "app/app-stats.js"
+  },
+  {
+    "module": "Stats",
+    "name": "Folder word-count ranking",
+    "verdict": "Great",
+    "overlap": 35,
+    "band": "25-49",
+    "reason": "Notes by folder shows note counts per folder, not word counts.",
+    "evidence": "app/app-stats.js statsFolderRows; Notes by folder card",
+    "where": "app/app-stats.js Notes by folder"
+  },
+  {
+    "module": "Stats",
+    "name": "Notes share by folder (%)",
+    "verdict": "Good",
+    "overlap": 40,
+    "band": "25-49",
+    "reason": "Notes by folder shows counts per folder; no percentages.",
+    "evidence": "app/app-stats.js statsFolderRows",
+    "where": "app/app-stats.js Notes by folder"
+  },
+  {
+    "module": "Stats",
+    "name": "Broken wiki links count",
+    "verdict": "Great",
+    "overlap": 40,
+    "band": "25-49",
+    "reason": "Link checker lists broken wiki links in Notes; Stats does not count them.",
+    "evidence": "app/notes-md.js brokenWikiLinks; app/notes-tools.js openLinkCheckerModal",
+    "where": "app/app-stats.js + app/overhaul-core.js"
+  },
+  {
+    "module": "Stats",
+    "name": "Orphan notes count",
+    "verdict": "Good",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Backlinks exist per note, but no orphan detection or count.",
+    "evidence": "app/overhaul-ui.js openBacklinksModal",
+    "where": "app/app-stats.js + app/overhaul-core.js"
+  },
+  {
+    "module": "Stats",
+    "name": "Notes with images count",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "No image count in Stats; a media ids helper exists.",
+    "evidence": "app/notes-core.js collectNoteMediaIds; app/app-stats.js Library",
+    "where": "app/app-stats.js Library"
+  },
+  {
+    "module": "Stats",
+    "name": "Checklist completion by list",
+    "verdict": "Great",
+    "overlap": 35,
+    "band": "25-49",
+    "reason": "Today card shows total checklist items done; no per-list completion.",
+    "evidence": "app/app-stats.js Today Checklist items done; Library Checklists",
+    "where": "app/app-stats.js"
+  },
+  {
+    "module": "Stats",
+    "name": "Overdue checklist items count",
+    "verdict": "Great",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Checklist items have due dates and dueLabel; Stats has no overdue count.",
+    "evidence": "app/tools-check.js dueLabel; app/app-stats.js",
+    "where": "app/app-stats.js"
+  },
+  {
+    "module": "Stats",
+    "name": "Checklist items due today and tomorrow",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "No due-today or due-tomorrow checklist count.",
+    "evidence": "app/tools-check.js dueLabel",
+    "where": "app/app-stats.js"
+  },
+  {
+    "module": "Stats",
+    "name": "Zone completion across checklists",
+    "verdict": "Good",
+    "overlap": 10,
+    "band": "<25",
+    "reason": "Zones exist in checklists; Stats has no zone completion.",
+    "evidence": "app/tools-check.js zones",
+    "where": "app/app-stats.js + app/overhaul-core.js"
+  },
+  {
+    "module": "Stats",
+    "name": "Reminder completion rate",
+    "verdict": "Good",
+    "overlap": 30,
+    "band": "25-49",
+    "reason": "Counters shows reminders completed; no done/total rate.",
+    "evidence": "app/app-stats.js Counters Reminders completed",
+    "where": "app/app-stats.js"
+  },
+  {
+    "module": "Stats",
+    "name": "Reminders due in the next 7 days",
+    "verdict": "Great",
+    "overlap": 30,
+    "band": "25-49",
+    "reason": "Today card shows due today; Library shows pending total.",
+    "evidence": "app/app-stats.js Today Reminders due today; Library Reminders pending",
+    "where": "app/app-stats.js"
+  },
+  {
+    "module": "Stats",
+    "name": "Next 3 reminders list",
+    "verdict": "Great",
+    "overlap": 25,
+    "band": "25-49",
+    "reason": "Today card shows a due-today count, not a list of upcoming reminders.",
+    "evidence": "app/app-stats.js Today card",
+    "where": "app/app-stats.js"
+  },
+  {
+    "module": "Stats",
+    "name": "Next milestone for timers finished",
+    "verdict": "Good",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Counters shows timers finished only.",
+    "evidence": "app/app-stats.js Counters",
+    "where": "app/app-stats.js"
+  },
+  {
+    "module": "Stats",
+    "name": "Focus-hours milestone",
+    "verdict": "Good",
+    "overlap": 35,
+    "band": "25-49",
+    "reason": "Focus goals card shows hours and goal progress; no milestone ladder.",
+    "evidence": "app/app-stats.js ovFocusGoals",
+    "where": "app/app-stats.js"
+  },
+  {
+    "module": "Stats",
+    "name": "Notes added this week",
+    "verdict": "Good",
+    "overlap": 25,
+    "band": "25-49",
+    "reason": "Counters shows all-time notes added; no this-week count.",
+    "evidence": "app/app-stats.js Counters Notes added",
+    "where": "app/app-stats.js"
+  },
+  {
+    "module": "Stats",
+    "name": "Export a stats JSON snapshot",
+    "verdict": "Good",
+    "overlap": 30,
+    "band": "25-49",
+    "reason": "Export CSV and Copy summary exist; no JSON snapshot export.",
+    "evidence": "app/app-stats.js exportStatsCsv/copyStatsSummary",
+    "where": "app/app-stats.js actions row"
+  },
+  {
+    "module": "Stats",
+    "name": "Export stats as a Markdown report",
+    "verdict": "Great",
+    "overlap": 45,
+    "band": "25-49",
+    "reason": "Copy summary copies plain-text stats; no Markdown report.",
+    "evidence": "app/app-stats.js statsSummaryText/copyStatsSummary",
+    "where": "app/app-stats.js actions row"
+  },
+  {
+    "module": "Stats",
+    "name": "Add the new stats to the CSV export",
+    "verdict": "Great",
+    "overlap": 35,
+    "band": "25-49",
+    "reason": "statsCsv exports 7 metrics; focus hours, streak, note words and saved lists are missing.",
+    "evidence": "app/overhaul-core.js statsCsv",
+    "where": "app/overhaul-core.js statsCsv + app/app-stats.js"
+  },
+  {
+    "module": "Stats",
+    "name": "Compact stats mode (one list, no cards)",
+    "verdict": "Good",
+    "overlap": 10,
+    "band": "<25",
+    "reason": "Stats always renders cards.",
+    "evidence": "none",
+    "where": "app/app-stats.js + settings"
+  },
+  {
+    "module": "Stats",
+    "name": "Reorder stats cards and remember the order",
+    "verdict": "Good",
+    "overlap": 10,
+    "band": "<25",
+    "reason": "No card reorder exists.",
+    "evidence": "none",
+    "where": "app/app-stats.js"
+  },
+  {
+    "module": "Stats",
+    "name": "Screen-reader table fallback for the cards",
+    "verdict": "Great",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "Cards use sections and lists, not a table fallback.",
+    "evidence": "app/app-stats.js statCard",
+    "where": "app/app-stats.js"
+  },
+  {
+    "module": "Stats",
+    "name": "Click a card to open its tab",
+    "verdict": "Great",
+    "overlap": 10,
+    "band": "<25",
+    "reason": "Cards are not clickable.",
+    "evidence": "none",
+    "where": "app/app-stats.js"
+  },
+  {
+    "module": "Stats",
+    "name": "Empty-state quick actions",
+    "verdict": "Great",
+    "overlap": 30,
+    "band": "25-49",
+    "reason": "First-run quick start card offers Start a timer and Make a note; Stats has no empty-state actions.",
+    "evidence": "app/app.js initQuickStart; #quickStart",
+    "where": "app/app-stats.js empty state"
+  },
+  {
+    "module": "Bar",
+    "name": "Close an open bar panel after 15 s without the pointer",
+    "verdict": "Great",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "Panels close only when clicked again; no idle timer.",
+    "evidence": "app/app-bar.js openModule/applyBarView",
+    "where": "app/app-bar.js + app/app.js"
+  },
+  {
+    "module": "Bar",
+    "name": "Peek the bar when the pointer touches the top screen edge",
+    "verdict": "Great",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Focus profiles can hide the bar after the pointer leaves; no top-edge peek.",
+    "evidence": "app/shared.js focus profiles; electron/main.js pollAuto",
+    "where": "electron/main.js + app/app-bar.js"
+  },
+  {
+    "module": "Bar",
+    "name": "Hide the bar while another app is fullscreen",
+    "verdict": "Good",
+    "overlap": 70,
+    "band": "50-74",
+    "reason": "Fullscreen detector triggers the Focus profile action for the bar at once (hide/minimize/dim/click); top-edge hover peek is missing.",
+    "evidence": "electron/main.js syncFullscreenDetector/pollAuto; focusProfiles.bar",
+    "where": "electron/main.js (extend existing detector)"
+  },
+  {
+    "module": "Bar",
+    "name": "Bar opacity slider separate from UI opacity",
+    "verdict": "Good",
+    "overlap": 45,
+    "band": "25-49",
+    "reason": "One Background opacity slider (40-100%) dims the whole app through --app-alpha, including the bar.",
+    "evidence": "app/index.html #uiOpacity; app/app-core.js --app-alpha",
+    "where": "app/index.html panel-bar + app/app-bar.js + settings.bar"
+  },
+  {
+    "module": "Bar",
+    "name": "Bar font scale (80-140%)",
+    "verdict": "Good",
+    "overlap": 45,
+    "band": "25-49",
+    "reason": "One Text size slider (80-170%) scales the whole app, bar included.",
+    "evidence": "app/index.html #fontScale; app/app-settings.js",
+    "where": "settings.bar + app/app-bar.js + CSS"
+  },
+  {
+    "module": "Bar",
+    "name": "Stopwatch chip shows the running time",
+    "verdict": "Great",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Bar has a stopwatch chip but barModuleText only adds live text for Timer and Reminders.",
+    "evidence": "app/app-bar.js barModuleText",
+    "where": "app/app-bar.js barModuleText/updateBarLabels"
+  },
+  {
+    "module": "Bar",
+    "name": "Checklist chip shows active list progress",
+    "verdict": "Great",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "Bar chip shows only the static label Lists.",
+    "evidence": "app/app-bar.js barModuleText",
+    "where": "app/app-bar.js barModuleText"
+  },
+  {
+    "module": "Bar",
+    "name": "Calc chip shows the last result",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "Bar chip is static; Calc now keeps lastAnswer/Ans.",
+    "evidence": "app/app-bar.js barModuleText; app/tools.js lastAnswer",
+    "where": "app/app-bar.js + app/tools.js"
+  },
+  {
+    "module": "Bar",
+    "name": "Alarm chip shows time until the next alarm",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "Alarm chip is static; barModuleText has no alarm branch.",
+    "evidence": "app/app-bar.js barModuleText",
+    "where": "app/app-bar.js + app/overhaul-core.js"
+  },
+  {
+    "module": "Bar",
+    "name": "Saved lists chip shows how many are saved",
+    "verdict": "Good",
+    "overlap": 10,
+    "band": "<25",
+    "reason": "Saved lists chip is static.",
+    "evidence": "app/app-bar.js barModuleText",
+    "where": "app/app-bar.js"
+  },
+  {
+    "module": "Bar",
+    "name": "Thin progress bar on the running timer chip",
+    "verdict": "Great",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Timer chip shows countdown text; no progress bar.",
+    "evidence": "app/app-bar.js barModuleText; .bar-mod",
+    "where": "app/app-bar.js + styles.css"
+  },
+  {
+    "module": "Bar",
+    "name": "Pulse the timer chip under 60 seconds",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "Timer rows get an ending-soon class, but bar chips do not.",
+    "evidence": "app/app-tools.js ending-soon; app/app-bar.js",
+    "where": "app/app-bar.js + styles.css"
+  },
+  {
+    "module": "Bar",
+    "name": "Small drawn icon on every bar chip",
+    "verdict": "Good",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Drawn icon system and setting exist (OH.ICON_SVG), but bar chips are text only.",
+    "evidence": "app/overhaul-core.js iconHtml/ICON_SVG; app/app-bar.js renderBar",
+    "where": "app/overhaul-core.js icons + app/app-bar.js"
+  },
+  {
+    "module": "Bar",
+    "name": "Long chip labels cut with an ellipsis and full tooltip",
+    "verdict": "Good",
+    "overlap": 45,
+    "band": "25-49",
+    "reason": ".bar-mod already has nowrap/hidden/ellipsis CSS and a tooltip, but chips size to content and the tooltip lacks the full label.",
+    "evidence": "app/styles.css .bar-mod; app/app-bar.js btn.title",
+    "where": "app/app-bar.js + styles.css"
+  },
+  {
+    "module": "Bar",
+    "name": "Single-row mode with a +N overflow button",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "Bar wraps chips onto rows and grows height.",
+    "evidence": "app/app-bar.js barStripHeight; styles.css .bar-mods",
+    "where": "app/app-bar.js + electron/main.js"
+  },
+  {
+    "module": "Bar",
+    "name": "Overflow menu lists the hidden chips",
+    "verdict": "Good",
+    "overlap": 10,
+    "band": "<25",
+    "reason": "No overflow control exists.",
+    "evidence": "none",
+    "where": "app/app-bar.js"
+  },
+  {
+    "module": "Bar",
+    "name": "Keep the bar inside the work area on tall stacks",
+    "verdict": "Good",
+    "overlap": 90,
+    "band": "75+",
+    "reason": "barGeometry already clamps bar height and open height to area.height - 16 and y inside the work area.",
+    "evidence": "electron/main.js barGeometry",
+    "where": "already done"
+  },
+  {
+    "module": "Bar",
+    "name": "Snap the bar to the centre or edges while dragging",
+    "verdict": "Great",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Seal drag sets free x/y; only the default is centred.",
+    "evidence": "electron/main.js moved/barAnchor",
+    "where": "electron/main.js drag + app/app-bar.js"
+  },
+  {
+    "module": "Bar",
+    "name": "Bar position presets: centre, left, right, bottom",
+    "verdict": "Great",
+    "overlap": 50,
+    "band": "50-74",
+    "reason": "Center button and free X/Y inputs exist; no left/right/bottom preset buttons.",
+    "evidence": "app/index.html #barPosApply/#barPosCenter; electron/main.js barGeometry",
+    "where": "app/index.html panel-bar + app/app.js + main.js"
+  },
+  {
+    "module": "Bar",
+    "name": "Dock the bar to the bottom edge",
+    "verdict": "Good",
+    "overlap": 40,
+    "band": "25-49",
+    "reason": "Free X/Y position can reach the bottom; no dock button or anchor mode.",
+    "evidence": "app/index.html #barPosY; electron/main.js barGeometry",
+    "where": "app/app.js + electron/main.js"
+  },
+  {
+    "module": "Bar",
+    "name": "Gap from the screen edge (0-32 px)",
+    "verdict": "Good",
+    "overlap": 45,
+    "band": "25-49",
+    "reason": "X/Y position and default top 8 px allow any gap; no gap setting.",
+    "evidence": "app/index.html .bar-pos; electron/main.js barGeometry (y = area.y + 8)",
+    "where": "settings.bar + electron/main.js"
+  },
+  {
+    "module": "Bar",
+    "name": "Arrow keys move focus between bar chips",
+    "verdict": "Great",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "Chips are plain buttons; only Tab moves focus.",
+    "evidence": "app/app-bar.js renderBar",
+    "where": "app/app-bar.js"
+  },
+  {
+    "module": "Bar",
+    "name": "Enter opens the focused chip, Esc closes the panel",
+    "verdict": "Good",
+    "overlap": 40,
+    "band": "25-49",
+    "reason": "Chips are native buttons so Enter opens them; Esc does not close the bar panel.",
+    "evidence": "app/app-bar.js renderBar/openModule",
+    "where": "app/app-bar.js + app/app.js keydown"
+  },
+  {
+    "module": "Bar",
+    "name": "Bar chip labels carry their live state for screen readers",
+    "verdict": "Good",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Chips have a generic title and no aria-label with live state; the Timer tab has one.",
+    "evidence": "app/app-bar.js btn.title; app/overhaul-ui.js updateTimerBadge",
+    "where": "app/app-bar.js updateBarLabels"
+  },
+  {
+    "module": "Bar",
+    "name": "Undo chip after a drag reorder",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "Reorders save at once with no undo.",
+    "evidence": "app/app-bar.js beginBarDrag",
+    "where": "app/app-bar.js"
+  },
+  {
+    "module": "Bar",
+    "name": "Esc cancels a bar drag or detach in progress",
+    "verdict": "Good",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Drag cancels on pointercancel/blur, not Escape.",
+    "evidence": "app/app-bar.js beginBarDrag",
+    "where": "app/app-bar.js"
+  },
+  {
+    "module": "Bar",
+    "name": "Drag chips inside the Bar settings editor",
+    "verdict": "Good",
+    "overlap": 30,
+    "band": "25-49",
+    "reason": "Editor chips have left/right arrow buttons; drag works on the bar, not in the editor.",
+    "evidence": "app/app-bar.js renderBarEditor",
+    "where": "app/app-bar.js + styles.css"
+  },
+  {
+    "module": "Bar",
+    "name": "Rename a bar preset inline",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "Presets have Load and delete only.",
+    "evidence": "app/app-bar.js renderBarPresets",
+    "where": "app/app-bar.js"
+  },
+  {
+    "module": "Bar",
+    "name": "Duplicate a bar preset",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "No duplicate action; only save, load and delete.",
+    "evidence": "app/app-bar.js renderBarPresets/saveBarPreset",
+    "where": "app/app-bar.js"
+  },
+  {
+    "module": "Bar",
+    "name": "Preset cap warning (12 of 12 used)",
+    "verdict": "Good",
+    "overlap": 30,
+    "band": "25-49",
+    "reason": "The cap of 12 is enforced silently in saveBarPreset; no counter or warning.",
+    "evidence": "app/app-bar.js saveBarPreset slice(0, 12)",
+    "where": "app/app-bar.js + app/index.html"
+  },
+  {
+    "module": "Bar",
+    "name": "Apply a bar preset from the command palette",
+    "verdict": "Great",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Palette has a Settings: Bar tab jump only.",
+    "evidence": "app/app-palette.js PALETTE_TAB_LABELS",
+    "where": "app/app-palette.js paletteCommands"
+  },
+  {
+    "module": "Bar",
+    "name": "Always-on-top toggle for a detached window",
+    "verdict": "Good",
+    "overlap": 50,
+    "band": "50-74",
+    "reason": "Detached windows are always on top (hard-coded alwaysOnTop); no per-window toggle.",
+    "evidence": "electron/main.js openModuleWindow mw.setAlwaysOnTop; app/module.js settings",
+    "where": "app/shared.js normalizeDetachedConfig + app/module.js + electron/main.js"
+  },
+  {
+    "module": "Bar",
+    "name": "Snap detached windows to screen edges",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "Detached windows move and resize freely with no snapping.",
+    "evidence": "electron/main.js openModuleWindow",
+    "where": "electron/main.js"
+  },
+  {
+    "module": "Bar",
+    "name": "Keep detached windows on screen after a monitor is unplugged",
+    "verdict": "Good",
+    "overlap": 60,
+    "band": "50-74",
+    "reason": "Restored module windows are clamped to connected displays on open; no live re-clamp on unplug.",
+    "evidence": "electron/main.js clampBoundsToDisplays in openModuleWindow",
+    "where": "electron/main.js display-change handler"
+  },
+  {
+    "module": "Bar",
+    "name": "Double-click a detached window to put it back on the bar",
+    "verdict": "Good",
+    "overlap": 35,
+    "band": "25-49",
+    "reason": "Detached window has a gear Return button and drag-to-bar; no double-click.",
+    "evidence": "app/module.js [data-cfg-act=return]; electron/main.js moduleOverBar",
+    "where": "app/module.js + electron/main.js"
+  },
+  {
+    "module": "Bar",
+    "name": "Export and import bar presets only",
+    "verdict": "Good",
+    "overlap": 35,
+    "band": "25-49",
+    "reason": "Full backup export and import include settings.bar.presets; no preset-only file.",
+    "evidence": "app/app.js export/import; app/app-core.js mergeStates",
+    "where": "app/app-bar.js presets page"
+  },
+  {
+    "module": "Bar",
+    "name": "Reset bar layout without deleting presets",
+    "verdict": "Good",
+    "overlap": 30,
+    "band": "25-49",
+    "reason": "Select all and Return all exist; no single reset action.",
+    "evidence": "app/app-bar.js initBarBulk/reattachAll",
+    "where": "app/app-bar.js layout page"
+  },
+  {
+    "module": "Bar",
+    "name": "Mini seal shows a running-timer count badge",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "Seal is an icon button with no badge.",
+    "evidence": "app/index.html #barSeal; app/app-bar.js",
+    "where": "app/app-bar.js + app/overhaul-ui.js"
+  },
+  {
+    "module": "Bar",
+    "name": "Seal tooltip summarises what is active",
+    "verdict": "Good",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Seal title is the static Bar modules.",
+    "evidence": "app/index.html #barSeal title",
+    "where": "app/app-bar.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Search backups by reason or date",
+    "verdict": "Great",
+    "overlap": 40,
+    "band": "25-49",
+    "reason": "Filter chips by reason exist; no text search.",
+    "evidence": "app/app-backups.js BACKUP_FILTERS/ovBackupFilter",
+    "where": "app/app-backups.js + app/index.html"
+  },
+  {
+    "module": "Backups",
+    "name": "Separate Before restore filter",
+    "verdict": "Great",
+    "overlap": 45,
+    "band": "25-49",
+    "reason": "The filter groups before-import and before-restore under one Before import chip; rows are labelled separately.",
+    "evidence": "app/app-backups.js backupReasonGroup/BACKUP_FILTERS",
+    "where": "app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Sort backups by newest, oldest or largest",
+    "verdict": "Good",
+    "overlap": 30,
+    "band": "25-49",
+    "reason": "List is always newest first from main; no sort control.",
+    "evidence": "electron/backups.js list(); app/app-backups.js renderBackupList",
+    "where": "app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Total backup count and size line",
+    "verdict": "Good",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Per-row size and newest age hint exist; no total line.",
+    "evidence": "app/app-backups.js backupAgeHint/renderBackupList",
+    "where": "app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Keep a different number for each backup kind",
+    "verdict": "Great",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "Single backups.keep count for all files.",
+    "evidence": "app/shared.js normalizeBackupCount; electron/backups.js prune",
+    "where": "app/shared.js + electron/backups.js + app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Pin a backup so pruning never removes it",
+    "verdict": "Great",
+    "overlap": 10,
+    "band": "<25",
+    "reason": "No pin marker or pin-aware pruning.",
+    "evidence": "none",
+    "where": "electron/backups.js + app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Keep one snapshot per month beyond the keep count",
+    "verdict": "Good",
+    "overlap": 10,
+    "band": "<25",
+    "reason": "Pruning keeps only the newest N files.",
+    "evidence": "electron/backups.js prune",
+    "where": "electron/backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Skip a manual backup when nothing changed",
+    "verdict": "Good",
+    "overlap": 30,
+    "band": "25-49",
+    "reason": "Auto backups skip identical state (lastAutoState); manual backups always save.",
+    "evidence": "electron/main.js saveBackup; app/app-backups.js backupNowFromUi",
+    "where": "electron/main.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Warn when the backup folder gets large",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "No backup-folder size warning.",
+    "evidence": "none (only App data meter)",
+    "where": "electron/backups.js + app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Choose the auto backup interval",
+    "verdict": "Great",
+    "overlap": 40,
+    "band": "25-49",
+    "reason": "Auto backup runs at a fixed 10-minute interval (AUTO_BACKUP_EVERY) and a hint says so; no setting.",
+    "evidence": "app/app-core.js AUTO_BACKUP_EVERY; app/index.html backups hint",
+    "where": "settings.backups + app/app-core.js + app/index.html"
+  },
+  {
+    "module": "Backups",
+    "name": "Show when the next auto backup is due",
+    "verdict": "Good",
+    "overlap": 25,
+    "band": "25-49",
+    "reason": "lastAutoBackupAt exists in the renderer; UI shows only the newest backup age.",
+    "evidence": "app/app-core.js autoBackup; app/app-backups.js backupAgeHint",
+    "where": "app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Auto backup on quit when data changed",
+    "verdict": "Great",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "No backup on quit; periodic auto backup runs on save.",
+    "evidence": "app/app-core.js autoBackup; electron/main.js before-quit",
+    "where": "electron/main.js + app/app-core.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Auto backup failure badge on the Backups card",
+    "verdict": "Great",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "Hub card dot is only for No backups yet.",
+    "evidence": "app/app-backups.js updateBackupDot",
+    "where": "app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Check every backup file on list load",
+    "verdict": "Great",
+    "overlap": 25,
+    "band": "25-49",
+    "reason": "List reads metadata only; inspectBackup exists in the Study Backup doctor module.",
+    "evidence": "app/overhaul-core.js inspectBackup; app/app-backups.js refreshBackups",
+    "where": "electron/backups.js + app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Flag zero-byte backup files",
+    "verdict": "Good",
+    "overlap": 10,
+    "band": "<25",
+    "reason": "List does not validate file contents or size.",
+    "evidence": "none",
+    "where": "electron/backups.js + app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Show a checksum for each backup",
+    "verdict": "Good",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "fileChecksum helper exists and is exported, but the list does not show it.",
+    "evidence": "electron/backups.js fileChecksum",
+    "where": "electron/backups.js + app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Check the checksum before a restore",
+    "verdict": "Great",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "fileChecksum exists but no checksum is stored with backups or compared on restore.",
+    "evidence": "electron/backups.js fileChecksum; app/app-backups.js runRestore",
+    "where": "electron/main.js + app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Open the Backup doctor on the newest backup",
+    "verdict": "Good",
+    "overlap": 35,
+    "band": "25-49",
+    "reason": "Backup doctor exists as a Study tool (OH.MODULES); no link from Backups.",
+    "evidence": "app/overhaul-core.js inspectBackup/backupdoctor; app/app-backups.js",
+    "where": "app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Restore preview shows image count and backup age",
+    "verdict": "Great",
+    "overlap": 45,
+    "band": "25-49",
+    "reason": "Restore dialog shows counts and a timestamp from the file name; no image count or relative age.",
+    "evidence": "app/app-backups.js backupSummaryText/openRestoreDialog",
+    "where": "app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Restore preview shows what will change",
+    "verdict": "Great",
+    "overlap": 25,
+    "band": "25-49",
+    "reason": "Dialog shows backup counts only; no plus/minus diff against current data.",
+    "evidence": "app/app-backups.js backupSummaryText",
+    "where": "app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Merge restore adds only missing items",
+    "verdict": "Good",
+    "overlap": 85,
+    "band": "75+",
+    "reason": "Merge backup (mergeStates) already unions lists adding only missing items with duplicate checks.",
+    "evidence": "app/app-core.js mergeStates; app/app.js #mergeData",
+    "where": "already done"
+  },
+  {
+    "module": "Backups",
+    "name": "Quick \"Restore newest\" button",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "Each backup row has its own Restore button; no newest shortcut.",
+    "evidence": "app/app-backups.js renderBackupList",
+    "where": "app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Copy a backup as JSON text",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "No copy action on backup rows.",
+    "evidence": "none",
+    "where": "app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Drop a backup file onto the Backups tab",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "Import is via file picker only; no drop target.",
+    "evidence": "app/app.js importData; no drop handlers in app-backups.js",
+    "where": "app/app-backups.js + app/app.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Split the storage meter into data, images and backups",
+    "verdict": "Great",
+    "overlap": 35,
+    "band": "25-49",
+    "reason": "App data meter shows JSON state size only and mentions images are files.",
+    "evidence": "app/app-backups.js updateStorageMeter; #ovStorageMeter",
+    "where": "app/app-backups.js + electron/backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Copy the backup folder path",
+    "verdict": "Good",
+    "overlap": 35,
+    "band": "25-49",
+    "reason": "Folder path is shown in #backupDirHint and Open folder opens it; no copy.",
+    "evidence": "app/app-backups.js refreshBackups; #backupOpen",
+    "where": "app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Warn when app data nears the backup size limit",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "No near-limit warning.",
+    "evidence": "none",
+    "where": "app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Show the last and next auto backup times",
+    "verdict": "Good",
+    "overlap": 35,
+    "band": "25-49",
+    "reason": "Newest backup age is shown; next due is not.",
+    "evidence": "app/app-backups.js backupAgeHint",
+    "where": "app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Show the backup count on the Settings card",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "Hub card has a warning dot only.",
+    "evidence": "app/app-backups.js updateBackupDot",
+    "where": "app/app-backups.js + app/index.html"
+  },
+  {
+    "module": "Backups",
+    "name": "Select several backups and delete them together",
+    "verdict": "Good",
+    "overlap": 10,
+    "band": "<25",
+    "reason": "Rows have single delete only.",
+    "evidence": "app/app-backups.js renderBackupList",
+    "where": "app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Delete auto backups older than 7 days",
+    "verdict": "Good",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Pruning is by keep count only, with no age rule.",
+    "evidence": "electron/backups.js prune",
+    "where": "electron/backups.js + app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Stop auto backups when the folder passes 200 MB",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "No folder-size cap on auto backups.",
+    "evidence": "electron/backups.js; app/app-core.js autoBackup",
+    "where": "electron/backups.js + app/app-core.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Search the error log",
+    "verdict": "Great",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "Error log is a plain pre with Refresh, Copy and Clear.",
+    "evidence": "app/index.html #logView; app/app-backups.js refreshErrorLog",
+    "where": "app/app-backups.js + app/index.html"
+  },
+  {
+    "module": "Backups",
+    "name": "Filter the error log by source",
+    "verdict": "Great",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Log lines carry a [source] tag; no filter UI.",
+    "evidence": "electron/backups.js appendLog",
+    "where": "app/app-backups.js + app/index.html"
+  },
+  {
+    "module": "Backups",
+    "name": "Group the same error shown many times",
+    "verdict": "Good",
+    "overlap": 10,
+    "band": "<25",
+    "reason": "Log lines are shown raw.",
+    "evidence": "none",
+    "where": "app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Copy one error line",
+    "verdict": "Good",
+    "overlap": 25,
+    "band": "25-49",
+    "reason": "Copy log copies the whole log only.",
+    "evidence": "app/app-backups.js #logCopy",
+    "where": "app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Export the error log as a text file",
+    "verdict": "Good",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Only Copy log exists.",
+    "evidence": "app/app-backups.js #logCopy",
+    "where": "app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Hide user names and paths before copying the log",
+    "verdict": "Great",
+    "overlap": 10,
+    "band": "<25",
+    "reason": "Copied log text is not sanitised.",
+    "evidence": "app/app-backups.js #logCopy",
+    "where": "app/app-backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Keep a copy when the log is cleared",
+    "verdict": "Good",
+    "overlap": 10,
+    "band": "<25",
+    "reason": "Clear log writes an empty file.",
+    "evidence": "electron/backups.js clearLog",
+    "where": "electron/backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Drop error log lines older than 30 days",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "Log is trimmed by character count, not age.",
+    "evidence": "electron/backups.js appendLog/readLog",
+    "where": "electron/backups.js"
+  },
+  {
+    "module": "Backups",
+    "name": "Desktop notification when an auto backup fails",
+    "verdict": "Good",
+    "overlap": 10,
+    "band": "<25",
+    "reason": "Only the error log records failures.",
+    "evidence": "electron/main.js saveBackup; electron/backups.js appendLog",
+    "where": "electron/main.js + alerts"
+  },
+  {
+    "module": "App-wide",
+    "name": "Pin favourite commands to the top of Ctrl+K",
+    "verdict": "Good",
+    "overlap": 45,
+    "band": "25-49",
+    "reason": "Palette already ranks recent commands first and saves recents; no pin list.",
+    "evidence": "app/app-palette.js PALETTE_RECENT_KEY/paletteResults",
+    "where": "app/app-palette.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Back / forward tab history (Alt+Left / Alt+Right)",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "No tab history; Settings has a Back button only.",
+    "evidence": "app/index.html #settingsBack",
+    "where": "app/app.js + app/app-settings.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Palette \"Did you mean\" hint when nothing matches",
+    "verdict": "Good",
+    "overlap": 35,
+    "band": "25-49",
+    "reason": "Palette fuzzy search can match typos; the empty state says No match with no suggestion.",
+    "evidence": "app/app-palette.js paletteResults; app/overhaul-core.js fuzzyPositions",
+    "where": "app/app-palette.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Live tab tooltips: running timers, due reminders, next alarm",
+    "verdict": "Great",
+    "overlap": 25,
+    "band": "25-49",
+    "reason": "Tab titles show Label (Alt+N) only; the timer badge and aria-label are separate.",
+    "evidence": "app/app-settings.js initTabShortcuts; app/overhaul-ui.js updateTimerBadge",
+    "where": "app/overhaul-ui.js + app/app-settings.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Typing \"?\" in the palette shows a shortcut cheatsheet",
+    "verdict": "Great",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Palette has no ? mode; Help and the palette tab list show shortcuts elsewhere.",
+    "evidence": "app/app-palette.js; app/help.js palette card",
+    "where": "app/app-palette.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Palette commands to open the backups or data folder",
+    "verdict": "Good",
+    "overlap": 35,
+    "band": "25-49",
+    "reason": "Palette has Back up now and Settings: Backups; OVERLAY.backupOpen exists; no folder commands.",
+    "evidence": "app/app-palette.js paletteCommands; app/app-backups.js #backupOpen",
+    "where": "app/app-palette.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Hold Alt to show quick-key badges on the tabs",
+    "verdict": "Good",
+    "overlap": 35,
+    "band": "25-49",
+    "reason": "Tab tooltips already list Alt+1 to Alt+0; no hold-Alt badge overlay.",
+    "evidence": "app/app-settings.js initTabShortcuts",
+    "where": "app/app-settings.js + styles.css"
+  },
+  {
+    "module": "App-wide",
+    "name": "Shortcut conflict summary across every saved hotkey",
+    "verdict": "Good",
+    "overlap": 25,
+    "band": "25-49",
+    "reason": "Main rejects an already-used keybind on save; no summary across saved hotkeys.",
+    "evidence": "app/app-settings.js applyHotkey",
+    "where": "app/app-settings.js + app/overhaul-core.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "F1 opens the Help card for the current tab",
+    "verdict": "Good",
+    "overlap": 30,
+    "band": "25-49",
+    "reason": "Help.open(state.tab) exists via the ? button and palette; F1 is not bound.",
+    "evidence": "app/help.js open; app/app-palette.js Help for this tab",
+    "where": "app/app.js keydown or app/help.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Backup checksum stamp verified on restore",
+    "verdict": "Great",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "No checksum in the backup envelope; the fileChecksum helper is unused.",
+    "evidence": "electron/main.js saveBackup; electron/backups.js fileChecksum",
+    "where": "electron/main.js + app/app-backups.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Data health: one click moves extra duplicate notes to Trash",
+    "verdict": "Good",
+    "overlap": 45,
+    "band": "25-49",
+    "reason": "Health dialog lists duplicate groups with Open buttons and Trash exists; no one-click move.",
+    "evidence": "app/overhaul-ui.js openHealthModal; OH.dataHealth",
+    "where": "app/overhaul-ui.js openHealthModal"
+  },
+  {
+    "module": "App-wide",
+    "name": "Preview which backups are removed when lowering \"Backups to keep\"",
+    "verdict": "Good",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Keep change prunes at once; the hint only says older ones are removed.",
+    "evidence": "app/app-backups.js applyBackupKeep",
+    "where": "app/app-backups.js + electron/backups.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Backup verify scan: OK / Check / Broken badge per file",
+    "verdict": "Good",
+    "overlap": 25,
+    "band": "25-49",
+    "reason": "inspectBackup exists for the Study Backup doctor; backup rows are not verified.",
+    "evidence": "app/overhaul-core.js inspectBackup; app/app-backups.js renderBackupList",
+    "where": "electron/backups.js + app/app-backups.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Automatic backup once after a version change",
+    "verdict": "Good",
+    "overlap": 10,
+    "band": "<25",
+    "reason": "No version-change backup reason or hook.",
+    "evidence": "none",
+    "where": "electron/main.js + app/app-core.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Import a settings-only file without touching notes or timers",
+    "verdict": "Great",
+    "overlap": 40,
+    "band": "25-49",
+    "reason": "Export settings only exists (format overlay-settings); import explicitly rejects that format.",
+    "evidence": "app/overhaul-ui.js injectSettingsOnlyButton; app/app.js parseBackupText",
+    "where": "app/app.js importData + app/overhaul-ui.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Import guard: reject JSON deeper than 32 levels or larger than 5 MB",
+    "verdict": "Good",
+    "overlap": 35,
+    "band": "25-49",
+    "reason": "Import checks file size (8 MB plain, 300 MB with media); no 5 MB cap for media or JSON depth check.",
+    "evidence": "electron/main.js overlay:import-data; Shared.BACKUP_LIMIT",
+    "where": "app/app.js parseBackupText + electron/main.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Small \"text only\" backup option (no images)",
+    "verdict": "Good",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Export backup includes every image when notes have media; no text-only choice.",
+    "evidence": "app/app.js exportData; electron/backups.js save",
+    "where": "app/app.js exportData + app/overhaul-core.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Reset all settings (keep data) from Settings with confirm",
+    "verdict": "Good",
+    "overlap": 30,
+    "band": "25-49",
+    "reason": "Reset UI resets settings.ui only; no all-settings reset.",
+    "evidence": "app/app-settings.js resetUiSection (#uiSectionReset)",
+    "where": "app/app-settings.js + app/shared.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "One-time \"What's new\" card after a version change",
+    "verdict": "Great",
+    "overlap": 10,
+    "band": "<25",
+    "reason": "No What's new card or version-change notice.",
+    "evidence": "none",
+    "where": "app/overhaul-ui.js + app/overhaul-core.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Help search box across all cards",
+    "verdict": "Great",
+    "overlap": 35,
+    "band": "25-49",
+    "reason": "Each Help card has its own search box; no search across cards.",
+    "evidence": "app/help.js search row in open()",
+    "where": "app/help.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Copy a help card as Markdown",
+    "verdict": "Good",
+    "overlap": 45,
+    "band": "25-49",
+    "reason": "Copy button copies the card as plain text.",
+    "evidence": "app/help.js helpPlainText/copyHelp",
+    "where": "app/help.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Help card \"Open tab\" button",
+    "verdict": "Good",
+    "overlap": 25,
+    "band": "25-49",
+    "reason": "Help opens from tabs via ? and palette; no Open-tab button inside the card.",
+    "evidence": "app/help.js; app/app-palette.js Help for this tab",
+    "where": "app/help.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Click the footer next-event chip to open that module",
+    "verdict": "Good",
+    "overlap": 45,
+    "band": "25-49",
+    "reason": "Footer already shows Next: label but it is a plain span.",
+    "evidence": "app/overhaul-ui.js buildFooter #ovFooter span",
+    "where": "app/overhaul-ui.js buildFooter"
+  },
+  {
+    "module": "App-wide",
+    "name": "Pause all alerts for 15 minutes from the title bar",
+    "verdict": "Great",
+    "overlap": 60,
+    "band": "50-74",
+    "reason": "Title-bar DND bell mutes sounds (indefinite); Settings has DND 30 min / 1 hour / off and Sound has Silence 1 hour.",
+    "evidence": "app/overhaul-ui.js initDnd/setTimedDnd; app/index.html #dndGroup; app/app-alerts.js silence",
+    "where": "app/overhaul-ui.js (add 15 min preset)"
+  },
+  {
+    "module": "App-wide",
+    "name": "Tray tooltip shows a live summary",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "Tray tooltip is the static word Overlay.",
+    "evidence": "electron/main.js createTray tray.setToolTip(Overlay)",
+    "where": "electron/main.js + app/app.js sync"
+  },
+  {
+    "module": "App-wide",
+    "name": "Timer tab badge tooltip lists running timers",
+    "verdict": "Good",
+    "overlap": 35,
+    "band": "25-49",
+    "reason": "Badge shows a count and the tab aria-label says Timer, N running; the tooltip is static.",
+    "evidence": "app/overhaul-ui.js updateTimerBadge; app/app-settings.js initTabShortcuts",
+    "where": "app/overhaul-ui.js updateTimerBadge"
+  },
+  {
+    "module": "App-wide",
+    "name": "Global search also lists settings pages and commands",
+    "verdict": "Great",
+    "overlap": 45,
+    "band": "25-49",
+    "reason": "Ctrl+K palette lists settings tabs and commands; Ctrl+Shift+F search modal searches notes, checklists and folders only.",
+    "evidence": "app/app-palette.js; app/overhaul-ui.js openGlobalSearchModal",
+    "where": "app/overhaul-ui.js openGlobalSearchModal"
+  },
+  {
+    "module": "App-wide",
+    "name": "Typo-tolerant fuzzy search in the global search modal",
+    "verdict": "Good",
+    "overlap": 35,
+    "band": "25-49",
+    "reason": "Palette uses fuzzyPositions; searchAll is substring only.",
+    "evidence": "app/overhaul-core.js fuzzyPositions/searchAll; app/overhaul-ui.js openGlobalSearchModal",
+    "where": "app/overhaul-core.js searchAll + app/overhaul-ui.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Scope chips (Notes / Checklists / Folders / Settings) in global search",
+    "verdict": "Good",
+    "overlap": 25,
+    "band": "25-49",
+    "reason": "Search modal shows three result groups; no scope chips or counts.",
+    "evidence": "app/overhaul-ui.js openGlobalSearchModal",
+    "where": "app/overhaul-ui.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Palette keyword jump to a settings row",
+    "verdict": "Good",
+    "overlap": 40,
+    "band": "25-49",
+    "reason": "Palette opens settings pages and each panel has a search box; no keyword-to-row jump.",
+    "evidence": "app/app-palette.js PALETTE_TAB_LABELS; app/overhaul-ui.js injectSettingsSearch",
+    "where": "app/app-palette.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Start a timer from any checklist item",
+    "verdict": "Great",
+    "overlap": 10,
+    "band": "<25",
+    "reason": "Checklist rows have no timer action.",
+    "evidence": "app/tools-check-ui.js (no timer controls)",
+    "where": "app/tools-check-ui.js + app/app-tools.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Send a finished timer's note to Notes as a new note",
+    "verdict": "Good",
+    "overlap": 10,
+    "band": "<25",
+    "reason": "Timer rows have no send-to-Notes action.",
+    "evidence": "none",
+    "where": "app/app-tools.js timer row"
+  },
+  {
+    "module": "App-wide",
+    "name": "Send a calc result into a note",
+    "verdict": "Good",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Calc has Send to checklist for build plans; no send to note.",
+    "evidence": "app/tools.js planToList; app/tools-calc-ui.js",
+    "where": "app/tools-calc-ui.js + app/notes-core.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Unified quick-add: \"t \", \"r \", \"l \", \"n \" prefixes in one box",
+    "verdict": "Great",
+    "overlap": 45,
+    "band": "25-49",
+    "reason": "Palette handles note: capture, natural timer text and inline sums; no t/r/l prefixes.",
+    "evidence": "app/app-palette.js paletteCaptureItem/paletteCalcItem; app/overhaul-core.js parseQuickCapture",
+    "where": "app/app-palette.js + app/overhaul-core.js"
+  },
+  {
+    "module": "App-wide",
+    "name": "Global undo stack for the last 10 actions",
+    "verdict": "Good",
+    "overlap": 25,
+    "band": "25-49",
+    "reason": "Local undo exists (timer delete, stopwatch reset, note move, slider undo); no global Ctrl+Z stack.",
+    "evidence": "app/app-tools.js showToolUndo; app/overhaul-ui.js Undo move; app/overhaul-core.js createSliderUndo",
+    "where": "new helper + app/app.js keydown"
+  },
+  {
+    "module": "App-wide",
+    "name": "Reject unsafe backup file names before restore or delete",
+    "verdict": "Great",
+    "overlap": 85,
+    "band": "75+",
+    "reason": "backups.read and backups.remove accept only NAME_RE/DIR_RE names, so path traversal names are refused.",
+    "evidence": "electron/backups.js read/remove NAME_RE, DIR_RE",
+    "where": "already done"
+  },
+  {
+    "module": "App-wide",
+    "name": "Error-toast dedupe (same message once per 5 s)",
+    "verdict": "Good",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "OverlayOverhaulUI.toast shows every call; alert popups have their own dedupe.",
+    "evidence": "app/overhaul-ui.js toast; app/app-alerts.js createAlertDedupe",
+    "where": "app/overhaul-ui.js toast"
+  },
+  {
+    "module": "App-wide",
+    "name": "Deferred tab rendering (paint a tab on first open)",
+    "verdict": "Good",
+    "overlap": 10,
+    "band": "<25",
+    "reason": "init renders all tab views at startup.",
+    "evidence": "app/app.js init (renderTimers through renderChecklist)",
+    "where": "app/app.js init/setTab"
+  },
+  {
+    "module": "App-wide",
+    "name": "Compact density mode toggle",
+    "verdict": "Good",
+    "overlap": 25,
+    "band": "25-49",
+    "reason": "Text size slider exists; no density setting.",
+    "evidence": "app/index.html #fontScale; app/app-core.js",
+    "where": "settings.ui + styles.css"
+  },
+  {
+    "module": "App-wide",
+    "name": "\"Terminal\" monospace font option for the whole shell",
+    "verdict": "Good",
+    "overlap": 20,
+    "band": "<25",
+    "reason": "Notes and inputs already use --mono; no shell-wide font option.",
+    "evidence": "app/styles.css --mono; notes CSS",
+    "where": "settings.ui + styles.css"
+  },
+  {
+    "module": "App-wide",
+    "name": "Icons on the 10 tool tabs",
+    "verdict": "Good",
+    "overlap": 25,
+    "band": "25-49",
+    "reason": "Tool tabs are text only; Checklist sub-tabs and Study modules use drawn icons.",
+    "evidence": "app/index.html #toolTabs; app/overhaul-core.js iconHtml",
+    "where": "app/overhaul-core.js + app/app-settings.js + styles.css"
+  },
+  {
+    "module": "App-wide",
+    "name": "Larger focus ring option (2 px -> 3 px) with contrast check",
+    "verdict": "Good",
+    "overlap": 25,
+    "band": "25-49",
+    "reason": "Some controls have a 2px focus-visible outline; no setting or contrast check.",
+    "evidence": "app/styles.css .row-btn:focus-visible outline 2px",
+    "where": "settings.ui + styles.css"
+  },
+  {
+    "module": "App-wide",
+    "name": "\"Skip to panel\" link and a polite live-region tab announcement",
+    "verdict": "Good",
+    "overlap": 15,
+    "band": "<25",
+    "reason": "No skip link or tab live region; some status hints use role=status.",
+    "evidence": "app/index.html role=status hints; updateTimerBadge aria-label",
+    "where": "app/index.html + app/app.js setTab"
+  }
+]

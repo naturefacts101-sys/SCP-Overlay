@@ -259,7 +259,9 @@ function renderBarPresets() {
   settings.bar.presets.forEach((preset) => {
     const row = document.createElement('li');
     row.className = 'saved-row';
-    row.innerHTML = `<span class="saved-name" title="${esc(preset.name)}">${esc(preset.name)}</span><span class="saved-meta">${preset.modules.length} modules</span><button type="button" class="mini-btn" data-load>Load</button><button type="button" class="calc-x" data-del title="Delete preset" aria-label="Delete preset ${esc(preset.name)}">×</button>`;
+    const detachedCount = preset.detached && typeof preset.detached === 'object' ? Object.keys(preset.detached).length : 0;
+    const meta = `${preset.modules.length} module${preset.modules.length === 1 ? '' : 's'}${detachedCount ? ` · ${detachedCount} detached` : ''}`;
+    row.innerHTML = `<span class="saved-name" title="${esc(preset.name)}">${esc(preset.name)}</span><span class="saved-meta">${esc(meta)}</span><button type="button" class="mini-btn" data-load>Load</button><button type="button" class="calc-x" data-del title="Delete preset" aria-label="Delete preset ${esc(preset.name)}">×</button>`;
     row.querySelector('[data-load]').addEventListener('click', () => loadBarPreset(preset.id));
     row.querySelector('[data-del]').addEventListener('click', () => {
       settings.bar.presets = settings.bar.presets.filter((item) => item.id !== preset.id);
@@ -289,29 +291,80 @@ function setBarPage(page) {
   if (barPage === 'presets') renderBarPresets();
 }
 
+function barDetachedSnapshot() {
+  const out = {};
+  MODULES.forEach((meta) => {
+    if (settings.bar.detached[meta.id]) out[meta.id] = Shared.normalizeDetachedConfig(settings.bar.detached[meta.id]);
+  });
+  return out;
+}
+
 function saveBarPreset() {
   const input = $('barPresetName');
   const name = ((input && input.value.trim()) || `Bar ${settings.bar.presets.length + 1}`).slice(0, 40);
-  settings.bar.presets.unshift({ id: safeId(), name, modules: settings.bar.modules.slice() });
+  settings.bar.presets.unshift({ id: safeId(), name, modules: settings.bar.modules.slice(), detached: barDetachedSnapshot() });
   settings.bar.presets = settings.bar.presets.slice(0, 12);
   if (input) input.value = '';
   save();
   renderBarPresets();
-  barHint(`Saved the bar as "${name}".`);
+  const detachedCount = Object.keys(settings.bar.detached).length;
+  barHint(`Saved the bar as "${name}"${detachedCount ? ` with ${detachedCount} detached window${detachedCount === 1 ? '' : 's'}` : ''}.`);
 }
 
 function loadBarPreset(id) {
   const preset = settings.bar.presets.find((item) => item.id === id);
   if (!preset) return;
-  settings.bar.modules = preset.modules.filter(
-    (moduleId) => MODULES.some((meta) => meta.id === moduleId) && !isDetached(moduleId)
-  );
+  const ids = MODULES.map((meta) => meta.id);
+  const layout = window.OverlayOverhaul && typeof window.OverlayOverhaul.barPresetLayout === 'function'
+    ? window.OverlayOverhaul.barPresetLayout(settings.bar.detached, preset, ids)
+    : { modules: preset.modules.slice(), detached: preset.detached || {}, close: [], open: [], update: [] };
+  /* Close detached windows that the preset does not have. */
+  layout.close.forEach((moduleId) => {
+    if (OVERLAY && OVERLAY.attachModule) {
+      const result = OVERLAY.attachModule(moduleId);
+      if (result && result.catch) result.catch(() => {});
+    }
+    delete settings.bar.detached[moduleId];
+  });
+  /* Open or update the detached windows the preset keeps. */
+  layout.open.forEach((moduleId) => {
+    const cfg = layout.detached[moduleId];
+    settings.bar.detached[moduleId] = cfg;
+    if (OVERLAY && OVERLAY.detachModule) {
+      try {
+        const result = OVERLAY.detachModule({ module: moduleId, config: cfg });
+        if (result && result.catch) result.catch(() => {});
+      } catch (err) {
+        /* detached windows are optional */
+      }
+    }
+  });
+  layout.update.forEach((moduleId) => {
+    const cfg = layout.detached[moduleId];
+    settings.bar.detached[moduleId] = cfg;
+    if (OVERLAY && OVERLAY.setModuleConfig) {
+      try {
+        const result = OVERLAY.setModuleConfig(moduleId, cfg);
+        if (result && result.catch) result.catch(() => {});
+      } catch (err) {
+        /* the config is optional */
+      }
+    }
+  });
+  settings.bar.modules = layout.modules;
   if (settings.bar.open !== 'settings' && !settings.bar.modules.includes(settings.bar.open)) settings.bar.open = null;
   save();
   renderBarEditor();
+  renderDetachedSettings();
+  renderDetachButtons();
   renderBar();
   applyBarView();
-  barHint(`Loaded "${preset.name}".`);
+  if (typeof syncModules === 'function') syncModules(true);
+  setTimeout(() => {
+    if (typeof syncModules === 'function') syncModules(true);
+  }, 350);
+  const detachedCount = Object.keys(layout.detached).length;
+  barHint(`Loaded "${preset.name}"${detachedCount ? ` with ${detachedCount} detached window${detachedCount === 1 ? '' : 's'}` : ''}.`);
 }
 
 function pushBarAnchor() {
@@ -371,7 +424,7 @@ function renderDetachedSettings() {
 }
 
 function ensureDetachedConfig(id) {
-  if (!settings.bar.detached[id]) settings.bar.detached[id] = normalizeDetachedConfig({});
+  if (!settings.bar.detached[id]) settings.bar.detached[id] = Shared.normalizeDetachedConfig({});
   return settings.bar.detached[id];
 }
 

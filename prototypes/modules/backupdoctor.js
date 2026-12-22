@@ -4,7 +4,8 @@
     id: 'backupdoctor',
     name: 'Backup doctor',
     icon: '🩺',
-    verdict: 'Worked',
+    verdict: 'Great',
+    tags: ['Data', 'Security'],
     summary: 'Checks a pasted backup or export JSON and lists what it holds before you restore or merge it.',
     inputs: [
       { key: 'json', label: 'Paste backup / export JSON', type: 'textarea', value: '{"format":"overlay-backup","version":1,"savedAt":"2026-12-18T12:00:00.000Z","state":{"notes":[{"id":"n1","title":"Boss Guide"}],"timers":[],"alarmList":[],"check":{"lists":[{"id":"c1"}]}}}' },

@@ -1,0 +1,241 @@
+/* 2.23 Good/Great Notes add-ons. */
+
+/* Search row and chip rows above the note cards / in the Big sidebar */
+.oi-notes-searchrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.oi-notes-searchrow #filterNotes {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.oi-notes-chiprow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+  margin-top: 6px;
+}
+
+.oi-notes-chiprow[hidden] {
+  display: none;
+}
+
+.oi-notes-sidechips {
+  margin: 6px 0 2px;
+}
+
+.oi-notes-chipgroup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.oi-notes-chiplabel {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted, #8b939c);
+  margin-right: 1px;
+}
+
+.oi-notes-chipwrap {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.oi-notes-chipwrap .oi-chip {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.oi-notes-chipx {
+  font: inherit;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--muted, #8b939c);
+  background: var(--panel, #101317);
+  border: 1px solid var(--line, #272d34);
+  border-left: 0;
+  border-top-right-radius: 999px;
+  border-bottom-right-radius: 999px;
+  padding: 1px 6px 2px 4px;
+  cursor: pointer;
+}
+
+.oi-notes-chipx:hover,
+.oi-notes-chipx:focus-visible {
+  color: var(--text, #e3e6ea);
+  border-color: var(--accent-line, rgba(232, 236, 241, 0.42));
+}
+
+.oi-notes-chipcount {
+  font-size: 9.5px;
+  opacity: 0.7;
+  margin-left: 3px;
+}
+
+.oi-notes-tagmanage {
+  border-style: dashed;
+}
+
+/* Bulk select and move on the card list */
+.oi-notes-pickwrap {
+  display: inline-flex;
+  align-items: center;
+  padding-top: 1px;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+
+.oi-notes-pick {
+  width: 13px;
+  height: 13px;
+  accent-color: var(--accent, #e8ecf1);
+  cursor: pointer;
+  margin: 0;
+}
+
+.nt-card-item.oi-notes-picked {
+  border-color: var(--accent-line, rgba(232, 236, 241, 0.42));
+  background: var(--panel-2, #151a1f);
+}
+
+.oi-notes-bulkbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  margin: 6px 0;
+  border: 1px solid var(--accent-line, rgba(232, 236, 241, 0.42));
+  border-radius: var(--radius, 4px);
+  background: var(--panel-2, #151a1f);
+}
+
+.oi-notes-bulkinfo {
+  margin-right: auto;
+  font-size: 11.5px;
+  color: var(--text, #e3e6ea);
+}
+
+/* Image lightbox */
+.oi-notes-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  background: rgba(4, 5, 7, 0.86);
+  cursor: zoom-out;
+}
+
+.oi-notes-lightbox-img {
+  max-width: 94vw;
+  max-height: 82vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border: 1px solid var(--line, #272d34);
+  border-radius: var(--radius, 4px);
+  background: var(--panel, #101317);
+  box-shadow: 0 12px 42px rgba(0, 0, 0, 0.55);
+  cursor: default;
+}
+
+.oi-notes-lightbox-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 94vw;
+  cursor: default;
+}
+
+.oi-notes-lightbox-cap {
+  font-size: 11.5px;
+  color: var(--text, #e3e6ea);
+  background: var(--panel, #101317);
+  border: 1px solid var(--line, #272d34);
+  border-radius: var(--radius, 4px);
+  padding: 3px 8px;
+  overflow-wrap: anywhere;
+}
+
+/* Export dialog options */
+.oi-notes-exportopts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 2px 0 6px;
+}
+
+.oi-notes-exportopts[hidden] {
+  display: none;
+}
+
+.oi-notes-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--text, #e3e6ea);
+  cursor: pointer;
+}
+
+.oi-notes-check input {
+  width: 13px;
+  height: 13px;
+  accent-color: var(--accent, #e8ecf1);
+  margin: 0;
+}
+
+/* Import Markdown dialog */
+.oi-notes-importarea {
+  width: 100%;
+  min-height: 150px;
+  margin-top: 8px;
+  resize: vertical;
+  font-family: var(--mono, ui-monospace, Consolas, monospace);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text, #e3e6ea);
+  background: var(--panel, #101317);
+  border: 1px solid var(--line, #272d34);
+  border-radius: var(--radius, 4px);
+  padding: 6px 8px;
+}
+
+/* Link checker: orphan notes section */
+.oi-notes-orphan-head {
+  margin-top: 14px;
+}
+
+.oi-notes-orphan-list {
+  margin-top: 4px;
+}
+
+/* Markdown table totals row (numeric columns) */
+.md-table tfoot td {
+  font-weight: 600;
+  color: var(--text, #e3e6ea);
+  border-top: 1px solid var(--accent-line, rgba(232, 236, 241, 0.42));
+  background: var(--panel-2, #151a1f);
+}
+
+@media (max-width: 520px) {
+  .oi-notes-searchrow {
+    flex-wrap: wrap;
+  }
+  .oi-notes-searchrow .btn {
+    flex: 0 0 auto;
+  }
+}

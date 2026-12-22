@@ -310,6 +310,15 @@
   min-width: 0;
 }
 
+.calc-ans {
+  flex: 0 0 auto;
+  align-self: center;
+  font-family: var(--mono);
+  font-size: calc(9px * var(--fs, 1));
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 .calc-head-btns {
   display: inline-flex;
   gap: 4px;
@@ -1435,4 +1444,9 @@
   font-family: var(--mono);
   font-size: calc(8.5px * var(--fs, 1));
   color: var(--accent);
+}
+
+.chk-read-node span.done {
+  text-decoration: line-through;
+  opacity: .65;
 }

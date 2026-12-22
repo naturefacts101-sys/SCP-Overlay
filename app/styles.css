@@ -2629,3 +2629,393 @@ button.tapping {
 .stats-readout {
   margin-bottom: 4px;
 }
+
+/* ---------- v2.23: warnings, quick start, timer helpers, stopwatch target, pasted reminders ---------- */
+
+.ov-state-warning {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 10px;
+  padding: 7px 10px;
+  border: 1px solid rgba(224, 85, 85, 0.55);
+  border-left: 3px solid var(--danger);
+  border-radius: 4px;
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.ov-state-warning-text {
+  flex: 1 1 160px;
+  min-width: 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.ov-state-warning .icon-btn {
+  flex: 0 0 auto;
+}
+
+.quickstart {
+  margin: 8px 0 10px;
+  padding: 9px 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: 4px;
+  background: var(--panel);
+}
+
+.quickstart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.quickstart-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.quickstart-count {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 8.5px;
+  color: var(--muted);
+}
+
+.quickstart-sub {
+  margin: 4px 0 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.quickstart-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.quickstart-step {
+  flex: 1 1 130px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 10.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.quickstart-step:hover,
+.quickstart-step:focus-visible {
+  border-color: var(--accent-line);
+  outline: none;
+}
+
+.quickstart-step.done {
+  border-color: var(--accent-line);
+  color: var(--muted);
+}
+
+.quickstart-tick {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-family: var(--mono);
+  font-size: 8px;
+  color: var(--accent-contrast);
+}
+
+.quickstart-step.done .quickstart-tick {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+body.bar .quickstart,
+body.bar-open .quickstart,
+body.bar-mini .quickstart {
+  display: none !important;
+}
+
+.timer-end {
+  font-family: var(--mono);
+  font-size: calc(8.5px * var(--fs, 1));
+  letter-spacing: 0.3px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.timer-break-row {
+  margin-top: 7px;
+}
+
+.timer-break-row input {
+  width: 58px;
+}
+
+.opt-time {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 8px;
+  color: var(--muted);
+}
+
+.opt-time input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  padding: 3px 5px;
+  font-size: 8.5px;
+}
+
+.sw-target {
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+
+.sw-target-field {
+  margin: 8px 0 4px;
+}
+
+.due-words {
+  margin-top: 6px;
+}
+
+.due-words input {
+  width: 100%;
+}
+
+.due-words .setting-hint {
+  margin: 4px 0 0;
+}
+
+.paste-box {
+  margin: 10px 0 0;
+  padding: 6px 8px;
+  border: 1px dashed var(--line);
+  border-radius: 3px;
+  background: var(--panel);
+}
+
+.paste-box > summary {
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+}
+
+.paste-box textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 6px 7px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--panel-2);
+  color: var(--text);
+  font: 10px/1.4 var(--mono);
+  resize: vertical;
+}
+
+.paste-box .actions .btn {
+  flex: 0 1 auto;
+}
+
+.ov-tool-undo {
+  z-index: 66;
+}
+
+/* ---------- v2.23: restore sections dialog, undo restore, focus goals, daily change ---------- */
+
+.ov-restore-undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  background: var(--panel-2);
+}
+
+.ov-restore-undo[hidden] {
+  display: none;
+}
+
+.ov-restore-undo-text {
+  flex: 1 1 170px;
+  min-width: 0;
+  font-size: calc(9px * var(--fs, 1));
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.ov-restore-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.62);
+}
+
+.ov-restore-box {
+  width: min(420px, 100%);
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+}
+
+.ov-restore-sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+
+.ov-restore-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel-2);
+  font-size: calc(9.5px * var(--fs, 1));
+  cursor: pointer;
+}
+
+.ov-restore-check input {
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.ov-restore-check span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ov-restore-actions {
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+
+.ov-focus-goals {
+  grid-column: 1 / -1;
+}
+
+.ov-goal-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.ov-goal-body {
+  min-width: 0;
+}
+
+.ov-goal-ring {
+  flex: 0 0 auto;
+  display: block;
+}
+
+.ov-goal-ring circle {
+  fill: none;
+  stroke-width: 7;
+}
+
+.ov-goal-ring .ov-goal-track {
+  stroke: rgba(255, 255, 255, 0.12);
+}
+
+.ov-goal-ring .ov-goal-fill {
+  stroke: var(--accent);
+  stroke-linecap: round;
+}
+
+.ov-goal-line {
+  font-size: calc(9.5px * var(--fs, 1));
+  color: var(--muted);
+}
+
+.ov-goal-line b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.ov-goal-edit {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 5px;
+  font-size: calc(9px * var(--fs, 1));
+  color: var(--muted);
+}
+
+.ov-goal-edit input {
+  width: 62px;
+  padding: 3px 5px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+}
+
+.ov-goal-bar {
+  height: 8px;
+  margin: 6px 0 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.ov-goal-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.ov-focus-goals .setting-hint,
+.ov-daily-change .setting-hint {
+  margin: 7px 0 0;
+}

@@ -9,7 +9,8 @@
     id: 'habits',
     name: 'Habit streak tracker',
     icon: '🔥',
-    verdict: 'Worked',
+    verdict: 'Great',
+    tags: ['QOL', 'Data', 'Notifications'],
     summary: 'Turns a simple list of done-dates into current streak, best streak and a completion rate. Good for daily study habits.',
     inputs: [
       { key: 'dates', label: 'Done dates (YYYY-MM-DD, comma or line separated)', type: 'textarea', value: '2026-12-10, 2026-12-11\n2026-12-15, 2026-12-16, 2026-12-17, 2026-12-18' },

@@ -1,0 +1,1634 @@
+[
+  {
+    "module": "Focus",
+    "name": "Only act inside a chosen time window",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "window 09:00-17:00: 10:00 -> act, 20:00 -> skip"
+  },
+  {
+    "module": "Focus",
+    "name": "Pause auto-focus during quiet hours",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "quiet 22:00-07:00: 23:30 -> paused, 12:00 -> acts"
+  },
+  {
+    "module": "Focus",
+    "name": "Never act while a timer is about to finish",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "timer left 45 s of 60 s guard -> skip; 90 s -> act"
+  },
+  {
+    "module": "Focus",
+    "name": "Bring the overlay back when a red alert fires",
+    "verdict": "Great",
+    "tags": [
+      "Notifications",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "red alert while hidden -> restore full; normal alert -> overlay stays hidden"
+  },
+  {
+    "module": "Focus",
+    "name": "Hold full while a dialog is open",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "1 confirm dialog open -> hold; 0 -> armed after the 3 s wait"
+  },
+  {
+    "module": "Focus",
+    "name": "Pause while the command palette is open",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "palette open -> paused; closed -> armed again"
+  },
+  {
+    "module": "Focus",
+    "name": "Pause while the checklist tab has focus",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "focus inside Checklist -> hold; focus on Timer -> armed"
+  },
+  {
+    "module": "Focus",
+    "name": "Keep results up while a notes search has text",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "search \"boss\" -> hold; blank search -> armed"
+  },
+  {
+    "module": "Focus",
+    "name": "Pause while a note is open in Big view",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "Big view open -> hold; closed -> armed"
+  },
+  {
+    "module": "Focus",
+    "name": "Grace period after the last key press",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "last key 1 s ago (grace 5 s) -> hold; 8 s ago -> arm"
+  },
+  {
+    "module": "Focus",
+    "name": "Wait 1 s of hover before restoring from dim",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "hover 500 ms -> stays dim; 1200 ms -> restore (instant hover already works)"
+  },
+  {
+    "module": "Focus",
+    "name": "Act earlier when another app is fullscreen",
+    "verdict": "Brilliant",
+    "tags": [
+      "Integration",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "other app fullscreen -> act now (even with pointer inside); desktop -> pointer rule only"
+  },
+  {
+    "module": "Focus",
+    "name": "Allow dim to 0% for a nearly invisible overlay",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel",
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "dimTo 0 -> falls back to 0.24 (0 is falsy); 0.01 -> 0.05 floor; no true 0%"
+  },
+  {
+    "module": "Focus",
+    "name": "Fade the opacity change over 200 ms",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "target 0.24 in 4 frames: 0.56 -> 0.33 -> 0.25 -> 0.24"
+  },
+  {
+    "module": "Focus",
+    "name": "Show a DIM chip in the title bar with the restore key",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "dimmed -> \"DIM · Ctrl+Alt+O to restore\"; full -> hidden"
+  },
+  {
+    "module": "Focus",
+    "name": "Separate hover restore for Dim and Click-through",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "dim restores on hover, click-through stays; today one shared flag restores both"
+  },
+  {
+    "module": "Focus",
+    "name": "Dim by uses the real overlay opacity as its base",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Integration",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "UI opacity 80%, dim by 60% -> 0.20 with the real base; current hard-coded base 1 -> 0.40"
+  },
+  {
+    "module": "Focus",
+    "name": "Clamp Dim by so it never goes below 2%",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "base 50% minus 60% = -10% -> clamped to 2% (edge case only)"
+  },
+  {
+    "module": "Focus",
+    "name": "Live dim preview while dragging the slider",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "slider 24% -> panel opacity 0.24 while moving; release -> 1.0"
+  },
+  {
+    "module": "Focus",
+    "name": "Reset one focus profile to defaults",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "hide + 15 min -> reset to off, 3000 ms, dimTo 0.24, hover restore on"
+  },
+  {
+    "module": "Focus",
+    "name": "Copy the main overlay profile to bar mode",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "card hide / 45 s -> bar hide / 45 s (normalized copy)"
+  },
+  {
+    "module": "Focus",
+    "name": "Link both profiles with one switch",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "linked: card -> hide/6 s also sets bar; separate profiles exist so linking is optional"
+  },
+  {
+    "module": "Focus",
+    "name": "Faster default wait for bar mode",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "default wait with bar fallback 1 s -> 1000 ms; card fallback -> 3000 ms"
+  },
+  {
+    "module": "Focus",
+    "name": "Bar gear opens Focus on the Bar mode profile",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "gear in bar view -> Settings > Focus with Bar mode already selected"
+  },
+  {
+    "module": "Focus",
+    "name": "Remember the last focus mode in the session",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "saved mode bar -> opens bar; unknown -> card (already saved, just re-selected)"
+  },
+  {
+    "module": "Focus",
+    "name": "One restore keybind per mode",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "card Ctrl+Alt+O, bar Ctrl+Alt+B -> bar restores with Ctrl+Alt+B"
+  },
+  {
+    "module": "Focus",
+    "name": "Bring the overlay back after a screen unlock",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "unlock while click-through -> restore full; full already -> no change"
+  },
+  {
+    "module": "Focus",
+    "name": "Second press of the restore key re-applies the action",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "press 1 -> full; press 2 -> dim again (last action)"
+  },
+  {
+    "module": "Focus",
+    "name": "Name the app that already owns the restore keys",
+    "verdict": "Worse",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "RegisterHotKey reports only success/fail; Windows gives no owner app name, so the hint cannot say who holds the keys"
+  },
+  {
+    "module": "Focus",
+    "name": "Hotkey to pause focus for 15 minutes",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "Ctrl+Alt+P pauses 15 min: at +10 min -> paused; at +16 min -> active"
+  },
+  {
+    "module": "Focus",
+    "name": "Tray menu: Pause focus for 30 minutes",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "remaining 29 min -> tray item \"Paused · 29 min left\""
+  },
+  {
+    "module": "Focus",
+    "name": "Resume focus by itself when the pause ends",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "pause until 500 s, clock 600 s -> armed again, pause cleared"
+  },
+  {
+    "module": "Focus",
+    "name": "One-time toast explaining the first auto action",
+    "verdict": "Great",
+    "tags": [
+      "Onboarding",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "first dim -> \"Dimmed now. Press Ctrl+Alt+O to bring the overlay back.\" (shown once)"
+  },
+  {
+    "module": "Focus",
+    "name": "Status line: time since the last focus action",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "last action 2 min ago -> \"Dim · 2 min ago · Ctrl+Alt+O to restore\""
+  },
+  {
+    "module": "Focus",
+    "name": "Desktop notification when focus hides the overlay",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Notifications",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "hide -> \"Overlay hid to tray · Ctrl+Alt+O brings it back\"; fires on every hide, so a first-time toast is calmer"
+  },
+  {
+    "module": "Focus",
+    "name": "Apply the bar focus settings to all detached windows",
+    "verdict": "Great",
+    "tags": [
+      "Integration",
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "3 detached windows -> action dim, 5000 ms wait, opacity 80% kept"
+  },
+  {
+    "module": "Focus",
+    "name": "Restore key also brings detached windows back to full",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "Ctrl+Alt+O restores main overlay + 2 detached windows = 3 windows"
+  },
+  {
+    "module": "Focus",
+    "name": "Detached Timer stays full while its timer runs",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "running timer -> hold full; no running timer -> dim after 2 s"
+  },
+  {
+    "module": "Focus",
+    "name": "Bar stays full while a module panel is open",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "bar panel open (calc) -> hold; closed -> armed again"
+  },
+  {
+    "module": "Focus",
+    "name": "Never dim the bar while a timer runs",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Integration"
+    ],
+    "basis": "helper",
+    "detail": "bar profile dim: running timer -> held; none running -> dims after 3 s"
+  },
+  {
+    "module": "Focus",
+    "name": "Re-arm after a monitor change",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Performance"
+    ],
+    "basis": "standalone",
+    "detail": "display changed -> armed=false; dim only after the pointer enters and leaves again"
+  },
+  {
+    "module": "Focus",
+    "name": "Act on system idle instead of pointer leave",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "idle 400 s of 300 s threshold -> dim; 100 s -> wait"
+  },
+  {
+    "module": "Focus",
+    "name": "Do not act while the screen is locked",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "screen locked -> skip; unlocked -> normal pointer rule"
+  },
+  {
+    "module": "Focus",
+    "name": "Hold full while a file is dragged over the window",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "drag over window -> hold; drop or leave -> timer resumes"
+  },
+  {
+    "module": "Focus",
+    "name": "Keep full while the mouse button is held",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "slider drag outside the window -> hold; release -> wait starts"
+  },
+  {
+    "module": "Focus",
+    "name": "Blur the window instead of dimming it",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel",
+      "Performance"
+    ],
+    "basis": "standalone",
+    "detail": "dim 24% -> blur 6px; full-window repaint each frame, risky on low-end GPUs"
+  },
+  {
+    "module": "Focus",
+    "name": "Outline-only dim keeps just the border",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "text 0% + border 100% -> labels vanish, hard to tell which tool is open"
+  },
+  {
+    "module": "Focus",
+    "name": "Countdown before the action (Dim in 3-2-1)",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "ticks: Dim in 3… Dim in 2… Dim in 1…; adds visual noise on every leave"
+  },
+  {
+    "module": "Focus",
+    "name": "Focus action log (last 10 actions)",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "12 events -> last 10 kept; newest \"11:11 dim · bar\""
+  },
+  {
+    "module": "Focus",
+    "name": "Export and import focus profiles with settings",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "settingsOnly keeps settings.focus (bar dim); import keeps focus and drops unknown key \"hack\""
+  },
+  {
+    "module": "Bar",
+    "name": "Close an open bar panel after 15 s without the pointer",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "open calc, 20 s no pointer -> closes; 5 s -> stays open; no panel -> no-op"
+  },
+  {
+    "module": "Bar",
+    "name": "Peek the bar when the pointer touches the top screen edge",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "auto-hidden bar: pointer y=1 -> peeks down; y=200 -> hides again"
+  },
+  {
+    "module": "Bar",
+    "name": "Hide the bar while another app is fullscreen",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "fullscreen app active -> bar hidden until top-edge hover; desktop -> normal bar"
+  },
+  {
+    "module": "Bar",
+    "name": "Bar opacity slider separate from UI opacity",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "bar opacity 60% -> bar 0.6, main card stays 1.0 (value clamped 30-100%)"
+  },
+  {
+    "module": "Bar",
+    "name": "Bar font scale (80-140%)",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "scale 125% -> chip font 8.5 px to 10.6 px; 500% -> clamped to 140% (11.9 px)"
+  },
+  {
+    "module": "Bar",
+    "name": "Stopwatch chip shows the running time",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "65.4 s elapsed -> chip \"Watch · 01:05.40\"; idle stopwatch -> \"Watch\""
+  },
+  {
+    "module": "Bar",
+    "name": "Checklist chip shows active list progress",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "active list 3 of 7 done -> chip \"Lists 3/7\"; empty list -> \"Lists\""
+  },
+  {
+    "module": "Bar",
+    "name": "Calc chip shows the last result",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "last result 42 -> chip \"Calc · 42\"; no result -> \"Calc\"; long result cut at 10 chars"
+  },
+  {
+    "module": "Bar",
+    "name": "Alarm chip shows time until the next alarm",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Notifications"
+    ],
+    "basis": "helper",
+    "detail": "Mon 06:00, alarm 07:30 -> \"Mon 07:30 · in 1h 30m\" -> chip \"Alarm · 1h 30m\""
+  },
+  {
+    "module": "Bar",
+    "name": "Saved lists chip shows how many are saved",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "3 saved lists -> chip \"Saved 3\"; 0 -> hidden by Hide idle modules"
+  },
+  {
+    "module": "Bar",
+    "name": "Thin progress bar on the running timer chip",
+    "verdict": "Great",
+    "tags": [
+      "Look/Feel",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "90 s left of 300 s -> chip bar 30% wide; done -> 0%"
+  },
+  {
+    "module": "Bar",
+    "name": "Pulse the timer chip under 60 seconds",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "45 s left -> pulse class on; 120 s left -> steady"
+  },
+  {
+    "module": "Bar",
+    "name": "Small drawn icon on every bar chip",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "7 modules -> 7 icon ids (timer, alarm, watch, remind, calc, list, saved); 7 line SVGs to draw"
+  },
+  {
+    "module": "Bar",
+    "name": "Long chip labels cut with an ellipsis and full tooltip",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "note \"Boss fight at 8 pm\" (17 chars) -> \"Boss fight at…\"; full text stays in the tooltip"
+  },
+  {
+    "module": "Bar",
+    "name": "Chip tooltip lists its Alt shortcut",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "Timer chip title -> \"Timer · Alt+1 — click to open\" (tab tooltips already show Alt+1)"
+  },
+  {
+    "module": "Bar",
+    "name": "Single-row mode with a +N overflow button",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "300 px bar, 7 chips (~76 px each) -> 3 shown + \"+4\" overflow button"
+  },
+  {
+    "module": "Bar",
+    "name": "Overflow menu lists the hidden chips",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "5 chips, 3 shown -> overflow menu [Checklist, Saved lists]; click opens the module"
+  },
+  {
+    "module": "Bar",
+    "name": "Scroll chips sideways instead of growing rows",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "content 520 px in a 380 px bar -> 140 px scroll; hidden chips are easy to miss"
+  },
+  {
+    "module": "Bar",
+    "name": "Keep the bar inside the work area on tall stacks",
+    "verdict": "Good",
+    "tags": [
+      "Performance",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "work area 600 px, wanted 2000 px -> height 584 px (16 px bottom margin kept), width 660"
+  },
+  {
+    "module": "Bar",
+    "name": "Compact bar height (56 px row)",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "56 px row vs 74 px -> 18 px more screen; 8 px chip font and 9 px padding get tight"
+  },
+  {
+    "module": "Bar",
+    "name": "Snap the bar to the centre or edges while dragging",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "bar 660 wide: x 636 -> snaps 630 (centre); x 1268 -> 1260 (right edge); x 300 stays"
+  },
+  {
+    "module": "Bar",
+    "name": "Bar position presets: centre, left, right, bottom",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "1920x1080, bar 660x74: centre (630, 8), left (0, 8), right (1260, 8), bottom ready"
+  },
+  {
+    "module": "Bar",
+    "name": "Dock the bar to the bottom edge",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "anchor (630, 1006) on a 1080 px work area -> bar y 1006, same x; anchor keeps the dock"
+  },
+  {
+    "module": "Bar",
+    "name": "Gap from the screen edge (0-32 px)",
+    "verdict": "Good",
+    "tags": [
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "gap 0 -> y 0; 16 -> y 16; current default y 8 stays when unset"
+  },
+  {
+    "module": "Bar",
+    "name": "Nudge buttons for bar X and Y (+/-1 px)",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Accessibility/Ease of use",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "X 100 -> 101 -> 99; Y 50 -> 51 -> 49; six clicks to move 3 px"
+  },
+  {
+    "module": "Bar",
+    "name": "Alt+B toggles bar mode",
+    "verdict": "Brilliant",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "Alt+B -> bar.enabled true -> false; no clash with Alt+1…0 tab keys"
+  },
+  {
+    "module": "Bar",
+    "name": "Arrow keys move focus between bar chips",
+    "verdict": "Great",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "Right from Timer -> Alarm; Right from Saved lists -> wraps to Timer; Left mirrors"
+  },
+  {
+    "module": "Bar",
+    "name": "Enter opens the focused chip, Esc closes the panel",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "Enter on focused Calc -> panel open; Esc -> closed, focus stays on the chip"
+  },
+  {
+    "module": "Bar",
+    "name": "Bar chip labels carry their live state for screen readers",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "aria-label -> \"Timer, 2 running, 2:05 left, button\"; visible text stays short (\"Timer 2 · 2:05\")"
+  },
+  {
+    "module": "Bar",
+    "name": "Number keys 1-7 open bar modules when the bar has focus",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "'3' -> Stopwatch; ignored in text fields; not discoverable without a tooltip"
+  },
+  {
+    "module": "Bar",
+    "name": "Undo chip after a drag reorder",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "calc dragged to front -> [calc, timer, alarm]; Undo -> [timer, alarm, calc]"
+  },
+  {
+    "module": "Bar",
+    "name": "Esc cancels a bar drag or detach in progress",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "dragging Timer outside + Esc -> original order [timer, alarm, calc], no detach"
+  },
+  {
+    "module": "Bar",
+    "name": "Larger detach threshold to stop accidental detaches",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "outside distance 50 px: 42 px threshold -> detaches; 64 px -> cancels"
+  },
+  {
+    "module": "Bar",
+    "name": "Ask before detaching a module",
+    "verdict": "Worse",
+    "tags": [
+      "QOL",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "confirm dialog adds a click to every detach; bar already shows \"Drop to put the module back\" and Return all"
+  },
+  {
+    "module": "Bar",
+    "name": "Drag chips inside the Bar settings editor",
+    "verdict": "Good",
+    "tags": [
+      "Accessibility/Ease of use",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "drag Timer past Alarm in the editor -> [alarm, timer, calc]; no drag on the bar needed"
+  },
+  {
+    "module": "Bar",
+    "name": "Bar presets also store detached windows",
+    "verdict": "Brilliant",
+    "tags": [
+      "Data",
+      "Customization",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "preset \"Study\" -> modules [timer, calc], detached [reminders]; load restores both"
+  },
+  {
+    "module": "Bar",
+    "name": "Rename a bar preset inline",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "\"Study\" -> \"Exam\"; row updates and the hint says Loaded \"Exam\"."
+  },
+  {
+    "module": "Bar",
+    "name": "Duplicate a bar preset",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "\"Study\" -> \"Study copy\" (2 modules); count 1 -> 2; blocked at 12 presets"
+  },
+  {
+    "module": "Bar",
+    "name": "Preset cap warning (12 of 12 used)",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Onboarding"
+    ],
+    "basis": "helper",
+    "detail": "14 presets saved -> 12 kept; banner \"12 of 12 presets used · delete one to add more\""
+  },
+  {
+    "module": "Bar",
+    "name": "Apply a bar preset from the command palette",
+    "verdict": "Great",
+    "tags": [
+      "Integration",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "palette query \"bar preset\" -> 1 action \"Bar preset: Study\" -> loads 3 modules"
+  },
+  {
+    "module": "Bar",
+    "name": "Always-on-top toggle for a detached window",
+    "verdict": "Good",
+    "tags": [
+      "Customization",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "detached Timer cfg -> alwaysOnTop true saved per window; needs win.setAlwaysOnTop in main"
+  },
+  {
+    "module": "Bar",
+    "name": "Snap detached windows to screen edges",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "window x 12 (within 16 px) -> 0; x 300 -> unchanged; same for top and right edges"
+  },
+  {
+    "module": "Bar",
+    "name": "Keep detached windows on screen after a monitor is unplugged",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "saved x 2000 for a 300 px window on a 1920 work area -> clamped to 1620, window stays visible"
+  },
+  {
+    "module": "Bar",
+    "name": "Double-click a detached window to put it back on the bar",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "double-click the detached Timer title -> reattach(\"timer\"); bar gets the chip back"
+  },
+  {
+    "module": "Bar",
+    "name": "Show a read-only ghost chip for a detached module on the bar",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Integration",
+      "Look/Feel"
+    ],
+    "basis": "standalone",
+    "detail": "detached timer running -> ghost chip \"Timer · 2:05\" (not clickable); duplicates its own window"
+  },
+  {
+    "module": "Bar",
+    "name": "Export and import bar presets only",
+    "verdict": "Good",
+    "tags": [
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "export 69 chars (1 preset, 2 modules); import keeps Study, drops \"hack\" and duplicate Timer"
+  },
+  {
+    "module": "Bar",
+    "name": "Reset bar layout without deleting presets",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Customization"
+    ],
+    "basis": "helper",
+    "detail": "modules -> all 7 in default order, detached cleared, 2 presets kept; bar stays on"
+  },
+  {
+    "module": "Bar",
+    "name": "Mini seal shows a running-timer count badge",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Notifications"
+    ],
+    "basis": "standalone",
+    "detail": "2 running timers -> seal badge \"2\", tooltip \"Timer 2:05\"; none -> plain seal"
+  },
+  {
+    "module": "Bar",
+    "name": "Seal tooltip summarises what is active",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "active state -> tooltip \"Timer 2:05 · Reminders 1\""
+  },
+  {
+    "module": "Bar",
+    "name": "Reveal the bar when a timer finishes",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Notifications",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "hidden bar + timer done -> reveal 5 s with pulsing \"Timer · 0:00\"; can interrupt focused work"
+  },
+  {
+    "module": "Backups",
+    "name": "Search backups by reason or date",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "helper",
+    "detail": "query \"auto\" -> 2 of 4; \"2026-12-21\" -> 1 of 4; empty -> 4 of 4"
+  },
+  {
+    "module": "Backups",
+    "name": "Separate Before restore filter",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "today \"Before import\" holds 2 rows (import + restore); new Before restore filter -> 1 row each"
+  },
+  {
+    "module": "Backups",
+    "name": "Rename the Before import filter to Before changes",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Onboarding"
+    ],
+    "basis": "helper",
+    "detail": "label \"Before changes\" covers both rows (Before import + Before restore); wording only, still 2 kinds in one list"
+  },
+  {
+    "module": "Backups",
+    "name": "Sort backups by newest, oldest or largest",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "sort by size -> 3072, 1024, 512 B; oldest first -> 2026-12-18 first"
+  },
+  {
+    "module": "Backups",
+    "name": "Total backup count and size line",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Look/Feel"
+    ],
+    "basis": "helper",
+    "detail": "3 backups (512 B + 1 KB + 4 KB) -> \"3 backups · 5.5 KB\""
+  },
+  {
+    "module": "Backups",
+    "name": "Keep a different number for each backup kind",
+    "verdict": "Great",
+    "tags": [
+      "Customization",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "12 auto + 6 manual -> keep 10 auto + 5 manual, remove 3"
+  },
+  {
+    "module": "Backups",
+    "name": "Pin a backup so pruning never removes it",
+    "verdict": "Great",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "keep 2 with one pinned -> removed [c, d]; pinned + 2 newest kept (1 extra file)"
+  },
+  {
+    "module": "Backups",
+    "name": "Keep one snapshot per month beyond the keep count",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "24 backups (2 per month), keep 4 -> 14 kept (4 newest + 10 monthly), 10 removed"
+  },
+  {
+    "module": "Backups",
+    "name": "Skip a manual backup when nothing changed",
+    "verdict": "Good",
+    "tags": [
+      "Performance",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "same state -> skipped; 1 note letter changed -> saved"
+  },
+  {
+    "module": "Backups",
+    "name": "Warn when the backup folder gets large",
+    "verdict": "Good",
+    "tags": [
+      "Performance",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "folder 120.0 MB (limit 100 MB) -> warning \"Backups use 120.0 MB · lower the keep count\""
+  },
+  {
+    "module": "Backups",
+    "name": "Choose the auto backup interval",
+    "verdict": "Great",
+    "tags": [
+      "Customization",
+      "Performance"
+    ],
+    "basis": "standalone",
+    "detail": "interval 15 min: last auto 10 min ago -> wait; 16 min ago -> save"
+  },
+  {
+    "module": "Backups",
+    "name": "Show when the next auto backup is due",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "interval 10 min, last auto 4 min ago -> \"next in about 6 min\""
+  },
+  {
+    "module": "Backups",
+    "name": "Auto backup on quit when data changed",
+    "verdict": "Great",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "state differs from last auto backup -> 1 last-chance backup; same -> skip"
+  },
+  {
+    "module": "Backups",
+    "name": "Defer auto backup while typing",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Performance",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "typing in a note -> deferred; idle -> saves; a crash before the next idle loses up to 15 min"
+  },
+  {
+    "module": "Backups",
+    "name": "Auto backup failure badge on the Backups card",
+    "verdict": "Great",
+    "tags": [
+      "Notifications",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "write error -> card badge \"!\", tooltip \"Last auto backup failed\"; success clears it"
+  },
+  {
+    "module": "Backups",
+    "name": "Check every backup file on list load",
+    "verdict": "Great",
+    "tags": [
+      "Data",
+      "Security"
+    ],
+    "basis": "helper",
+    "detail": "2 good + 1 broken JSON file -> 1 flagged \"Not valid JSON\", 2 OK"
+  },
+  {
+    "module": "Backups",
+    "name": "Flag zero-byte backup files",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Security"
+    ],
+    "basis": "helper",
+    "detail": "2 files -> 1 zero-byte (manual-2026-12-20T10-0…) flagged \"empty\", 1 OK"
+  },
+  {
+    "module": "Backups",
+    "name": "Show a checksum for each backup",
+    "verdict": "Good",
+    "tags": [
+      "Security",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "sha256 of manual-2026-12-21T… -> \"aafb88a5ce90…\" (64 hex chars, show 12)"
+  },
+  {
+    "module": "Backups",
+    "name": "Check the checksum before a restore",
+    "verdict": "Great",
+    "tags": [
+      "Security",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "1-byte edit -> checksum 2217b5ff -> eacdb479; restore blocked until confirmed"
+  },
+  {
+    "module": "Backups",
+    "name": "Open the Backup doctor on the newest backup",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "newest backup -> \"overlay-backup v1 · 2 notes, 1 timers\", 0 warnings (Study > Backup doctor)"
+  },
+  {
+    "module": "Backups",
+    "name": "Restore preview shows image count and backup age",
+    "verdict": "Great",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "helper",
+    "detail": "media backup, 4 images, 2 h old -> preview adds \"includes 4 images (2 h ago)\""
+  },
+  {
+    "module": "Backups",
+    "name": "Restore preview shows what will change",
+    "verdict": "Great",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "current vs backup -> \"+2 notes, -1 timers, 0 checklists\""
+  },
+  {
+    "module": "Backups",
+    "name": "Undo the last restore",
+    "verdict": "Brilliant",
+    "tags": [
+      "Data",
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "after restore -> \"Undo restore\" loads before-restore-2026-12-2… (safety backup)"
+  },
+  {
+    "module": "Backups",
+    "name": "Restore only chosen sections",
+    "verdict": "Brilliant",
+    "tags": [
+      "Data",
+      "Customization"
+    ],
+    "basis": "standalone",
+    "detail": "pick Notes + Checklists -> notes 3->5, checklists 1->7, timers stay 2"
+  },
+  {
+    "module": "Backups",
+    "name": "Merge restore adds only missing items",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "current [A, C] + backup [A, B] -> [A, C, B]; 1 added, 1 duplicate skipped"
+  },
+  {
+    "module": "Backups",
+    "name": "Require typing RESTORE for every restore",
+    "verdict": "Worse",
+    "tags": [
+      "Security",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "lowercase \"restore\" is blocked; confirm dialog + automatic safety backup already guard a routine restore"
+  },
+  {
+    "module": "Backups",
+    "name": "Quick \"Restore newest\" button",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "newest of 3 -> auto-2026-12-21T08-05-00-000…; same confirm summary shown before restore"
+  },
+  {
+    "module": "Backups",
+    "name": "Copy a backup as JSON text",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "backup text 86 chars -> copied; button disabled above 200,000 chars"
+  },
+  {
+    "module": "Backups",
+    "name": "Drop a backup file onto the Backups tab",
+    "verdict": "Good",
+    "tags": [
+      "Integration",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "valid backup -> preview shown; \"{bad\" -> \"not an Overlay backup\"; unknown JSON -> rejected"
+  },
+  {
+    "module": "Backups",
+    "name": "Open the folder with the newest backup selected",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "selects 026-12-21T08-05-00-000Z.json in the file manager; needs shell.showItemInFolder"
+  },
+  {
+    "module": "Backups",
+    "name": "Split the storage meter into data, images and backups",
+    "verdict": "Great",
+    "tags": [
+      "Data",
+      "Performance"
+    ],
+    "basis": "helper",
+    "detail": "4300 B state, 2.1 MB images, 1.5 MB backups -> \"App data: 4.2 KB · Images: 2.1 MB · Backups: 1.5 MB\""
+  },
+  {
+    "module": "Backups",
+    "name": "Copy the backup folder path",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "Copy path -> \"C:/mock/backups\" on the clipboard; status \"Folder path copied.\""
+  },
+  {
+    "module": "Backups",
+    "name": "Warn when app data nears the backup size limit",
+    "verdict": "Good",
+    "tags": [
+      "Performance",
+      "Data"
+    ],
+    "basis": "helper",
+    "detail": "7.4 MB of 8.0 MB (92%) -> warning \"Near the 8 MB backup limit\""
+  },
+  {
+    "module": "Backups",
+    "name": "Show the last and next auto backup times",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Onboarding"
+    ],
+    "basis": "helper",
+    "detail": "interval 10 min, last auto 2 min ago -> \"Last auto backup: 2 min ago · next in about 8 min\""
+  },
+  {
+    "module": "Backups",
+    "name": "Show the backup count on the Settings card",
+    "verdict": "Good",
+    "tags": [
+      "Look/Feel",
+      "Onboarding"
+    ],
+    "basis": "standalone",
+    "detail": "5 backups -> Backups card badge \"5\"; 0 -> the current warning dot stays"
+  },
+  {
+    "module": "Backups",
+    "name": "Select several backups and delete them together",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "select 2 of 4 -> confirm \"Delete 2 backups?\" -> 2 left [a, c]"
+  },
+  {
+    "module": "Backups",
+    "name": "Delete auto backups older than 7 days",
+    "verdict": "Good",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "5 backups (2 old auto, 1 old manual) -> delete 2 auto, keep 3; manual untouched"
+  },
+  {
+    "module": "Backups",
+    "name": "Delete all before-import backups",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "confirm -> 2 before-import backups removed; before-restore ones untouched"
+  },
+  {
+    "module": "Backups",
+    "name": "Find orphan images inside backup folders",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Performance",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "state uses a, b; folder has a.png, b.png, c.png -> 1 orphan (c.png)"
+  },
+  {
+    "module": "Backups",
+    "name": "Stop auto backups when the folder passes 200 MB",
+    "verdict": "Good",
+    "tags": [
+      "Performance",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "folder 210 MB (cap 200 MB) -> auto backup skipped; manual backup still works"
+  },
+  {
+    "module": "Backups",
+    "name": "Search the error log",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Accessibility/Ease of use"
+    ],
+    "basis": "standalone",
+    "detail": "query \"updater\" -> 1 of 3 lines; query \"backup\" -> 1 of 3"
+  },
+  {
+    "module": "Backups",
+    "name": "Filter the error log by source",
+    "verdict": "Great",
+    "tags": [
+      "QOL",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "4 lines -> app 2, renderer 1, updater 1; chips hide the other sources"
+  },
+  {
+    "module": "Backups",
+    "name": "Group the same error shown many times",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "3 identical + 1 other -> 2 rows; repeated row marked \"×3\""
+  },
+  {
+    "module": "Backups",
+    "name": "Copy one error line",
+    "verdict": "Good",
+    "tags": [
+      "QOL"
+    ],
+    "basis": "standalone",
+    "detail": "Copy line -> clipboard gets line 2 only (58 chars); status \"Error line copied.\""
+  },
+  {
+    "module": "Backups",
+    "name": "Export the error log as a text file",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Integration"
+    ],
+    "basis": "standalone",
+    "detail": "export -> overlay-error-log-2026-12-21.txt (110 B, 2 lines)"
+  },
+  {
+    "module": "Backups",
+    "name": "Hide user names and paths before copying the log",
+    "verdict": "Great",
+    "tags": [
+      "Security",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "\"C:\\Users\\Alice\\AppData\\...\" -> \"C:\\Users\\<user>\\AppData\\Roaming\\Overlay\\error.log\""
+  },
+  {
+    "module": "Backups",
+    "name": "Keep a copy when the log is cleared",
+    "verdict": "Good",
+    "tags": [
+      "Data",
+      "Security"
+    ],
+    "basis": "helper",
+    "detail": "clear -> error.log 0 chars; error-log-old.txt keeps 118 chars"
+  },
+  {
+    "module": "Backups",
+    "name": "Show the error log line count and time range",
+    "verdict": "Meh/Ok",
+    "tags": [
+      "Look/Feel",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "3 lines · 08:00-12:34"
+  },
+  {
+    "module": "Backups",
+    "name": "Drop error log lines older than 30 days",
+    "verdict": "Good",
+    "tags": [
+      "Performance",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "4 lines (2 from October) -> 2 kept, 2 removed by the 30-day rule"
+  },
+  {
+    "module": "Backups",
+    "name": "Desktop notification when an auto backup fails",
+    "verdict": "Good",
+    "tags": [
+      "Notifications",
+      "Data"
+    ],
+    "basis": "standalone",
+    "detail": "save error -> notification \"Backup failed\", body \"Check Settings > Backups. The fold…\"; at most once per 24 h"
+  }
+]

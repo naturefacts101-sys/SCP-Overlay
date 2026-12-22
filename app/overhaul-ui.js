@@ -22,8 +22,12 @@
     return node;
   };
   const fmtBytes = (n) => OH.humanSize(n);
-  const APP_VERSION_FALLBACK = '2.22.0';
+  const APP_VERSION_FALLBACK = '2.23.0';
   let dndState = false;
+  let dndUntilMs = 0;
+  let dndTicker = 0;
+  const DND_KEY = 'overlay_dnd';
+  const DND_UNTIL_KEY = 'overlay_dnd_until';
 
   function drawnIconsOn() {
     const ui = typeof state !== 'undefined' && state && state.settings && state.settings.ui ? state.settings.ui : {};
@@ -43,6 +47,110 @@
     } else {
       dnd.textContent = dndState ? '🔕' : '🔔';
       dnd.classList.remove('ov-ico-btn');
+    }
+  }
+
+  function dndReadUntil() {
+    try {
+      const n = Number(localStorage.getItem(DND_UNTIL_KEY) || 0);
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    } catch (err) {
+      return 0;
+    }
+  }
+
+  function refreshDndUi() {
+    const dnd = $('ovDndBtn');
+    const label = dndState ? (typeof OH.dndLabel === 'function' ? OH.dndLabel(dndUntilMs, Date.now()) : '') : '';
+    if (dnd) {
+      dnd.setAttribute('aria-pressed', String(dndState));
+      refreshDndIcon();
+      dnd.title = dndState
+        ? `Do not disturb is on.${label ? ` ${label}.` : ''} Click to unmute app sounds.`
+        : 'Do not disturb: mute app sounds';
+    }
+    const status = $('dndStatus');
+    if (status) status.textContent = dndState ? `Do not disturb is on.${label ? ` ${label}.` : ''}` : 'Do not disturb is off.';
+    const off = $('dndOffBtn');
+    if (off) off.disabled = !dndState;
+  }
+
+  function applyDndState(next, until) {
+    dndState = Boolean(next);
+    dndUntilMs = dndState && Number.isFinite(Number(until)) && Number(until) > 0 ? Number(until) : 0;
+    document.body.classList.toggle('ov-dnd', dndState);
+    try {
+      localStorage.setItem(DND_KEY, dndState ? '1' : '0');
+      if (dndState && dndUntilMs) localStorage.setItem(DND_UNTIL_KEY, String(dndUntilMs));
+      else localStorage.removeItem(DND_UNTIL_KEY);
+    } catch (err) {
+      /* storage may be full */
+    }
+    if (dndTicker) {
+      clearInterval(dndTicker);
+      dndTicker = 0;
+    }
+    if (dndState) dndTicker = setInterval(dndCheckExpired, 15000);
+    refreshDndUi();
+  }
+
+  function dndCheckExpired() {
+    if (!dndState || !dndUntilMs) return;
+    if (Date.now() < dndUntilMs) {
+      refreshDndUi();
+      return;
+    }
+    applyDndState(false, 0);
+    toast('Do not disturb ended.', '');
+  }
+
+  function setTimedDnd(minutes) {
+    if (!(Number(minutes) > 0)) {
+      applyDndState(false, 0);
+      toast('Do not disturb off.', '');
+      return;
+    }
+    const mins = Math.max(1, Math.round(Number(minutes) || 30));
+    applyDndState(true, OH.dndUntil(Date.now(), mins));
+    toast(`Do not disturb on for ${mins === 60 ? '1 hour' : `${mins} min`}.`, '');
+  }
+
+  function initDnd(controls, search) {
+    const dnd = el('button', 'icon-btn');
+    dnd.id = 'ovDndBtn';
+    dnd.type = 'button';
+    dnd.title = 'Do not disturb: mute app sounds';
+    dnd.setAttribute('aria-label', 'Do not disturb');
+    dnd.setAttribute('aria-pressed', 'false');
+    let on = false;
+    let until = 0;
+    try {
+      on = localStorage.getItem(DND_KEY) === '1';
+      until = dndReadUntil();
+    } catch (err) {
+      on = false;
+      until = 0;
+    }
+    if (on && until && Date.now() >= until) {
+      on = false;
+      until = 0;
+    }
+    dnd.addEventListener('click', () => {
+      const next = !dndState;
+      applyDndState(next, 0);
+      toast(next ? 'Do not disturb on.' : 'Do not disturb off.', '');
+    });
+    controls.insertBefore(dnd, search);
+    applyDndState(on, until);
+    const b30 = $('dnd30Btn');
+    const b60 = $('dnd60Btn');
+    const bOff = $('dndOffBtn');
+    if (b30) b30.addEventListener('click', () => setTimedDnd(30));
+    if (b60) b60.addEventListener('click', () => setTimedDnd(60));
+    if (bOff) {
+      bOff.addEventListener('click', () => {
+        if (dndState) setTimedDnd(0);
+      });
     }
   }
 
@@ -1156,6 +1264,90 @@
       });
       acts.append(copy);
       out.append(acts);
+      if (mod.id === 'pomodoro') {
+        const plan = typeof OH.pomodoroTimerPlan === 'function' ? OH.pomodoroTimerPlan(values) : [];
+        if (plan.length) {
+          const send = el('button', 'btn slim', `Make ${plan.length} timer${plan.length === 1 ? '' : 's'}`);
+          send.type = 'button';
+          send.id = 'ovPomodoroTimers';
+          send.title = 'Add one timer for each focus block. Breaks stay in the plan.';
+          send.addEventListener('click', () => {
+            const max = typeof MAX_TIMERS === 'number' ? MAX_TIMERS : 12;
+            const room = Math.max(0, max - state.timers.length);
+            if (room <= 0) {
+              toast('The timer list is full. Remove a timer first.', 'bad');
+              return;
+            }
+            const take = plan.slice(0, room);
+            take.forEach((block) => {
+              const item = normalizeTimer({
+                id: uid(),
+                duration: block.duration,
+                remaining: block.duration,
+                endsAt: null,
+                running: false,
+                note: block.note,
+                urgency: '',
+                sound: '',
+              });
+              if (item) state.timers.push(item);
+            });
+            save();
+            renderTimers();
+            if (typeof syncModules === 'function') syncModules(true);
+            if (take.length < plan.length) toast(`Added ${take.length} of ${plan.length} timers. The timer list is full.`, '');
+            else toast(`${take.length} timer${take.length === 1 ? '' : 's'} added. Open Timer to start them.`, 'good');
+          });
+          acts.append(send);
+        }
+      }
+      if (mod.id === 'grades') {
+        const parsed = typeof OH.parsePairRows === 'function' ? OH.parsePairRows(values.rows) : { rows: [] };
+        const gradeRows = parsed.rows.map(([name, rest]) => {
+          const [score, weight] = rest.split(/[|,]/).map((s) => Number(s.trim()));
+          return { name, score, weight };
+        });
+        const wrap = el('div', 'ov-grade-target');
+        const label = el('label', 'mini-label', 'What do I need on the final? Target grade (%)');
+        label.htmlFor = 'ovGradeTarget';
+        const row = el('div', 'inline-input');
+        const input = el('input');
+        input.type = 'number';
+        input.id = 'ovGradeTarget';
+        input.min = '0';
+        input.max = '100';
+        input.step = '0.1';
+        input.placeholder = '85';
+        input.setAttribute('aria-label', 'Target grade in percent');
+        const stored = studyState.values['grades:target'];
+        if (stored != null) input.value = stored;
+        const go = el('button', 'btn slim', 'Work it out');
+        go.type = 'button';
+        const answer = el('p', 'setting-hint ov-grade-answer');
+        answer.id = 'ovGradeAnswer';
+        answer.setAttribute('role', 'status');
+        const runTarget = () => {
+          studyState.values['grades:target'] = input.value;
+          const res2 = OH.gradeTargetNeed(gradeRows, input.value);
+          answer.textContent = res2.ok ? res2.label : res2.error || '';
+          answer.classList.toggle('bad', Boolean(res2.ok && !res2.possible));
+          answer.classList.toggle('good', Boolean(res2.ok && res2.possible));
+        };
+        input.addEventListener('input', () => {
+          studyState.values['grades:target'] = input.value;
+        });
+        input.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            runTarget();
+          }
+        });
+        go.addEventListener('click', runTarget);
+        row.append(input, go);
+        wrap.append(label, row, answer);
+        out.append(wrap);
+        if (input.value !== '') runTarget();
+      }
     };
     run.addEventListener('click', execute);
     const clear = el('button', 'btn', 'Reset example');
@@ -1228,37 +1420,7 @@
     const help = $('helpBtn');
     if (help && help.parentNode === controls) controls.insertBefore(search, help);
     else controls.prepend(search);
-    const dnd = el('button', 'icon-btn');
-    dnd.id = 'ovDndBtn';
-    dnd.type = 'button';
-    dnd.title = 'Do not disturb: mute app sounds';
-    dnd.setAttribute('aria-label', 'Do not disturb');
-    dnd.setAttribute('aria-pressed', 'false');
-    let dndOn = false;
-    try {
-      dndOn = localStorage.getItem('overlay_dnd') === '1';
-    } catch (err) {
-      dndOn = false;
-    }
-    const applyDnd = (next) => {
-      dndState = Boolean(next);
-      document.body.classList.toggle('ov-dnd', dndState);
-      dnd.setAttribute('aria-pressed', String(dndState));
-      refreshDndIcon();
-      dnd.title = dndState ? 'Do not disturb is on. Click to unmute app sounds.' : 'Do not disturb: mute app sounds';
-      try {
-        localStorage.setItem('overlay_dnd', dndState ? '1' : '0');
-      } catch (err) {
-        /* storage may be full */
-      }
-    };
-    dnd.addEventListener('click', () => {
-      dndOn = !dndOn;
-      applyDnd(dndOn);
-      toast(dndOn ? 'Do not disturb on.' : 'Do not disturb off.', '');
-    });
-    controls.insertBefore(dnd, search);
-    applyDnd(dndOn);
+    initDnd(controls, search);
   }
 
   function buildFooter() {
@@ -1567,6 +1729,7 @@
   const UPDATE_RELEASES_URL = 'https://github.com/naturefacts101-sys/SCP-Overlay/releases';
   const UPDATE_LOG_KEY = 'overlay_update_log';
   const UPDATE_DISMISS_KEY = 'overlay_update_dismissed';
+  const UPDATE_SKIP_KEY = 'overlay_update_skip_version';
   let updateBridge = null;
   let updateInfo = {};
   let updateLog = loadUpdateLog();
@@ -1640,6 +1803,44 @@
     }
   }
 
+  function skippedUpdateVersion() {
+    try {
+      return typeof OH.normalizeSkipVersion === 'function' ? OH.normalizeSkipVersion(localStorage.getItem(UPDATE_SKIP_KEY) || '') : '';
+    } catch (err) {
+      return '';
+    }
+  }
+
+  function setSkippedUpdateVersion(version) {
+    try {
+      const clean = typeof OH.normalizeSkipVersion === 'function' ? OH.normalizeSkipVersion(version) : '';
+      if (clean) localStorage.setItem(UPDATE_SKIP_KEY, clean);
+      else localStorage.removeItem(UPDATE_SKIP_KEY);
+    } catch (err) {
+      /* storage may be full */
+    }
+  }
+
+  function syncUpdateSkipUi(info) {
+    const skipBtn = $('ovUpdateSkip');
+    const unskipBtn = $('ovUpdateUnskip');
+    const hint = $('ovUpdateSkipHint');
+    const data = info && typeof info === 'object' ? info : {};
+    const skipped = skippedUpdateVersion();
+    const latest = typeof OH.normalizeSkipVersion === 'function' ? OH.normalizeSkipVersion(data.latest) : '';
+    const canSkip = Boolean(latest && (data.state === 'available' || data.state === 'downloaded'));
+    if (skipBtn) {
+      skipBtn.hidden = !canSkip || skipped === latest;
+      skipBtn.disabled = !updateBridge;
+      skipBtn.title = latest ? `Hide the update notice for ${latest}. A newer version still shows.` : 'Hide the update notice for this version.';
+    }
+    if (unskipBtn) unskipBtn.hidden = !skipped;
+    if (hint) {
+      hint.hidden = !skipped;
+      hint.textContent = skipped ? `Version ${skipped} is skipped. The update notice stays hidden for it.` : '';
+    }
+  }
+
   function updateApi() {
     const bridge = typeof OVERLAY !== 'undefined' && OVERLAY ? OVERLAY : null;
     return bridge && bridge.updates && typeof bridge.updates.status === 'function' ? bridge.updates : null;
@@ -1668,7 +1869,8 @@
     const box = $('ovUpdateNotice');
     if (!box) return;
     const info = updateInfo;
-    const show = Boolean(updateBridge) && (info.state === 'available' || info.state === 'downloaded') && dismissedNotice() !== noticeKey(info);
+    const skipped = typeof OH.shouldSkipUpdate === 'function' && OH.shouldSkipUpdate(info, skippedUpdateVersion());
+    const show = Boolean(updateBridge) && (info.state === 'available' || info.state === 'downloaded') && dismissedNotice() !== noticeKey(info) && !skipped;
     if (!show) {
       box.hidden = true;
       return;
@@ -1726,6 +1928,7 @@
       const entry = OH.updateLogLine(prev, info);
       if (entry) logUpdate(entry);
     }
+    syncUpdateSkipUi(info);
     refreshUpdateNotice();
   }
 
@@ -1860,7 +2063,22 @@
     releasesBtn.id = 'ovUpdateReleases';
     releasesBtn.title = 'Open the GitHub releases page';
     row.append(checkBtn, dlBtn, installBtn, releasesBtn);
-    box.append(line, row);
+    const skipRow = el('div', 'ov-row-actions');
+    const skipBtn = el('button', 'btn slim', 'Skip this version');
+    skipBtn.type = 'button';
+    skipBtn.id = 'ovUpdateSkip';
+    skipBtn.hidden = true;
+    skipBtn.title = 'Hide the update notice for this version. A newer version still shows.';
+    const unskipBtn = el('button', 'btn slim', 'Unskip version');
+    unskipBtn.type = 'button';
+    unskipBtn.id = 'ovUpdateUnskip';
+    unskipBtn.hidden = true;
+    unskipBtn.title = 'Show the update notice for the skipped version again.';
+    skipRow.append(skipBtn, unskipBtn);
+    const skipHint = el('p', 'setting-hint', '');
+    skipHint.id = 'ovUpdateSkipHint';
+    skipHint.hidden = true;
+    box.append(line, row, skipRow, skipHint);
     const hint = el('p', 'hint', 'Updates come from GitHub. Your notes, timers and settings are kept.');
     hint.id = 'ovUpdateHint';
     box.append(hint);
@@ -1880,6 +2098,23 @@
       else installBtn.disabled = false;
     });
     releasesBtn.addEventListener('click', openUpdateReleases);
+    skipBtn.addEventListener('click', () => {
+      const latest = typeof OH.normalizeSkipVersion === 'function' ? OH.normalizeSkipVersion(updateInfo.latest || '') : '';
+      if (!latest) return;
+      setSkippedUpdateVersion(latest);
+      logUpdate(`Version ${latest} skipped. The notice stays hidden for it.`);
+      syncUpdateSkipUi(updateInfo);
+      refreshUpdateNotice();
+      toast(`Skipped version ${latest}.`, '');
+    });
+    unskipBtn.addEventListener('click', () => {
+      const skipped = skippedUpdateVersion();
+      setSkippedUpdateVersion('');
+      logUpdate(`Version ${skipped || 'The skipped version'} is no longer skipped.`);
+      syncUpdateSkipUi(updateInfo);
+      refreshUpdateNotice();
+      toast(skipped ? `Version ${skipped} is no longer skipped.` : 'Nothing is skipped.', '');
+    });
     const noticeGo = $('ovUpdateNoticeGo');
     if (noticeGo) noticeGo.addEventListener('click', onNoticeUpdate);
     const noticeX = $('ovUpdateNoticeDismiss');

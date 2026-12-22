@@ -1,0 +1,192 @@
+[
+ {
+  "module": "Prototype module: Pomodoro planner (pomodoro)",
+  "name": "Pomodoro planner [🍅]",
+  "verdict": "Great",
+  "overlap": 92,
+  "band": "75+",
+  "reason": "Study tab already runs a built-in Pomodoro planner (start, focus, break, cycles with a timeline) and can turn the plan into timers; only the optional long break after the last cycle differs.",
+  "evidence": "app/overhaul-core.js OH.MODULES + planPomodoro + runModule(\"pomodoro\"); app/overhaul-ui.js renderStudy (#ovPomodoroTimers)",
+  "where": "Already built into the Study tab (OH.MODULES)."
+ },
+ {
+  "module": "Prototype module: Unit converter (unitconvert)",
+  "name": "Unit converter [📐]",
+  "verdict": "Great",
+  "overlap": 100,
+  "band": "75+",
+  "reason": "Study tab built-in Unit converter converts length, mass and temperature with the same categories, units and matching-category error.",
+  "evidence": "app/overhaul-core.js MODULES unitconvert, convertUnit, runModule(\"unitconvert\"); app/overhaul-ui.js renderStudy",
+  "where": "Already built into the Study tab (OH.MODULES)."
+ },
+ {
+  "module": "Prototype module: Weighted grade calculator (grades)",
+  "name": "Weighted grade calculator [📊]",
+  "verdict": "Great",
+  "overlap": 100,
+  "band": "75+",
+  "reason": "Study tab built-in Weighted grade computes the weighted grade, letter and weight warning, and the new 2.23 grade-target calculator extends it.",
+  "evidence": "app/overhaul-core.js MODULES grades, weightedGrade, runModule(\"grades\"); app/overhaul-ui.js renderStudy (#ovGradeTarget)",
+  "where": "Already built into the Study tab (OH.MODULES); grade target added in the 2.23 Brilliant work."
+ },
+ {
+  "module": "Prototype module: Habit streak tracker (habits)",
+  "name": "Habit streak tracker [🔥]",
+  "verdict": "Great",
+  "overlap": 100,
+  "band": "75+",
+  "reason": "Study tab built-in Habit streak shows current streak, best streak, last-30-day rate and multiple habits from done dates.",
+  "evidence": "app/overhaul-core.js MODULES habits, habitStats, runModule(\"habits\"); app/overhaul-ui.js renderStudy",
+  "where": "Already built into the Study tab (OH.MODULES)."
+ },
+ {
+  "module": "Prototype module: Study time log (timetracker)",
+  "name": "Study time log [⏱️]",
+  "verdict": "Great",
+  "overlap": 100,
+  "band": "75+",
+  "reason": "Study tab built-in Study time log totals minutes per subject with percentages and top subject.",
+  "evidence": "app/overhaul-core.js MODULES timetracker, studyLog, runModule(\"timetracker\"); app/overhaul-ui.js renderStudy",
+  "where": "Already built into the Study tab (OH.MODULES)."
+ },
+ {
+  "module": "Prototype module: Citation formatter (citations)",
+  "name": "Citation formatter [📚]",
+  "verdict": "Good",
+  "overlap": 100,
+  "band": "75+",
+  "reason": "Study tab built-in Citation formatter makes APA or MLA references with in-text forms from the same inputs.",
+  "evidence": "app/overhaul-core.js MODULES citations, formatCitation, runModule(\"citations\"); app/overhaul-ui.js renderStudy",
+  "where": "Already built into the Study tab (OH.MODULES)."
+ },
+ {
+  "module": "Prototype module: Monthly budget checker (budget)",
+  "name": "Monthly budget checker [💷]",
+  "verdict": "Good",
+  "overlap": 100,
+  "band": "75+",
+  "reason": "Study tab built-in Monthly budget compares planned spending with income, lists category shares and shows left or over budget.",
+  "evidence": "app/overhaul-core.js MODULES budget, budgetCheck, runModule(\"budget\"); app/overhaul-ui.js renderStudy",
+  "where": "Already built into the Study tab (OH.MODULES)."
+ },
+ {
+  "module": "Prototype module: Backup doctor (backupdoctor)",
+  "name": "Backup doctor [🩺]",
+  "verdict": "Great",
+  "overlap": 100,
+  "band": "75+",
+  "reason": "Study tab built-in Backup doctor inspects pasted backup JSON, counts items, flags bad format or unsafe keys; Backups also validates real files.",
+  "evidence": "app/overhaul-core.js MODULES backupdoctor, inspectBackup, runModule(\"backupdoctor\"); app/app-backups.js",
+  "where": "Already built into the Study tab (OH.MODULES)."
+ },
+ {
+  "module": "Prototype module: Text tools (texttools)",
+  "name": "Text tools [🔤]",
+  "verdict": "Good",
+  "overlap": 100,
+  "band": "75+",
+  "reason": "Study tab built-in Text tools counts words, characters, sentences, reading time and top words; Notes meta also shows word count and reading time.",
+  "evidence": "app/overhaul-core.js MODULES texttools, textTools, runModule(\"texttools\"); app/notes-md.js noteWordCount",
+  "where": "Already built into the Study tab (OH.MODULES)."
+ },
+ {
+  "module": "Prototype module: Formula sheet lookup (formulas)",
+  "name": "Formula sheet lookup [🧮]",
+  "verdict": "Good",
+  "overlap": 100,
+  "band": "75+",
+  "reason": "Study tab built-in Formula lookup searches the same kind of built-in formula list and can copy a formula to Calc.",
+  "evidence": "app/overhaul-core.js MODULES formulas, searchFormulas, runModule(\"formulas\"); app/overhaul-ui.js renderStudy",
+  "where": "Already built into the Study tab (OH.MODULES)."
+ },
+ {
+  "module": "Prototype module: Typing speed test (typingtest)",
+  "name": "Typing speed test [⌨️]",
+  "verdict": "Great",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "No typing drill or WPM/accuracy scoring exists; Stopwatch is the only timing feature and Notes only counts words.",
+  "evidence": "none (Stopwatch timing and noteWordCount are unrelated helpers)",
+  "where": "Study tab module: add to OH.MODULES + runModule in app/overhaul-core.js (pure typing score helper), icon in ICON_SVG/ICON_EMOJI, interactive drill in app/overhaul-ui.js renderStudy."
+ },
+ {
+  "module": "Prototype module: Date calculator (datecalc)",
+  "name": "Date calculator [📅]",
+  "verdict": "Great",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "No date difference or add-days calculator exists; only natural-language reminder due parsing and relative labels touch dates.",
+  "evidence": "app/overhaul-core.js parseNaturalDate (reminder input only); parseDay/isoDay helpers",
+  "where": "Study tab module: OH.MODULES + runModule in app/overhaul-core.js (date diff/add/weekday helper), panel in app/overhaul-ui.js renderStudy; optionally expose in Calc."
+ },
+ {
+  "module": "Prototype module: Priority matrix (prioritymatrix)",
+  "name": "Priority matrix [🎯]",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Checklists have items, zones and due dates, but nothing sorts tasks into urgent/important quadrants.",
+  "evidence": "app/tools-check.js (checklist items/zones only)",
+  "where": "Study tab module: OH.MODULES + runModule in app/overhaul-core.js, panel in app/overhaul-ui.js; output Markdown checklist for Notes/Checklist (app/notes-md.js checklistLinesFromText)."
+ },
+ {
+  "module": "Prototype module: Routine planner (routine)",
+  "name": "Routine planner [🧭]",
+  "verdict": "Great",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Study tab Pomodoro planner already schedules timed blocks from a start time with an end time and timeline rows; the routine version adds arbitrary steps and a checklist, so about a third is shared.",
+  "evidence": "app/overhaul-core.js planPomodoro, runModule(\"pomodoro\"); app/overhaul-ui.js renderStudy",
+  "where": "Study tab module: OH.MODULES + runModule in app/overhaul-core.js (general step timeline helper), panel in app/overhaul-ui.js renderStudy; output checklist lines."
+ },
+ {
+  "module": "Prototype module: Quadratic solver (quadratic)",
+  "name": "Quadratic solver [📈]",
+  "verdict": "Great",
+  "overlap": 8,
+  "band": "<25",
+  "reason": "Calc evaluates arithmetic expressions but has no symbolic quadratic solver (roots, discriminant, vertex, complex roots).",
+  "evidence": "app/tools.js Calc evaluation only",
+  "where": "Study tab module: OH.MODULES + runModule in app/overhaul-core.js (solveQuadratic helper), panel in app/overhaul-ui.js renderStudy; optionally add Calc functions."
+ },
+ {
+  "module": "Prototype module: Bionic reading converter (bionic)",
+  "name": "Bionic reading converter [👓]",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Notes supports Markdown bold, but nothing bolds the first part of each word for bionic reading.",
+  "evidence": "app/notes-md.js Markdown bold rendering only",
+  "where": "Study tab module (OH.MODULES/runModule + renderStudy) or a Notes editor tool in app/notes-*.js; pure converter in app/overhaul-core.js or app/notes-text.js, output Markdown."
+ },
+ {
+  "module": "Prototype module: Text diff checker (textdiff)",
+  "name": "Text diff checker [🔍]",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "No line-by-line text comparison exists; Notes version history restores versions without a diff and Backups restore preview only lists sections.",
+  "evidence": "app/notes-tools.js note history (restore only); app/app-backups.js restore preview only",
+  "where": "Study tab module: OH.MODULES + runModule in app/overhaul-core.js (line diff helper), panel in app/overhaul-ui.js renderStudy; could also feed Notes history or Backups preview."
+ },
+ {
+  "module": "Prototype module: Checklist extractor (checklistextract)",
+  "name": "Checklist extractor [☑️]",
+  "verdict": "Great",
+  "overlap": 85,
+  "band": "75+",
+  "reason": "The 2.23 Notes \"Send tasks\" action already extracts Markdown task lines with their done state into a new checklist; only TODO:/TASK: lines are not picked up.",
+  "evidence": "app/notes-md.js checklistLinesFromText + addTasksToChecklist; app/notes-core.js noteSendTasks; Notes editor [data-ed=\"sendTasks\"]",
+  "where": "Already covered by the 2.23 note-to-checklist work; at most extend checklistLinesFromText to match TODO: lines."
+ },
+ {
+  "module": "Prototype module: Readability scorer (readability)",
+  "name": "Readability scorer [📖]",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Notes shows word count and reading time and Study Text tools shows words, sentences and average sentence length, but no Flesch score or grade label exists.",
+  "evidence": "app/notes-md.js noteWordCount; app/overhaul-core.js textTools (words/sentences/avgWords)",
+  "where": "Study tab module: OH.MODULES + runModule in app/overhaul-core.js (Flesch helper), panel in app/overhaul-ui.js renderStudy; optional readability line in Notes meta."
+ }
+]

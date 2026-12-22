@@ -1,0 +1,1222 @@
+[
+ {
+  "module": "Calc",
+  "name": "Undo the last sheet action, not only Clear",
+  "verdict": "Great",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Only Clear saves an undo snapshot; add, edit, remove and duplicate do not.",
+  "evidence": "tools.js calcAction (clear/undo); tools-calc-ui.js [data-act=\"undo\"]",
+  "where": "app/tools.js calcAction undo stack; app/tools-calc-ui.js sheet/lines toolbar"
+ },
+ {
+  "module": "Calc",
+  "name": "Search lines on the current sheet",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "No line search exists; only saved sheets have a name filter.",
+  "evidence": "none (tools-calc-ui.js sheetFilter matches sheet.name only)",
+  "where": "app/tools-calc-ui.js calcHtml sheet toolbar; app/tools.css"
+ },
+ {
+  "module": "Calc",
+  "name": "Copy the sheet as CSV (expr,value,note)",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Copy exists as plain text and a CSV helper exists for variables, but the sheet cannot be copied as CSV.",
+  "evidence": "tools.js sheetText; tools-calc-ui.js copy-sheet; overhaul-core.js variablesCsv",
+  "where": "app/tools.js sheetCsv helper; app/tools-calc-ui.js Sheet toolbar"
+ },
+ {
+  "module": "Calc",
+  "name": "Send the sheet to Notes as a Markdown table",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "No Calc-to-Notes action exists; Notes can make notes and blocks.",
+  "evidence": "none; notes-core.js createNote/add block exist",
+  "where": "app/tools-calc-ui.js Sheet toolbar; app/notes-core.js or notes helpers"
+ },
+ {
+  "module": "Calc",
+  "name": "Percent change: pctchange(80, 100) -> +25%",
+  "verdict": "Great",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "No pctchange function exists in the calculator.",
+  "evidence": "none (tools.js FUNCTIONS, overhaul-core.js CALC_SIGS)",
+  "where": "app/tools.js FUNCTIONS; app/overhaul-core.js CALC_SIGS"
+ },
+ {
+  "module": "Calc",
+  "name": "Tip split: tip(42.50, 15, 3) -> tip, total, each",
+  "verdict": "Great",
+  "overlap": 0,
+  "band": "<25",
+  "reason": "No tip function or tip calculator exists.",
+  "evidence": "none",
+  "where": "app/tools.js FUNCTIONS; app/overhaul-core.js CALC_SIGS"
+ },
+ {
+  "module": "Calc",
+  "name": "Unit price compare: 3 for 5 vs 5 for 8",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "No unit-price comparison function exists.",
+  "evidence": "none (calc can only do raw arithmetic)",
+  "where": "app/tools.js FUNCTIONS; app/overhaul-core.js CALC_SIGS"
+ },
+ {
+  "module": "Calc",
+  "name": "Days between two dates: daysbetween(2026-12-21, 2027-01-01)",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "No daysbetween function exists; the calculator has no date inputs.",
+  "evidence": "none",
+  "where": "app/tools.js FUNCTIONS; app/overhaul-core.js CALC_SIGS"
+ },
+ {
+  "module": "Calc",
+  "name": "Time sum: 2h 30m + 45m -> 3h 15m",
+  "verdict": "Good",
+  "overlap": 0,
+  "band": "<25",
+  "reason": "No time-sum parsing exists in the calculator.",
+  "evidence": "none",
+  "where": "app/tools.js FUNCTIONS/preprocessExpression; app/overhaul-core.js CALC_SIGS"
+ },
+ {
+  "module": "Calc",
+  "name": "Fraction display toggle: 0.75 shows 3/4",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "No fraction display mode exists.",
+  "evidence": "none (fmtNum shows decimals only)",
+  "where": "app/tools.js fmtNum + calc display; app/tools-calc-ui.js display row"
+ },
+ {
+  "module": "Calc",
+  "name": "Rounding selector for the shown answer (2 / 4 / 6 dp)",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "No rounding selector exists; answers always use fmtNum with 6 digits.",
+  "evidence": "none (tools.js fmtNum fixed at 6 digits)",
+  "where": "app/tools-calc-ui.js display row; app/tools.js fmtNum"
+ },
+ {
+  "module": "Calc",
+  "name": "Simplify a fraction: simplify(12/18) -> 2/3",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "No simplify function exists in the calculator.",
+  "evidence": "none (tools.js FUNCTIONS)",
+  "where": "app/tools.js FUNCTIONS; app/overhaul-core.js CALC_SIGS"
+ },
+ {
+  "module": "Calc",
+  "name": "Ratio simplifier: ratio(10, 15) -> 2:3",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "No ratio function exists in the calculator.",
+  "evidence": "none",
+  "where": "app/tools.js FUNCTIONS; app/overhaul-core.js CALC_SIGS"
+ },
+ {
+  "module": "Calc",
+  "name": "Prime factorization: factor(360) -> 2^3 × 3^2 × 5",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "isprime exists, but there is no prime factorisation function.",
+  "evidence": "tools.js FUNCTIONS.isprime; overhaul-core.js CALC_SIGS.isprime",
+  "where": "app/tools.js FUNCTIONS; app/overhaul-core.js CALC_SIGS"
+ },
+ {
+  "module": "Calc",
+  "name": "One-line stats: stats(2,4,4,5,9) -> mean, median, mode, range",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "avg, median and mode exist as separate functions; there is no combined stats() line with range.",
+  "evidence": "tools.js FUNCTIONS (avg, median, mode, min, max); not stats",
+  "where": "app/tools.js FUNCTIONS; app/overhaul-core.js CALC_SIGS"
+ },
+ {
+  "module": "Calc",
+  "name": "Round to a step: nearest(25, 47) -> 50",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "round, roundup and rounddown exist for decimal places, but there is no step rounding.",
+  "evidence": "tools.js FUNCTIONS.round/roundup/rounddown",
+  "where": "app/tools.js FUNCTIONS; app/overhaul-core.js CALC_SIGS"
+ },
+ {
+  "module": "Calc",
+  "name": "Paste numbers to sum: 12, 8, 4.5 -> 24.5",
+  "verdict": "Great",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Multi-line paste already previews lines, but each line is treated as an expression, not summed as numbers.",
+  "evidence": "tools-calc-ui.js paste handler and add-lines preview",
+  "where": "app/tools-calc-ui.js paste handler; app/tools.js calcAction add-lines/sum helper"
+ },
+ {
+  "module": "Calc",
+  "name": "Copy one note total from the Totals list",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Totals are shown, but there is no copy button on a total row.",
+  "evidence": "calcTotals; tools-calc-ui.js calc-totals list",
+  "where": "app/tools-calc-ui.js calc-totals; app/tools.css"
+ },
+ {
+  "module": "Calc",
+  "name": "Variable cycle detection: a = b+1, b = a+1",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "varScope resolves cyclic variables to nothing without a message; no cycle reporting exists.",
+  "evidence": "tools.js varScope (returns empty for cycles)",
+  "where": "app/tools.js varScope + an error helper"
+ },
+ {
+  "module": "Calc",
+  "name": "Typing @ lists variable names for insertion",
+  "verdict": "Good",
+  "overlap": 25,
+  "band": "25-49",
+  "reason": "Autocomplete already suggests function names and each variable has a + insert button, but @ does not list variables.",
+  "evidence": "overhaul-core.js calcSuggestions; tools-calc-ui.js [data-act=\"use-var\"]",
+  "where": "app/overhaul-core.js calcSuggestions; app/tools-calc-ui.js showValue"
+ },
+ {
+  "module": "Calc",
+  "name": "Save named build plans (cost picks + count)",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Sheets can be saved and loaded, but build-plan picks and count cannot be saved as named plans.",
+  "evidence": "tools.js calcAction save/load; buildPlan uses one buildCount/costVars set",
+  "where": "app/tools.js calc state + calcAction; app/tools-calc-ui.js Build plan"
+ },
+ {
+  "module": "Calc",
+  "name": "Build plan: quantity per cost (2× a per building)",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "A build plan already exists with cost picks, building count and totals, but no quantity per cost.",
+  "evidence": "tools.js buildPlan; tools-calc-ui.js Build plan UI",
+  "where": "app/tools.js buildPlan; app/tools-calc-ui.js Build plan"
+ },
+ {
+  "module": "Calc",
+  "name": "Build plan CSV export (cost, unit, total)",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "The build plan exists and a variable CSV helper exists, but the plan has no CSV export.",
+  "evidence": "tools.js buildPlan; overhaul-core.js variablesCsv",
+  "where": "app/tools.js planCsv helper; app/tools-calc-ui.js Build plan"
+ },
+ {
+  "module": "Calc",
+  "name": "Copy the build plan as plain text",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Plan rows are visible and Copy copies the sheet, but the plan cannot be copied as text.",
+  "evidence": "tools.js buildPlan/sheetText; tools-calc-ui.js plan markup",
+  "where": "app/tools.js planText helper; app/tools-calc-ui.js Build plan"
+ },
+ {
+  "module": "Calc",
+  "name": "Enchant: books needed for N target books",
+  "verdict": "Good",
+  "overlap": 60,
+  "band": "50-74",
+  "reason": "The enchant calculator already computes books for a target level and how many targets owned books make; it lacks an N-targets input.",
+  "evidence": "tools.js enchantNeeded/enchantLadder; tools-calc-ui.js Game tools fields",
+  "where": "extension of app/tools.js enchantNeeded; app/tools-calc-ui.js Game tools"
+ },
+ {
+  "module": "Calc",
+  "name": "Stack: free slots left in whole stacks",
+  "verdict": "Good",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "The stack calculator already shows full stacks plus remainder; free slots are not shown.",
+  "evidence": "tools.js stackParts; tools-calc-ui.js stackOut",
+  "where": "extension of app/tools.js stackParts; app/tools-calc-ui.js stack row"
+ },
+ {
+  "module": "Calc",
+  "name": "Enchant reverse ladder: what 20 level-1 books make",
+  "verdict": "Good",
+  "overlap": 90,
+  "band": "75+",
+  "reason": "Already done: the Excess ladder shows what owned books make by level (for example 20 level-1 books give 1 x L5 and 1 x L3).",
+  "evidence": "tools.js enchantLadder/enchantFromCount; tools-calc-ui.js enchLadder",
+  "where": "already in app/tools.js + app/tools-calc-ui.js"
+ },
+ {
+  "module": "Calc",
+  "name": "Base converter: bit count and nibble grouping",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "The base converter shows BIN/OCT/DEC/HEX only; no bit count or nibble grouping.",
+  "evidence": "tools.js convertBase; tools-calc-ui.js baseOut",
+  "where": "app/tools.js convertBase; app/tools-calc-ui.js baseOut"
+ },
+ {
+  "module": "Calc",
+  "name": "Base converter error names the bad digit",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "Bad digits are rejected, but the error says only 'does not fit base N' and does not name the digit.",
+  "evidence": "tools.js convertBase error text; tools-calc-ui.js showBase",
+  "where": "app/tools.js convertBase error message"
+ },
+ {
+  "module": "Calc",
+  "name": "Accept the π symbol typed or pasted",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "The pi key inserts pi, but a typed or pasted pi symbol is not accepted.",
+  "evidence": "tools.js preprocessExpression; tools-calc-ui.js KEYS (pi key inserts pi)",
+  "where": "app/tools.js preprocessExpression"
+ },
+ {
+  "module": "Calc",
+  "name": "Auto-close brackets when typing \"(\"",
+  "verdict": "Great",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "No auto-close bracket behaviour exists.",
+  "evidence": "none (keypad just inserts an opening bracket)",
+  "where": "app/tools-calc-ui.js key handler; app/overhaul-core.js helper"
+ },
+ {
+  "module": "Calc",
+  "name": "Error hint points at the problem (\"Unexpected ) at position 4\")",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Invalid input gets a generic 'not valid' message; errors carry no position or missing-bracket hint.",
+  "evidence": "tools.js evalExpr returns null; tools-calc-ui.js/calcAction generic error",
+  "where": "app/tools.js parser/eval error helper; app/tools-calc-ui.js error line"
+ },
+ {
+  "module": "Calc",
+  "name": "Excel-style leading or trailing \"=\" accepted",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "A single '=' starts the linear solver (x equations), so a leading or trailing bare '=' is not accepted.",
+  "evidence": "tools.js evalExpr/solveLinear; parseAssign",
+  "where": "app/tools.js evalExpr preprocess"
+ },
+ {
+  "module": "Calc",
+  "name": "Mixed fraction answer (\"1 1/4\") in fraction mode",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "No fraction display mode exists, so mixed fractions cannot be shown.",
+  "evidence": "none",
+  "where": "app/tools.js fmtNum/fraction helper; app/tools-calc-ui.js display"
+ },
+ {
+  "module": "Calc",
+  "name": "Simple mode mini history strip (last 5 answers)",
+  "verdict": "Good",
+  "overlap": 55,
+  "band": "50-74",
+  "reason": "A collapsible History tape already keeps up to 40 past lines for both modes and lets you reuse them; it is not a 5-answer mini strip in Simple mode.",
+  "evidence": "tools-calc-ui.js calcTape and History tape details",
+  "where": "presentation change to calcTape in app/tools-calc-ui.js"
+ },
+ {
+  "module": "Calc",
+  "name": "Tap a past simple line to reuse it",
+  "verdict": "Good",
+  "overlap": 85,
+  "band": "75+",
+  "reason": "Already done: every History tape row is a button that puts that past expression back into the input.",
+  "evidence": "tools-calc-ui.js calcTape + [data-tape] handler",
+  "where": "already in app/tools-calc-ui.js"
+ },
+ {
+  "module": "Calc",
+  "name": "Note autocomplete from existing note labels",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "The note input is plain text; entry labels exist but are never suggested.",
+  "evidence": "tools-calc-ui.js label input; entries store labels",
+  "where": "app/tools-calc-ui.js label input + datalist; app/overhaul-core.js helper"
+ },
+ {
+  "module": "Calc",
+  "name": "Live note total preview while typing the note",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Totals are calculated only from lines already added, not previewed while typing.",
+  "evidence": "tools.js calcTotals; tools-calc-ui.js totals block",
+  "where": "app/overhaul-core.js note total helper; app/tools-calc-ui.js label handler"
+ },
+ {
+  "module": "Calc",
+  "name": "Confirm before deleting a saved sheet with 5+ lines",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Saved sheets delete at once; a confirm exists only for deleting an open checklist.",
+  "evidence": "tools-calc-ui.js del-sheet handler (no confirm); tools-check-ui.js del-list confirm",
+  "where": "app/tools-calc-ui.js del-sheet handler"
+ },
+ {
+  "module": "Calc",
+  "name": "Recent expressions in suggestions",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Suggestions cover function names only; recent expressions live separately in the History tape.",
+  "evidence": "overhaul-core.js calcSuggestions; tools-calc-ui.js calcTape",
+  "where": "app/overhaul-core.js calcSuggestions; app/tools-calc-ui.js showValue"
+ },
+ {
+  "module": "Calc",
+  "name": "Paste CSV lines into the sheet (\"Pipes, 12\")",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Multi-line paste previews expression lines, but it does not parse 'label, value' CSV rows.",
+  "evidence": "tools-calc-ui.js paste handler; tools.js add-lines",
+  "where": "app/tools-calc-ui.js paste handler + helper in app/tools.js"
+ },
+ {
+  "module": "Calc",
+  "name": "Copy answer with its expression (\"25*4 = 100\")",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Copy copies only the answer; Copy on Simple copies all lines as 'expr = value'.",
+  "evidence": "tools-calc-ui.js copy-result and copy-simple handlers",
+  "where": "app/tools-calc-ui.js copy-result"
+ },
+ {
+  "module": "Calc",
+  "name": "Saved-sheet search includes line text, not only names",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Saved-sheet search checks the sheet name only, not its lines.",
+  "evidence": "tools-calc-ui.js sheetFilter (String(sheet.name).includes)",
+  "where": "app/tools-calc-ui.js sheetFilter rendering/filtering"
+ },
+ {
+  "module": "Checklist",
+  "name": "High-priority flag on items, sorted High first",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Checklist items have no priority field or priority sorting.",
+  "evidence": "none (normalizeCheck items: id, text, done, zone, due)",
+  "where": "app/tools-check.js normalizeCheck/add-item; app/tools-check-ui.js item row"
+ },
+ {
+  "module": "Checklist",
+  "name": "Per-item note under an item (200 chars)",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Simple items have no note field; only tree nodes and zones have notes, and nodes cannot edit theirs.",
+  "evidence": "tools-check.js normalizeCheck item fields; normalizeNode note (unused in UI)",
+  "where": "app/tools-check.js item schema; app/tools-check-ui.js item row"
+ },
+ {
+  "module": "Checklist",
+  "name": "Quantity on simple items (\"2x Milk\")",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Simple items are free text with no quantity field or 'x2' display.",
+  "evidence": "tools-check-ui.js item row (text only); tree nodes have qty",
+  "where": "app/tools-check.js item schema; app/tools-check-ui.js item row"
+ },
+ {
+  "module": "Checklist",
+  "name": "Quick due chips: Today, Tomorrow, +1 week, Clear",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Items have a native date picker only; no quick Today/Tomorrow/+1 week chips.",
+  "evidence": "tools-check-ui.js set-due date input; tools-check.js validDue/dueLabel",
+  "where": "app/tools-check-ui.js due cell; app/overhaul-core.js date helper"
+ },
+ {
+  "module": "Checklist",
+  "name": "\"2 overdue\" count in the header and tab badge",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Each item shows an Overdue badge, but there is no overdue count in the list header or a Checklist tab badge.",
+  "evidence": "tools-check.js dueLabel; tools-check-ui.js chk-due-badge; no badge code",
+  "where": "app/tools-check-ui.js header; app/overhaul-ui.js tab badge"
+ },
+ {
+  "module": "Checklist",
+  "name": "Fold done items to the bottom (\"Completed · 3\")",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Done items stay in place and are only styled; there is no folded Completed group.",
+  "evidence": "tools-check-ui.js itemRow (done class); no grouping",
+  "where": "app/tools-check-ui.js checklistHtml"
+ },
+ {
+  "module": "Checklist",
+  "name": "Sort items by due date (undated last)",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "There is no due-date sort; only manual up/down and drag reorder exist.",
+  "evidence": "tools-check.js reorder-item/move-item; no sort action",
+  "where": "app/tools-check.js checkAction sort + check-ui control"
+ },
+ {
+  "module": "Checklist",
+  "name": "Move overdue items to the top",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Overdue items are not moved to the top automatically.",
+  "evidence": "tools-check-ui.js item order from list.items; dueLabel only labels",
+  "where": "app/tools-check-ui.js checklistHtml ordering"
+ },
+ {
+  "module": "Checklist",
+  "name": "Search inside the open list (item filter)",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "The list filter at the top searches list titles only; items inside the open list cannot be filtered.",
+  "evidence": "tools-check.js filterCheckLists/listFilter; tools-check-ui.js listPickerHtml",
+  "where": "app/tools-check-ui.js checklist header; app/tools-check.js filter helper"
+ },
+ {
+  "module": "Checklist",
+  "name": "\"Hide done\" toggle in the open list",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "No hide-done toggle exists in the open list.",
+  "evidence": "none (itemRow always renders all items)",
+  "where": "app/tools-check-ui.js checklistHtml + UI filter state"
+ },
+ {
+  "module": "Checklist",
+  "name": "One-level sub-items under a checklist item",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Simple checklists are one level; the separate tree list type has branches but is not sub-items on a checklist.",
+  "evidence": "tools-check.js item schema; tree nodes only in kind=\"tree\"",
+  "where": "app/tools-check.js item schema/parentId; app/tools-check-ui.js itemRow"
+ },
+ {
+  "module": "Checklist",
+  "name": "Due date with a time (\"Today 18:00\")",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Due is a date-only field (YYYY-MM-DD); there is no time component.",
+  "evidence": "tools-check.js validDue regex + dueLabel; tools-check-ui.js date input",
+  "where": "app/tools-check.js validDue/dueLabel with time; app/shared.js check schema"
+ },
+ {
+  "module": "Checklist",
+  "name": "Link a checklist item to a note",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Items cannot link to notes; notes exist separately.",
+  "evidence": "none (item has no noteId); notes-core.js notes",
+  "where": "app/tools-check.js item schema; app/tools-check-ui.js item row; app/notes-*.js"
+ },
+ {
+  "module": "Checklist",
+  "name": "Bulk select items (tick or delete several)",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "There is no multi-select for items; only per-item tick/delete and zone folds exist.",
+  "evidence": "tools-check-ui.js per-item buttons; no selected set",
+  "where": "app/tools-check-ui.js item row + checklistHtml bulk bar"
+ },
+ {
+  "module": "Checklist",
+  "name": "\"Remind me at due\" turns a due item into a reminder",
+  "verdict": "Great",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Due dates and reminders both exist, but there is no action that turns due items into reminders.",
+  "evidence": "tools-check.js validDue; reminders module in app-core.js/app-tools.js",
+  "where": "app/tools-check-ui.js actions; app/overhaul-core.js reminder helper"
+ },
+ {
+  "module": "Checklist",
+  "name": "Save the current list as a custom template",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "Four fixed templates exist and lists can be saved as copies, but no list can be saved as a custom template.",
+  "evidence": "tools-check.js CHECK_TEMPLATES/template action; save-copy",
+  "where": "app/tools-check.js custom templates; app/tools-check-ui.js templatePicker"
+ },
+ {
+  "module": "Checklist",
+  "name": "Import Markdown checkboxes (- [ ] / - [x]) into a new list",
+  "verdict": "Great",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "Paste several items already strips bullet marks and adds lines, but it ignores '[x]' done state and adds to the open list only.",
+  "evidence": "tools-check.js bulk-add; tools-check-ui.js bulk box; checklistMarkdown",
+  "where": "app/tools-check.js markdown-import helper; app/tools-check-ui.js import control"
+ },
+ {
+  "module": "Checklist",
+  "name": "Merge another list into the open one (skip duplicates)",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "bulk-add dedupes pasted lines and restock merges saved items with dedupe, but there is no list-to-list merge.",
+  "evidence": "tools-check.js bulk-add dedupe/restock; no merge action",
+  "where": "app/tools-check.js merge action; app/tools-check-ui.js actions"
+ },
+ {
+  "module": "Checklist",
+  "name": "Export the list as CSV (text, zone, done, due)",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Only Copy Markdown exists; there is no CSV export for a checklist.",
+  "evidence": "tools-check.js checklistMarkdown/export-md; no CSV",
+  "where": "app/tools-check.js checklistCsv helper; app/tools-check-ui.js actions"
+ },
+ {
+  "module": "Checklist",
+  "name": "Export as plain text with ☐ / ☑ boxes",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "Copy Markdown already exports the same items with [ ] / [x] boxes, in Markdown form.",
+  "evidence": "tools-check.js checklistMarkdown; tools-check-ui.js export-md",
+  "where": "extension of app/tools-check.js checklistMarkdown/export-md"
+ },
+ {
+  "module": "Checklist",
+  "name": "Export all lists as one Markdown document",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Copy Markdown covers only the open list; there is no all-lists document export.",
+  "evidence": "tools-check.js checklistMarkdown; tools-check-ui.js export-md (active list)",
+  "where": "app/tools-check.js all-lists export; app/tools-check-ui.js actions"
+ },
+ {
+  "module": "Checklist",
+  "name": "Archive a list instead of deleting it",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Lists are deleted for good; there is no archive state.",
+  "evidence": "tools-check.js del-list; no archive field",
+  "where": "app/tools-check.js archive field/action; app/tools-check-ui.js list bar"
+ },
+ {
+  "module": "Checklist",
+  "name": "Trash and restore for a deleted list",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Delete asks for confirm when non-empty but has no undo; an undo bar pattern exists for timers and stopwatch.",
+  "evidence": "tools-check-ui.js del-list confirm; app-tools.js showToolUndo",
+  "where": "app/app-settings.js renderChecklist del-list handler; app-tools.js showToolUndo"
+ },
+ {
+  "module": "Checklist",
+  "name": "Progress bar in the Saved lists clean view",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "The clean view shows 'x/y done' text and the editor has a meter, but the clean view has no progress bar.",
+  "evidence": "tools-check-ui.js saved-clean-head chk-progress; chk-meter in editor",
+  "where": "app/tools-check-ui.js savedCheckHtml; app/tools.css"
+ },
+ {
+  "module": "Checklist",
+  "name": "Hide ticked items in the Saved lists clean view",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Ticked items always stay visible in the clean view.",
+  "evidence": "tools-check-ui.js cleanTick (no filter)",
+  "where": "app/tools-check-ui.js savedCheckHtml + UI state"
+ },
+ {
+  "module": "Checklist",
+  "name": "Rename a saved list",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "A saved list name cannot be renamed directly; the open list title can be edited and a copy saved.",
+  "evidence": "tools-check.js saved snapshot name; patch only changes list.title",
+  "where": "app/tools-check.js rename-saved action; app/tools-check-ui.js saved rows"
+ },
+ {
+  "module": "Checklist",
+  "name": "\"Update saved copy\" from the open list",
+  "verdict": "Good",
+  "overlap": 35,
+  "band": "25-49",
+  "reason": "Save to saved lists always makes a new snapshot with a copy name; updating the existing snapshot is not possible.",
+  "evidence": "tools-check.js save-clean/savedCopyName; no update action",
+  "where": "app/tools-check.js update-saved action; app/tools-check-ui.js saved actions"
+ },
+ {
+  "module": "Checklist",
+  "name": "Compare a saved list with the open list",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "There is no compare view between a saved list and the open list.",
+  "evidence": "none",
+  "where": "app/tools-check.js diff helper; app/tools-check-ui.js saved actions"
+ },
+ {
+  "module": "Checklist",
+  "name": "Star a saved list to keep it on top",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Saved lists have no star or pin order.",
+  "evidence": "tools-check.js check.saved order only; no star field",
+  "where": "app/tools-check.js saved order; app/tools-check-ui.js saved rows"
+ },
+ {
+  "module": "Checklist",
+  "name": "Fold zones in the Saved lists clean view",
+  "verdict": "Good",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "The clean view already hides items of a zone whose saved fold is true, but it has no fold button to change it there.",
+  "evidence": "tools-check-ui.js savedCheckHtml (folded = Boolean(zone.fold), no button); patch-zone fold in editor",
+  "where": "app/tools-check-ui.js savedCheckHtml zone header; app/tools-check.js clean zone fold action"
+ },
+ {
+  "module": "Checklist",
+  "name": "Tree: fold all / expand all nodes",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Tree nodes fold one at a time and simple zones have Fold all/Expand all; trees have no bulk fold.",
+  "evidence": "tools-check-ui.js toggle-node (draft.open); fold-zones action",
+  "where": "app/tools-check-ui.js tree header; app/tools-check.js fold-nodes action"
+ },
+ {
+  "module": "Checklist",
+  "name": "Tree: duplicate a branch with its ingredients",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Whole lists can be duplicated, but a single tree branch cannot.",
+  "evidence": "tools-check.js duplicate (whole list)/cloneNode; no duplicate-node action",
+  "where": "app/tools-check.js duplicate-node action; app/tools-check-ui.js node row"
+ },
+ {
+  "module": "Checklist",
+  "name": "Tree: search nodes by name",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "No tree node search exists; the list filter searches titles only.",
+  "evidence": "tools-check.js filterCheckLists; no node search",
+  "where": "app/tools-check.js node search helper; app/tools-check-ui.js tree header"
+ },
+ {
+  "module": "Checklist",
+  "name": "Tree: raw materials gathered progress (\"1 of 2\")",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Raw materials can be ticked, but there is no gathered count or percentage.",
+  "evidence": "tools-check.js rawDoneOn/setRawDone; tools-check-ui.js rawHtml",
+  "where": "app/tools-check-ui.js rawHtml header; app/tools-check.js raw progress helper"
+ },
+ {
+  "module": "Checklist",
+  "name": "Tree: raw material prices and total cost",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Raw materials show amounts only; there are no prices or cost totals.",
+  "evidence": "tools-check.js rawMaterials (name/total); no price field",
+  "where": "app/tools-check.js raw price map; app/tools-check-ui.js rawHtml"
+ },
+ {
+  "module": "Checklist",
+  "name": "\"Send raw materials to a simple checklist\"",
+  "verdict": "Great",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Raw materials and new-simple exist, but there is no action to send them to a new simple checklist.",
+  "evidence": "tools-check.js rawMaterials/new-simple; tools-check.js planToList pattern only for Calc",
+  "where": "app/tools-check.js raw-to-list action; app/tools-check-ui.js rawHtml button"
+ },
+ {
+  "module": "Checklist",
+  "name": "\"Send the checklist to Notes as Markdown\"",
+  "verdict": "Great",
+  "overlap": 60,
+  "band": "50-74",
+  "reason": "Copy Markdown already turns the checklist into Markdown, but it goes to the clipboard instead of a new note.",
+  "evidence": "tools-check.js checklistMarkdown; tools-check-ui.js export-md; no note creation",
+  "where": "extension of export-md; app/notes-core.js create-note helper"
+ },
+ {
+  "module": "Checklist",
+  "name": "Sum numbers in ticked items with Calc",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Ticked items cannot be summed or sent to Calc.",
+  "evidence": "none (Calc has no checklist link)",
+  "where": "app/tools-check.js sum helper; app/tools-check-ui.js actions; app/tools.js"
+ },
+ {
+  "module": "Checklist",
+  "name": "Create reminders for items due today",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Due dates and reminders exist, but there is no action that creates reminders for items due today.",
+  "evidence": "tools-check.js validDue/dueLabel; reminders module",
+  "where": "app/tools-check-ui.js actions; app/overhaul-core.js reminder helper"
+ },
+ {
+  "module": "Checklist",
+  "name": "List tags (#camping) with filter chips",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Lists have no tags or tag filter.",
+  "evidence": "tools-check.js list schema (no tags); listFilter searches titles",
+  "where": "app/tools-check.js list tags; app/tools-check-ui.js list bar"
+ },
+ {
+  "module": "Checklist",
+  "name": "\"Mark all done\" with one undo",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Ticking the last item already clears all ticks, but there is no Mark all done button or undo.",
+  "evidence": "tools-check.js toggle-item autoClear; tools-check-ui.js clears message",
+  "where": "app/tools-check.js mark-all action with snapshot undo; app/tools-check-ui.js actions"
+ },
+ {
+  "module": "Checklist",
+  "name": "\"Delete all done items\" button",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "There is no delete-all-done action; items are removed one at a time.",
+  "evidence": "tools-check.js del-item (single); no bulk done delete",
+  "where": "app/tools-check.js del-done action; app/tools-check-ui.js actions"
+ },
+ {
+  "module": "Checklist",
+  "name": "Weekly auto-reset for a repeating list",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Ticks auto-clear when every item is done, but there is no date-based weekly reset or lastReset field.",
+  "evidence": "tools-check.js toggle-item autoClear; list schema has no lastReset",
+  "where": "app/tools-check.js weekly reset helper/action; app/app.js tick"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Search saved lists by name or title",
+  "verdict": "Great",
+  "overlap": 95,
+  "band": "75+",
+  "reason": "Already done: #filterSaved filters saved lists by title, header, note and item text via savedListSearch.",
+  "evidence": "app-settings.js renderSavedCheck + savedListSearch; index.html #filterSaved",
+  "where": "already in app"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Sort saved lists by name, progress or newest",
+  "verdict": "Good",
+  "overlap": 25,
+  "band": "25-49",
+  "reason": "Newest-first order exists by default (saved.unshift) and a search filter exists, but there are no name/progress/newest sort controls.",
+  "evidence": "tools-check.js save-clean; tools-check-ui.js saved rows; no sort",
+  "where": "app/tools-check-ui.js saved list header sort select"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Progress bar and percentage on each saved list row",
+  "verdict": "Great",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Each saved row already shows done/total text; there is no bar or percentage on the row.",
+  "evidence": "tools-check-ui.js savedCheckHtml saved-meta",
+  "where": "app/tools-check-ui.js saved row markup; app/tools.css"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Filter saved lists by state (Not started / In progress / Done)",
+  "verdict": "Good",
+  "overlap": 25,
+  "band": "25-49",
+  "reason": "A search filter and progress counts exist, but there is no state filter.",
+  "evidence": "index.html #filterSaved; savedProgress; no state filter",
+  "where": "app/tools-check-ui.js saved list header filter"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Pin a saved list to the top",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Saved lists have no pin flag or pinned order.",
+  "evidence": "tools-check.js saved order only",
+  "where": "app/tools-check.js saved pin; app/tools-check-ui.js saved rows"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Folders or groups for saved lists",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Saved lists are a flat list with no folders or groups.",
+  "evidence": "tools-check.js check.saved array (no group)",
+  "where": "app/tools-check.js saved groups; app/tools-check-ui.js saved rows"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Rename a saved list without touching its contents",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "A saved list name cannot be changed without loading it; only the open list title is editable.",
+  "evidence": "tools-check.js patch changes list.title; saved snapshot name not editable",
+  "where": "app/tools-check.js rename-saved action; app/tools-check-ui.js saved rows"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Recently opened saved lists section",
+  "verdict": "Good",
+  "overlap": 15,
+  "band": "<25",
+  "reason": "Only the currently open saved list is remembered (cleanOpen); there is no recent list.",
+  "evidence": "tools-check.js cleanOpen; no recents",
+  "where": "app/tools-check.js recents list; app/tools-check-ui.js saved list overview"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Zone-level progress in the saved clean view",
+  "verdict": "Good",
+  "overlap": 90,
+  "band": "75+",
+  "reason": "Already done: the clean view shows done/total in every zone header.",
+  "evidence": "tools-check-ui.js savedCheckHtml chk-zone-count",
+  "where": "already in app/tools-check-ui.js"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Tick a whole zone at once in the saved view",
+  "verdict": "Great",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Clean ticks work per item, node and raw material; a whole-zone tick does not exist.",
+  "evidence": "tools-check.js toggle-clean (single item/node/raw); no bulk zone action",
+  "where": "app/tools-check.js toggle-zone-clean action; app/tools-check-ui.js saved zone head"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Hide ticked items toggle in the clean view",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Ticked items always stay visible in the clean view.",
+  "evidence": "tools-check-ui.js cleanTick (no hide option)",
+  "where": "app/tools-check-ui.js savedCheckHtml + UI state"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Clear ticks for one zone only",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Clear all ticks resets the whole list; there is no per-zone clear.",
+  "evidence": "tools-check.js clean-reset (whole snapshot)",
+  "where": "app/tools-check.js zone reset action; app/tools-check-ui.js saved zone head"
+ },
+ {
+  "module": "Saved lists",
+  "name": "All-done banner with the final total",
+  "verdict": "Good",
+  "overlap": 40,
+  "band": "25-49",
+  "reason": "The clean header already shows the final total ('x/y done'); there is no special all-done banner.",
+  "evidence": "tools-check-ui.js saved-clean-head chk-progress; savedProgress",
+  "where": "app/tools-check-ui.js savedCheckHtml header"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Jump to the next unchecked item",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "There is no jump-to-next-unchecked control.",
+  "evidence": "none (clean list has no focus target)",
+  "where": "app/tools-check-ui.js clean view toolbar; app/tools-check.js next-unchecked helper"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Keyboard tick navigation in the clean view",
+  "verdict": "Great",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "No keyboard navigation for clean ticks exists.",
+  "evidence": "tools-check-ui.js clean ticks are plain buttons; no key handler",
+  "where": "app/tools-check-ui.js renderSavedCheck key handler"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Undo the last clean-view tick",
+  "verdict": "Great",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "There is no undo for a clean tick; an undo bar pattern exists for timers and stopwatch.",
+  "evidence": "tools-check.js toggle-clean; app-tools.js showToolUndo",
+  "where": "app/tools-check.js last-tick snapshot/undo; app/tools-check-ui.js saved view"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Export one saved list as Markdown with its ticks",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "checklistMarkdown exists but exports the snapshot saved done state, not clean ticks, and the clean view has no export button.",
+  "evidence": "tools-check.js checklistMarkdown; no export in savedCheckHtml",
+  "where": "app/tools-check.js clean-markdown helper; app/tools-check-ui.js saved actions"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Export all saved lists as one JSON file",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Whole-app backup export includes saved lists; there is no saved-lists-only JSON export.",
+  "evidence": "app-backups.js backup export; tools-check.js normalizeCheck",
+  "where": "app/tools-check.js saved export helper; app/tools-check-ui.js saved overview"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Import saved lists from JSON with validation",
+  "verdict": "Great",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Whole-state restore imports saved lists and normalizeCheck validates them; there is no saved-lists-only import.",
+  "evidence": "tools-check.js normalizeCheck; app-backups.js restore",
+  "where": "app/tools-check.js import helper/action; app/tools-check-ui.js saved overview"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Copy just the unchecked item names",
+  "verdict": "Great",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "No copy action exists in the clean view or saved rows.",
+  "evidence": "tools-check-ui.js savedCheckHtml (no copy); checklistMarkdown exists",
+  "where": "app/tools-check.js unchecked-names helper; app/tools-check-ui.js saved actions"
+ },
+ {
+  "module": "Saved lists",
+  "name": "CSV of saved list tick states",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "No CSV export exists for tick states.",
+  "evidence": "tools-check-ui.js savedCheckHtml (no CSV); variablesCsv pattern exists",
+  "where": "app/tools-check.js ticksCsv helper; app/tools-check-ui.js saved actions"
+ },
+ {
+  "module": "Saved lists",
+  "name": "New checklist from a saved list keeps due dates",
+  "verdict": "Great",
+  "overlap": 65,
+  "band": "50-74",
+  "reason": "New checklist from a copy already exists, but it deliberately clears due dates; keeping due is the missing part.",
+  "evidence": "tools-check.js new-from-copy sets due to empty; tools-check-ui.js New checklist button",
+  "where": "extension of new-from-copy in app/tools-check.js"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Send a saved list to Notes as a Markdown block",
+  "verdict": "Good",
+  "overlap": 25,
+  "band": "25-49",
+  "reason": "checklistMarkdown can render a list and Notes can create notes, but the saved view has no send-to-Notes action.",
+  "evidence": "tools-check.js checklistMarkdown; notes-core.js; no action in savedCheckHtml",
+  "where": "app/tools-check-ui.js saved actions; app/notes-core.js helper"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Merge two saved lists with duplicate items removed",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Saved lists cannot be merged.",
+  "evidence": "tools-check.js check.saved array; no merge action",
+  "where": "app/tools-check.js merge-saved action; app/tools-check-ui.js saved overview"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Saved date and source shown on each saved list",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Snapshots store no saved date or source; normalizeCheck keeps only id, name and list.",
+  "evidence": "tools-check.js save-clean (no savedAt/source)",
+  "where": "app/tools-check.js snapshot schema + save-clean; app/tools-check-ui.js saved rows"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Lock a saved list against Clear all ticks and Delete",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Saved lists have no lock flag.",
+  "evidence": "tools-check.js snapshot schema; del-clean/clean-reset have no lock check",
+  "where": "app/tools-check.js lock field/checks; app/tools-check-ui.js saved actions"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Undo bar after deleting a saved list",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Deleting a saved list is immediate with no undo; an undo bar pattern exists for timers and stopwatch.",
+  "evidence": "tools-check.js del-clean; tools-check-ui.js go(); app-tools.js showToolUndo",
+  "where": "app/tools-check-ui.js saved delete handler; app-tools.js showToolUndo"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Confirm before Clear all ticks",
+  "verdict": "Good",
+  "overlap": 10,
+  "band": "<25",
+  "reason": "Clear all ticks runs at once; a confirm exists only for deleting a non-empty open checklist.",
+  "evidence": "tools-check.js clean-reset; tools-check-ui.js del-list confirm",
+  "where": "app/tools-check-ui.js clean-reset handler / app/tools-check.js confirm action"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Target date with days-left chip on saved lists",
+  "verdict": "Great",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "Saved lists have no target date field or days-left chip.",
+  "evidence": "tools-check.js list schema (no target date)",
+  "where": "app/tools-check.js target field; app/tools-check-ui.js saved row"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Next list button when a saved list is finished",
+  "verdict": "Good",
+  "overlap": 5,
+  "band": "<25",
+  "reason": "There is no next-list button when a saved list is finished.",
+  "evidence": "none (saved rows have Open only; clean view has All saved lists)",
+  "where": "app/tools-check-ui.js clean view actions"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Text size A- / A+ for the clean view",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "One global font scale slider exists in UI settings; there are no per-clean-view A-/A+ controls.",
+  "evidence": "app-settings.js #fontScale / settings.ui.scale; tools.css saved view has no size control",
+  "where": "app/tools-check-ui.js clean view toolbar; app/tools.css"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Refresh a saved snapshot and keep the current ticks",
+  "verdict": "Good",
+  "overlap": 30,
+  "band": "25-49",
+  "reason": "Save and New checklist from a copy exist, but there is no refresh-in-place that keeps current clean ticks.",
+  "evidence": "tools-check.js save-clean/new-from-copy (new id, ticks lost)",
+  "where": "app/tools-check.js refresh-saved action; app/tools-check-ui.js saved actions"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Open a saved list from the command palette",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "The command palette already lists open checklists (app-palette.js check entries), but not saved lists.",
+  "evidence": "app-palette.js check:* entries; no saved-list entries",
+  "where": "app/app-palette.js add saved-list entries with action clean-open"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Tick saved items from a detached module window",
+  "verdict": "Good",
+  "overlap": 90,
+  "band": "75+",
+  "reason": "Already done: Saved lists is a detachable module window and its clean ticks already sync through the module action channel.",
+  "evidence": "module.js renderSavedCheckWindow; main.js savedcheck window; app-settings.js savedcheck handler",
+  "where": "already in app"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Save a saved list as a custom template",
+  "verdict": "Good",
+  "overlap": 20,
+  "band": "<25",
+  "reason": "Four fixed templates and saved lists exist, but a saved list cannot be stored as a custom template.",
+  "evidence": "tools-check.js CHECK_TEMPLATES; saved lists; no custom template store",
+  "where": "app/tools-check.js custom template store/action; app/tools-check-ui.js saved actions"
+ },
+ {
+  "module": "Saved lists",
+  "name": "Search items inside the open saved list",
+  "verdict": "Good",
+  "overlap": 45,
+  "band": "25-49",
+  "reason": "The Saved lists search box already matches item text to narrow lists, but it does not filter rows inside the open list.",
+  "evidence": "savedListSearch includes items; app-settings.js renderSavedCheck passes all items of the open list",
+  "where": "app/tools-check-ui.js open clean view; UI filter state"
+ }
+]

@@ -716,7 +716,10 @@
 
   function timerRepeatLabel(timer) {
     if (!timer || !(Number(timer.repeats) > 1)) return '';
-    return `Round ${clamp(Math.floor(num(timer.repeatIndex, 1)), 1, timer.repeats)} of ${Math.floor(timer.repeats)}`;
+    const total = Math.floor(Number(timer.repeats) || 1);
+    const round = clamp(Math.floor(num(timer.repeatIndex, 1)), 1, total);
+    if (timer.phase === 'break') return `Break before round ${Math.min(total, round + 1)} of ${total}`;
+    return `Round ${round} of ${total}`;
   }
 
   function addCustomPreset(presets, minutes) {
@@ -732,6 +735,314 @@
     if (!splits.length) return null;
     const avg = splits.reduce((a, b) => a + b, 0) / splits.length;
     return { avg, fastest: Math.min(...splits), slowest: Math.max(...splits) };
+  }
+
+  /* ---------- 2.23: recovery, quick start, timers, alarms, stopwatch, reminders ---------- */
+
+  /* Saved state text -> object. Bad JSON or non-object JSON is reported, not thrown. */
+  function parseSavedState(raw) {
+    if (raw === null || raw === undefined || raw === '') return { ok: true, empty: true, value: null, reason: '' };
+    let value = null;
+    try {
+      value = JSON.parse(String(raw));
+    } catch (err) {
+      return { ok: false, empty: false, value: null, reason: 'unreadable JSON' };
+    }
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return { ok: false, empty: false, value: null, reason: 'not a state object' };
+    return { ok: true, empty: false, value, reason: '' };
+  }
+
+  function corruptStateCopyName(now) {
+    const base = now === undefined ? new Date() : new Date(now);
+    const day = Number.isNaN(base.getTime()) ? isoDay(new Date()) : isoDay(base);
+    return `overlay-state-v3-corrupt-${day}.json`;
+  }
+
+  function corruptStateCopy(raw, storage, now) {
+    const name = corruptStateCopyName(now);
+    try {
+      if (storage && typeof storage.setItem === 'function') storage.setItem(name, String(raw == null ? '' : raw).slice(0, 200000));
+    } catch (err) {
+      /* storage may be full */
+    }
+    return name;
+  }
+
+  function normalizeQuickStart(raw) {
+    const source = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    return { timer: Boolean(source.timer), note: Boolean(source.note), palette: Boolean(source.palette), hidden: Boolean(source.hidden) };
+  }
+
+  function quickStartProgress(raw) {
+    const s = normalizeQuickStart(raw);
+    const steps = { timer: s.timer, note: s.note, palette: s.palette };
+    const done = (s.timer ? 1 : 0) + (s.note ? 1 : 0) + (s.palette ? 1 : 0);
+    return { done, total: 3, left: 3 - done, visible: !s.hidden && done < 3, steps };
+  }
+
+  const FOLLOW_UP_CHOICES = [[0, 'Nothing'], [5, '5 min break'], [10, '10 min break'], [15, '15 min break'], [25, '25 min focus'], [30, '30 min follow-up'], [45, '45 min follow-up'], [60, '60 min follow-up']];
+
+  function followUpNote(minutes) {
+    const m = Math.floor(num(minutes, 0));
+    if (m === 5 || m === 10 || m === 15) return 'Break';
+    if (m === 25) return 'Focus';
+    return 'Follow-up';
+  }
+
+  function followUpPlan(timer) {
+    const minutes = clamp(Math.floor(num(timer && timer.followUp, 0)), 0, 240);
+    if (minutes < 1) return null;
+    return { minutes, durationMs: minutes * 60000, note: followUpNote(minutes) };
+  }
+
+  function timerEndsLabel(timer) {
+    if (!timer || !timer.running || !timer.endsAt) return '';
+    const d = new Date(Number(timer.endsAt));
+    if (Number.isNaN(d.getTime())) return '';
+    return `ends ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  /* What happens when a timer block ends: start a break, the next round, or finish. */
+  function timerFinishStep(timer, now) {
+    const t = timer && typeof timer === 'object' ? timer : null;
+    const at = Number.isFinite(Number(now)) ? Number(now) : Date.now();
+    if (!t) return { action: 'done', followUp: null, at };
+    const total = clamp(Math.floor(num(t.repeats, 1)), 1, 20);
+    const round = clamp(Math.floor(num(t.repeatIndex, 1)), 1, total);
+    const brk = clamp(Math.floor(num(t.repeatBreak, 0)), 0, 60);
+    const duration = clamp(num(t.duration, 60000), 1000, 86400000);
+    if (t.phase === 'break') {
+      if (round < total) return { action: 'round', round: round + 1, total, durationMs: duration, fromBreak: true, at };
+      return { action: 'done', followUp: followUpPlan(t), at };
+    }
+    if (round < total) {
+      if (brk > 0) return { action: 'break', round, total, breakMs: brk * 60000, at };
+      return { action: 'round', round: round + 1, total, durationMs: duration, fromBreak: false, at };
+    }
+    return { action: 'done', followUp: followUpPlan(t), at };
+  }
+
+  function snapshotTimerForUndo(list, id, now) {
+    const items = Array.isArray(list) ? list : [];
+    const index = items.findIndex((t) => t && t.id === id);
+    if (index < 0) return null;
+    const item = items[index];
+    const at = Number.isFinite(Number(now)) ? Number(now) : Date.now();
+    const left = item.running && item.endsAt ? Math.max(0, Number(item.endsAt) - at) : Math.max(0, Number(item.remaining) || 0);
+    let copy = {};
+    try {
+      copy = JSON.parse(JSON.stringify(item));
+    } catch (err) {
+      copy = Object.assign({}, item);
+    }
+    copy.remaining = left;
+    copy.endsAt = null;
+    copy.fadeArmed = false;
+    return { index, item: copy, running: Boolean(item.running) && left > 0 };
+  }
+
+  function restoreTimerSnapshot(list, snapshot, now, cap) {
+    const items = Array.isArray(list) ? list.slice() : [];
+    const limit = Number.isFinite(Number(cap)) && Number(cap) > 0 ? Math.floor(Number(cap)) : 12;
+    if (!snapshot || !snapshot.item || items.length >= limit) return null;
+    const at = Number.isFinite(Number(now)) ? Number(now) : Date.now();
+    let copy = {};
+    try {
+      copy = JSON.parse(JSON.stringify(snapshot.item));
+    } catch (err) {
+      copy = Object.assign({}, snapshot.item);
+    }
+    const left = Math.max(0, Number(copy.remaining) || 0);
+    const running = Boolean(snapshot.running) && left > 0;
+    copy.running = running;
+    copy.endsAt = running ? at + left : null;
+    copy.remaining = left;
+    const index = clamp(Math.floor(Number(snapshot.index) || 0), 0, items.length);
+    items.splice(index, 0, copy);
+    return items;
+  }
+
+  /* "timer 10 min for tea", "25m study", "1h 30m write report" -> minutes + note. */
+  function parseNaturalTimer(text) {
+    let s = String(text == null ? '' : text).trim();
+    if (!s) return null;
+    s = s.replace(/^timer\s+/i, '');
+    let minutes = 0;
+    let found = false;
+    const h = /(\d{1,3})\s*h(?:ours?|rs?)?\b/i.exec(s);
+    if (h) {
+      minutes += Number(h[1]) * 60;
+      s = s.replace(h[0], ' ');
+      found = true;
+    }
+    const m = /(\d{1,4})\s*m(?:in(?:utes?)?)?\b/i.exec(s);
+    if (m) {
+      minutes += Number(m[1]);
+      s = s.replace(m[0], ' ');
+      found = true;
+    }
+    if (!found || !Number.isFinite(minutes) || minutes < 1 || minutes > 1439) return null;
+    const note = s.replace(/^\s*for\s+/i, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    return { minutes, durationMs: minutes * 60000, note };
+  }
+
+  /* Alarm catch-up: the slot key to ring now, if now is 0..windowMs after the scheduled minute. */
+  function alarmDueSlot(alarm, now, windowMs) {
+    if (!alarm || !alarm.enabled || typeof alarm.time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(alarm.time)) return null;
+    const base = now === undefined ? new Date() : new Date(now);
+    if (Number.isNaN(base.getTime())) return null;
+    const win = Number.isFinite(Number(windowMs)) ? clamp(Number(windowMs), 0, 3600000) : 180000;
+    const parts = alarm.time.split(':').map(Number);
+    const days = Array.isArray(alarm.days) ? alarm.days : [];
+    for (let offset = 0; offset >= -1; offset -= 1) {
+      const day = new Date(base.getFullYear(), base.getMonth(), base.getDate() + offset);
+      if (days.length && !days.includes(day.getDay())) continue;
+      const at = new Date(day.getFullYear(), day.getMonth(), day.getDate(), parts[0], parts[1], 0, 0);
+      const late = base.getTime() - at.getTime();
+      if (late < 0 || late > win) continue;
+      const slot = `${day.getFullYear()}-${day.getMonth()}-${day.getDate()} ${alarm.time}`;
+      if (slot !== alarm.lastFired) return slot;
+    }
+    return null;
+  }
+
+  function applyAlarmTime(alarm, value) {
+    if (!alarm || typeof alarm !== 'object' || typeof value !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) return false;
+    /* Saving the same time again must not clear the fired mark and ring twice. */
+    if (alarm.time === value) return false;
+    alarm.time = value;
+    alarm.lastFired = null;
+    alarm.fadeSlot = null;
+    return true;
+  }
+
+  function stopwatchTargetLabel(elapsedMs, targetMs) {
+    const target = Number(targetMs);
+    if (!Number.isFinite(target) || target <= 0) return '';
+    const elapsed = Math.max(0, Number(elapsedMs) || 0);
+    const fmt = (ms) => {
+      const total = Math.max(0, Math.floor(ms / 1000));
+      const minutes = Math.floor(total / 60);
+      const seconds = total % 60;
+      const hours = Math.floor(minutes / 60);
+      return hours > 0 ? `${pad(hours)}:${pad(minutes % 60)}:${pad(seconds)}` : `${pad(minutes)}:${pad(seconds)}`;
+    };
+    const diff = target - elapsed;
+    return diff >= 0 ? `${fmt(diff)} left` : `+${fmt(-diff)} over`;
+  }
+
+  const MONTH_KEYS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  const WEEKDAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
+  function parseClockPart(raw) {
+    const s = String(raw == null ? '' : raw).trim().toLowerCase();
+    if (!s) return { h: 9, m: 0 };
+    const m = /^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/.exec(s);
+    if (!m) return null;
+    let h = Number(m[1]);
+    const mi = m[2] === undefined ? 0 : Number(m[2]);
+    if (mi > 59) return null;
+    const ap = m[3] || '';
+    if (ap) {
+      if (h < 1 || h > 12) return null;
+      if (ap === 'pm' && h < 12) h += 12;
+      if (ap === 'am' && h === 12) h = 0;
+    } else if (h > 23) return null;
+    return { h, m: mi };
+  }
+
+  /* "tomorrow 9am", "fri 18:00", "in 3 days", "dec 25 9:30", "2026-12-31 09:00" -> Date or null. */
+  function parseNaturalDate(text, now) {
+    const src = String(text == null ? '' : text).trim().toLowerCase().replace(/\s+/g, ' ').replace(/^on\s+/, '');
+    if (!src) return null;
+    const base = now === undefined ? new Date() : new Date(now);
+    if (Number.isNaN(base.getTime())) return null;
+    const make = (y, mo, d, clock) => {
+      const out = new Date(y, mo, d, clock.h, clock.m, 0, 0);
+      if (out.getFullYear() !== y || out.getMonth() !== mo || out.getDate() !== d) return null;
+      return out;
+    };
+    let m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ t](\d{1,2}):(\d{2}))?$/.exec(src);
+    if (m) {
+      const clock = parseClockPart(m[4] !== undefined ? `${m[4]}:${m[5]}` : '');
+      if (!clock) return null;
+      return make(Number(m[1]), Number(m[2]) - 1, Number(m[3]), clock);
+    }
+    m = /^(today|tomorrow)(?: (.+))?$/.exec(src);
+    if (m) {
+      const clock = parseClockPart(m[2] || '');
+      if (!clock) return null;
+      const day = new Date(base.getFullYear(), base.getMonth(), base.getDate() + (m[1] === 'tomorrow' ? 1 : 0));
+      return make(day.getFullYear(), day.getMonth(), day.getDate(), clock);
+    }
+    m = /^in (\d{1,3}) days?$/.exec(src);
+    if (m) {
+      const out = new Date(base.getTime());
+      out.setDate(out.getDate() + Number(m[1]));
+      return out;
+    }
+    m = /^(sun|mon|tue|wed|thu|fri|sat)[a-z]*(?: (.+))?$/.exec(src);
+    if (m) {
+      const target = WEEKDAY_KEYS.indexOf(m[1]);
+      const clock = parseClockPart(m[2] || '');
+      if (target < 0 || !clock) return null;
+      let add = (target - base.getDay() + 7) % 7;
+      if (add === 0) add = 7;
+      const day = new Date(base.getFullYear(), base.getMonth(), base.getDate() + add);
+      return make(day.getFullYear(), day.getMonth(), day.getDate(), clock);
+    }
+    const monthDay = (monKey, dayNum, clockRaw) => {
+      const mi = MONTH_KEYS.indexOf(String(monKey).slice(0, 3));
+      const dayN = Number(dayNum);
+      const clock = parseClockPart(clockRaw || '');
+      if (mi < 0 || !clock || dayN < 1 || dayN > 31) return null;
+      for (let addYear = 0; addYear <= 1; addYear += 1) {
+        const out = make(base.getFullYear() + addYear, mi, dayN, clock);
+        if (out && out.getTime() >= base.getTime()) return out;
+      }
+      return null;
+    };
+    m = /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (\d{1,2})(?: (.+))?$/.exec(src);
+    if (m) return monthDay(m[1], m[2], m[3]);
+    m = /^(\d{1,2}) (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?: (.+))?$/.exec(src);
+    if (m) return monthDay(m[2], m[1], m[3]);
+    return null;
+  }
+
+  /* Lines of "task | YYYY-MM-DD HH:MM | repeat" -> rows plus a skipped-line count. */
+  function parseReminderLines(text) {
+    const repeatMap = { none: 'none', daily: 'daily', weekly: 'weekly', biweekly: 'biweekly', monthly: 'monthly' };
+    const rows = [];
+    let skipped = 0;
+    String(text == null ? '' : text).split(/\r?\n/).forEach((line) => {
+      const raw = line.trim();
+      if (!raw) return;
+      const parts = raw.split('|').map((part) => part.trim());
+      const m = /^(\d{4})-(\d{2})-(\d{2})[ tT](\d{2}):(\d{2})$/.exec(parts[1] || '');
+      const label = (parts[0] || '').slice(0, 120);
+      const repKey = (parts[2] || 'none').toLowerCase();
+      const repeat = Object.prototype.hasOwnProperty.call(repeatMap, repKey) ? repeatMap[repKey] : null;
+      if (parts.length < 2 || parts.length > 3 || !label || !m || !repeat) {
+        skipped += 1;
+        return;
+      }
+      const y = Number(m[1]);
+      const mo = Number(m[2]);
+      const d = Number(m[3]);
+      const hh = Number(m[4]);
+      const mm = Number(m[5]);
+      if (mo < 1 || mo > 12 || d < 1 || d > 31 || hh > 23 || mm > 59) {
+        skipped += 1;
+        return;
+      }
+      const due = new Date(y, mo - 1, d, hh, mm, 0, 0);
+      if (due.getFullYear() !== y || due.getMonth() !== mo - 1 || due.getDate() !== d) {
+        skipped += 1;
+        return;
+      }
+      rows.push({ text: label, due: due.toISOString(), repeat });
+    });
+    return { rows, skipped };
   }
 
   /* ---------- Notes editing rules ---------- */
@@ -1315,6 +1626,151 @@
     return n === 0 ? 0 : Math.ceil(n / 200);
   }
 
+  /* ---------- 2.23 helpers: DND, themes, update skip, focus, bar presets, study, tones ---------- */
+
+  function dndUntil(now, minutes) {
+    const mins = clamp(Math.round(num(minutes, 30)), 1, 720);
+    const base = Number.isFinite(Number(now)) ? Number(now) : Date.now();
+    return base + mins * 60000;
+  }
+
+  function dndLeft(until, now) {
+    const end = Number(until);
+    if (!Number.isFinite(end) || end <= 0) return 0;
+    const base = Number.isFinite(Number(now)) ? Number(now) : Date.now();
+    return Math.max(0, end - base);
+  }
+
+  function dndLabel(until, now) {
+    if (dndLeft(until, now) <= 0) return '';
+    return `DND ends in ${Math.ceil(dndLeft(until, now) / 60000)} min`;
+  }
+
+  const MY_THEME_MAX = 8;
+  const themeColor = (value) => (/^#[0-9a-f]{6}$/i.test(String(value || '').trim()) ? String(value).trim().toLowerCase() : '');
+  const themeId = (value) => (/^[A-Za-z0-9_-]{1,48}$/.test(String(value || '')) ? String(value) : '');
+
+  function normalizeMyThemes(list) {
+    const out = [];
+    (Array.isArray(list) ? list : []).forEach((item, index) => {
+      if (!item || typeof item !== 'object') return;
+      const accent = themeColor(item.accent);
+      const background = themeColor(item.background);
+      const text = themeColor(item.text);
+      if (!accent || !background || !text) return;
+      out.push({
+        id: themeId(item.id) || `my-${index + 1}`,
+        name: String(item.name == null ? 'Theme' : item.name).trim().slice(0, 24) || 'Theme',
+        accent,
+        background,
+        text,
+      });
+    });
+    return out.slice(-MY_THEME_MAX);
+  }
+
+  function addMyTheme(list, theme, name) {
+    const base = normalizeMyThemes(list);
+    const src = theme && typeof theme === 'object' ? theme : {};
+    const accent = themeColor(src.accent);
+    const background = themeColor(src.background);
+    const text = themeColor(src.text);
+    if (!accent || !background || !text) return base;
+    const label = String(name == null ? '' : name).trim().slice(0, 24) || `Theme ${base.length + 1}`;
+    const id = `my-${Date.now().toString(36)}-${base.length + 1}-${Math.random().toString(36).slice(2, 6)}`;
+    return base.concat([{ id, name: label, accent, background, text }]).slice(-MY_THEME_MAX);
+  }
+
+  function removeMyTheme(list, id) {
+    return normalizeMyThemes(list).filter((theme) => theme.id !== id);
+  }
+
+  function normalizeSkipVersion(value) {
+    const text = String(value == null ? '' : value).trim().replace(/^v/i, '').slice(0, 24);
+    return /^\d{1,4}(\.\d{1,4}){0,3}([-+][A-Za-z0-9.-]{1,16})?$/.test(text) ? text : '';
+  }
+
+  function shouldSkipUpdate(info, skippedVersion) {
+    const s = info && typeof info === 'object' ? info : {};
+    const skip = normalizeSkipVersion(skippedVersion);
+    const latest = normalizeSkipVersion(s.latest);
+    const active = s.state === 'available' || s.state === 'downloaded';
+    return Boolean(active && skip && latest && skip === latest);
+  }
+
+  function focusAutoDecision(state) {
+    const s = state && typeof state === 'object' ? state : {};
+    const action = s.action || 'off';
+    if (action === 'off') return 'off';
+    if (s.paused) return 'wait';
+    if (s.fullscreenOther && s.fullscreenAct !== false) return 'act';
+    if (s.pointerInside) return 'wait';
+    return 'delay';
+  }
+
+  function barPresetLayout(current, preset, ids) {
+    const valid = new Set(Array.isArray(ids) ? ids : []);
+    const cur = current && typeof current === 'object' ? current : {};
+    const p = preset && typeof preset === 'object' ? preset : {};
+    const shared = root && root.OverlayShared && typeof root.OverlayShared.normalizeDetachedConfig === 'function' ? root.OverlayShared : null;
+    const nextDetached = {};
+    if (p.detached && typeof p.detached === 'object' && !Array.isArray(p.detached)) {
+      Object.keys(p.detached).forEach((id) => {
+        if (!valid.has(id) || UNSAFE.has(id)) return;
+        nextDetached[id] = shared ? shared.normalizeDetachedConfig(p.detached[id]) : Object.assign({}, p.detached[id] || {});
+      });
+    }
+    const modules = [...new Set((Array.isArray(p.modules) ? p.modules : []).filter((id) => valid.has(id) && !nextDetached[id] && !UNSAFE.has(id)))];
+    const close = Object.keys(cur).filter((id) => !nextDetached[id]);
+    const open = Object.keys(nextDetached).filter((id) => !cur[id]);
+    const update = Object.keys(nextDetached).filter((id) => cur[id]);
+    return { modules, detached: nextDetached, close, open, update };
+  }
+
+  function pomodoroTimerPlan(input) {
+    const plan = planPomodoro(input);
+    const focus = plan.blocks.filter((b) => b.type === 'Focus');
+    const total = focus.length;
+    return focus.map((b, i) => ({ note: `Focus ${i + 1}/${total}`, duration: b.minutes * 60000 }));
+  }
+
+  /* The last grade row is the final. It works out the score needed on it. */
+  function gradeTargetNeed(rows, targetPct) {
+    const list = (Array.isArray(rows) ? rows : [])
+      .map((row) => ({ score: Number(row && row.score), weight: Number(row && row.weight) }))
+      .filter((row) => Number.isFinite(row.score) && row.score >= 0 && Number.isFinite(row.weight) && row.weight > 0);
+    const target = Number(targetPct);
+    if (list.length < 2) return { ok: false, error: 'Add at least two rows: your work so far and the final.' };
+    if (!Number.isFinite(target) || target < 0 || target > 100) return { ok: false, error: 'Pick a target from 0 to 100%.' };
+    const final = list[list.length - 1];
+    const done = list.slice(0, -1);
+    const earned = done.reduce((sum, row) => sum + row.score * row.weight, 0);
+    const totalWeight = done.reduce((sum, row) => sum + row.weight, 0) + final.weight;
+    const need = Math.round(((target * totalWeight - earned) / final.weight) * 10) / 10;
+    if (need > 100) {
+      return { ok: true, possible: false, need, target, finalWeight: final.weight, totalWeight, label: `Not possible: you need ${need} on the final, but the max is 100.` };
+    }
+    if (need <= 0) {
+      return { ok: true, possible: true, need: 0, target, finalWeight: final.weight, totalWeight, label: `You already have enough for ${target}%: 0 on the final still works.` };
+    }
+    return { ok: true, possible: true, need, target, finalWeight: final.weight, totalWeight, label: `Need ${need} on the final to reach ${target}%.` };
+  }
+
+  function replaceToneInList(list, id, draft) {
+    const items = Array.isArray(list) ? list.slice() : [];
+    const index = items.findIndex((item) => item && item.id === id);
+    if (index < 0) return items;
+    const src = draft && typeof draft === 'object' ? draft : {};
+    const old = items[index];
+    const waves = ['sine', 'square', 'triangle', 'sawtooth'];
+    const name = String(src.name == null ? '' : src.name).trim().slice(0, 24) || old.name || 'Tone';
+    const notes = (Array.isArray(src.notes) ? src.notes : old.notes || []).slice(0, 64).map((n) => (typeof n === 'number' && Number.isFinite(n) ? clamp(n, 20, 20000) : typeof n === 'string' && n !== 'rest' && /^[A-G][4-6]$/.test(n) ? n : 'rest'));
+    const speed = clamp(Number(src.speed) || old.speed || 0.2, 0.08, 1);
+    const wave = waves.includes(src.wave) ? src.wave : waves.includes(old.wave) ? old.wave : 'sine';
+    items[index] = Object.assign({}, old, { name, notes, speed, wave });
+    return items;
+  }
+
   function runModule(id, values) {
     const v = values || {};
     if (id === 'flashcards') {
@@ -1595,6 +2051,24 @@
     nextAlarmLabel,
     redAlertTimes,
     timerRepeatLabel,
+    parseSavedState,
+    corruptStateCopyName,
+    corruptStateCopy,
+    normalizeQuickStart,
+    quickStartProgress,
+    FOLLOW_UP_CHOICES,
+    followUpNote,
+    followUpPlan,
+    timerEndsLabel,
+    timerFinishStep,
+    snapshotTimerForUndo,
+    restoreTimerSnapshot,
+    parseNaturalTimer,
+    alarmDueSlot,
+    applyAlarmTime,
+    stopwatchTargetLabel,
+    parseNaturalDate,
+    parseReminderLines,
     addCustomPreset,
     lapSummary,
     continueListLine,
@@ -1636,5 +2110,19 @@
     readingTime,
     runModule,
     MODULES,
+    dndUntil,
+    dndLeft,
+    dndLabel,
+    MY_THEME_MAX,
+    normalizeMyThemes,
+    addMyTheme,
+    removeMyTheme,
+    normalizeSkipVersion,
+    shouldSkipUpdate,
+    focusAutoDecision,
+    barPresetLayout,
+    pomodoroTimerPlan,
+    gradeTargetNeed,
+    replaceToneInList,
   };
 });

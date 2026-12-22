@@ -8,6 +8,8 @@ const Shared = require('../app/shared.js');
 
 const ALERT_NOTE_MAX = 1200;
 const SNOOZE_PRESETS = [5, 15];
+const CARD_POSITIONS = ['top-center', 'center', 'top-right', 'bottom-right', 'bottom-left', 'top-left'];
+const REPLAY_WAVES = ['sine', 'square', 'triangle', 'sawtooth'];
 
 function clamp01(value) {
   return Math.min(1, Math.max(0, value));
@@ -46,6 +48,70 @@ function joinAlertTags(tags) {
   return out.slice(0, 8).join(' + ');
 }
 
+function normalizeCardPosition(value) {
+  return CARD_POSITIONS.includes(value) ? value : 'top-center';
+}
+
+/* 2.23: bounds for the popup card inside a work area, for the chosen place.
+   'top-center' keeps the old position above the middle of the screen. */
+function cardBoundsFor(area, position) {
+  const pos = normalizeCardPosition(position);
+  const width = Math.min(480, Math.max(320, area.width - 40));
+  const height = 252;
+  const gap = 16;
+  const maxX = Math.max(area.x, area.x + area.width - width);
+  const maxY = Math.max(area.y, area.y + area.height - height);
+  let x = Math.round(area.x + (area.width - width) / 2);
+  let y = Math.round(area.y + Math.max(24, Math.round(area.height * 0.14)));
+  if (pos === 'center') {
+    y = Math.round(area.y + Math.max(24, (area.height - height) / 2));
+  } else if (pos === 'top-right') {
+    x = Math.round(area.x + area.width - width - gap);
+    y = Math.round(area.y + gap);
+  } else if (pos === 'bottom-right') {
+    x = Math.round(area.x + area.width - width - gap);
+    y = Math.round(area.y + area.height - height - gap);
+  } else if (pos === 'bottom-left') {
+    x = Math.round(area.x + gap);
+    y = Math.round(area.y + area.height - height - gap);
+  } else if (pos === 'top-left') {
+    x = Math.round(area.x + gap);
+    y = Math.round(area.y + gap);
+  }
+  x = Math.min(maxX, Math.max(area.x, x));
+  y = Math.min(maxY, Math.max(area.y, y));
+  return { x, y, width, height };
+}
+
+/* 2.23: the fade card waits while a popup card is open, so two cards never stack. */
+function shouldSkipFade(openState, raw, visible, options) {
+  const opts = options && typeof options === 'object' ? options : {};
+  if (!visible || !openState || openState.red) return false;
+  if (opts.preview || opts.done) return false;
+  const source = raw && typeof raw === 'object' ? raw : {};
+  const incomingLead = source.urgency === 'red' ? 0 : Math.max(0, Math.min(600000, Number(source.leadMs) || 0));
+  if (incomingLead <= 0) return false;
+  return openState.mode !== 'lead';
+}
+
+/* 2.23: keep the Replay sound button payload small and safe. */
+function cleanReplaySound(raw) {
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.notes)) return null;
+  const notes = raw.notes.slice(0, 64).map((note) => {
+    if (typeof note === 'number' && Number.isFinite(note)) return note;
+    if (typeof note === 'string') return note.slice(0, 4);
+    return null;
+  }).filter((note) => note !== null);
+  if (!notes.length) return null;
+  return {
+    notes,
+    speed: Math.max(0.08, Math.min(1, Number(raw.speed) || 0.2)),
+    wave: REPLAY_WAVES.includes(raw.wave) ? raw.wave : 'sine',
+    gain: Math.max(0.01, Math.min(0.3, Number(raw.gain) || 0.11)),
+    pace: Math.max(0.4, Math.min(2, Number(raw.pace) || 1)),
+  };
+}
+
 function createAlerts(deps) {
   const { BrowserWindow, activeDisplay } = deps;
   const preload = path.join(__dirname, 'preload-alert.js');
@@ -56,16 +122,8 @@ function createAlerts(deps) {
   let alertPayload = null;
   let alertTimer = null;
 
-  function cardBounds() {
-    const area = activeDisplay().workArea;
-    const width = Math.min(480, Math.max(320, area.width - 40));
-    const height = 252;
-    return {
-      x: Math.round(area.x + (area.width - width) / 2),
-      y: Math.round(area.y + Math.max(24, Math.round(area.height * 0.14))),
-      width,
-      height,
-    };
+  function cardBounds(position) {
+    return cardBoundsFor(activeDisplay().workArea, position);
   }
 
   function stopTimer() {
@@ -119,6 +177,10 @@ function createAlerts(deps) {
         mode: alertState.red ? 'red' : alertState.mode,
         endsAt: alertState.endsAt,
         leadMs: alertState.leadMs,
+        bigClock: alertState.bigClock === true,
+        steadyRed: alertState.steadyRed === true,
+        highContrastRed: alertState.highContrastRed === true,
+        sound: alertState.sound || null,
       });
     } catch (err) {
       /* the window is closing */
@@ -162,6 +224,10 @@ function createAlerts(deps) {
     const fadeMs = Math.max(400, Math.min(20000, Number(raw.fadeMs) || (opts.done || opts.preview ? 1500 : 1400)));
     const startedAt = Date.now();
     const endsAt = Number(raw.endsAt) || startedAt;
+    const visibleNow = Boolean(alertWin && !alertWin.isDestroyed() && alertWin.isVisible());
+
+    /* The fade card waits while a popup card is open. */
+    if (shouldSkipFade(alertState, raw, visibleNow, opts)) return false;
 
     alertPayload = info;
     alertState = {
@@ -171,6 +237,11 @@ function createAlerts(deps) {
       endsAt,
       leadMs,
       revealAt: leadMs > 0 ? Math.max(endsAt, startedAt + fadeMs) : startedAt + fadeMs,
+      cardPos: normalizeCardPosition(raw.popupPosition || raw.cardPosition),
+      bigClock: raw.bigClock === true,
+      steadyRed: raw.steadyRed === true,
+      highContrastRed: raw.highContrastRed === true,
+      sound: cleanReplaySound(raw.sound),
     };
 
     const winRef = ensureWindow();
@@ -188,7 +259,7 @@ function createAlerts(deps) {
       return true;
     }
 
-    winRef.setBounds(cardBounds());
+    winRef.setBounds(cardBounds(alertState.cardPos));
     winRef.setOpacity(0);
     winRef.setIgnoreMouseEvents(true);
     if (!winRef.isVisible()) winRef.showInactive();
@@ -247,6 +318,11 @@ module.exports = {
   clampSnooze,
   snoozePresets,
   joinAlertTags,
+  CARD_POSITIONS,
+  normalizeCardPosition,
+  cardBoundsFor,
+  shouldSkipFade,
+  cleanReplaySound,
   ALERT_NOTE_MAX,
   SNOOZE_PRESETS,
 };

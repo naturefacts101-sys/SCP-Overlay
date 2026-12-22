@@ -1,0 +1,227 @@
+/* 2.23 Good/Great ideas add-on: Reminders. All selectors start with oi-reminders-. */
+
+.oi-reminders-more [hidden],
+.oi-reminders-dup[hidden],
+.oi-reminders-more .oi-reminders-field[hidden] {
+  display: none !important;
+}
+
+.oi-reminders-quick {
+  margin-top: 6px;
+}
+
+.oi-reminders-more {
+  margin-top: 8px;
+  padding: 7px 8px;
+  border: 1px solid var(--line-soft, #1b2026);
+  border-radius: var(--radius, 4px);
+  background: var(--panel, #101317);
+}
+
+.oi-reminders-field {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 140px;
+}
+
+.oi-reminders-field .oi-input,
+.oi-reminders-field .oi-select {
+  width: 100%;
+}
+
+.oi-reminders-checks label,
+.oi-reminders-checkrow label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--text, #e3e6ea);
+}
+
+.oi-reminders-checks input[type='checkbox'],
+.oi-reminders-checkrow input[type='checkbox'] {
+  accent-color: var(--accent, #e8ecf1);
+}
+
+.oi-input-num {
+  width: 64px;
+  flex: 0 0 auto;
+}
+
+.oi-reminders-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 5px;
+}
+
+.oi-reminders-btn {
+  height: 22px;
+}
+
+.oi-reminders-btn.on {
+  border-color: var(--accent-line, rgba(232, 236, 241, 0.42));
+  background: var(--accent-soft, rgba(232, 236, 241, 0.14));
+}
+
+.oi-reminders-more {
+  margin-top: 4px;
+}
+
+.oi-reminders-opts {
+  display: grid;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+.oi-reminders-opt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--text, #e3e6ea);
+}
+
+.oi-reminders-opts input[type='checkbox'] {
+  accent-color: var(--accent, #e8ecf1);
+}
+
+.oi-reminders-weekmap {
+  display: inline-flex;
+  gap: 2px;
+  margin-top: 3px;
+}
+
+.oi-reminders-wd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--line, #272d34);
+  font-family: var(--mono);
+  font-size: 8px;
+  color: var(--dim, #626a73);
+}
+
+.oi-reminders-wd.on {
+  border-color: var(--accent-line, rgba(232, 236, 241, 0.42));
+  background: var(--accent-soft, rgba(232, 236, 241, 0.14));
+  color: var(--text, #e3e6ea);
+}
+
+.oi-reminders-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 3px;
+}
+
+.oi-reminders-tag {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 1px solid var(--line, #272d34);
+  color: var(--muted, #8b939c);
+}
+
+.oi-reminders-quiet-badge,
+.oi-reminders-pin-badge {
+  margin-left: 4px;
+  vertical-align: middle;
+  font-family: var(--mono);
+  font-size: 8px;
+  padding: 0 4px;
+}
+
+.oi-reminders-editor {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line, #272d34);
+  display: grid;
+  gap: 5px;
+}
+
+.oi-reminders-editfield {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.oi-reminders-editfield .oi-input,
+.oi-reminders-editfield .oi-select {
+  width: 100%;
+}
+
+.oi-reminders-edit-error {
+  margin: 0;
+}
+
+.oi-reminders-banners {
+  display: grid;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.oi-reminders-banner {
+  border: 1px solid var(--accent-line, rgba(232, 236, 241, 0.42));
+  background: var(--accent-soft, rgba(232, 236, 241, 0.14));
+  border-radius: 2px;
+  padding: 6px 8px;
+}
+
+.oi-reminders-banner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--text, #e3e6ea);
+}
+
+.oi-reminders-banner-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--muted, #8b939c);
+}
+
+.oi-reminders-banner-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.oi-reminders-banner-list li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oi-reminders-flash {
+  outline: 2px solid var(--accent, #e8ecf1);
+  outline-offset: 1px;
+}
+
+.oi-reminders-dup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (max-width: 420px) {
+  .oi-reminders-field {
+    flex-basis: 100%;
+  }
+}

@@ -5,7 +5,8 @@
     id: 'texttools',
     name: 'Text tools',
     icon: '🔤',
-    verdict: 'Marginal',
+    verdict: 'Good',
+    tags: ['QOL', 'Accessibility/Ease of use'],
     summary: 'Word count, reading time and top words for pasted text. Works, but Notes already shows word count and Stats covers totals.',
     inputs: [
       { key: 'text', label: 'Paste text', type: 'textarea', value: 'The scanner finds weak points on wave five. Use the scanner early, then save the heavy attacks for the second phase of the boss fight.' },

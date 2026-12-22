@@ -204,3 +204,55 @@ body.red-page .red-screen {
     animation: none;
   }
 }
+
+/* 2.23 Good/Great ideas: steady red screen option (no flashing, no motion). */
+body.oi-red-steady .red-screen,
+body.oi-red-steady .red-hazard,
+body.oi-red-steady .red-seal svg {
+  animation: none;
+}
+
+body.oi-red-steady .red-screen::after {
+  display: none;
+  animation: none;
+}
+
+/* 2.23: high-contrast red. White #ffffff on #b00000 is about 7.4:1 (AAA). */
+body.oi-red-contrast .red-screen {
+  background: #b00000;
+  animation: none;
+}
+
+body.oi-red-contrast .red-screen::after {
+  display: none;
+  animation: none;
+}
+
+body.oi-red-contrast .red-hazard,
+body.oi-red-contrast .red-seal svg {
+  animation: none;
+}
+
+body.oi-red-contrast .red-kicker,
+body.oi-red-contrast .red-title,
+body.oi-red-contrast .red-note {
+  color: #ffffff;
+  text-shadow: none;
+}
+
+body.oi-red-contrast .red-seal {
+  color: #ffffff;
+  opacity: 0.16;
+}
+
+body.oi-red-contrast .red-actions .btn {
+  border-color: #ffffff;
+  background: #000000;
+  color: #ffffff;
+}
+
+body.oi-red-contrast .red-actions .btn.primary {
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #000000;
+}

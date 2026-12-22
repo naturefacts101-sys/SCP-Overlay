@@ -68,6 +68,8 @@
             ['Alert note', 'The words shown when the timer ends. For example: "Pasta is ready".'],
             ['Urgency', 'Mild is a small card. Alert adds a red edge and a louder tone. RED ALERT fills the screen.'],
             ['Sound', 'The tone for the next timer.'],
+            ['Repeat', 'Runs the timer again when it ends, 2× to 20×.'],
+            ['Break between rounds', 'Shown when Repeat is more than once. Minutes between rounds; 0 runs rounds back to back.'],
             ['Start timer', 'Starts one timer with this duration, note, urgency and sound.'],
             ['Clear finished', 'Removes every timer that is at zero.'],
           ],
@@ -75,14 +77,15 @@
         {
           title: 'Each timer row',
           rows: [
-            ['Time and state', 'Time left, and RUNNING, PAUSED or DONE.'],
+            ['Time and state', 'Time left, and RUNNING, PAUSED, BREAK, BREAK PAUSED or DONE. A running timer also shows "ends 14:35".'],
             ['Pause / Resume', 'Pauses a running timer, or starts a paused timer again.'],
             ['+1 / +5', 'Adds one or five minutes to this timer.'],
             ['Copy', 'Makes a second timer with the same settings.'],
             ['Pin', 'Keeps this timer at the top of the list.'],
             ['Reset', 'Puts the timer back to its full duration and stops it.'],
-            ['×', 'Deletes this timer.'],
-            ['Options', 'Opens the urgency and sound pickers for this one timer.'],
+            ['Delete / Undo', 'Deletes this timer. An Undo bar at the bottom puts it back at once with its time and options.'],
+            ['Options', 'Opens the urgency, sound and follow-up timer pickers for this one timer. A follow-up timer starts by itself when this timer ends.'],
+            ['Break rounds', 'With a break set, a finished round starts the break, then the next round starts by itself with an alert.'],
             ['Progress line', 'Shows how much time is left, as a bar.'],
           ],
         },
@@ -102,6 +105,7 @@
             ['Urgency', 'Mild, Alert or RED ALERT, the same as for timers.'],
             ['Sound', 'The tone for new alarms.'],
             ['Add alarm', 'Saves the alarm and turns it on.'],
+            ['Late ring', 'If a check runs late, the alarm still rings up to 3 minutes after its time.'],
           ],
         },
         {
@@ -109,6 +113,7 @@
           rows: [
             ['Switch', 'Turns the alarm on or off. It keeps its time and settings.'],
             ['×', 'Deletes the alarm.'],
+            ['Time (Options)', 'Changes the alarm time in place. A bad time is refused and the old time stays.'],
             ['Urgency and sound', 'Changes the alert for this one alarm.'],
           ],
         },
@@ -124,8 +129,9 @@
           rows: [
             ['Start / Pause', 'Starts counting, or pauses it. Start again to continue.'],
             ['Lap', 'Saves the current time to the lap list and keeps counting.'],
-            ['Reset', 'Stops at zero and saves the run to History.'],
+            ['Reset', 'Stops at zero and saves the run to History. An Undo bar brings the run and its laps back and removes that saved run.'],
             ['Clear (History)', 'Deletes all saved runs.'],
+            ['Target time (min)', 'Optional goal in minutes. The readout shows "02:15 left" before it and "+01:00 over" after it. 0 means no target.'],
           ],
         },
         {
@@ -148,6 +154,8 @@
           rows: [
             ['What should I remember?', 'The text of the reminder.'],
             ['Date and time', 'When it should show.'],
+            ['Or type a date', 'Type words like "tomorrow 9am", "fri 18:00", "in 3 days" or "dec 25 9:30" to fill the date field.'],
+            ['Paste several reminders', 'Add many at once, one per line: task | YYYY-MM-DD HH:MM | daily. Repeat is optional; bad lines are skipped.'],
             ['Repeat', 'Once, daily, weekly, every 2 weeks, monthly, or your own days.'],
             ['Delivery', 'At the set time, or after your first click or key press when you come back.'],
             ['Urgency and sound', 'The alert style and tone for this reminder.'],
@@ -399,6 +407,13 @@
             ['Notifications', 'Shows whether desktop notifications are allowed, with a button to ask.'],
           ],
         },
+        {
+          title: 'Do not disturb',
+          rows: [
+            ['30 min / 1 hour', 'Mutes app sounds and turns itself off when the time is up. The bell button in the title bar shows the time left.'],
+            ['Turn off', 'Turns do not disturb off now. The bell button in the title bar also turns it on and off.'],
+          ],
+        },
       ],
     },
 
@@ -414,12 +429,13 @@
             ['Speed', 'Fast, Med or Slow. It changes the gap between notes.'],
             ['Tone name', 'The name it gets in the sound lists.'],
             ['Preview', 'Plays the tone now. Nothing is saved.'],
-            ['Save tone', 'Saves the tone so you can pick it in Sound.'],
+            ['Save tone', 'Saves the tone so you can pick it in Sound. When you edit a saved tone, the button says Update tone and changes that tone in place.'],
           ],
         },
         {
           title: 'Saved tones',
           rows: [
+            ['Edit', 'Loads the saved tone back into the editor so you can change its notes, type, speed or name. Save it to update it.'],
             ['▶', 'Plays that saved tone.'],
             ['×', 'Deletes the tone. A timer or reminder that used it goes back to Standard.'],
           ],
@@ -475,6 +491,7 @@
             ['Background opacity', 'Lower values let the desktop show through.'],
             ['Accent / Background / Text', 'The three colors of the app.'],
             ['Reset colors', 'Puts the colors back to the default.'],
+            ['My themes', 'Saves the three colors you have now as your own theme. Keeps the newest 8. Apply sets all three colors at once; × deletes a theme.'],
           ],
         },
         {
@@ -504,6 +521,7 @@
           title: 'Update notice',
           rows: [
             ['Notice', 'Shows at the top of the app when a new version is available. Press Update to download it, or × to hide it. It comes back when the download is ready or a newer version shows up.'],
+            ['Skip this version', 'Hides the notice for that exact version. The notice shows again for a newer version. Use Unskip version to bring it back.'],
             ['Retry download', 'Shows when a download fails. Asks GitHub again and starts the download.'],
           ],
         },
@@ -535,6 +553,7 @@
             ['Hide', 'The overlay hides. The tray menu or CTRL+ALT+M brings it back.'],
             ['Wait before it acts', 'How long the pointer must be away before the action.'],
             ['Custom', 'Type an exact wait, from 0.5 to 3600 seconds, then press Set.'],
+            ['Act at once in fullscreen apps', 'When another app is fullscreen, Overlay acts right away even if the pointer is over it. On the desktop, the pointer rule stays the same. On by default.'],
           ],
         },
         {
@@ -565,7 +584,8 @@
           title: 'Layout page',
           rows: [
             ['Layout / Presets', 'Two pages. Layout holds the bar controls. Presets holds the saved module sets.'],
-            ['Use the top bar', 'Turns bar mode on or off.'],
+            ['Use the top bar', 'Turns bar mode on or off. Alt+B also turns bar mode on or off from any tab.'],
+            ['Alt+B', 'Turns bar mode on or off from any tab, including from inside the bar.'],
             ['Show the bar', 'Shrinks the window to the bar now.'],
             ['Leave bar mode', 'The button at the right end of the bar. It turns bar mode off.'],
             ['Bar buttons', 'Click one to open only that module. Drag a module onto another to reorder; drag it off the bar to detach it. This works when the bar is locked. When the bar is too narrow for all its buttons, they wrap onto more rows and the bar grows taller. The bar uses short names: Watch, Remind, Lists and Saved. Point at a button to see its full name.'],
@@ -577,8 +597,8 @@
           title: 'Presets page',
           rows: [
             ['Preset name', 'The name the set of modules gets.'],
-            ['Save preset', 'Stores the modules that are on the bar now.'],
-            ['Load', 'Puts that set of modules back on the bar.'],
+            ['Save preset', 'Stores the modules that are on the bar now, and which modules are detached in their own windows.'],
+            ['Load', 'Puts that set of modules back on the bar and restores its detached windows.'],
             ['×', 'Deletes the preset.'],
           ],
         },
@@ -742,8 +762,10 @@
           rows: [
             ['Ctrl+K', 'Opens the command palette. Press it again or Esc to close it.'],
             ['Alt+1 … Alt+0', 'Opens a tool tab. Alt+1 is Timer, Alt+2 Alarm, then Stopwatch, Reminders, Calc, Checklist, Saved lists, Notes, Study and Alt+0 Stats.'],
+            ['Alt+B', 'Turns bar mode on or off from any tab.'],
             ['Type', 'Filters tabs, settings pages, actions, checklists and notes.'],
             ['note: words', 'Makes a new note with those words as the title. Example: note: buy milk.'],
+            ['timer 10 min for tea', 'Starts a timer with that note. Examples: timer 10 min for tea, 25m study, 1h 30m write report.'],
             ['Up / Down', 'Moves the highlight.'],
             ['Enter', 'Runs the highlighted item.'],
           ],

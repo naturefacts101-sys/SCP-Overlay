@@ -4,7 +4,8 @@
     id: 'timetracker',
     name: 'Study time log',
     icon: '⏱️',
-    verdict: 'Worked',
+    verdict: 'Great',
+    tags: ['QOL', 'Data', 'Integration'],
     summary: 'Adds up minutes per subject and shows where the study time went. Useful next to the stopwatch and Stats.',
     inputs: [
       { key: 'rows', label: 'Sessions (subject | minutes)', type: 'textarea', value: 'Math | 30\nBiology | 45\nMath | 30\nHistory | 45' },

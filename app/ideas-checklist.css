@@ -1,0 +1,466 @@
+/* 2.23 Good/Great ideas: Checklist extras (app/ideas-checklist.js + tools-check-ui.js). */
+
+.oi-check-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 1px solid #e05555;
+  color: #ffb1b1;
+  font-size: 9px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.oi-check-tab-badge[hidden] {
+  display: none;
+}
+
+.chk-mini.on {
+  border-color: var(--accent-line, rgba(232, 236, 241, 0.42));
+  color: var(--accent, #e8ecf1);
+  background: var(--accent-soft, rgba(232, 236, 241, 0.14));
+}
+
+/* ---------- list tags ---------- */
+
+.oi-check-tags-input {
+  width: 100%;
+  margin-top: 4px;
+  font-size: calc(9.5px * var(--fs, 1));
+}
+
+.oi-check-tagbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+}
+
+/* ---------- item toolbar, filter and bulk bar ---------- */
+
+.oi-check-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin: 6px 0 4px;
+}
+
+.oi-check-overdue-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid #e05555;
+  color: #ffb1b1;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.oi-check-item-filter,
+.oi-check-node-filter {
+  flex: 1 1 120px;
+  min-width: 90px;
+  max-width: 220px;
+}
+
+.oi-check-sort {
+  max-width: 170px;
+}
+
+.oi-check-bulkbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 4px;
+  padding: 4px 6px;
+  border: 1px solid var(--accent-line, rgba(232, 236, 241, 0.42));
+  border-radius: var(--radius, 4px);
+  background: var(--accent-soft, rgba(232, 236, 241, 0.14));
+  font-size: 11px;
+}
+
+/* ---------- item rows ---------- */
+
+.chk-item[data-role="chkItem"] {
+  flex-wrap: wrap;
+  row-gap: 3px;
+}
+
+.chk-item > .oi-check-main {
+  flex: 1 1 150px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chk-item.done > .oi-check-main {
+  opacity: 0.55;
+}
+
+.oi-check-text-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  word-break: break-word;
+}
+
+.chk-item.done .oi-check-text-line .chk-item-text {
+  text-decoration: line-through;
+}
+
+.oi-check-priority {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: #e05555;
+  color: #200606;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.oi-check-qty {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 0 4px;
+  border-radius: 2px;
+  border: 1px solid var(--line, #272d34);
+  color: var(--muted, #8b939c);
+}
+
+.oi-check-note-chip {
+  font-size: 9px;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 1px solid var(--line, #272d34);
+  color: var(--muted, #8b939c);
+}
+
+.oi-check-item-note {
+  display: block;
+  font-size: 10px;
+  color: var(--muted, #8b939c);
+  word-break: break-word;
+}
+
+.chk-item.oi-check-high {
+  border-left: 2px solid #e05555;
+  padding-left: 5px;
+}
+
+.chk-item.oi-check-selected {
+  background: var(--accent-soft, rgba(232, 236, 241, 0.14));
+}
+
+.oi-check-sel {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  accent-color: var(--accent, #e8ecf1);
+}
+
+/* ---------- sub-items ---------- */
+
+.oi-check-subs {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0 0 0 8px;
+  border-left: 1px dashed var(--line, #272d34);
+  display: grid;
+  gap: 2px;
+}
+
+.oi-check-sub {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+}
+
+.oi-check-sub.done .oi-check-sub-text {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.oi-check-sub-text {
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.oi-check-sub-box {
+  width: 13px;
+  height: 13px;
+  font-size: 8px;
+}
+
+.oi-check-sub-del {
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+}
+
+/* ---------- due date tools ---------- */
+
+.chk-item > .oi-check-due-tools {
+  flex: 0 0 auto;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+}
+
+.chk-item > .chk-due-badge {
+  flex: 0 0 auto;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line, #272d34);
+  color: var(--muted, #8b939c);
+  white-space: nowrap;
+}
+
+.chk-item > .chk-due-badge.today {
+  color: var(--warn, #c99632);
+  border-color: var(--warn, #c99632);
+}
+
+.chk-item > .chk-due-badge.overdue {
+  color: #ffb1b1;
+  border-color: #e05555;
+}
+
+.oi-check-due-tools .chk-due-input {
+  font: inherit;
+  font-size: 10px;
+  color: var(--text, #e3e6ea);
+  background: var(--panel, #101317);
+  border: 1px solid var(--line, #272d34);
+  border-radius: var(--radius, 4px);
+  padding: 1px 4px;
+  width: 112px;
+}
+
+.oi-check-due-tools .oi-check-due-time {
+  width: 78px;
+}
+
+.oi-check-due-chips {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.oi-check-chip-btn {
+  font: inherit;
+  font-size: 9px;
+  line-height: 1.4;
+  color: var(--muted, #8b939c);
+  background: transparent;
+  border: 1px solid var(--line, #272d34);
+  border-radius: 999px;
+  padding: 0 5px;
+  cursor: pointer;
+}
+
+.oi-check-chip-btn:hover {
+  color: var(--text, #e3e6ea);
+  border-color: var(--accent-line, rgba(232, 236, 241, 0.42));
+}
+
+.chk-item > .chk-row-tools {
+  flex: 0 0 auto;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+/* ---------- item editor ---------- */
+
+.oi-check-editor {
+  flex: 1 1 100%;
+  width: 100%;
+  margin: 3px 0 4px 22px;
+  padding: 6px 8px;
+  border: 1px solid var(--line, #272d34);
+  border-radius: var(--radius, 4px);
+  background: var(--panel, #101317);
+  display: grid;
+  gap: 5px;
+  cursor: default;
+}
+
+.oi-check-editor-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.oi-check-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.oi-check-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  color: var(--muted, #8b939c);
+}
+
+.oi-check-field-block {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+}
+
+.oi-check-qty-input {
+  width: 64px;
+}
+
+.oi-check-addsub {
+  margin-top: 2px;
+}
+
+/* ---------- Completed group ---------- */
+
+.oi-check-done-fold {
+  list-style: none;
+  margin-top: 4px;
+}
+
+.oi-check-done-fold summary {
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: calc(8.5px * var(--fs, 1));
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--muted, #8b939c);
+  padding: 2px 0;
+}
+
+.oi-check-done-list {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+}
+
+/* ---------- raw material prices ---------- */
+
+.oi-check-raw-row {
+  align-items: center;
+}
+
+.oi-check-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--muted, #8b939c);
+}
+
+.oi-check-price-input {
+  width: 68px;
+  font-size: 10px;
+  padding: 1px 4px;
+}
+
+.oi-check-cost {
+  min-width: 44px;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ok, #59a97d);
+}
+
+.oi-check-raw-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--line-soft, #1b2026);
+  font-size: 10.5px;
+}
+
+.oi-check-raw-total b {
+  color: var(--text, #e3e6ea);
+  font-family: var(--mono);
+}
+
+/* ---------- saved lists extras ---------- */
+
+.oi-check-saved-name {
+  flex: 1 1 120px;
+  min-width: 80px;
+  font-size: 11.5px;
+  padding: 2px 5px;
+}
+
+.oi-check-saved-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+
+.oi-check-saved-title {
+  flex: 1 1 140px;
+  min-width: 80px;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 2px 6px;
+}
+
+.oi-check-hidden-note {
+  margin: 4px 0;
+}
+
+.oi-check-compare {
+  margin: 6px 0;
+  padding: 7px 9px;
+  border: 1px solid var(--accent-line, rgba(232, 236, 241, 0.42));
+  border-radius: var(--radius, 4px);
+  background: var(--panel, #101317);
+  font-size: 11px;
+}
+
+.oi-check-compare .tool-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.oi-check-archived summary,
+.oi-check-trash summary {
+  cursor: pointer;
+}
+
+@media (max-width: 520px) {
+  .oi-check-editor {
+    margin-left: 0;
+  }
+
+  .oi-check-due-tools .chk-due-input {
+    width: 100px;
+  }
+}

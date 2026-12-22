@@ -1,0 +1,135 @@
+/* 2.23 Good/Great ideas: Update panel details, log tools and guards. */
+
+.oi-update-line {
+  margin: 6px 0 0;
+  color: var(--text, #e3e6ea);
+}
+
+.oi-update-warn {
+  margin: 6px 0 0;
+  color: var(--warn, #c99632);
+}
+
+.oi-update-notes {
+  margin-top: 8px;
+  border-top: 1px solid var(--line-soft, #1b2026);
+  padding-top: 6px;
+}
+
+.oi-update-notes summary {
+  cursor: pointer;
+  font-size: 11.5px;
+  color: var(--text, #e3e6ea);
+}
+
+.oi-update-notes summary:focus-visible {
+  outline: 2px solid var(--accent, #e8ecf1);
+  outline-offset: 1px;
+}
+
+.oi-update-notes-text {
+  margin: 6px 0 0;
+  max-height: 160px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--sans, ui-sans-serif, system-ui, sans-serif);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--muted, #8b939c);
+  background: var(--panel-2, #151a1f);
+  border: 1px solid var(--line, #272d34);
+  border-radius: var(--radius, 4px);
+  padding: 6px 8px;
+}
+
+.oi-update-since {
+  margin-top: 8px;
+  border-top: 1px solid var(--line-soft, #1b2026);
+  padding-top: 6px;
+}
+
+.oi-update-since p {
+  margin: 2px 0 0;
+}
+
+.oi-update-opts {
+  margin-top: 6px;
+}
+
+.oi-update-logbar {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-soft, #1b2026);
+}
+
+.oi-update-logbar .oi-note {
+  font-size: 10.5px;
+}
+
+.oi-update-skiprem {
+  border-color: var(--warn, #c99632);
+  background: var(--panel-2, #151a1f);
+}
+
+.oi-update-skiprem .oi-note {
+  margin: 0;
+  color: var(--text, #e3e6ea);
+}
+
+.oi-update-hubbadge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+  color: var(--accent-contrast, #0a0b0d);
+  background: var(--accent, #e8ecf1);
+}
+
+.oi-update-footchip {
+  font: inherit;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--text, #e3e6ea);
+  background: var(--accent-soft, rgba(232, 236, 241, 0.14));
+  border: 1px solid var(--accent-line, rgba(232, 236, 241, 0.42));
+  border-radius: 999px;
+  padding: 1px 8px;
+  margin: 0 4px;
+  cursor: pointer;
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.oi-update-footchip[data-kind="error"] {
+  border-color: var(--danger, #e05555);
+  color: var(--danger, #e05555);
+}
+
+.oi-update-footchip[data-kind="ok"] {
+  border-color: var(--ok, #59a97d);
+  color: var(--ok, #59a97d);
+}
+
+.oi-update-footchip[data-kind="busy"] {
+  color: var(--muted, #8b939c);
+  border-color: var(--line, #272d34);
+  background: var(--panel, #101317);
+}
+
+.oi-update-footchip:focus-visible {
+  outline: 2px solid var(--accent, #e8ecf1);
+  outline-offset: 1px;
+}
+
+/* 10. Hide the update notice while an alert card or RED ALERT is open. */
+body.oi-update-alerting #ovUpdateNotice {
+  display: none !important;
+}

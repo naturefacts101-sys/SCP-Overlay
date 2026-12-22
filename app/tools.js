@@ -59,6 +59,439 @@
   };
   const trig = (fn, degrees) => clean(fn((degrees * Math.PI) / 180));
 
+  /* ---------- 2.23 Calc helpers: duration, dates, fractions, money ---------- */
+
+  const DURATION_RE_SOURCE = '(\\d+(?:\\.\\d+)?)\\s*(ms|hours?|hrs?|h|minutes?|mins?|m|seconds?|secs?|s)\\b';
+  function durationUnit(text) {
+    const key = String(text || '').toLowerCase();
+    if (key === 'ms') return 0.001;
+    if (key === 'h' || key === 'hr' || key === 'hrs' || key === 'hour' || key === 'hours') return 3600;
+    if (key === 'm' || key === 'min' || key === 'mins' || key === 'minute' || key === 'minutes') return 60;
+    if (key === 's' || key === 'sec' || key === 'secs' || key === 'second' || key === 'seconds') return 1;
+    return null;
+  }
+  function formatDuration(seconds) {
+    const n = Number(seconds);
+    if (!Number.isFinite(n)) return '—';
+    const neg = n < 0;
+    let total = Math.round(Math.abs(n));
+    const h = Math.floor(total / 3600);
+    total -= h * 3600;
+    const m = Math.floor(total / 60);
+    const s = total - m * 60;
+    const parts = [];
+    if (h) parts.push(`${h}h`);
+    if (m) parts.push(`${m}m`);
+    if (s || !parts.length) parts.push(`${s}s`);
+    return `${neg ? '-' : ''}${parts.join(' ')}`;
+  }
+  /* Sum durations such as "2h 30m + 45m". Returns seconds and a short label. */
+  function timeSum(source) {
+    const text = String(source == null ? '' : source).trim().toLowerCase();
+    if (!text || !/\d/.test(text) || !/[a-z]/.test(text)) return { ok: false };
+    const re = new RegExp(`([+-])?\\s*${DURATION_RE_SOURCE}`, 'g');
+    let i = 0;
+    let total = 0;
+    let count = 0;
+    let match;
+    while ((match = re.exec(text))) {
+      if (text.slice(i, match.index).trim() !== '') return { ok: false };
+      const unit = durationUnit(match[3]);
+      if (unit === null) return { ok: false };
+      total += (match[1] === '-' ? -1 : 1) * Number(match[2]) * unit;
+      count += 1;
+      i = re.lastIndex;
+    }
+    if (!count || text.slice(i).trim() !== '') return { ok: false };
+    total = clean(total);
+    return { ok: true, seconds: total, minutes: total / 60, text: formatDuration(total) };
+  }
+
+  /* "= 2+2" and "2+2 =" are both fine, like a spreadsheet. */
+  function stripOuterEquals(text) {
+    let value = String(text == null ? '' : text).trim();
+    if (value.length > 1 && value[0] === '=' && value[1] !== '=') value = value.slice(1).trim();
+    if (value.length > 1 && value[value.length - 1] === '=' && value[value.length - 2] !== '=') value = value.slice(0, -1).trim();
+    return value;
+  }
+
+  function ymdSerial(year, month, day) {
+    const y = Number(year);
+    const m = Number(month);
+    const d = Number(day);
+    if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return null;
+    if (y < 1000 || y > 9999 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+    const ms = Date.UTC(y, m - 1, d);
+    const back = new Date(ms);
+    if (back.getUTCFullYear() !== y || back.getUTCMonth() !== m - 1 || back.getUTCDate() !== d) return null;
+    return Math.round(ms / 86400000);
+  }
+  function dateSerialFromText(text) {
+    if (typeof text === 'number' && Number.isFinite(text)) return text;
+    const m = /^["']?(\d{4})[-/](\d{1,2})[-/](\d{1,2})["']?$/.exec(String(text == null ? '' : text).trim());
+    return m ? ymdSerial(m[1], m[2], m[3]) : null;
+  }
+  /* Whole days from one date to another. Says when the end is earlier. */
+  function daysBetweenDates(start, end) {
+    const a = typeof start === 'number' ? start : dateSerialFromText(start);
+    const b = typeof end === 'number' ? end : dateSerialFromText(end);
+    if (a === null || b === null) return { ok: false, error: 'Use two dates like 2026-12-21 and 2027-01-01.' };
+    const days = Math.abs(b - a);
+    const earlier = b < a;
+    return { ok: true, days, earlier, text: `${days} day${days === 1 ? '' : 's'}${earlier ? ' (end is earlier)' : ''}` };
+  }
+
+  function fmtFixed(value, places = 2) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return '—';
+    const p = clamp(Math.floor(num(places, 2)), 0, 12);
+    if (Math.abs(n) >= 1e12 || (n !== 0 && Math.abs(n) < 1e-9)) return n.toExponential(Math.min(4, p));
+    const parts = n.toFixed(p).split('.');
+    const neg = parts[0].startsWith('-');
+    parts[0] = (neg ? parts[0].slice(1) : parts[0]).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return `${neg ? '-' : ''}${parts.join('.')}`;
+  }
+
+  /* Turn a number into a reduced fraction. Returns null when nothing neat fits. */
+  function decimalToFraction(value, maxDen = 10000) {
+    const x = Number(value);
+    if (!Number.isFinite(x)) return null;
+    if (Number.isInteger(x)) return { num: x, den: 1, text: String(x), mixed: String(x) };
+    const sign = x < 0 ? -1 : 1;
+    const ax = Math.abs(x);
+    const cap = clamp(Math.floor(num(maxDen, 10000)), 1, 1000000);
+    let bestNum = 0;
+    let bestDen = 1;
+    let bestErr = Infinity;
+    let n = ax;
+    let d = 1;
+    let p0 = 0;
+    let q0 = 1;
+    let p1 = 1;
+    let q1 = 0;
+    const tol = 1e-6 * Math.max(1, ax);
+    for (let i = 0; i < 60; i += 1) {
+      const a = Math.floor(n / d);
+      const p2 = a * p1 + p0;
+      const q2 = a * q1 + q0;
+      if (q2 > cap) break;
+      p0 = p1;
+      q0 = q1;
+      p1 = p2;
+      q1 = q2;
+      const err = Math.abs(ax - p1 / q1);
+      if (err < bestErr) {
+        bestErr = err;
+        bestNum = p1;
+        bestDen = q1;
+      }
+      if (err <= tol) break;
+      const rem = n - a * d;
+      if (Math.abs(rem) < 1e-12) break;
+      n = d;
+      d = rem;
+    }
+    if (!bestDen || bestErr > tol * 10) return null;
+    const g = gcdTwo(bestNum, bestDen) || 1;
+    bestNum = (sign * bestNum) / g;
+    bestDen /= g;
+    if (bestDen === 1) return { num: bestNum, den: 1, text: String(bestNum), mixed: String(bestNum) };
+    const text = `${bestNum}/${bestDen}`;
+    if (Math.abs(bestNum) > bestDen) {
+      const whole = Math.trunc(Math.abs(bestNum) / bestDen);
+      const remNum = Math.abs(bestNum) % bestDen;
+      const signText = bestNum < 0 ? '-' : '';
+      const mixed = remNum ? `${signText}${whole} ${remNum}/${bestDen}` : `${signText}${whole}`;
+      return { num: bestNum, den: bestDen, text, mixed };
+    }
+    return { num: bestNum, den: bestDen, text, mixed: text };
+  }
+
+  /* simplify(12, 18) -> 2/3 and simplify(10, 4) -> 5/2. */
+  function simplifyRatio(a, b) {
+    const x = Number(a);
+    const y = Number(b);
+    if (!Number.isFinite(x) || !Number.isFinite(y) || y === 0) return null;
+    const f = decimalToFraction(x / y, 100000);
+    if (!f) return null;
+    return { ok: true, num: f.num, den: f.den, value: x / y, text: f.text };
+  }
+
+  function ratioParts(values) {
+    const list = Array.isArray(values) ? values.map(Number) : [];
+    if (list.length < 2 || list.some((v) => !Number.isFinite(v))) return null;
+    let places = 0;
+    list.forEach((v) => {
+      const text = String(v);
+      const dot = text.indexOf('.');
+      if (dot >= 0 && !/e/i.test(text)) places = Math.max(places, text.length - dot - 1);
+    });
+    if (places > 6) places = 6;
+    const scale = 10 ** places;
+    const ints = list.map((v) => Math.round(v * scale));
+    if (ints.some((n) => Math.abs(n) > 1e9)) return null;
+    let g = 0;
+    ints.forEach((n) => {
+      g = gcdTwo(g, Math.abs(n));
+    });
+    if (!g) return null;
+    return ints.map((n) => n / g);
+  }
+  function ratioText(values) {
+    const parts = ratioParts(values);
+    return parts ? parts.join(':') : '';
+  }
+
+  function primeFactors(value) {
+    let n = Number(value);
+    if (!Number.isInteger(n) || n < 2 || n > 1e12) return null;
+    const out = [];
+    for (let p = 2; p * p <= n; p += p === 2 ? 1 : 2) {
+      if (n % p !== 0) continue;
+      let count = 0;
+      while (n % p === 0) {
+        n /= p;
+        count += 1;
+      }
+      out.push({ prime: p, count });
+    }
+    if (n > 1) out.push({ prime: n, count: 1 });
+    return out;
+  }
+  function factorText(value) {
+    const n = Number(value);
+    if (!Number.isInteger(n) || n < 1) return '';
+    if (n === 1) return '1';
+    const factors = primeFactors(n);
+    if (!factors) return '';
+    if (factors.length === 1 && factors[0].count === 1) return `${factors[0].prime} (prime)`;
+    return factors.map((f) => (f.count === 1 ? String(f.prime) : `${f.prime}^${f.count}`)).join(' × ');
+  }
+
+  /* nearest(step, value): nearest(25, 47) -> 50. */
+  function nearestStep(step, value) {
+    const s = Math.abs(Number(step));
+    const v = Number(value);
+    if (!Number.isFinite(s) || !Number.isFinite(v) || s === 0) return null;
+    const sign = v < 0 ? -1 : 1;
+    return clean(sign * Math.round(Math.abs(v) / s) * s);
+  }
+
+  function tipSplit(amount, percent, people) {
+    const a = Number(amount);
+    const p = Number(percent);
+    const rawPeople = people === undefined || people === null || people === '' ? 1 : Number(people);
+    if (!Number.isFinite(a) || a < 0 || !Number.isFinite(p) || p < 0 || !Number.isFinite(rawPeople) || rawPeople < 1) return null;
+    const count = Math.max(1, Math.min(1000, Math.floor(rawPeople)));
+    const tip = a * (p / 100);
+    const total = a + tip;
+    return {
+      amount: a,
+      percent: p,
+      people: count,
+      tip: clean(tip),
+      total: clean(total),
+      each: clean(total / count),
+      text: `tip ${fmtFixed(tip, 2)} · total ${fmtFixed(total, 2)} · each ${fmtFixed(total / count, 2)}`,
+    };
+  }
+
+  /* Compare two offers: 3 for 5 vs 5 for 8. */
+  function unitPriceCompare(qtyA, priceA, qtyB, priceB) {
+    const qa = Number(qtyA);
+    const pa = Number(priceA);
+    const qb = Number(qtyB);
+    const pb = Number(priceB);
+    if (![qa, pa, qb, pb].every(Number.isFinite) || qa <= 0 || qb <= 0 || pa < 0 || pb < 0) return null;
+    const unitA = pa / qa;
+    const unitB = pb / qb;
+    const hi = Math.max(unitA, unitB);
+    const savingPct = hi > 0 ? Math.round((Math.abs(unitA - unitB) / hi) * 100) : 0;
+    const cheaper = Math.abs(unitA - unitB) < 1e-12 ? 'tie' : unitB < unitA ? 'B' : 'A';
+    const text =
+      cheaper === 'tie'
+        ? `${fmtFixed(unitA, 3)} vs ${fmtFixed(unitB, 3)} · same price per unit`
+        : `${fmtFixed(unitA, 3)} vs ${fmtFixed(unitB, 3)} · ${cheaper} cheaper by ${savingPct}%`;
+    return { unitA, unitB, cheaper, savingPct, value: clean(Math.min(unitA, unitB)), text };
+  }
+
+  function percentChange(from, to) {
+    const a = Number(from);
+    const b = Number(to);
+    if (!Number.isFinite(a) || !Number.isFinite(b) || a === 0) return null;
+    return clean(((b - a) / Math.abs(a)) * 100);
+  }
+
+  /* Bit count and 4-bit groups for the base converter. */
+  function bitInfo(value) {
+    const n = Math.abs(Math.trunc(Number(value)));
+    if (!Number.isFinite(n)) return null;
+    const bin = n.toString(2);
+    return { bits: bin.replace(/\B(?=(\d{4})+(?!\d))/g, ' '), bitCount: bin.length };
+  }
+
+  /* The text shown for an answer when it is a special form (percent, tip, etc). */
+  function callArgs(expr, name) {
+    const m = new RegExp(`^\\s*${name}\\s*\\(([^()]*)\\)\\s*$`, 'i').exec(String(expr || ''));
+    if (!m) return null;
+    const nums = m[1].split(',').map((part) => (part.trim() === '' ? NaN : Number(part.trim())));
+    return nums.length && nums.every(Number.isFinite) ? nums : null;
+  }
+  function specialAnswer(expr, value) {
+    const text = String(expr == null ? '' : expr).trim();
+    const lower = text.toLowerCase();
+    const v = Number(value);
+    if (!Number.isFinite(v)) return null;
+    const timed = timeSum(text);
+    if (timed.ok) return timed.text;
+    if (/^pctchange\s*\(/.test(lower)) {
+      const rounded = Math.round(v * 100) / 100;
+      return `${rounded > 0 ? '+' : ''}${fmtNum(rounded)}%`;
+    }
+    if (/^tip\s*\(/.test(lower)) {
+      const args = callArgs(text, 'tip');
+      const split = args && args.length >= 2 && args.length <= 3 ? tipSplit(args[0], args[1], args[2]) : null;
+      if (split) return split.text;
+    }
+    if (/^unitprice\s*\(/.test(lower)) {
+      const args = callArgs(text, 'unitprice');
+      if (args && args.length === 4) {
+        const cmp = unitPriceCompare(args[0], args[1], args[2], args[3]);
+        if (cmp) return cmp.text;
+      }
+    }
+    const dates = /^daysbetween\s*\(\s*["']?([^,()"']+)["']?\s*,\s*["']?([^,()"']+)["']?\s*\)\s*$/i.exec(text);
+    if (dates) {
+      const res = daysBetweenDates(dates[1].trim(), dates[2].trim());
+      if (res.ok) return res.text;
+    }
+    if (/^simplify\s*\(/.test(lower)) {
+      const inner = /^simplify\s*\(([^()]*)\)\s*$/i.exec(text);
+      if (inner) {
+        const slash = /^(-?\d+(?:\.\d+)?)\s*\/\s*(-?\d+(?:\.\d+)?)$/.exec(inner[1].trim());
+        if (slash) {
+          const f = simplifyRatio(slash[1], slash[2]);
+          if (f) return f.text;
+        }
+        const args = callArgs(text, 'simplify');
+        if (args && args.length === 2) {
+          const f = simplifyRatio(args[0], args[1]);
+          if (f) return f.text;
+        }
+        if (args && args.length === 1) {
+          const f = decimalToFraction(args[0]);
+          if (f) return f.text;
+        }
+      }
+    }
+    if (/^ratio\s*\(/.test(lower)) {
+      const args = callArgs(text, 'ratio');
+      if (args) {
+        const parts = ratioParts(args);
+        if (parts) return parts.join(':');
+      }
+    }
+    if (/^factor\s*\(/.test(lower)) {
+      const args = callArgs(text, 'factor');
+      if (args && args.length === 1) {
+        const label = factorText(args[0]);
+        if (label) return label;
+      }
+    }
+    return null;
+  }
+  /* Answer text: special forms first, then fraction mode, then rounding. */
+  function formatAnswer(expr, value, display) {
+    if (value === null || value === undefined) return '—';
+    const v = Number(value);
+    if (!Number.isFinite(v)) return '—';
+    const special = specialAnswer(expr, v);
+    if (special) return special;
+    const d = display && typeof display === 'object' ? display : {};
+    if (d.fraction) {
+      const f = decimalToFraction(v);
+      if (f) return f.mixed;
+    }
+    const places = [2, 4, 6].includes(Number(d.round)) ? Number(d.round) : 0;
+    if (places) return fmtFixed(v, places);
+    return fmtNum(v);
+  }
+
+  /* A hint that names the problem in a sum, with the 1-based position. */
+  function explainCalcError(source, scope) {
+    const original = String(source == null ? '' : source).trim();
+    const text = stripOuterEquals(original);
+    if (!text) return 'Type an expression first.';
+    const offset = original.indexOf(text) >= 0 ? original.indexOf(text) : 0;
+    if (text.includes('=')) {
+      const cleanEq = text.replace(/\s+/g, '');
+      if ((cleanEq.match(/=/g) || []).length > 1) return 'Use one = sign for an equation, for example 2x+3=11.';
+      if (/^=/.test(cleanEq) || /=$/.test(cleanEq)) return 'Put a value on both sides of the = sign.';
+    }
+    const open = [];
+    for (let i = 0; i < text.length; i += 1) {
+      if (text[i] === '(') open.push(i);
+      else if (text[i] === ')') {
+        if (!open.length) return `Unexpected ) at position ${offset + i + 1}.`;
+        open.pop();
+      }
+    }
+    if (open.length) return 'Missing ) at the end.';
+    const allowed = /[0-9a-zA-Z_+\-*/^%(),.!\s×÷−–πΣσ]/;
+    for (let i = 0; i < text.length; i += 1) {
+      if (!allowed.test(text[i])) return `Unexpected character "${text[i]}" at position ${offset + i + 1}.`;
+    }
+    if (/(?:[+\-*/^]|\bmod)\s*$/.test(text)) return 'Missing number after the last operator.';
+    const tight = text.replace(/\s+/g, '');
+    if (/^[*/^]/.test(tight)) return `Missing number before "${tight[0]}".`;
+    if (text.includes('=')) return 'Check the equation, then try again.';
+    const processed = preprocessExpression(text);
+    if (/^\s*daysbetween\s*\(/i.test(text) && /\/\s*0(?![\d.])/.test(processed)) return 'Use two real dates like 2026-12-21 and 2027-01-01.';
+    if (/\/\s*0(?![\d.])/.test(processed)) return 'Cannot divide by 0.';
+    const fnRe = /([a-zA-Z_][a-zA-Z0-9_]*)\s*\(/g;
+    let m;
+    while ((m = fnRe.exec(processed))) {
+      const name = m[1].toLowerCase();
+      if (name === 'sum' || name === 'sigma' || name === 'mod') continue;
+      if (!Object.prototype.hasOwnProperty.call(FUNCTIONS, name)) return `Unknown function "${m[1]}".`;
+    }
+    const vars = scope && typeof scope === 'object' ? scope : {};
+    const words = processed.match(/[a-zA-Z_][a-zA-Z0-9_]*/g) || [];
+    for (const word of words) {
+      const name = word.toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(FUNCTIONS, name) || Object.prototype.hasOwnProperty.call(CONSTANTS, name)) continue;
+      if (name === 'ans' || name === 'n' || name === 'mod' || name === 'sum' || name === 'sigma') continue;
+      if (Object.prototype.hasOwnProperty.call(vars, name)) continue;
+      if (new RegExp(`\\b${name}\\s*\\(`).test(processed)) continue;
+      return `Unknown name "${word}".`;
+    }
+    return 'That expression is not valid. Check the numbers and brackets.';
+  }
+
+  /* Put () at the caret when the user types (. Extra ) stays as typed. */
+  function insertParenAt(text, start, end) {
+    const value = String(text == null ? '' : text);
+    const rawStart = Number(start);
+    const rawEnd = Number(end);
+    const from = clamp(Number.isFinite(rawStart) ? rawStart : value.length, 0, value.length);
+    const to = clamp(Number.isFinite(rawEnd) ? rawEnd : from, from, value.length);
+    return { value: `${value.slice(0, from)}()${value.slice(to)}`, caret: from + 1 };
+  }
+  /* Keyboard rule for ( and ): ( inserts a pair, ) steps over an auto pair. */
+  function parenKey(text, start, end, key) {
+    const value = String(text == null ? '' : text);
+    const rawStart = Number(start);
+    const rawEnd = Number(end);
+    const from = clamp(Number.isFinite(rawStart) ? rawStart : value.length, 0, value.length);
+    const to = clamp(Number.isFinite(rawEnd) ? rawEnd : from, from, value.length);
+    if (key === '(') {
+      const ins = insertParenAt(value, from, to);
+      return { handled: true, value: ins.value, caret: ins.caret };
+    }
+    if (key === ')' && from === to && value[from] === ')') return { handled: true, value, caret: from + 1 };
+    return { handled: false, value, caret: from };
+  }
+
   const FUNCTIONS = {
     sqrt: one(Math.sqrt),
     cbrt: one(Math.cbrt),
@@ -211,6 +644,46 @@
       const tan = Math.tan((d * Math.PI) / 180);
       return Math.abs(tan) < 1e-10 ? null : clean(1 / tan);
     }),
+    pctchange: (args) => (args.length === 2 ? percentChange(args[0], args[1]) : null),
+    tip: (args) => {
+      if (args.length < 2 || args.length > 3) return null;
+      const split = tipSplit(args[0], args[1], args.length === 3 ? args[2] : 1);
+      return split ? split.tip : null;
+    },
+    unitprice: (args) => {
+      if (args.length === 2) {
+        const q = Number(args[0]);
+        const p = Number(args[1]);
+        return q > 0 && Number.isFinite(p) && p >= 0 ? clean(p / q) : null;
+      }
+      if (args.length === 4) {
+        const cmp = unitPriceCompare(args[0], args[1], args[2], args[3]);
+        return cmp ? cmp.value : null;
+      }
+      return null;
+    },
+    daysbetween: (args) => {
+      if (args.length !== 2 || !Number.isFinite(args[0]) || !Number.isFinite(args[1])) return null;
+      return Math.abs(Math.round(args[1]) - Math.round(args[0]));
+    },
+    simplify: (args) => {
+      if (args.length === 1) {
+        const f = decimalToFraction(args[0]);
+        return f ? clean(f.num / f.den) : null;
+      }
+      if (args.length === 2) {
+        const f = simplifyRatio(args[0], args[1]);
+        return f ? clean(f.value) : null;
+      }
+      return null;
+    },
+    ratio: (args) => {
+      if (args.length < 2) return null;
+      const parts = ratioParts(args);
+      return parts ? clean(parts[0] / parts[1]) : null;
+    },
+    factor: (args) => (args.length === 1 && Number.isInteger(args[0]) && args[0] >= 1 && args[0] <= 1e12 ? args[0] : null),
+    nearest: (args) => (args.length === 2 ? nearestStep(args[0], args[1]) : null),
   };
 
   const CONSTANTS = { pi: Math.PI, e: Math.E };
@@ -248,6 +721,7 @@
     'sigma',
     'mod',
     'n',
+    'ans',
     '__proto__',
     'constructor',
     'prototype',
@@ -277,6 +751,7 @@
         .replace(/[÷]/g, '/')
         .replace(/[−–]/g, '-')
         .replace(/[Σσ]/g, 'sum')
+        .replace(/π/g, 'pi')
     );
     const tokens = [];
     let i = 0;
@@ -581,9 +1056,32 @@
 
   /* Rewrite plain-language arithmetic into normal expressions. */
   function preprocessExpression(source) {
-    let text = String(source || '').trim().toLowerCase();
+    let text = stripOuterEquals(String(source || '').trim().toLowerCase());
     if (!text) return text;
     text = text.replace(/\?+\s*$/, '').trim();
+    text = stripOuterEquals(text);
+    if (!text) return text;
+    text = text.replace(/π/g, ' pi ');
+    /* Whole duration sums such as 2h 30m + 45m become seconds. */
+    const timed = timeSum(text);
+    if (timed.ok) return String(timed.seconds);
+    /* Duration runs inside a longer sum: 2h 30m * 2 -> (9000) * 2. */
+    const durRun = new RegExp(`${DURATION_RE_SOURCE}(?:\\s*(?:[+-]\\s*)?${DURATION_RE_SOURCE})*`, 'gi');
+    text = text.replace(durRun, (all) => {
+      const sum = timeSum(all);
+      return sum.ok ? `(${sum.seconds})` : all;
+    });
+    /* Dates inside daysbetween(...) become day numbers so the parser can add them. */
+    text = text.replace(
+      /daysbetween\(\s*["']?(\d{4})[-/](\d{1,2})[-/](\d{1,2})["']?\s*,\s*["']?(\d{4})[-/](\d{1,2})[-/](\d{1,2})["']?\s*\)/g,
+      (all, y1, m1, d1, y2, m2, d2) => {
+        const a = ymdSerial(y1, m1, d1);
+        const b = ymdSerial(y2, m2, d2);
+        return a === null || b === null ? '(0/0)' : `daysbetween(${a},${b})`;
+      }
+    );
+    /* simplify(12/18) is the same as simplify(12,18). */
+    text = text.replace(/\bsimplify\(\s*(-?\d+(?:\.\d+)?)\s*\/\s*(-?\d+(?:\.\d+)?)\s*\)/g, 'simplify($1,$2)');
     text = text.replace(/^(?:please\s+)?(?:what\s+is|what's|whats|how\s+much\s+is|how\s+many\s+is|calculate|compute|tell\s+me)\s+/, '');
     if (!text) return text;
     text = replaceNumberWords(text);
@@ -670,7 +1168,7 @@
   }
 
   function evalExpr(source, scope) {
-    const raw = String(source || '').trim();
+    const raw = stripOuterEquals(String(source || '').trim());
     if (!raw) return null;
     if (raw.includes('=')) {
       const solved = solveLinear(raw);
@@ -713,15 +1211,20 @@
     if (!text) return { ok: false, error: 'Type a number.' };
     const digits = '0123456789abcdef';
     let value = 0;
-    for (const char of text.toLowerCase()) {
+    for (let i = 0; i < text.length; i += 1) {
+      const char = text[i].toLowerCase();
       const digit = digits.indexOf(char);
-      if (digit < 0 || digit >= base) return { ok: false, error: `That digit does not fit base ${base}.` };
+      if (digit < 0 || digit >= base) {
+        const range = base === 16 ? '0-9 and A-F' : base === 10 ? '0-9' : base === 8 ? '0-7' : '0 and 1';
+        return { ok: false, error: `Digit "${String(text[i]).toUpperCase()}" at position ${i + 1} does not fit base ${base}. Use ${range}.` };
+      }
       value = value * base + digit;
       if (!Number.isSafeInteger(value)) return { ok: false, error: 'That number is too big.' };
     }
     if (negative && value !== 0) value = -value;
     const render = (radix) => (value < 0 ? '-' : '') + Math.abs(value).toString(radix).toUpperCase();
-    return { ok: true, value, bin: render(2), oct: render(8), dec: render(10), hex: render(16) };
+    const info = bitInfo(value);
+    return { ok: true, value, bin: render(2), oct: render(8), dec: render(10), hex: render(16), bits: value < 0 ? `-${info.bits}` : info.bits, bitCount: info.bitCount };
   }
 
   function fmtNum(value, digits = 6) {
@@ -735,9 +1238,9 @@
     return split.join('.');
   }
 
-  function sheetText(calc) {
+  function sheetText(calc, display) {
     const lines = ((calc && calc.entries) || []).map(
-      (entry) => `${entry.expr} = ${fmtNum(entry.value)}${entry.label ? `  (${entry.label})` : ''}`
+      (entry) => `${entry.expr} = ${formatAnswer(entry.expr, entry.value, display || (calc && calc.display))}${entry.label ? `  (${entry.label})` : ''}`
     );
     const totals = calcTotals((calc && calc.entries) || []).map((group) => `${group.label}: ${fmtNum(group.total, 3)}`);
     if (totals.length) lines.push('', 'Totals', ...totals);
@@ -841,10 +1344,81 @@
     return { name, expr: match[2].trim() };
   }
 
-  function varScope(calc) {
+  /* The newest saved answer on the active tape. The word Ans reads this value.
+     When a saved line is edited, the answer before that line is used. */
+  function lastAnswer(calc, skipId) {
+    if (!calc || typeof calc !== 'object') return null;
+    const store = calc.mode === 'simple' ? calc.simple : calc;
+    const entries = store && Array.isArray(store.entries) ? store.entries : [];
+    let top = null;
+    if (skipId) {
+      const at = entries.findIndex((entry) => entry && entry.id === skipId);
+      top = at >= 0 ? entries[at + 1] : entries[0];
+    } else {
+      top = entries[0];
+    }
+    return top && Number.isFinite(Number(top.value)) ? Number(top.value) : null;
+  }
+
+  /* Names a formula points at, so a loop such as a = b+1, b = a+1 is caught. */
+  function varNamesIn(expr) {
+    const out = [];
+    const text = String(expr || '').toLowerCase();
+    const re = /[a-z_][a-z0-9_]*/g;
+    let m;
+    while ((m = re.exec(text))) {
+      const name = m[0];
+      if (isReserved(name)) continue;
+      if (/^\s*\(/.test(text.slice(re.lastIndex))) continue;
+      if (!out.includes(name)) out.push(name);
+    }
+    return out;
+  }
+  /* Returns the names of the first cycle (a -> b -> a) or null. */
+  function varCycle(vars) {
+    const list = (Array.isArray(vars) ? vars : []).filter((item) => item && typeof item.name === 'string');
+    const names = new Set(list.map((item) => item.name));
+    const deps = new Map();
+    list.forEach((item) => deps.set(item.name, varNamesIn(item.expr).filter((name) => names.has(name))));
+    const state = new Map();
+    const stack = [];
+    const visit = (name) => {
+      state.set(name, 1);
+      stack.push(name);
+      for (const next of deps.get(name) || []) {
+        if (state.get(next) === 1) {
+          const at = stack.indexOf(next);
+          return [...stack.slice(at), next];
+        }
+        if (!state.get(next)) {
+          const found = visit(next);
+          if (found) return found;
+        }
+      }
+      stack.pop();
+      state.set(name, 2);
+      return null;
+    };
+    for (const item of list) {
+      if (state.get(item.name)) continue;
+      const found = visit(item.name);
+      if (found) return found;
+    }
+    return null;
+  }
+  function cycleText(cycle) {
+    return cycle && cycle.length ? `Cycle: ${cycle.join(' -> ')}. Change one formula.` : '';
+  }
+
+  function varScope(calc, skipId) {
     const scope = Object.create(null);
-    ((calc && calc.vars) || []).forEach((item) => {
-      if (isReserved(item.name)) return;
+    const last = lastAnswer(calc, skipId);
+    if (last !== null) scope.ans = last;
+    const list = (calc && calc.vars) || [];
+    const loop = varCycle(list);
+    const blocked = new Set(loop || []);
+    list.forEach((item) => {
+      if (isReserved(item.name) || blocked.has(item.name)) return;
       const live = evalExpr(item.expr, scope);
       const kept = Number.isFinite(Number(item.value)) ? Number(item.value) : null;
       const value = live === null ? kept : live;
@@ -866,6 +1440,13 @@
     if (!text) return { ok: false, error: 'Type a value first.' };
     const value = evalExpr(text, varScope(calc));
     if (value === null) return { ok: false, error: `"${text}" is not a number.` };
+    const renameWord = next !== item.name ? new RegExp(`\\b${item.name}\\b`, 'g') : null;
+    const candidate = calc.vars.map((entry) => {
+      if (entry === item) return { name: next, expr: text };
+      return { name: entry.name, expr: renameWord ? entry.expr.replace(renameWord, next) : entry.expr };
+    });
+    const loop = varCycle(candidate);
+    if (loop) return { ok: false, error: cycleText(loop) };
     if (next !== item.name) {
       const oldName = item.name;
       calc.costVars = (calc.costVars || []).map((name) => (name === oldName ? next : name));
@@ -889,6 +1470,12 @@
     if (parseAssign(text)) return { ok: false, error: 'Put one name on the left only.' };
     const value = evalExpr(text, varScope(calc));
     if (value === null) return { ok: false, error: `"${text}" is not a number yet.` };
+    const candidate = calc.vars.map((item) => ({ name: item.name, expr: item.expr }));
+    const at = candidate.findIndex((item) => item.name === key);
+    if (at >= 0) candidate[at].expr = text;
+    else candidate.push({ name: key, expr: text });
+    const loop = varCycle(candidate);
+    if (loop) return { ok: false, error: cycleText(loop) };
     const record = { name: key, expr: text, value };
     const existing = calc.vars.find((item) => item.name === key);
     if (existing) Object.assign(existing, record);
@@ -904,6 +1491,113 @@
       groups.set(label, (groups.get(label) || 0) + num(entry.value));
     });
     return Array.from(groups, ([label, total]) => ({ label, total }));
+  }
+
+  /* ---------- Sheet export, search and note totals ---------- */
+
+  function csvField(value) {
+    const text = String(value == null ? '' : value);
+    return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  }
+  function csvNum(value) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return '';
+    return String(Math.round(n * 1e6) / 1e6);
+  }
+  /* Sheet lines as CSV: expr,value,note, in the order they were added. */
+  function sheetCsv(calc) {
+    const entries = ((calc && calc.entries) || []).slice().reverse();
+    const rows = ['expr,value,note'];
+    entries.forEach((entry) => rows.push(`${csvField(entry.expr)},${csvNum(entry.value)},${csvField(entry.label || '')}`));
+    return rows.join('\n');
+  }
+  /* Sheet lines as a Markdown table, with a totals line under it. */
+  function sheetMarkdown(calc) {
+    const entries = ((calc && calc.entries) || []).slice().reverse();
+    const cell = (value) => String(value == null ? '' : value).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+    const display = calc && calc.display;
+    const lines = ['| Expression | Value | Note |', '|---|---|---|'];
+    entries.forEach((entry) => {
+      lines.push(`| ${cell(entry.expr)} | ${cell(formatAnswer(entry.expr, entry.value, display))} | ${cell(entry.label || '')} |`);
+    });
+    const totals = calcTotals(entries).map((group) => `${group.label}: ${fmtNum(group.total, 3)}`);
+    if (totals.length) lines.push('', `Totals: ${totals.join(', ')}`);
+    return lines.join('\n');
+  }
+
+  /* A saved sheet with 5 or more lines asks before it is deleted. */
+  function needsDeleteConfirm(sheet) {
+    return Boolean(sheet && Array.isArray(sheet.entries) && sheet.entries.length >= 5);
+  }
+  function deleteConfirmText(sheet) {
+    const count = sheet && Array.isArray(sheet.entries) ? sheet.entries.length : 0;
+    return `Delete saved sheet "${String((sheet && sheet.name) || 'Sheet')}" and its ${count} lines?`;
+  }
+
+  function lineMatches(entry, query) {
+    const q = String(query == null ? '' : query).trim().toLowerCase();
+    if (!q) return true;
+    if (!entry) return false;
+    return [entry.expr, entry.label, fmtNum(entry.value)].some((part) => String(part == null ? '' : part).toLowerCase().includes(q));
+  }
+  function filterEntries(entries, query) {
+    return (Array.isArray(entries) ? entries : []).filter((entry) => lineMatches(entry, query));
+  }
+  /* Saved-sheet search checks the name and every line (expression, note, value). */
+  function sheetMatches(sheet, query) {
+    const q = String(query == null ? '' : query).trim().toLowerCase();
+    if (!q) return true;
+    if (!sheet) return false;
+    if (String(sheet.name || '').toLowerCase().includes(q)) return true;
+    return (Array.isArray(sheet.entries) ? sheet.entries : []).some((entry) => lineMatches(entry, q));
+  }
+
+  /* Note labels in use on the open sheet, its note box and saved sheets. */
+  function noteLabels(calc) {
+    const out = [];
+    const push = (value) => {
+      const label = String(value || '').trim();
+      if (label && !out.some((item) => item.toLowerCase() === label.toLowerCase())) out.push(label);
+    };
+    if (calc && calc.note) push(calc.note);
+    ((calc && calc.entries) || []).forEach((entry) => push(entry.label));
+    ((calc && calc.sheets) || []).forEach((sheet) => (sheet.entries || []).forEach((entry) => push(entry.label)));
+    return out.sort((a, b) => a.localeCompare(b)).slice(0, 60);
+  }
+  function noteLabelSuggestions(labels, prefix) {
+    const q = String(prefix || '').trim().toLowerCase();
+    const list = (Array.isArray(labels) ? labels : []).filter((label) => typeof label === 'string' && label.trim());
+    if (!q) return [];
+    const starts = list.filter((label) => label.toLowerCase().startsWith(q));
+    const has = list.filter((label) => !label.toLowerCase().startsWith(q) && label.toLowerCase().includes(q));
+    const out = [];
+    [...starts, ...has].forEach((label) => {
+      if (!out.some((item) => item.toLowerCase() === label.toLowerCase())) out.push(label);
+    });
+    return out.slice(0, 6);
+  }
+  /* Live preview: what the note total will be with the draft line added. */
+  function notePreview(entries, typedLabel, draftValue) {
+    const list = Array.isArray(entries) ? entries : [];
+    const q = String(typedLabel == null ? '' : typedLabel).trim();
+    if (!q) return { label: '', total: 0, count: 0, existing: 0, matched: false, added: false, text: '' };
+    const labels = [];
+    list.forEach((entry) => {
+      const label = String((entry && entry.label) || '').trim();
+      if (label && !labels.some((item) => item.toLowerCase() === label.toLowerCase())) labels.push(label);
+    });
+    const low = q.toLowerCase();
+    const pick =
+      labels.find((label) => label.toLowerCase() === low) ||
+      labels.find((label) => label.toLowerCase().startsWith(low)) ||
+      labels.find((label) => label.toLowerCase().includes(low)) ||
+      q;
+    const existing = list.filter((entry) => String((entry && entry.label) || '').trim().toLowerCase() === pick.toLowerCase());
+    const hasDraft = draftValue !== null && draftValue !== undefined && Number.isFinite(Number(draftValue));
+    const total = Math.round((existing.reduce((sum, entry) => sum + num(entry.value), 0) + (hasDraft ? Number(draftValue) : 0)) * 1e6) / 1e6;
+    const count = existing.length + (hasDraft ? 1 : 0);
+    const text = count ? `${pick}: ${fmtNum(total, 3)}${hasDraft ? ' (with this line)' : ''}` : `New note "${q}".`;
+    return { label: pick, total, count, existing: existing.length, matched: existing.length > 0, added: hasDraft, text };
   }
 
   /* ---------- Build plan: cost per building x number of buildings ---------- */
@@ -922,6 +1616,21 @@
       unit: rows.reduce((sum, row) => sum + row.unit, 0),
       total: rows.reduce((sum, row) => sum + row.total, 0),
     };
+  }
+
+  /* Build plan rows as CSV (cost, unit, total) and as plain text. */
+  function planCsv(plan) {
+    const p = plan && typeof plan === 'object' ? plan : { rows: [] };
+    const rows = ['cost,unit,total'];
+    (p.rows || []).forEach((row) => rows.push(`${csvField(row.name)},${csvNum(row.unit)},${csvNum(row.total)}`));
+    return rows.join('\n');
+  }
+  function planText(plan) {
+    const p = plan && typeof plan === 'object' ? plan : { rows: [], count: 1, total: 0 };
+    const lines = [`Build × ${p.count}`];
+    (p.rows || []).forEach((row) => lines.push(`- ${row.name} × ${fmtNum(row.total, 3)}`));
+    lines.push(`Total: ${fmtNum(p.total, 3)}`);
+    return lines.join('\n');
   }
 
   function planToList(check, plan) {
@@ -961,6 +1670,8 @@
       undo: null,
       buildCount: 1,
       costVars: [],
+      display: { fraction: false, round: 0, copyMode: 'line' },
+      plans: [],
     };
   }
 
@@ -1039,6 +1750,26 @@
         .filter((name, index, all) => all.indexOf(name) === index)
         .slice(0, 12);
     }
+    const disp = raw.display && typeof raw.display === 'object' ? raw.display : {};
+    calc.display = {
+      fraction: disp.fraction === true,
+      round: [2, 4, 6].includes(Number(disp.round)) ? Number(disp.round) : 0,
+      copyMode: disp.copyMode === 'answer' ? 'answer' : 'line',
+    };
+    if (Array.isArray(raw.plans)) {
+      calc.plans = raw.plans
+        .filter((plan) => plan && typeof plan === 'object')
+        .slice(0, 20)
+        .map((plan) => ({
+          id: safeId(plan.id),
+          name: String(plan.name || 'Plan').trim().slice(0, 40) || 'Plan',
+          count: clamp(Math.floor(num(plan.count, 1)), 1, 1000),
+          costs: (Array.isArray(plan.costs) ? plan.costs : [])
+            .filter((name) => typeof name === 'string' && /^[a-z_][a-z0-9_]{0,15}$/.test(name))
+            .filter((name, index, all) => all.indexOf(name) === index)
+            .slice(0, 12),
+        }));
+    }
     return calc;
   }
 
@@ -1060,8 +1791,12 @@
       /* Simple mode has no variables, so a = 12 is not a valid line there. */
       const assign = calc.mode === 'simple' ? null : parseAssign(expr);
       if (assign) return setVar(calc, assign.name, assign.expr);
-      const value = evalExpr(expr, varScope(calc));
-      if (value === null) return { ok: false, error: 'That expression is not valid.' };
+      if (calc.mode === 'simple' && /^[a-zA-Z_][a-zA-Z0-9_]{0,15}\s*=(?!=)/.test(expr)) {
+        return { ok: false, error: 'Simple mode has no variables. Switch to In depth to save a = 12.' };
+      }
+      const scope = varScope(calc);
+      const value = evalExpr(expr, scope);
+      if (value === null) return { ok: false, error: explainCalcError(expr, scope) };
       const store = calcStore(calc);
       const label = calc.mode === 'simple' ? '' : String(a.label || '').trim().slice(0, 40);
       store.entries.unshift({ id: uid(), expr, value, label });
@@ -1078,6 +1813,7 @@
       const fresh = [];
       let bad = 0;
       let vars = 0;
+      let answer = lastAnswer(calc);
       lines.forEach((line) => {
         const expr = String((line && line.expr) || '').trim().slice(0, 120);
         if (!expr) {
@@ -1090,11 +1826,15 @@
           else bad += 1;
           return;
         }
-        const value = evalExpr(expr, varScope(calc));
+        const scope = varScope(calc);
+        if (answer === null) delete scope.ans;
+        else scope.ans = answer;
+        const value = evalExpr(expr, scope);
         if (value === null) {
           bad += 1;
           return;
         }
+        answer = value;
         fresh.push({ id: uid(), expr, value, label });
       });
       const added = fresh.length;
@@ -1141,8 +1881,9 @@
       const expr = String(a.expr || '').trim().slice(0, 120);
       if (!expr) return { ok: false, error: 'Type an expression first.' };
       if (calc.mode !== 'simple' && parseAssign(expr)) return { ok: false, error: 'Use Add to save a new variable.' };
-      const value = evalExpr(expr, varScope(calc));
-      if (value === null) return { ok: false, error: 'That expression is not valid.' };
+      const editScope = varScope(calc, entry.id);
+      const value = evalExpr(expr, editScope);
+      if (value === null) return { ok: false, error: explainCalcError(expr, editScope) };
       entry.expr = expr;
       entry.value = value;
       if (a.label !== undefined) entry.label = calc.mode === 'simple' ? '' : String(a.label || '').trim().slice(0, 40);
@@ -1186,6 +1927,42 @@
       calc.sheets = calc.sheets.filter((sheet) => sheet.id !== a.id);
       return { ok: true };
     }
+    if (a.action === 'display') {
+      const fields = a.fields && typeof a.fields === 'object' ? a.fields : {};
+      const d = calc.display && typeof calc.display === 'object' ? calc.display : (calc.display = { fraction: false, round: 0, copyMode: 'line' });
+      if ('fraction' in fields) d.fraction = fields.fraction === true || fields.fraction === 'true' || fields.fraction === 1;
+      if ('round' in fields) d.round = [2, 4, 6].includes(Number(fields.round)) ? Number(fields.round) : 0;
+      if ('copyMode' in fields) d.copyMode = fields.copyMode === 'answer' ? 'answer' : 'line';
+      return { ok: true, display: { ...d } };
+    }
+    if (a.action === 'save-plan') {
+      if (!Array.isArray(calc.costVars) || !calc.costVars.length) return { ok: false, error: 'Pick at least one cost first.' };
+      const name = (String(a.name || '').trim() || `Plan ${(calc.plans || []).length + 1}`).slice(0, 40);
+      if (!Array.isArray(calc.plans)) calc.plans = [];
+      const existing = calc.plans.find((plan) => plan.name.toLowerCase() === name.toLowerCase());
+      const record = {
+        id: existing ? existing.id : uid(),
+        name,
+        count: clamp(Math.floor(num(calc.buildCount, 1)), 1, 1000),
+        costs: calc.costVars.slice(0, 12),
+      };
+      if (existing) Object.assign(existing, record);
+      else calc.plans.unshift(record);
+      calc.plans = calc.plans.slice(0, 20);
+      return { ok: true, id: record.id, name: record.name, plan: { ...record, costs: record.costs.slice() } };
+    }
+    if (a.action === 'load-plan') {
+      const plan = (Array.isArray(calc.plans) ? calc.plans : []).find((item) => item.id === a.id);
+      if (!plan) return { ok: false, error: 'That plan is gone.' };
+      const names = new Set((calc.vars || []).map((item) => item.name));
+      calc.costVars = (plan.costs || []).filter((name) => names.has(name)).slice(0, 12);
+      calc.buildCount = clamp(Math.floor(num(plan.count, 1)), 1, 1000);
+      return { ok: true, name: plan.name, count: calc.buildCount, costs: calc.costVars.slice() };
+    }
+    if (a.action === 'delete-plan') {
+      calc.plans = (Array.isArray(calc.plans) ? calc.plans : []).filter((plan) => plan.id !== a.id);
+      return { ok: true };
+    }
     if (a.action === 'patch') {
       const fields = a.fields && typeof a.fields === 'object' ? a.fields : {};
       if ('stackSize' in fields) calc.stackSize = clamp(Math.floor(num(fields.stackSize, calc.stackSize)), 1, 9999);
@@ -1206,6 +1983,29 @@
       return { ok: true, open: calc.gameOpen };
     }
     return { ok: false, error: 'Unknown action.' };
+  }
+
+  /* New 2.23 functions for the Calc suggestion row. */
+  const EXTRA_CALC_SIGS = {
+    pctchange: 'pctchange(from, to)',
+    tip: 'tip(amount, percent, people)',
+    unitprice: 'unitprice(qtyA, priceA, qtyB, priceB)',
+    daysbetween: 'daysbetween(2026-12-21, 2027-01-01)',
+    simplify: 'simplify(12/18)',
+    ratio: 'ratio(a, b, ...)',
+    factor: 'factor(n)',
+    nearest: 'nearest(step, value)',
+  };
+  function calcExtraSuggestions(input) {
+    const text = String(input || '');
+    const m = /([a-zA-Z][a-zA-Z0-9_]*)$/.exec(text);
+    if (!m) return [];
+    const prefix = m[1].toLowerCase();
+    return Object.keys(EXTRA_CALC_SIGS)
+      .filter((name) => name.startsWith(prefix))
+      .sort((a, b) => a.length - b.length || a.localeCompare(b))
+      .slice(0, 6)
+      .map((name) => ({ name, signature: EXTRA_CALC_SIGS[name], insert: `${name}()` }));
   }
 
   window.ToolsCore = {
@@ -1239,6 +2039,7 @@
     enchantLadder,
     enchantFromCount,
     parseAssign,
+    lastAnswer,
     varScope,
     patchVar,
     setVar,
@@ -1250,6 +2051,47 @@
     normalizeCalc,
     calcStore,
     calcAction,
+    stripOuterEquals,
+    timeSum,
+    formatDuration,
+    ymdSerial,
+    dateSerialFromText,
+    daysBetweenDates,
+    decimalToFraction,
+    simplifyRatio,
+    ratioParts,
+    ratioText,
+    primeFactors,
+    factorText,
+    nearestStep,
+    tipSplit,
+    unitPriceCompare,
+    percentChange,
+    fmtFixed,
+    specialAnswer,
+    formatAnswer,
+    explainCalcError,
+    insertParenAt,
+    parenKey,
+    bitInfo,
+    varNamesIn,
+    varCycle,
+    cycleText,
+    csvField,
+    csvNum,
+    sheetCsv,
+    sheetMarkdown,
+    needsDeleteConfirm,
+    deleteConfirmText,
+    lineMatches,
+    filterEntries,
+    sheetMatches,
+    noteLabels,
+    noteLabelSuggestions,
+    notePreview,
+    planCsv,
+    planText,
+    calcExtraSuggestions,
   };
 
   window.Tools = {
@@ -1267,6 +2109,7 @@
     enchantLadder,
     ENCHANT_MAX,
     parseAssign,
+    lastAnswer,
     varScope,
     calcTotals,
     buildPlan,
@@ -1274,5 +2117,40 @@
     blankCalc,
     normalizeCalc,
     calcAction,
+    stripOuterEquals,
+    timeSum,
+    formatDuration,
+    daysBetweenDates,
+    decimalToFraction,
+    simplifyRatio,
+    ratioParts,
+    ratioText,
+    factorText,
+    primeFactors,
+    nearestStep,
+    tipSplit,
+    unitPriceCompare,
+    percentChange,
+    fmtFixed,
+    formatAnswer,
+    specialAnswer,
+    explainCalcError,
+    insertParenAt,
+    parenKey,
+    varCycle,
+    cycleText,
+    sheetCsv,
+    sheetMarkdown,
+    needsDeleteConfirm,
+    deleteConfirmText,
+    sheetMatches,
+    lineMatches,
+    filterEntries,
+    noteLabels,
+    noteLabelSuggestions,
+    notePreview,
+    planCsv,
+    planText,
+    calcExtraSuggestions,
   };
 })();

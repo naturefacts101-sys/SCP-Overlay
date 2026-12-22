@@ -122,6 +122,17 @@ function initTabShortcuts() {
     if (event.defaultPrevented || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (typeof captureTarget !== 'undefined' && captureTarget) return;
     if (typeof activeModal !== 'undefined' && activeModal) return;
+    if (event.code === 'KeyB' || String(event.key).toLowerCase() === 'b') {
+      if (event.repeat) return;
+      event.preventDefault();
+      if (typeof setBarEnabled !== 'function') return;
+      const next = !settings.bar.enabled;
+      setBarEnabled(next);
+      if (window.OverlayOverhaulUI && typeof OverlayOverhaulUI.toast === 'function') {
+        OverlayOverhaulUI.toast(next ? 'Bar mode on. Alt+B turns it off.' : 'Bar mode off.', '');
+      }
+      return;
+    }
     if (!/^[0-9]$/.test(event.key)) return;
     const index = event.key === '0' ? 9 : Number(event.key) - 1;
     const tab = TOOL_TABS[index];
@@ -139,6 +150,8 @@ function initSettingsExtras() {
   }
   initSliderUndo();
   initTabShortcuts();
+  initMyThemes();
+  renderMyThemes();
 }
 
 window.resetSliderUndo = resetSliderUndo;
@@ -210,6 +223,7 @@ function renderFocus() {
   if ($('dimBy') && document.activeElement !== $('dimBy')) $('dimBy').value = String(Math.round(profile.dimBy * 100));
   if ($('dimByVal')) $('dimByVal').textContent = `${Math.round(profile.dimBy * 100)}%`;
   if ($('dimRestoreToggle')) setSwitch($('dimRestoreToggle'), profile.dimRestore);
+  if ($('fullscreenActToggle')) setSwitch($('fullscreenActToggle'), profile.fullscreenAct !== false);
   renderHotkeyButton('focus');
   $('autoStatus').textContent = autoStatusText();
   $('autoStatus').classList.remove('bad');
@@ -291,11 +305,150 @@ function renderThemePresets() {
   });
 }
 
+/* ---------- My themes ---------- */
+
+const MY_THEMES_KEY = 'overlay_my_themes_v1';
+
+function normalizeMyThemeList(list) {
+  return typeof OverlayOverhaul !== 'undefined' && typeof OverlayOverhaul.normalizeMyThemes === 'function'
+    ? OverlayOverhaul.normalizeMyThemes(list)
+    : [];
+}
+
+/* My themes live in state.settings so backups, export and section restore keep them. */
+function readMyThemes() {
+  return normalizeMyThemeList(settings.myThemes);
+}
+
+function writeMyThemes(list) {
+  settings.myThemes = normalizeMyThemeList(list);
+  save();
+}
+
+/* One-time move of themes saved in the old browser key before 2.23. */
+function migrateMyThemes() {
+  let old = [];
+  try {
+    old = normalizeMyThemeList(JSON.parse(localStorage.getItem(MY_THEMES_KEY) || '[]'));
+  } catch (err) {
+    old = [];
+  }
+  if (old.length && !readMyThemes().length) {
+    settings.myThemes = old;
+    save();
+  }
+  try {
+    localStorage.removeItem(MY_THEMES_KEY);
+  } catch (err) {
+    /* storage may be blocked */
+  }
+}
+
+function setMyThemeStatus(text) {
+  const el = $('myThemeStatus');
+  if (el) el.textContent = text;
+}
+
+function applyMyTheme(theme) {
+  if (!theme) return;
+  settings.theme = { accent: theme.accent, background: theme.background, text: theme.text };
+  applyTheme();
+  save();
+  renderSettings();
+  if (typeof syncModules === 'function') syncModules(true);
+  setMyThemeStatus(`Applied "${theme.name}".`);
+}
+
+function renderMyThemes() {
+  const host = $('myThemeList');
+  if (!host) return;
+  const list = readMyThemes();
+  host.innerHTML = '';
+  if (!list.length) {
+    const empty = document.createElement('p');
+    empty.className = 'setting-hint ov-my-theme-empty';
+    empty.textContent = 'No saved themes yet.';
+    host.append(empty);
+    return;
+  }
+  list.forEach((theme) => {
+    const wrap = document.createElement('span');
+    wrap.className = 'ov-my-theme';
+    const on =
+      settings.theme.accent.toLowerCase() === theme.accent &&
+      settings.theme.background.toLowerCase() === theme.background &&
+      settings.theme.text.toLowerCase() === theme.text;
+    const apply = document.createElement('button');
+    apply.type = 'button';
+    apply.className = `theme-preset${on ? ' on' : ''}`;
+    apply.title = `Use the ${theme.name} colors`;
+    apply.setAttribute('aria-pressed', String(on));
+    const dot = document.createElement('span');
+    dot.className = 'theme-dot';
+    dot.style.background = theme.accent;
+    dot.style.boxShadow = `inset 0 0 0 3px ${theme.background}`;
+    const name = document.createElement('span');
+    name.textContent = theme.name;
+    apply.append(dot, name);
+    apply.addEventListener('click', () => applyMyTheme(theme));
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'icon-btn tiny ov-my-theme-del';
+    del.textContent = '×';
+    del.title = `Delete theme "${theme.name}"`;
+    del.setAttribute('aria-label', `Delete theme ${theme.name}`);
+    del.addEventListener('click', () => {
+      const next = typeof OverlayOverhaul !== 'undefined' && typeof OverlayOverhaul.removeMyTheme === 'function'
+        ? OverlayOverhaul.removeMyTheme(readMyThemes(), theme.id)
+        : readMyThemes().filter((item) => item.id !== theme.id);
+      writeMyThemes(next);
+      renderMyThemes();
+      setMyThemeStatus(`Deleted "${theme.name}".`);
+    });
+    wrap.append(apply, del);
+    host.append(wrap);
+  });
+}
+
+function initMyThemes() {
+  migrateMyThemes();
+  const saveBtn = $('myThemeSave');
+  if (!saveBtn || saveBtn.dataset.ovBound === '1') return;
+  saveBtn.dataset.ovBound = '1';
+  saveBtn.addEventListener('click', () => {
+    const nameInput = $('myThemeName');
+    const before = readMyThemes();
+    const next = typeof OverlayOverhaul !== 'undefined' && typeof OverlayOverhaul.addMyTheme === 'function'
+      ? OverlayOverhaul.addMyTheme(before, settings.theme, nameInput ? nameInput.value : '')
+      : before;
+    const max = typeof OverlayOverhaul !== 'undefined' && OverlayOverhaul.MY_THEME_MAX ? OverlayOverhaul.MY_THEME_MAX : 8;
+    if (!next.length || (next.length === before.length && before.length < max)) {
+      setMyThemeStatus('Could not save that theme.');
+      return;
+    }
+    const saved = next[next.length - 1];
+    writeMyThemes(next);
+    renderMyThemes();
+    if (nameInput) nameInput.value = '';
+    setMyThemeStatus(`Saved "${saved.name}".`);
+  });
+  const nameInput = $('myThemeName');
+  if (nameInput) {
+    nameInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        saveBtn.click();
+      }
+    });
+  }
+}
+
 function renderSettings() {
   if (document.activeElement !== $('colorAccent')) $('colorAccent').value = settings.theme.accent;
   if (document.activeElement !== $('colorBackground')) $('colorBackground').value = settings.theme.background;
   if (document.activeElement !== $('colorText')) $('colorText').value = settings.theme.text;
   renderThemePresets();
+  renderMyThemes();
 
   setSwitch($('popupToggle'), settings.alerts.popup);
   setSwitch($('fadeTimerToggle'), settings.alerts.timer.enabled);

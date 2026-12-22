@@ -30,7 +30,71 @@ function savedListSearch(list) {
   }
 }
 
+/* ---------- Shared undo bar and toast for tool actions (2.23) ---------- */
+
+let toolUndo = null;
+
+function clearToolUndo() {
+  if (!toolUndo) return;
+  clearTimeout(toolUndo.timer);
+  if (toolUndo.el && toolUndo.el.remove) toolUndo.el.remove();
+  toolUndo = null;
+}
+
+function showToolUndo(text, actionLabel, onUndo, ms = 9000) {
+  clearToolUndo();
+  const bar = document.createElement('div');
+  bar.className = 'nt-undo-bar ov-tool-undo';
+  bar.setAttribute('role', 'status');
+  const label = document.createElement('span');
+  label.className = 'nt-undo-text';
+  label.textContent = text;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn slim';
+  button.textContent = actionLabel;
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'nt-icon-btn';
+  close.textContent = '×';
+  close.title = 'Dismiss';
+  close.setAttribute('aria-label', 'Dismiss undo');
+  close.addEventListener('click', () => clearToolUndo());
+  button.addEventListener('click', () => {
+    const fn = onUndo;
+    clearToolUndo();
+    if (typeof fn === 'function') fn();
+  });
+  bar.append(label, button, close);
+  (document.querySelector('.app') || document.body).append(bar);
+  toolUndo = {
+    el: bar,
+    timer: setTimeout(() => {
+      if (toolUndo && toolUndo.el === bar) clearToolUndo();
+    }, ms),
+  };
+}
+
+function toolToast(text, kind) {
+  if (window.OverlayOverhaulUI && typeof OverlayOverhaulUI.toast === 'function') OverlayOverhaulUI.toast(text, kind || '');
+}
+
 /* ---------- Timers ---------- */
+
+function followUpOptions(selected) {
+  const oh = window.OverlayOverhaul;
+  const choices = oh && Array.isArray(oh.FOLLOW_UP_CHOICES) ? oh.FOLLOW_UP_CHOICES.slice() : [[0, 'Nothing']];
+  const current = clamp(Math.floor(Number(selected) || 0), 0, 240);
+  if (!choices.some(([value]) => value === current)) choices.push([current, `${current} min follow-up`]);
+  return choices.map(([value, label]) => `<option value="${value}"${value === current ? ' selected' : ''}>${esc(label)}</option>`).join('');
+}
+
+function syncTimerRepeatBreak() {
+  const row = $('timerRepeatBreakRow');
+  if (!row) return;
+  const show = (Number(timer.repeats) || 1) > 1;
+  row.hidden = !show;
+}
 
 function soundList() {
   return [
@@ -275,6 +339,7 @@ function startTimer() {
     sound: $('timerSound').value,
     repeats: timer.repeats || 1,
     repeatIndex: 1,
+    repeatBreak: (Number(timer.repeats) || 1) > 1 ? timer.repeatBreak || 0 : 0,
   });
   if (!item) return;
   timer.duration = item.duration;
@@ -286,6 +351,40 @@ function startTimer() {
   renderTimers();
   save();
   syncModules(true);
+  if (typeof quickStartMark === 'function') quickStartMark('timer');
+}
+
+/* Start a timer from a palette capture like "timer 10 min for tea". */
+function startCapturedTimer(plan) {
+  if (!plan || !plan.durationMs) return false;
+  if (state.timers.length >= MAX_TIMERS) {
+    setTab('timer');
+    timerStatus(`You can run ${MAX_TIMERS} timers at once. Remove one first.`);
+    return false;
+  }
+  unlockAudio();
+  askNotifications();
+  const item = normalizeTimer({
+    id: uid(),
+    duration: plan.durationMs,
+    remaining: plan.durationMs,
+    endsAt: Date.now() + plan.durationMs,
+    running: true,
+    note: plan.note || '',
+    urgency: '',
+    sound: '',
+  });
+  if (!item) return false;
+  state.timers.push(item);
+  lastToolTab = 'timer';
+  setTab('timer');
+  timerStatus('');
+  renderTimers();
+  save();
+  syncModules(true);
+  if (typeof quickStartMark === 'function') quickStartMark('timer');
+  toolToast(`Timer started: ${fmtClock(item.duration)}${item.note ? ` — ${item.note}` : ''}.`, 'good');
+  return true;
 }
 
 function addTimerFromModule(ms) {
@@ -310,6 +409,7 @@ function addTimerFromModule(ms) {
   state.timers.push(item);
   renderTimers();
   save();
+  if (typeof quickStartMark === 'function') quickStartMark('timer');
 }
 
 function toggleTimerItem(id) {
@@ -326,7 +426,7 @@ function toggleTimerItem(id) {
       cancelFade('timer', item.id);
     }
   } else {
-    if (item.remaining <= 0) item.remaining = item.duration;
+    if (item.remaining <= 0) item.remaining = item.phase === 'break' && item.repeatBreak ? item.repeatBreak * 60000 : item.duration;
     item.endsAt = Date.now() + item.remaining;
     item.running = true;
     item.fadeArmed = false;
@@ -342,6 +442,8 @@ function resetTimerItem(id) {
   item.running = false;
   item.endsAt = null;
   item.remaining = item.duration;
+  item.phase = 'work';
+  item.repeatIndex = 1;
   item.fadeArmed = false;
   cancelFade('timer', id);
   renderTimers();
@@ -349,13 +451,33 @@ function resetTimerItem(id) {
   syncModules(true);
 }
 
+function undoDeleteTimer(snapshot) {
+  const oh = window.OverlayOverhaul;
+  const next = oh && typeof oh.restoreTimerSnapshot === 'function' ? oh.restoreTimerSnapshot(state.timers, snapshot, Date.now(), MAX_TIMERS) : null;
+  if (!next) {
+    toolToast(`You can run ${MAX_TIMERS} timers at once. Undo needs one free slot.`, 'bad');
+    return;
+  }
+  state.timers = next.map(normalizeTimer).filter(Boolean);
+  renderTimers();
+  save();
+  syncModules(true);
+  toolToast('Timer restored.', 'good');
+}
+
 function deleteTimerItem(id) {
   if (!findTimer(id)) return;
+  const oh = window.OverlayOverhaul;
+  const snapshot = oh && typeof oh.snapshotTimerForUndo === 'function' ? oh.snapshotTimerForUndo(state.timers, id, Date.now()) : null;
   state.timers = state.timers.filter((item) => item.id !== id);
   cancelFade('timer', id);
   renderTimers();
   save();
   syncModules(true);
+  if (snapshot) {
+    const note = snapshot.item.note ? `: ${snapshot.item.note}` : '';
+    showToolUndo(`Timer deleted${note}.`, 'Undo delete', () => undoDeleteTimer(snapshot));
+  }
 }
 
 function clearFinishedTimers() {
@@ -373,36 +495,88 @@ function finishTimer(item) {
     fadeKind = null;
     fadeAlarmId = null;
   }
+  const oh = window.OverlayOverhaul;
+  const now = Date.now();
   const total = item.repeats || 1;
   const index = item.repeatIndex || 1;
+  const wasBreak = item.phase === 'break';
   const note = item.note || (item.duration >= 60000 ? `Your ${fmtClock(item.duration)} timer is done.` : 'Your timer is done.');
-  /* More rounds to go: start the next round at once and ring for this one. */
-  if (index < total) {
+  const step = oh && typeof oh.timerFinishStep === 'function' ? oh.timerFinishStep(item, now) : { action: 'done', followUp: null };
+  /* A break between rounds starts now. */
+  if (step.action === 'break') {
     if (usingFade && OVERLAY && OVERLAY.stopFade) OVERLAY.stopFade();
-    item.repeatIndex = index + 1;
+    item.phase = 'break';
     item.running = true;
-    item.remaining = item.duration;
-    item.endsAt = Date.now() + item.duration;
+    item.remaining = step.breakMs;
+    item.endsAt = now + step.breakMs;
     item.fadeArmed = false;
     renderTimers();
     save();
     raiseAlert(
-      'Timer finished',
-      `${note} (repeat ${index + 1} of ${total})`,
+      'Break time',
+      `${note} (round ${index} of ${total} done)`,
       false,
       'alert',
       { type: 'timer', id: item.id, urgency: item.urgency, sound: item.sound },
-      `TIMER · ${index + 1}/${total}`
+      `BREAK · ${index}/${total}`
     );
     return;
   }
+  /* The next work round starts now: after a break, or back to back with no break. */
+  if (step.action === 'round') {
+    if (usingFade && OVERLAY && OVERLAY.stopFade) OVERLAY.stopFade();
+    item.phase = 'work';
+    item.repeatIndex = step.round;
+    item.running = true;
+    item.remaining = step.durationMs || item.duration;
+    item.endsAt = now + item.remaining;
+    item.fadeArmed = false;
+    renderTimers();
+    save();
+    if (step.fromBreak || wasBreak) {
+      raiseAlert(
+        `Round ${step.round} of ${total} started`,
+        note || 'Timer started',
+        false,
+        'alert',
+        { type: 'timer', id: item.id, urgency: item.urgency, sound: item.sound },
+        `TIMER · ${step.round}/${total}`
+      );
+    } else {
+      raiseAlert(
+        'Timer finished',
+        `${note} (repeat ${step.round} of ${total})`,
+        false,
+        'alert',
+        { type: 'timer', id: item.id, urgency: item.urgency, sound: item.sound },
+        `TIMER · ${step.round}/${total}`
+      );
+    }
+    return;
+  }
+  item.phase = 'work';
   item.running = false;
   item.endsAt = null;
   item.remaining = 0;
   item.fadeArmed = false;
   bumpStat('timersDone');
+  const follow = step.followUp || null;
+  if (follow && state.timers.length < MAX_TIMERS) {
+    const next = normalizeTimer({
+      id: uid(),
+      duration: follow.durationMs,
+      remaining: follow.durationMs,
+      endsAt: now + follow.durationMs,
+      running: true,
+      note: follow.note,
+      urgency: item.urgency,
+      sound: item.sound,
+    });
+    if (next) state.timers.push(next);
+  }
   renderTimers();
   save();
+  syncModules(true);
   raiseAlert('Timer finished', total > 1 ? `${note} (last repeat done)` : note, usingFade, 'alert', { type: 'timer', id: item.id, urgency: item.urgency, sound: item.sound }, 'TIMER');
 }
 
@@ -427,18 +601,25 @@ function renderTimers() {
     li.className = `item timer-row${item.running ? ' running' : ''}${item.pinned ? ' pinned' : ''}`;
     li.dataset.timer = item.id;
     const left = timerLeft(item);
-    const percent = item.duration ? clamp((left / item.duration) * 100, 0, 100) : 0;
-    const urgency = alertUrgency('alert', item);
     const oh = window.OverlayOverhaul;
+    const isBreak = item.phase === 'break';
+    const phaseTotal = isBreak && item.repeatBreak ? item.repeatBreak * 60000 : item.duration;
+    const percent = phaseTotal ? clamp((left / phaseTotal) * 100, 0, 100) : 0;
+    const urgency = alertUrgency('alert', item);
     const repeatText = oh && typeof oh.timerRepeatLabel === 'function' ? oh.timerRepeatLabel(item) : '';
+    const endsText = oh && typeof oh.timerEndsLabel === 'function' ? oh.timerEndsLabel(item) : '';
+    const followText = item.followUp > 0 && (item.running || left > 0) ? `then ${oh && typeof oh.followUpNote === 'function' ? oh.followUpNote(item.followUp) : 'Follow-up'} ${fmtClock(item.followUp * 60000)}` : '';
+    const stateText = isBreak ? (item.running ? 'BREAK' : left > 0 ? 'BREAK PAUSED' : 'DONE') : item.running ? 'RUNNING' : left > 0 ? 'PAUSED' : 'DONE';
     const keep = (fn) => keepRowFocus(list, fn);
     li.innerHTML = `
       <div class="grow timer-main">
         <div class="timer-line">
           <span class="timer-time">${fmtClock(left)}</span>
-          <span class="timer-state">${item.running ? 'RUNNING' : left > 0 ? 'PAUSED' : 'DONE'}</span>
+          <span class="timer-state">${stateText}</span>
+          ${endsText ? `<span class="timer-end">${esc(endsText)}</span>` : ''}
           ${urgency !== 'mild' ? `<span class="timer-tag" data-urgency="${urgency}">${urgency === 'red' ? 'RED ALERT' : 'ALERT'}</span>` : ''}
-          ${repeatText ? `<span class="timer-rep" title="Repeat round ${item.repeatIndex || 1} of ${item.repeats}">${esc(repeatText)}</span>` : ''}
+          ${repeatText ? `<span class="timer-rep" title="${isBreak ? 'Break between rounds' : `Repeat round ${item.repeatIndex || 1} of ${item.repeats}`}">${esc(repeatText)}</span>` : ''}
+          ${followText ? `<span class="timer-rep" title="Follow-up timer starts when this timer ends">${esc(followText)}</span>` : ''}
         </div>
         ${item.note ? `<div class="item-note" title="${esc(item.note)}">${esc(item.note)}</div>` : ''}
         <div class="timer-progress" aria-hidden="true"><span style="width:${percent}%"></span></div>
@@ -447,6 +628,7 @@ function renderTimers() {
           <div class="item-config">
             <select data-field="urgency" aria-label="Urgency for this timer">${urgencyOptions(item.urgency)}</select>
             <select data-field="sound" aria-label="Sound for this timer">${soundOptions(item.sound)}</select>
+            <select data-field="followUp" aria-label="Follow-up timer after this one" title="Follow-up timer">${followUpOptions(item.followUp)}</select>
           </div>
         </details>
       </div>
@@ -462,6 +644,7 @@ function renderTimers() {
 
     li.querySelector('[data-field="urgency"]').value = item.urgency;
     li.querySelector('[data-field="sound"]').value = item.sound;
+    li.querySelector('[data-field="followUp"]').value = String(item.followUp || 0);
     bindRowOpts(li, 'timer', item.id);
     li.querySelector('[data-field="urgency"]').addEventListener('change', keep((event) => {
       item.urgency = URGENCY_LEVELS.includes(event.target.value) ? event.target.value : '';
@@ -472,6 +655,11 @@ function renderTimers() {
       item.sound = event.target.value;
       save();
     });
+    li.querySelector('[data-field="followUp"]').addEventListener('change', keep((event) => {
+      item.followUp = clamp(Math.floor(Number(event.target.value) || 0), 0, 240);
+      save();
+      renderTimers();
+    }));
     li.querySelector('[data-act="toggle"]').addEventListener('click', keep(() => toggleTimerItem(item.id)));
     li.querySelector('[data-act="add1"]').addEventListener('click', keep(() => extendTimerItem(item.id, 1)));
     li.querySelector('[data-act="add5"]').addEventListener('click', keep(() => extendTimerItem(item.id, 5)));
@@ -492,13 +680,20 @@ function renderTimers() {
 function extendTimerItem(id, minutes) {
   const item = state.timers.find((t) => t.id === id);
   if (!item) return;
-  const add = clamp(Math.round(Number(minutes) || 0), 1, 180) * 60000;
-  item.duration = Math.min(24 * 3600000, item.duration + add);
-  if (item.running) {
-    item.endsAt += add;
-    item.remaining = Math.max(0, item.endsAt - Date.now());
+  const mins = clamp(Math.round(Number(minutes) || 0), 1, 180);
+  const add = mins * 60000;
+  if (item.phase === 'break') {
+    if (item.running && item.endsAt) item.endsAt += add;
+    else item.remaining = timerLeft(item) + add;
+    item.repeatBreak = clamp((item.repeatBreak || 1) + mins, 1, 60);
   } else {
-    item.remaining = timerLeft(item) + add;
+    item.duration = Math.min(24 * 3600000, item.duration + add);
+    if (item.running) {
+      item.endsAt += add;
+      item.remaining = Math.max(0, item.endsAt - Date.now());
+    } else {
+      item.remaining = timerLeft(item) + add;
+    }
   }
   save();
   renderTimers();
@@ -519,6 +714,9 @@ function duplicateTimerItem(id) {
     sound: item.sound,
     repeats: item.repeats,
     repeatIndex: 1,
+    repeatBreak: item.repeatBreak,
+    phase: 'work',
+    followUp: item.followUp,
     pinned: false,
     fadeArmed: false,
   };
@@ -538,7 +736,8 @@ function updateTimerRows() {
     const timeEl = row.querySelector('.timer-time');
     if (timeEl) timeEl.textContent = fmtClock(left);
     const fill = row.querySelector('.timer-progress span');
-    if (fill) fill.style.width = `${item.duration ? clamp((left / item.duration) * 100, 0, 100) : 0}%`;
+    const phaseTotal = item.phase === 'break' && item.repeatBreak ? item.repeatBreak * 60000 : item.duration;
+    if (fill) fill.style.width = `${phaseTotal ? clamp((left / phaseTotal) * 100, 0, 100) : 0}%`;
   });
 }
 
@@ -609,6 +808,7 @@ function renderAlarms() {
           <details class="row-opts"${optsOpenAttr('alarm', alarm.id)}>
             <summary>Options</summary>
             <div class="item-config">
+              <label class="opt-time"><span>Time</span><input type="time" data-field="time" value="${esc(alarm.time)}" aria-label="Alarm time" /></label>
               <select data-field="urgency" aria-label="Urgency for this alarm">${urgencyOptions(alarm.urgency)}</select>
               <select data-field="sound" aria-label="Sound for this alarm">${soundOptions(alarm.sound)}</select>
             </div>
@@ -622,6 +822,17 @@ function renderAlarms() {
       li.querySelector('[data-field="urgency"]').value = alarm.urgency;
       li.querySelector('[data-field="sound"]').value = alarm.sound;
       bindRowOpts(li, 'alarm', alarm.id);
+      li.querySelector('[data-field="time"]').addEventListener('change', keep((event) => {
+        const ohAlarm = window.OverlayOverhaul;
+        const okTime = ohAlarm && typeof ohAlarm.applyAlarmTime === 'function' ? ohAlarm.applyAlarmTime(alarm, event.target.value) : false;
+        if (!okTime) {
+          event.target.value = alarm.time;
+          return;
+        }
+        cancelFade('alarm', alarm.id);
+        save();
+        renderAlarms();
+      }));
       li.querySelector('[data-field="urgency"]').addEventListener('change', (event) => {
         alarm.urgency = URGENCY_LEVELS.includes(event.target.value) ? event.target.value : '';
         save();
@@ -652,13 +863,19 @@ function alarmDaysText(alarm) {
 
 function checkAlarms() {
   const now = new Date();
+  const ohAlarm = window.OverlayOverhaul;
   const clock = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
-  const slot = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()} ${clock}`;
-
+  const fallbackSlot = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()} ${clock}`;
   const weekday = now.getDay();
   state.alarms.forEach((alarm) => {
-    if (!alarm.enabled || alarm.time !== clock || alarm.lastFired === slot) return;
-    if (Array.isArray(alarm.days) && alarm.days.length && !alarm.days.includes(weekday)) return;
+    let slot = null;
+    if (ohAlarm && typeof ohAlarm.alarmDueSlot === 'function') {
+      /* Ring up to 3 minutes late so a slow tick or a short sleep does not skip the alarm. */
+      slot = ohAlarm.alarmDueSlot(alarm, now, 3 * 60000);
+    } else if (alarm.enabled && alarm.time === clock && alarm.lastFired !== fallbackSlot && (!Array.isArray(alarm.days) || !alarm.days.length || alarm.days.includes(weekday))) {
+      slot = fallbackSlot;
+    }
+    if (!slot) return;
     alarm.lastFired = slot;
     bumpStat('alarmsFired');
     save();
@@ -702,6 +919,7 @@ function startQuickTimer() {
   renderTimers();
   save();
   syncModules(true);
+  if (typeof quickStartMark === 'function') quickStartMark('timer');
 }
 
 function swElapsed(now = Date.now()) {
@@ -759,8 +977,37 @@ function lapStopwatch() {
   save();
 }
 
+let swResetUndo = null;
+
+function undoStopwatchReset() {
+  const snap = swResetUndo;
+  swResetUndo = null;
+  if (!snap) return;
+  sw.elapsed = snap.elapsed;
+  sw.running = Boolean(snap.running);
+  sw.startedAt = sw.running ? Date.now() : null;
+  sw.laps = snap.laps.map((lap) => ({ n: lap.n, total: lap.total }));
+  sw.sessions = snap.sessions.slice();
+  swPassthrough = Boolean(snap.passthrough);
+  swMinimized = Boolean(snap.minimized);
+  drawStopwatch();
+  renderLaps();
+  renderHistory();
+  save();
+  toolToast('Stopwatch reset undone.', 'good');
+}
+
 function resetStopwatch() {
   const total = swElapsed();
+  const hadContent = total > 0 || sw.elapsed > 0 || sw.laps.length > 0;
+  const snapshot = {
+    elapsed: total,
+    running: Boolean(sw.running),
+    laps: sw.laps.map((lap) => ({ n: lap.n, total: lap.total })),
+    sessions: sw.sessions.slice(),
+    passthrough: swPassthrough,
+    minimized: swMinimized,
+  };
   if (total > 0) {
     sw.sessions.unshift({ id: uid(), total, endedAt: new Date().toISOString(), laps: sw.laps.length });
     sw.sessions = sw.sessions.slice(0, 30);
@@ -781,6 +1028,17 @@ function resetStopwatch() {
   renderLaps();
   renderHistory();
   save();
+  if (hadContent) {
+    swResetUndo = snapshot;
+    showToolUndo('Stopwatch reset.', 'Undo reset', () => undoStopwatchReset());
+  }
+}
+
+function setStopwatchTarget(minutesValue) {
+  const minutes = clamp(Math.round(Number(minutesValue) || 0), 0, 1440);
+  sw.target = minutes * 60000;
+  save();
+  drawStopwatch();
 }
 
 function renderStopwatch() {
@@ -790,6 +1048,13 @@ function renderStopwatch() {
   start.textContent = sw.running ? 'Pause' : sw.elapsed > 0 || sw.laps.length > 0 ? 'Resume' : 'Start';
   start.classList.toggle('running', sw.running);
   $('swSub').textContent = sw.running ? 'RUNNING' : ms > 0 ? 'PAUSED' : 'READY';
+  const targetLabel = $('swTargetLabel');
+  if (targetLabel) {
+    const ohTarget = window.OverlayOverhaul;
+    const text = ohTarget && typeof ohTarget.stopwatchTargetLabel === 'function' ? ohTarget.stopwatchTargetLabel(ms, sw.target) : '';
+    targetLabel.textContent = text;
+    targetLabel.hidden = !text;
+  }
   $('swLap').disabled = !sw.running;
   $('swReset').disabled = !sw.running && ms === 0 && sw.laps.length === 0;
 }
@@ -1109,18 +1374,93 @@ function readMelodyDraft() {
   return { notes, speed, wave };
 }
 
+const TONE_EDITOR_DEFAULT = ['C5', 'E5', 'G5', 'C6', 'rest', 'rest', 'rest', 'rest'];
+const TONE_SPEEDS = ['0.12', '0.2', '0.32'];
+
+function finishToneEdit() {
+  toneEditId = null;
+  melodyDraft = TONE_EDITOR_DEFAULT.slice();
+  buildMelodyEditor();
+  if ($('melodyWave')) $('melodyWave').value = 'sine';
+  if ($('melodySpeed')) {
+    const speedSel = $('melodySpeed');
+    Array.from(speedSel.options).forEach((opt) => {
+      if (!TONE_SPEEDS.includes(opt.value)) opt.remove();
+    });
+    speedSel.value = '0.2';
+  }
+  if ($('melodyName')) $('melodyName').value = '';
+  if ($('toneEditHint')) {
+    $('toneEditHint').hidden = true;
+    $('toneEditHint').textContent = '';
+  }
+  if ($('toneEditCancel')) $('toneEditCancel').hidden = true;
+  if ($('melodySave')) $('melodySave').textContent = 'Save tone';
+}
+
+function toneEditKey(note) {
+  const keys = NOTE_KEYS.filter((key) => key !== 'rest');
+  if (keys.includes(note) || note === 'rest') return note;
+  if (typeof note === 'number' && Number.isFinite(note)) {
+    let best = 'rest';
+    let diff = Infinity;
+    keys.forEach((key) => {
+      const d = Math.abs((NOTE_FREQ[key] || 0) - note);
+      if (d < diff) {
+        diff = d;
+        best = key;
+      }
+    });
+    if (diff <= 40) return best;
+  }
+  return 'rest';
+}
+
+function startEditTone(id) {
+  const sound = settings.sounds.custom.find((item) => item.id === id);
+  if (!sound) return;
+  toneEditId = sound.id;
+  melodyDraft = (Array.isArray(sound.notes) && sound.notes.length ? sound.notes : ['rest']).slice(0, 64).map(toneEditKey);
+  while (melodyDraft.length < 8) melodyDraft.push('rest');
+  buildMelodyEditor();
+  if ($('melodyWave')) $('melodyWave').value = WAVES.includes(sound.wave) ? sound.wave : 'sine';
+  if ($('melodySpeed')) {
+    const speedSel = $('melodySpeed');
+    const speed = Number(sound.speed) || 0.2;
+    const exact = String(speed);
+    if (!Array.from(speedSel.options).some((opt) => Number(opt.value) === speed)) {
+      const opt = document.createElement('option');
+      opt.value = exact;
+      opt.textContent = `${Math.round(speed * 1000)} ms`;
+      speedSel.append(opt);
+    }
+    speedSel.value = Array.from(speedSel.options).find((opt) => Number(opt.value) === speed).value;
+  }
+  if ($('melodyName')) $('melodyName').value = sound.name || '';
+  if ($('toneEditHint')) {
+    $('toneEditHint').hidden = false;
+    $('toneEditHint').textContent = `Editing "${sound.name || 'Tone'}". Save tone updates it.`;
+  }
+  if ($('toneEditCancel')) $('toneEditCancel').hidden = false;
+  if ($('melodySave')) $('melodySave').textContent = 'Update tone';
+  if (state.tab !== 'tones') setTab('tones');
+  $('soundStatus').textContent = `Editing "${sound.name || 'Tone'}". Change what you want, then press Update tone.`;
+  if ($('melodyName')) $('melodyName').focus();
+}
+
 function renderCustomSounds() {
   const list = $('customSoundList');
   list.innerHTML = '';
   $('customSoundEmpty').hidden = settings.sounds.custom.length > 0;
   settings.sounds.custom.forEach((sound) => {
     const li = document.createElement('li');
-    li.className = 'item';
+    li.className = `item${toneEditId === sound.id ? ' editing' : ''}`;
     li.innerHTML = `
       <div class="grow">
         <div class="item-title" title="${esc(sound.name)}">${esc(sound.name)}</div>
         <div class="item-meta">${sound.notes.filter((n) => n !== 'rest').length} notes · ${Math.round(sound.speed * 1000)} ms · ${sound.wave || 'sine'}</div>
       </div>
+      <button class="btn slim" type="button" data-act="edit" aria-label="Edit tone ${esc(sound.name)}">Edit</button>
       <button class="icon-btn tiny" type="button" aria-label="Play tone">
         <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
       </button>
@@ -1129,11 +1469,14 @@ function renderCustomSounds() {
       </button>`;
 
     const [playBtn, deleteBtn] = li.querySelectorAll('.icon-btn');
+    const editBtn = li.querySelector('[data-act="edit"]');
+    editBtn.addEventListener('click', () => startEditTone(sound.id));
     playBtn.addEventListener('click', () => playMelody(sound.notes, sound.speed, { wave: sound.wave }));
     deleteBtn.addEventListener('click', () => {
       settings.sounds.custom = settings.sounds.custom.filter((item) => item.id !== sound.id);
       if (settings.sounds.alert === sound.id) settings.sounds.alert = 'default';
       if (settings.sounds.reminder === sound.id) settings.sounds.reminder = 'default';
+      if (toneEditId === sound.id) finishToneEdit();
       save();
       renderSettings();
       $('soundStatus').textContent = `Deleted "${sound.name}".`;

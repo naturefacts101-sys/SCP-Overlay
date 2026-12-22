@@ -203,8 +203,8 @@ check('tree duplicate copies nodes', [treeDup.kind, treeDup.nodes.length, treeDu
 check('templates exported', Object.keys(T.CHECK_TEMPLATES).sort().join(','), 'cleaning,groceries,packing,todo');
 
 /* ---------- 2.11.0 shared rules ---------- */
-check('normalizeStats clamps counters', S.normalizeStats({ timersDone: -5, alarmsFired: '7', remindersDone: 2.9, notesAdded: 'x' }), { timersDone: 0, alarmsFired: 7, remindersDone: 2, notesAdded: 0 });
-check('normalizeStats handles junk', S.normalizeStats(null), { timersDone: 0, alarmsFired: 0, remindersDone: 0, notesAdded: 0 });
+check('normalizeStats clamps counters', S.normalizeStats({ timersDone: -5, alarmsFired: '7', remindersDone: 2.9, notesAdded: 'x' }), { timersDone: 0, alarmsFired: 7, remindersDone: 2, notesAdded: 0, focusGoalDaily: 2, focusGoalWeekly: 10, snapshots: [] });
+check('normalizeStats handles junk', S.normalizeStats(null), { timersDone: 0, alarmsFired: 0, remindersDone: 0, notesAdded: 0, focusGoalDaily: 2, focusGoalWeekly: 10, snapshots: [] });
 
 /* ---------- 2.21.0 spoken math ---------- */
 check('number words: half of fifty', T.evalExpr('Half of fifty'), 25);
