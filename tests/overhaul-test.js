@@ -212,7 +212,9 @@ check('DOI autolink', Md.renderMarkdown('See 10.1000/xyz123').includes('doi.org/
       OH.moduleHasActivity('calc', { calc: { entries: [1] } }) === true &&
       OH.moduleHasActivity('check', { check: { lists: [{ items: [] }] } }) === false &&
       OH.moduleHasActivity('check', { check: { lists: [{ items: [1] }] } }) === true &&
-      OH.moduleHasActivity('savedcheck', { check: { saved: [] } }) === false
+      OH.moduleHasActivity('savedcheck', { check: { saved: [] } }) === false &&
+      OH.moduleHasActivity('notes', { notes: [] }) === true &&
+      OH.moduleHasActivity('notes', { notes: [{}] }) === true
   );
   check(
     'moduleHasActivity stopwatch',

@@ -36,6 +36,16 @@ const notesUi = {
   mediaUndo: new Map(),
 };
 
+/* Card view is read-only by default. The "Read-only card view" Notes setting turns it off. */
+function noteCardReadOnly() {
+  const big = typeof notesUi !== 'undefined' && notesUi && notesUi.big;
+  return !big && Boolean(typeof settings !== 'undefined' && settings && settings.notes && settings.notes.cardReadOnly !== false);
+}
+
+function noteIsReadOnly(note) {
+  return Boolean((note && note.locked) || noteCardReadOnly());
+}
+
 const NOTE_TEXT_SIZE_LABELS = ['Small', 'Normal', 'Large', 'Extra large'];
 
 function notesFallbackMedia() {
@@ -652,6 +662,20 @@ function createEmptyNote(folderId) {
   };
 }
 
+/* A new note needs typing. In the read-only card it opens in Big view. */
+function openNewNoteForEditing() {
+  if (!noteCardReadOnly()) {
+    renderNotes();
+    return;
+  }
+  if (typeof settings !== 'undefined' && settings.bar && settings.bar.enabled && settings.bar.collapsed) {
+    setNotesStatus('New note. Leave bar mode to edit it in Big view.', '');
+    renderNotes();
+    return;
+  }
+  openNotesBig(true);
+}
+
 function createNote(folderId) {
   if (state.notes.length >= MAX_NOTES) {
     setNotesStatus(`You can keep ${MAX_NOTES} notes. Delete one first.`, 'bad');
@@ -673,7 +697,7 @@ function createNote(folderId) {
   notesUi.listFolder = 'all';
   notesUi.status = '';
   save();
-  renderNotes();
+  openNewNoteForEditing();
   return note;
 }
 
@@ -707,7 +731,8 @@ function addNewNote(opts) {
     notesUi.listFolder = 'all';
   }
   save();
-  renderNotes();
+  if (options.open !== false) openNewNoteForEditing();
+  else renderNotes();
   return note;
 }
 
@@ -1737,6 +1762,10 @@ async function noteUndo(note) {
     setNotesStatus('This note is saved and locked. Unlock it to undo changes.', 'bad');
     return false;
   }
+  if (noteCardReadOnly()) {
+    setNotesStatus('Card view is read only. Open Big view to edit.', '', { transient: true });
+    return false;
+  }
   const h = notesUi.history.get(note.id);
   if (!h || !h.undo.length) {
     setNotesStatus('Nothing to undo.', '');
@@ -1762,6 +1791,10 @@ async function noteRedo(note) {
   if (notesUi.undoBusy) return false;
   if (note.locked) {
     setNotesStatus('This note is saved and locked. Unlock it to redo changes.', 'bad');
+    return false;
+  }
+  if (noteCardReadOnly()) {
+    setNotesStatus('Card view is read only. Open Big view to edit.', '', { transient: true });
     return false;
   }
   const h = notesUi.history.get(note.id);
@@ -1807,7 +1840,7 @@ document.addEventListener('keydown', (event) => {
   if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable) && !isNoteField) return;
   if (state.tab !== 'notes' || notesUi.webView) return;
   const note = notesUi.activeNoteId ? getNote(notesUi.activeNoteId) : null;
-  if (!note) return;
+  if (!note || noteCardReadOnly()) return;
   event.preventDefault();
   event.stopPropagation();
   const lineTa = target && target.closest ? target.closest('.nt-line-input') : null;
@@ -1966,10 +1999,6 @@ async function noteNavBack() {
       notesUi.activeNoteId = null;
       notesUi.activeFolderPageId = entry.id;
       notesUi.activeFolderId = entry.id;
-      if (!notesUi.big) {
-        await openNotesBig(true);
-        return;
-      }
     } else {
       notesUi.activeFolderPageId = null;
       notesUi.activeNoteId = entry.id;
@@ -2019,16 +2048,6 @@ async function openFolderPage(folderId, opts) {
   notesUi.lineEdit = null;
   notesUi.pendingHtml = null;
   notesUi.webBack = null;
-  if (!notesUi.big) {
-    await openNotesBig(true);
-    if (!notesUi.big) {
-      notesUi.activeFolderPageId = null;
-      noteNavReset();
-      renderNotes();
-      return false;
-    }
-    return true;
-  }
   renderNotes();
   return true;
 }
@@ -2070,7 +2089,7 @@ function jumpToMarker(note, markerId, allowed) {
     setNotesStatus('That jump marker was not found in this note. Add a Jump marker block or fix the link.', 'bad');
     return false;
   }
-  const mayJump = allowed === undefined ? Boolean(note.locked) : Boolean(allowed);
+  const mayJump = allowed === undefined ? noteIsReadOnly(note) : Boolean(allowed);
   if (!mayJump) {
     setNotesStatus('Ctrl+Click to jump while editing. Saved notes jump with one click.', '', { transient: true });
     return false;
@@ -2098,7 +2117,7 @@ function jumpToMarker(note, markerId, allowed) {
 }
 
 async function handleNoteLinkClick(note, el, event) {
-  const allowed = Boolean(note.locked || event.ctrlKey || event.metaKey);
+  const allowed = Boolean(noteIsReadOnly(note) || event.ctrlKey || event.metaKey);
   if (el.dataset.jump) {
     jumpToMarker(note, el.dataset.jump, allowed);
     return;
@@ -2155,7 +2174,7 @@ async function openNotesBig(open) {
   if (next) {
     notesUi.webView = false;
     const stored = lastBigNoteId();
-    if ((!notesUi.activeNoteId || !getNote(notesUi.activeNoteId)) && stored && getNote(stored)) notesUi.activeNoteId = stored;
+    if (!notesUi.activeFolderPageId && (!notesUi.activeNoteId || !getNote(notesUi.activeNoteId)) && stored && getNote(stored)) notesUi.activeNoteId = stored;
     if (notesUi.activeNoteId) rememberBigNoteId(notesUi.activeNoteId);
     if (!noteViewEntry()) noteNavReset();
     if (typeof closeModal === 'function') closeModal();
@@ -2672,6 +2691,10 @@ document.addEventListener('keydown', (event) => {
       setNotesStatus('Open a note first.', '', { transient: true });
       return;
     }
+    if (noteCardReadOnly()) {
+      setNotesStatus('Card view is read only. Use Edit in Big view to change this note.', '', { transient: true });
+      return;
+    }
     if (note.locked) {
       setNotesStatus('This note is already saved and locked.', '', { transient: true });
       return;
@@ -2686,11 +2709,12 @@ document.addEventListener('keydown', (event) => {
       save();
       renderNotes();
     }
-    if (!notesUi.big && notesUi.activeNoteId) {
+    if (!notesUi.big && (notesUi.activeNoteId || notesUi.activeFolderPageId)) {
       notesUi.activeNoteId = null;
       notesUi.activeFolderPageId = null;
       notesUi.lineEdit = null;
       notesUi.pendingHtml = null;
+      noteNavReset();
       renderNotes();
     }
     const input = notesUi.big ? $('noteSideSearch') : $('filterNotes');

@@ -103,7 +103,7 @@ function exportDefaultPath(name) {
   return base;
 }
 
-/* Backup export names carry the app version: overlay-backup-2.23.1-2026-12-22.json. */
+/* Backup export names carry the app version: overlay-backup-2.24.0-2026-12-22.json. */
 function backupExportName(requested) {
   const version = typeof app.getVersion === 'function' ? String(app.getVersion() || '').replace(/[^0-9A-Za-z.+-]/g, '') : '';
   const day = new Date().toISOString().slice(0, 10);
@@ -1742,6 +1742,7 @@ ipcMain.handle('overlay:update-status', () => ({ ok: true, status: updater.statu
 ipcMain.handle('overlay:update-check', () => updater.check());
 ipcMain.handle('overlay:update-download', () => updater.download());
 ipcMain.handle('overlay:update-install', (_event, options) => updater.install(options && typeof options === 'object' ? options : {}));
+ipcMain.handle('overlay:update-auto', (_event, config) => ({ ok: true, status: updater.setAutoCheck(config && typeof config === 'object' ? config : {}) }));
 
 /* ---------- 2.23 add-on bridges ---------- */
 

@@ -3799,3 +3799,99 @@ body.nt-compact .nt-card-tags {
 @media (max-width: 520px) {
   .nt-linkcheck-row { flex-direction: column; align-items: flex-start; gap: 2px; }
 }
+
+/* ---------- Read-only card view ---------- */
+
+/* While a note or folder page is open in the read-only card, the notes tools
+   bar stays out of the way so the note gets the full card. */
+body.nt-card-read .ov-notes-bar {
+  display: none;
+}
+
+body.nt-card-read #panel-notes .panel-head {
+  padding-bottom: 6px;
+  border-bottom: 0;
+}
+
+body.nt-card-read #panel-notes .panel-sub {
+  display: none;
+}
+
+.nt-editor.nt-card-read .nt-ed-head {
+  gap: 4px;
+}
+
+.nt-editor.nt-card-read .nt-work {
+  gap: 0;
+}
+
+.nt-editor.nt-card-read .nt-canvas {
+  padding: 14px 12px 10px;
+  min-height: 0;
+}
+
+.nt-editor.nt-card-read .nt-ed-meta {
+  gap: 4px 8px;
+  margin: 4px 0 6px;
+  padding-bottom: 5px;
+}
+
+.nt-editor.nt-card-read .nt-ed-foot {
+  margin-top: 10px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-soft);
+}
+
+/* ---------- Card folder page (disambiguation) ---------- */
+
+.nt-card-fp .nt-ed-meta {
+  align-items: center;
+}
+
+.nt-card-fp .nt-card-fp-crumbs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nt-card-fp .nt-fp-badge {
+  margin-left: auto;
+}
+
+.nt-card-fp .nt-canvas {
+  padding: 14px 12px 10px;
+  min-height: 0;
+}
+
+.nt-card-fp .nt-fp-sub {
+  margin: 0 0 4px;
+}
+
+.nt-card-fp .nt-fp-section {
+  margin-top: 12px;
+}
+
+.nt-card-fp .nt-fp-section-head {
+  margin-bottom: 5px;
+}
+
+.nt-card-fp .nt-fp-note {
+  background: var(--panel-2);
+}
+
+.nt-card-fp .nt-fp-note-title {
+  font-size: calc(14px * var(--fs, 1));
+}
+
+.nt-card-fp .nt-fp-note-snip {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.nt-card-fp .nt-ed-foot {
+  margin-top: 12px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-soft);
+}

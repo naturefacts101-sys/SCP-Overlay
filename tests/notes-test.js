@@ -547,6 +547,31 @@ const check = (name, cond, detail) => {
   check('editor action row can shrink and wrap in a narrow card', shrinkRule.test(cssSrc));
 }
 
+/* ---------- Card view: read-only note and folder page ---------- */
+{
+  const uiSrc = fs.readFileSync(path.join(__dirname, '..', 'app', 'notes-ui.js'), 'utf8');
+  const coreSrc = fs.readFileSync(path.join(__dirname, '..', 'app', 'notes-core.js'), 'utf8');
+  const cssSrc = fs.readFileSync(path.join(__dirname, '..', 'app', 'notes.css'), 'utf8');
+  check('card view is read-only by default', Shared.normalizeNotesSettings(null).cardReadOnly === true && Shared.normalizeNotesSettings({ cardReadOnly: false }).cardReadOnly === false && Shared.normalizeNotesSettings({ cardReadOnly: 'no' }).cardReadOnly === true);
+  const openFp = coreSrc.slice(coreSrc.indexOf('async function openFolderPage'), coreSrc.indexOf('async function openInternalTarget'));
+  check('folder links stay in the card and do not switch to Big view', openFp.length > 0 && !openFp.includes('openNotesBig') && openFp.includes('renderNotes();'), openFp.length);
+  const backSrc = coreSrc.slice(coreSrc.indexOf('async function noteNavBack'), coreSrc.indexOf('/* Open the disambiguation page'));
+  check('back to a folder page stays in the card', backSrc.length > 0 && !backSrc.includes('openNotesBig'), backSrc.length);
+  check('read-only card helpers exist', coreSrc.includes('function noteCardReadOnly()') && coreSrc.includes('function noteIsReadOnly(note)') && coreSrc.includes('cardReadOnly !== false'));
+  check('links open with one click in the read-only card', coreSrc.includes('noteIsReadOnly(note) || event.ctrlKey || event.metaKey'));
+  check('card folder page renders in the card', uiSrc.includes('function renderCardFolderPage(host, folder)') && uiSrc.includes('data-role="cardFolderPage"') && uiSrc.includes('renderCardFolderPage(host, pageFolder)'));
+  check('read-only card note has Edit in Big view', uiSrc.includes('data-ed="editBig"') && uiSrc.includes('Edit in Big view') && uiSrc.includes('const readOnly = locked || cardRead;'));
+  check('read-only card hides the notes tools bar and uses the full card', /body\.nt-card-read \.ov-notes-bar\s*\{[^}]*display: none;/.test(cssSrc) && cssSrc.includes('.nt-card-fp .nt-canvas') && uiSrc.includes("document.body.classList.toggle('nt-card-read', cardReadPage)"));
+  check('notes settings has a read-only card switch', fs.readFileSync(path.join(__dirname, '..', 'app', 'notes-tools.js'), 'utf8').includes('Read-only card view (edit notes in Big view)'));
+  const ovUiSrc = fs.readFileSync(path.join(__dirname, '..', 'app', 'overhaul-ui.js'), 'utf8');
+  check('selection tools keep the Selection object for static read-only text', ovUiSrc.includes('const selection = window.getSelection ? window.getSelection() : null;') && ovUiSrc.includes('const anchorNode = selection && selection.anchorNode') && ovUiSrc.includes('noteIsReadOnly(note)'));
+  const cardFpSrc = uiSrc.slice(uiSrc.indexOf('function renderCardFolderPage'), uiSrc.indexOf('async function openFolderPageBig'));
+  check('card folder page shows status messages', cardFpSrc.includes('data-role="edStatus"') && cardFpSrc.includes('esc(notesUi.status)'));
+  check('card folder page hides the notes tools bar in every card mode', uiSrc.includes('Boolean((notesUi.activeNoteId && noteCardReadOnly()) || notesUi.activeFolderPageId)'));
+  const findSrc = coreSrc.slice(coreSrc.indexOf("if (key === 'f' && !event.shiftKey)"), coreSrc.indexOf("if (key === 'n' && event.shiftKey)"));
+  check('Ctrl+F from a card folder page returns to the notes list', findSrc.includes('(notesUi.activeNoteId || notesUi.activeFolderPageId)') && findSrc.includes('noteNavReset();'));
+}
+
 const failed = results.filter((r) => !r.ok);
 console.log('NOTES TESTS: ' + (results.length - failed.length) + '/' + results.length + ' passed');
 failed.forEach((r) => console.log('FAIL: ' + r.name + ' :: ' + JSON.stringify(r.detail)));

@@ -129,8 +129,11 @@ const MODULES = [
   { id: 'calc', label: 'Calc' },
   { id: 'check', label: 'Checklist' },
   { id: 'savedcheck', label: 'Saved lists' },
+  { id: 'notes', label: 'Notes' },
 ];
-const BAR_SHORT = { timer: 'Timer', alarm: 'Alarm', stopwatch: 'Watch', reminders: 'Remind', calc: 'Calc', check: 'Lists', savedcheck: 'Saved' };
+const BAR_SHORT = { timer: 'Timer', alarm: 'Alarm', stopwatch: 'Watch', reminders: 'Remind', calc: 'Calc', check: 'Lists', savedcheck: 'Saved', notes: 'Notes' };
+/* Modules that stay on the bar: they open in the card, not in a detached window. */
+const BAR_FIXED_MODULES = ['notes'];
 const SECTION_TITLES = { hub: 'Settings', sound: 'Sound', tones: 'Tones', alerts: 'Alerts', ui: 'UI', update: 'Update', focus: 'Focus', bar: 'Bar', backups: 'Backups', calc: 'Calc', check: 'Checklist', savedcheck: 'Saved lists', notes: 'Notes', study: 'Study' };
 const AUTO_HOTKEY = 'Control+Alt+O';
 const URGENCY_SOUND = {

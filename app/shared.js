@@ -93,7 +93,7 @@
   const SCALE_MIN = 0.8;
   const SCALE_MAX = 1.7;
   const ALARM_TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
-  const MODULE_IDS = ['timer', 'alarm', 'stopwatch', 'reminders', 'calc', 'check', 'savedcheck'];
+  const MODULE_IDS = ['timer', 'alarm', 'stopwatch', 'reminders', 'calc', 'check', 'savedcheck', 'notes'];
   const DEFAULT_THEME = { accent: '#e8ecf1', background: '#070809', text: '#e3e6ea' };
   const ALERT_LIMITS = { title: 120, tag: 60, note: 1200, snoozeMin: 1, snoozeMax: 120 };
   const PALETTE_KEYS = ['accent', 'accent2', 'accentSoft', 'accentLine', 'accentStrong', 'accentGlow', 'contrast', 'bg', 'text', 'panel', 'panel2', 'line', 'lineSoft', 'muted', 'dim'];
@@ -623,6 +623,7 @@
       sidebarWidth: rawWidth >= 200 && rawWidth <= 560 ? rawWidth : 0,
       sidebarHidden: source.sidebarHidden === true,
       cardDensity: source.cardDensity === 'compact' ? 'compact' : 'comfortable',
+      cardReadOnly: source.cardReadOnly !== false,
       exportCountInName: source.exportCountInName === true,
       browsers,
     };
@@ -793,6 +794,19 @@
     return { words, target, pct: target ? Math.min(100, Math.round((words / target) * 100)) : 0 };
   }
 
+  /* Auto Check for Updates? minutes: 15 minutes to 7 days. A missing, zero or
+     bad value uses the 6-hour default. The page and the main process share
+     this rule. */
+  const UPDATE_AUTO_CHECK_DEFAULT_MINUTES = 360;
+  const UPDATE_AUTO_CHECK_MIN_MINUTES = 15;
+  const UPDATE_AUTO_CHECK_MAX_MINUTES = 10080;
+
+  function normalizeUpdateAutoCheckMinutes(value) {
+    const n = Math.round(Number(value));
+    if (!Number.isFinite(n) || n <= 0) return UPDATE_AUTO_CHECK_DEFAULT_MINUTES;
+    return Math.min(UPDATE_AUTO_CHECK_MAX_MINUTES, Math.max(UPDATE_AUTO_CHECK_MIN_MINUTES, n));
+  }
+
   return {
     UNSAFE_KEYS,
     hasOwn,
@@ -898,5 +912,9 @@
     normalizeTrash,
     noteWordCount,
     noteProgress,
+    UPDATE_AUTO_CHECK_DEFAULT_MINUTES,
+    UPDATE_AUTO_CHECK_MIN_MINUTES,
+    UPDATE_AUTO_CHECK_MAX_MINUTES,
+    normalizeUpdateAutoCheckMinutes,
   };
 });

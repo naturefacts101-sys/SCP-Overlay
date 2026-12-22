@@ -22,7 +22,7 @@
     return node;
   };
   const fmtBytes = (n) => OH.humanSize(n);
-  const APP_VERSION_FALLBACK = '2.23.1';
+  const APP_VERSION_FALLBACK = '2.24.0';
   let dndState = false;
   let dndUntilMs = 0;
   let dndTicker = 0;
@@ -946,12 +946,16 @@
     bar.setAttribute('aria-label', 'Selection tools');
     const info = el('span', 'ov-sel-count', `${OH.words(selected)} words · ${selected.length} characters`);
     bar.append(info);
-    bar.append(
-      makeBarButton('Copy', 'Copy selected text', () => copyText(selected)),
-      makeBarButton('Bold', 'Wrap selection in ** **', () => wrapSelection(selected, '**', '**')),
-      makeBarButton('Highlight', 'Wrap selection in == ==', () => wrapSelection(selected, '==', '==')),
-      makeBarButton('Close', 'Close selection tools', () => bar.remove())
-    );
+    const note = activeNote();
+    const readOnly = !note || (typeof noteIsReadOnly === 'function' && noteIsReadOnly(note));
+    bar.append(makeBarButton('Copy', 'Copy selected text', () => copyText(selected)));
+    if (!readOnly) {
+      bar.append(
+        makeBarButton('Bold', 'Wrap selection in ** **', () => wrapSelection(selected, '**', '**')),
+        makeBarButton('Highlight', 'Wrap selection in == ==', () => wrapSelection(selected, '==', '=='))
+      );
+    }
+    bar.append(makeBarButton('Close', 'Close selection tools', () => bar.remove()));
     document.body.append(bar);
   }
 
@@ -975,8 +979,11 @@
       let picked = '';
       if (inNote && active.selectionStart !== active.selectionEnd) picked = active.value.slice(active.selectionStart, active.selectionEnd);
       else {
-        const sel = window.getSelection ? String(window.getSelection()) : '';
-        if (sel.trim() && sel.anchorNode && sel.anchorNode.parentElement && sel.anchorNode.parentElement.closest('#notesCardHost, #notesBig')) picked = sel;
+        const selection = window.getSelection ? window.getSelection() : null;
+        const sel = selection ? String(selection) : '';
+        const anchorNode = selection && selection.anchorNode ? selection.anchorNode : null;
+        const anchorEl = anchorNode ? (anchorNode.nodeType === 1 ? anchorNode : anchorNode.parentElement) : null;
+        if (sel.trim() && anchorEl && anchorEl.closest && anchorEl.closest('#notesCardHost, #notesBig')) picked = sel;
       }
       if (picked.trim()) openSelectionTools(picked);
       else {

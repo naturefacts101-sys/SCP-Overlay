@@ -688,6 +688,23 @@ function openNotesSettings() {
     resetSizeRow.append(resetSize);
     modal.append(resetSizeRow, resetSizeNote);
 
+    modal.append(modalSub('Card view'));
+    const cardRow = document.createElement('label');
+    cardRow.className = 'nt-check';
+    const cardBox = document.createElement('input');
+    cardBox.type = 'checkbox';
+    cardBox.checked = ns.cardReadOnly !== false;
+    cardBox.addEventListener('change', () => {
+      ns.cardReadOnly = cardBox.checked;
+      save();
+      renderNotes();
+    });
+    const cardText = document.createElement('span');
+    cardText.textContent = 'Read-only card view (edit notes in Big view)';
+    cardRow.append(cardBox, cardText);
+    modal.append(cardRow);
+    modal.append(modalSub('Card view shows notes clean and read-only. Links open with one click. Turn this off to edit notes in the card.'));
+
     modal.append(modalSub('Export'));
     const exportBtn = document.createElement('button');
     exportBtn.type = 'button';

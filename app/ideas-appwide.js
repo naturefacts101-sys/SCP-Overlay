@@ -30,7 +30,7 @@
   const K = 'appwide';
   const MAX_TAB_HISTORY = 20;
   const TOAST_WINDOW_MS = 5000;
-  const VERSION_FALLBACK = '2.23.1';
+  const VERSION_FALLBACK = '2.24.0';
   const TIMER_FROM_ITEM_MS = 25 * 60000;
 
   const AW = {};
@@ -159,10 +159,10 @@
   /* 3. One-time "What's new" card after a version change. */
 
   const WHATS_NEW = [
-    '37 Brilliant ideas plus every Great and Good idea below 25% overlap.',
-    '7 new Study tools: typing test, date calculator, priority matrix, quadratic solver, bionic reading, text diff and readability.',
-    'New choices and fix-ups across timers, alarms, reminders, notes, backup, alerts, bar and stats.',
-    'Type ? in Ctrl+K for the shortcut cheat sheet. Start a timer from a checklist item and send finished notes or calc results to Notes.',
+    'Update settings: Auto Check for Updates? turns the timed check on or off, and you pick the interval (15 minutes to 7 days, or a custom number of minutes).',
+    'Settings → Update shows where files are stored: the app, settings and data, backups, note images, error log and the update download.',
+    'Notes in the small card are read-only by default (change it in Notes settings). Folder links and folder pages stay in the card too.',
+    'Notes is now a bar module, and Save & lock keeps a note locked after it saves.',
   ];
 
   function versionNow() {
@@ -180,7 +180,7 @@
     const stored = o.stored ? String(o.stored) : '';
     if (stored === current) return { show: false, store: stored };
     if (!stored && !o.wasSaved) return { show: false, store: current };
-    /* A patch release (2.23.0 -> 2.23.1) has no new round to announce, so the
+    /* A patch release (2.24.0 -> 2.24.1) has no new round to announce, so the
        What's new card stays hidden; it still shows for a minor or major change. */
     const storedMinor = minorOf(stored);
     if (storedMinor && storedMinor === minorOf(current)) return { show: false, store: current };

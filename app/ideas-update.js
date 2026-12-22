@@ -14,6 +14,7 @@
 (function () {
   const OI = window.OverlayIdeasKit;
   if (!OI) return;
+  const SH = window.OverlayShared || {};
   const U = {};
 
   const PREFS_KEY = 'update_prefs';
@@ -22,6 +23,11 @@
   const AUTO_RETRY_MS = 30000;
   const WEEK_MS = 7 * 86400000;
   const MB = 1024 * 1024;
+  const AUTO_CHECK_INTERVALS = [15, 30, 60, 180, 360, 720, 1440, 10080];
+  const AUTO_CHECK_DEFAULT_MINUTES = typeof SH.UPDATE_AUTO_CHECK_DEFAULT_MINUTES === 'number' ? SH.UPDATE_AUTO_CHECK_DEFAULT_MINUTES : 360;
+  const AUTO_CHECK_MIN_MINUTES = typeof SH.UPDATE_AUTO_CHECK_MIN_MINUTES === 'number' ? SH.UPDATE_AUTO_CHECK_MIN_MINUTES : 15;
+  const AUTO_CHECK_MAX_MINUTES = typeof SH.UPDATE_AUTO_CHECK_MAX_MINUTES === 'number' ? SH.UPDATE_AUTO_CHECK_MAX_MINUTES : 10080;
+  const AUTO_CHECK_STARTUP_SECONDS = 12;
   const LOG_TYPES = ['all', 'check', 'available', 'latest', 'download', 'error', 'install', 'skipped', 'other'];
   const LOG_TYPE_LABELS = {
     all: 'All types',
@@ -77,6 +83,34 @@
     const need = downloadNeedBytes(size);
     if (free >= need) return '';
     return `Low disk space: ${formatBytes(free)} free, about ${formatBytes(need)} needed for the update.`;
+  }
+
+  /* Auto Check for Updates? setting: off, or every 15 minutes to 7 days.
+     The page and the main process share the same rule in shared.js. */
+  function normalizeAutoCheckMinutes(value) {
+    if (typeof SH.normalizeUpdateAutoCheckMinutes === 'function') return SH.normalizeUpdateAutoCheckMinutes(value);
+    const n = Math.round(Number(value));
+    if (!Number.isFinite(n) || n <= 0) return AUTO_CHECK_DEFAULT_MINUTES;
+    return Math.min(AUTO_CHECK_MAX_MINUTES, Math.max(AUTO_CHECK_MIN_MINUTES, n));
+  }
+
+  function autoCheckIntervalText(minutes) {
+    const m = normalizeAutoCheckMinutes(minutes);
+    if (m === 60) return 'hour';
+    if (m === 1440) return 'day';
+    if (m === 10080) return '7 days';
+    if (m % 60 === 0) return `${m / 60} hours`;
+    return `${m} minutes`;
+  }
+
+  function autoCheckIntervalLabel(minutes) {
+    return `Every ${autoCheckIntervalText(minutes)}`;
+  }
+
+  function autoCheckHint(enabled, minutes, hasBridge) {
+    if (!hasBridge) return 'Updates work in the installed desktop app only.';
+    if (!enabled) return 'Overlay checks GitHub only when you press Check for updates.';
+    return `Overlay checks GitHub ${AUTO_CHECK_STARTUP_SECONDS} seconds after it starts, then every ${autoCheckIntervalText(minutes)} while it is open.`;
   }
 
   function releaseChannel(version) {
@@ -253,6 +287,13 @@
       releaseNotes: normalizeReleaseNotes(s.releaseNotes),
       channel: s.channel === 'pre' || releaseChannel(latest) === 'pre' ? 'pre' : 'stable',
       dataDir: cleanText(s.dataDir, 260),
+      backupsDir: cleanText(s.backupsDir, 260),
+      mediaDir: cleanText(s.mediaDir, 260),
+      logFile: cleanText(s.logFile, 260),
+      exePath: cleanText(s.exePath, 260),
+      installDir: cleanText(s.installDir, 260),
+      updateDir: cleanText(s.updateDir, 260),
+      updateFile: cleanText(s.updateFile, 260),
       freeBytes: Number.isFinite(Number(s.freeBytes)) && Number(s.freeBytes) > 0 ? Math.round(Number(s.freeBytes)) : null,
       build: {
         version: cleanText(build.version, 32).replace(/^v/i, ''),
@@ -262,6 +303,42 @@
         arch: cleanText(build.arch, 16),
       },
     };
+  }
+
+  /* File locations for the Update panel. Rows with the same path are merged,
+     so anything stored in a different place gets its own row. */
+  function storageLocations(rawInfo) {
+    const s = sanitizeRawStatus(rawInfo);
+    const items = [
+      ['Settings and app data', s.dataDir, 'Settings, notes, timers, reminders and saved lists are kept here.'],
+      ['Update download', s.updateFile || s.updateDir, s.updateFile ? 'The installer file is saved here when you press Download update.' : 'The installer is saved in this folder when you press Download update. Its file name shows when an update is found.'],
+      ['Backups', s.backupsDir, 'Automatic and manual backups.'],
+      ['Note images', s.mediaDir, 'Pictures kept with your notes.'],
+      ['Error log', s.logFile, 'Errors and updater messages from this device.'],
+      ['Overlay program', s.exePath, ''],
+      ['Install folder', s.installDir, ''],
+    ];
+    const rows = [];
+    const seen = new Map();
+    items.forEach(([label, value, note]) => {
+      const text = cleanText(value, 260);
+      if (!text) return;
+      if (seen.has(text)) {
+        const row = seen.get(text);
+        if (!row.labels.includes(label)) row.labels.push(label);
+        return;
+      }
+      const row = { path: text, labels: [label], note: cleanText(note, 160) };
+      seen.set(text, row);
+      rows.push(row);
+    });
+    return rows;
+  }
+
+  function storageLocationsText(rawInfo) {
+    return storageLocations(rawInfo)
+      .map((row) => `${row.labels.join(' · ')}: ${row.path}${row.note ? ` (${row.note})` : ''}`)
+      .join('\n');
   }
 
   function progressLine(info) {
@@ -356,7 +433,7 @@
   }
 
   function defaultPrefs() {
-    return { version: 1, logFilter: 'all', quietInstall: false, autoRetry: true, logClearedAt: 0, skipWatch: {}, skipToastAt: 0 };
+    return { version: 1, logFilter: 'all', quietInstall: false, autoRetry: true, autoCheck: true, autoCheckMinutes: AUTO_CHECK_DEFAULT_MINUTES, logClearedAt: 0, skipWatch: {}, skipToastAt: 0 };
   }
 
   function sanitizePrefs(raw) {
@@ -365,6 +442,8 @@
     base.logFilter = LOG_TYPES.includes(s.logFilter) ? s.logFilter : 'all';
     base.quietInstall = s.quietInstall === true;
     base.autoRetry = !(s.autoRetry === false || s.autoRetry === 0 || s.autoRetry === 'false' || s.autoRetry === '0');
+    base.autoCheck = !(s.autoCheck === false || s.autoCheck === 0 || s.autoCheck === 'false' || s.autoCheck === '0');
+    base.autoCheckMinutes = normalizeAutoCheckMinutes(s.autoCheckMinutes);
     base.logClearedAt = Math.max(0, Math.round(Number(s.logClearedAt) || 0));
     if (s.skipWatch && typeof s.skipWatch === 'object' && cleanText(s.skipWatch.version, 32) && Number.isFinite(Number(s.skipWatch.at))) {
       base.skipWatch = { version: cleanText(s.skipWatch.version, 32).replace(/^v/i, ''), at: Math.max(0, Math.round(Number(s.skipWatch.at))) };
@@ -379,7 +458,7 @@
       {
         format: 'overlay-update-prefs',
         version: 1,
-        prefs: { logFilter: p.logFilter, quietInstall: p.quietInstall, autoRetry: p.autoRetry },
+        prefs: { logFilter: p.logFilter, quietInstall: p.quietInstall, autoRetry: p.autoRetry, autoCheck: p.autoCheck, autoCheckMinutes: p.autoCheckMinutes },
       },
       null,
       2
@@ -404,6 +483,8 @@
         logFilter: LOG_TYPES.includes(src.logFilter) ? src.logFilter : 'all',
         quietInstall: src.quietInstall === true,
         autoRetry: src.autoRetry !== false,
+        autoCheck: src.autoCheck !== false,
+        autoCheckMinutes: normalizeAutoCheckMinutes(src.autoCheckMinutes),
       },
     };
   }
@@ -423,6 +504,16 @@
     formatEta,
     downloadNeedBytes,
     lowDiskWarning,
+    AUTO_CHECK_INTERVALS,
+    AUTO_CHECK_DEFAULT_MINUTES,
+    AUTO_CHECK_MIN_MINUTES,
+    AUTO_CHECK_MAX_MINUTES,
+    normalizeAutoCheckMinutes,
+    autoCheckIntervalText,
+    autoCheckIntervalLabel,
+    autoCheckHint,
+    storageLocations,
+    storageLocationsText,
     releaseChannel,
     channelLabel,
     releaseAge,
@@ -481,6 +572,8 @@
   }
 
   let prefs = sanitizePrefs(OI.read(PREFS_KEY, {}));
+  let autoCheckCustom = !AUTO_CHECK_INTERVALS.includes(prefs.autoCheckMinutes);
+  let lastLocationsKey = '';
   function savePrefs() {
     OI.write(PREFS_KEY, prefs);
   }
@@ -564,6 +657,68 @@
     if (el && el.hidden !== Boolean(hidden)) el.hidden = Boolean(hidden);
   }
 
+  /* ---------- auto check and file locations ---------- */
+
+  function pushAutoCheck() {
+    const b = updateBridge();
+    if (!b || typeof b.setAutoCheck !== 'function') return;
+    try {
+      const reply = b.setAutoCheck({ enabled: prefs.autoCheck, intervalMinutes: prefs.autoCheckMinutes });
+      if (reply && typeof reply.catch === 'function') reply.catch(() => {});
+    } catch (err) {
+      /* the page may be outside the desktop app */
+    }
+  }
+
+  function syncAutoCheckUi() {
+    const bridge = hasBridge();
+    const check = $('oi-update-autocheck');
+    if (check && check.checked !== prefs.autoCheck) check.checked = prefs.autoCheck;
+    const row = $('oi-update-every-row');
+    if (row && row.hidden !== !prefs.autoCheck) row.hidden = !prefs.autoCheck;
+    const isPreset = AUTO_CHECK_INTERVALS.includes(prefs.autoCheckMinutes);
+    const showingCustom = autoCheckCustom || !isPreset;
+    const every = $('oi-update-every');
+    if (every) {
+      const value = showingCustom ? 'custom' : String(prefs.autoCheckMinutes);
+      if (every.value !== value) every.value = value;
+    }
+    const custom = $('oi-update-every-custom');
+    const unit = $('oi-update-every-unit');
+    if (custom) {
+      if (custom.hidden !== !showingCustom) custom.hidden = !showingCustom;
+      if (showingCustom && document.activeElement !== custom && custom.value !== String(prefs.autoCheckMinutes)) {
+        custom.value = String(prefs.autoCheckMinutes);
+      }
+    }
+    if (unit && unit.hidden !== !showingCustom) unit.hidden = !showingCustom;
+    setText('oi-update-autocheck-hint', autoCheckHint(prefs.autoCheck, prefs.autoCheckMinutes, bridge));
+  }
+
+  function renderStorageLocations() {
+    const list = $('oi-update-pathlist');
+    if (!list) return;
+    const bridge = hasBridge();
+    const rows = storageLocations(rawInfo);
+    const key = `${bridge ? '1' : '0'}|${JSON.stringify(rows)}`;
+    if (key === lastLocationsKey) return;
+    lastLocationsKey = key;
+    list.textContent = '';
+    rows.forEach((row) => {
+      const item = OI.el('div', 'oi-update-path');
+      item.append(OI.el('div', 'oi-update-path-label', row.labels.join(' · ')));
+      const value = OI.el('div', 'oi-update-path-value', row.path);
+      value.title = row.path;
+      item.append(value);
+      if (row.note) item.append(OI.el('div', 'oi-note oi-update-path-note', row.note));
+      list.append(item);
+    });
+    const note = $('oi-update-paths-note');
+    if (note) note.textContent = !bridge ? 'File locations show in the installed desktop app only.' : rows.length ? 'Items with a different path get their own row. Exports (backups, CSV/JSON, reminders, update settings) go to the folder you pick in the save dialog.' : '';
+    const copyBtn = $('oi-update-copypaths');
+    if (copyBtn) copyBtn.disabled = !rows.length;
+  }
+
   function downloadFile(name, text, mime) {
     try {
       const blob = new Blob([text], { type: mime || 'application/json' });
@@ -594,8 +749,19 @@
   function buildBox() {
     const group = $('ovUpdateGroup');
     if (!group || $('oi-update-box')) return;
+    const intervalOptions = `${AUTO_CHECK_INTERVALS.map((m) => `<option value="${m}">${OI.esc(autoCheckIntervalLabel(m))}</option>`).join('')}<option value="custom">Custom…</option>`;
     const box = OI.html(`<div class="oi-box" id="oi-update-box">
       <div class="oi-title">Update details</div>
+      <div class="oi-update-autocheck">
+        <label class="oi-row" for="oi-update-autocheck"><input type="checkbox" id="oi-update-autocheck" /> <span>Auto Check for Updates?</span></label>
+        <div class="oi-row oi-update-every" id="oi-update-every-row">
+          <label class="oi-note" for="oi-update-every">Check every</label>
+          <select class="oi-select" id="oi-update-every" aria-label="How often Overlay checks for updates">${intervalOptions}</select>
+          <input class="oi-input oi-update-custom" id="oi-update-every-custom" type="number" min="15" max="10080" step="1" inputmode="numeric" aria-label="Minutes between automatic update checks" hidden />
+          <span class="oi-note" id="oi-update-every-unit" hidden>minutes (15 to 10080)</span>
+        </div>
+        <p class="oi-note" id="oi-update-autocheck-hint"></p>
+      </div>
       <div class="oi-kv"><span>Channel</span><span id="oi-update-channel">—</span></div>
       <div class="oi-kv"><span>Download size</span><span id="oi-update-size">—</span></div>
       <div class="oi-kv"><span>Release age</span><span id="oi-update-age">—</span></div>
@@ -623,6 +789,12 @@
         <button class="oi-btn" id="oi-update-prefs-import" type="button">Import update settings</button>
         <input type="file" id="oi-update-prefs-file" accept="application/json,.json" hidden />
       </div>
+      <div class="oi-update-paths" id="oi-update-paths">
+        <div class="oi-title">Where files are stored</div>
+        <div class="oi-update-pathlist" id="oi-update-pathlist"></div>
+        <p class="oi-note" id="oi-update-paths-note"></p>
+        <div class="oi-row"><button class="oi-btn" id="oi-update-copypaths" type="button">Copy file locations</button></div>
+      </div>
       <details class="oi-update-notes" id="oi-update-aboutbox">
         <summary>About Overlay</summary>
         <div class="oi-kv"><span>Build</span><span id="oi-update-build">—</span></div>
@@ -640,6 +812,74 @@
   }
 
   function wireBox() {
+    const autoCheck = $('oi-update-autocheck');
+    if (autoCheck) {
+      autoCheck.checked = prefs.autoCheck;
+      autoCheck.addEventListener('change', () => {
+        prefs.autoCheck = autoCheck.checked;
+        savePrefs();
+        pushAutoCheck();
+        syncAutoCheckUi();
+        syncDetails();
+        OI.toast(prefs.autoCheck ? `Auto check on. Overlay checks GitHub every ${autoCheckIntervalText(prefs.autoCheckMinutes)}.` : 'Auto check off. Overlay checks GitHub only when you press Check for updates.', '');
+      });
+    }
+    const every = $('oi-update-every');
+    if (every) {
+      every.addEventListener('change', () => {
+        if (every.value === 'custom') {
+          autoCheckCustom = true;
+          syncAutoCheckUi();
+          const customInput = $('oi-update-every-custom');
+          if (customInput) customInput.focus();
+          return;
+        }
+        autoCheckCustom = false;
+        const minutes = normalizeAutoCheckMinutes(every.value);
+        if (minutes !== prefs.autoCheckMinutes) {
+          prefs.autoCheckMinutes = minutes;
+          savePrefs();
+          pushAutoCheck();
+          OI.toast(`Auto check every ${autoCheckIntervalText(minutes)}.`, 'good');
+        }
+        syncAutoCheckUi();
+        syncDetails();
+      });
+    }
+    const customInput = $('oi-update-every-custom');
+    if (customInput) {
+      const commitCustom = () => {
+        const n = Math.round(Number(String(customInput.value || '').trim()));
+        const minutes = Number.isFinite(n) && n > 0 ? normalizeAutoCheckMinutes(n) : prefs.autoCheckMinutes;
+        customInput.value = String(minutes);
+        if (minutes !== prefs.autoCheckMinutes) {
+          prefs.autoCheckMinutes = minutes;
+          savePrefs();
+          pushAutoCheck();
+          OI.toast(`Auto check every ${autoCheckIntervalText(minutes)}.`, 'good');
+        }
+        syncAutoCheckUi();
+        syncDetails();
+      };
+      customInput.addEventListener('change', commitCustom);
+      customInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          commitCustom();
+        }
+      });
+    }
+    const copyPaths = $('oi-update-copypaths');
+    if (copyPaths) {
+      copyPaths.addEventListener('click', () => {
+        const text = storageLocationsText(rawInfo);
+        if (!text) {
+          OI.toast(hasBridge() ? 'File locations are not ready yet.' : 'File locations show in the installed desktop app only.', '');
+          return;
+        }
+        OI.copy(text).then((ok) => OI.toast(ok ? 'File locations copied.' : 'Could not copy the file locations.', ok ? 'good' : 'bad'));
+      });
+    }
     const quiet = $('oi-update-quiet');
     if (quiet) {
       quiet.checked = prefs.quietInstall;
@@ -689,8 +929,10 @@
             return;
           }
           prefs = sanitizePrefs({ ...prefs, ...parsed.prefs, skipWatch: prefs.skipWatch, skipToastAt: prefs.skipToastAt, logClearedAt: prefs.logClearedAt });
+          autoCheckCustom = !AUTO_CHECK_INTERVALS.includes(prefs.autoCheckMinutes);
           savePrefs();
           clearRetry();
+          pushAutoCheck();
           syncAll();
           OI.toast('Update settings restored.', 'good');
         };
@@ -963,6 +1205,8 @@
     if (quiet && quiet.checked !== prefs.quietInstall) quiet.checked = prefs.quietInstall;
     const auto = $('oi-update-autoretry');
     if (auto && auto.checked !== prefs.autoRetry) auto.checked = prefs.autoRetry;
+    syncAutoCheckUi();
+    renderStorageLocations();
 
     updateSkipReminder();
   }
@@ -1003,6 +1247,7 @@
       }
     }
     fetchStatus();
+    pushAutoCheck();
   }
 
   /* ---------- checks: hold and auto-retry ---------- */

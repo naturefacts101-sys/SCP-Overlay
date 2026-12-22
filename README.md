@@ -15,7 +15,11 @@ Get the newest installer from the [Releases page](https://github.com/naturefacts
 
 ## Updates
 
-The installed app checks GitHub Releases a few seconds after it starts. When a new version is ready, a notice at the top of the app has **Update** and dismiss buttons. You can also open **Settings → Update** to see your version, the latest version and the update log, or press **Ctrl+K** and pick **Check for updates**. When a new version is downloaded, press **Restart and install**.
+The installed app checks GitHub Releases 12 seconds after it starts. When a new version is ready, a notice at the top of the app has **Update** and dismiss buttons. You can also open **Settings → Update** to see your version, the latest version and the update log, or press **Ctrl+K** and pick **Check for updates**. When a new version is downloaded, press **Restart and install**.
+
+**Settings → Update** has an **Auto Check for Updates?** setting. Turn it on to check 12 seconds after start, then again at the chosen interval while the app is open. Pick 15 minutes to 7 days from the list, or choose Custom and type a number of minutes (15 to 10080). Turn it off to check only when you press **Check for updates**. The setting is saved with your update settings (Export / Import update settings).
+
+**Settings → Update → Where files are stored** lists each file location on this PC: the Overlay program, the install folder, settings and app data, backups, note images, the error log and the update download. Items with the same path are grouped; items with a different path get their own row. **Copy file locations** copies the list as text.
 
 The 2.20.0 installer and older do not have the updater. Install 2.21.0 or newer once by hand. After that, updates come from the app.
 
@@ -58,7 +62,7 @@ To build locally on Windows:
 
 ## Data and privacy
 
-Overlay keeps your data on this PC in `%APPDATA%\Overlay`. The only network request is the update check and download from GitHub Releases. There is no account and no telemetry.
+Overlay keeps your data on this PC in `%APPDATA%\Overlay`: settings, notes, timers, reminders and saved lists, plus the `backups` folder, the `media` folder for note images and `overlay-errors.log`. The installed program is usually in `%LOCALAPPDATA%\Programs\Overlay`; you can pick another folder in the installer. An update installer is downloaded to `%LOCALAPPDATA%\overlay-study-tool-updater\pending` (the folder name comes from `updaterCacheDirName` in `app-update.yml`). Exports (backups, CSV/JSON, reminders and update settings) go to the folder you pick in the save dialog. The only network request is the update check and download from GitHub Releases. There is no account and no telemetry.
 
 ## Licenses and notices
 

@@ -161,6 +161,7 @@ check('formatUntil handles now, minutes, hours and days', B.formatUntil(0) === '
   check('calc chip live state', B.liveChipState('calc', ctxAll).text === 'Calc · 12' && B.liveChipState('calc', ctxAll).full === 'Calc: last result 12.' && B.liveChipState('calc', idle).full === 'Calc: no result yet.');
   check('checklist chip live state', B.liveChipState('check', ctxAll).text === 'Lists · 1/2' && /"Shop" 1 of 2 done/.test(B.liveChipState('check', ctxAll).full) && B.liveChipState('check', idle).full === 'Checklist: no active list.');
   check('saved lists chip live state', B.liveChipState('savedcheck', ctxAll).text === 'Saved · 1' && B.liveChipState('savedcheck', ctxAll).full === 'Saved lists: 1 saved.' && B.liveChipState('savedcheck', idle).text === 'Saved');
+  check('notes chip live state counts notes', B.liveChipState('notes', { notes: [{}, {}] }).text === 'Notes · 2' && B.liveChipState('notes', { notes: [{}] }).full === 'Notes: 1 note.' && B.liveChipState('notes', { notes: [] }).full === 'Notes: no notes yet.' && B.notesChipText([{}, {}, {}]) === 'Notes · 3');
   check('unknown module id falls back to a plain chip', B.liveChipState('nope', ctxAll).text === 'nope' && B.liveChipState('nope', ctxAll).full === 'nope');
 }
 
@@ -171,6 +172,8 @@ check('formatUntil handles now, minutes, hours and days', B.formatUntil(0) === '
   const tip = B.chipTooltip(st);
   check('chipAriaLabel adds the action hint', aria.indexOf('Timer: "Study" ends in 02:00, 50% done. Click to open.') === 0 && /drag off the bar to detach/.test(aria));
   check('chipTooltip carries the full label and actions', tip.indexOf('Timer: "Study" ends in 02:00, 50% done — click to open') === 0 && /drag to reorder/.test(tip));
+  const notesLive = B.liveChipState('notes', { notes: [{}] });
+  check('Notes chip hints do not offer detach', B.chipTooltip(notesLive).indexOf('detach') === -1 && B.chipAriaLabel(notesLive).indexOf('detach') === -1 && /Notes: 1 note\. Click to open\. Drag to reorder\.$/.test(B.chipAriaLabel(notesLive)));
   check('chipAriaLabel handles a missing full text', B.chipAriaLabel({ text: 'Calc' }).indexOf('Calc. Click to open.') === 0 && B.chipTooltip(null).indexOf('Bar module') === 0);
   check('truncateChip leaves short labels alone', B.truncateChip('Timer · 02:00', 18).truncated === false && B.truncateChip('Timer · 02:00', 18).text === 'Timer · 02:00');
   const cut = B.truncateChip('Timer 3 · Study session · 02:00', 16);
@@ -282,10 +285,13 @@ check('edgePeekHit fires only at the display top edge', B.edgePeekHit(0, 0, 4) =
 
 /* ---------- icons ---------- */
 {
-  const ids = ['timer', 'alarm', 'stopwatch', 'reminders', 'calc', 'check', 'savedcheck'];
+  const ids = ['timer', 'alarm', 'stopwatch', 'reminders', 'calc', 'check', 'savedcheck', 'notes'];
   check('every bar module has a drawn icon', ids.every((id) => typeof B.ICONS[id] === 'string' && B.ICONS[id].length > 10));
   check('barIconSvg wraps the icon in an aria-hidden SVG', (() => { const svg = B.barIconSvg('timer'); return svg.indexOf('<svg') === 0 && svg.indexOf('aria-hidden="true"') > 0 && svg.indexOf(B.ICONS.timer) > 0; })());
   check('barIconSvg falls back to the timer icon', B.barIconSvg('nope') === B.barIconSvg('timer'));
+  const coreSrc = fs.readFileSync(require('path').join(__dirname, '..', 'app', 'app-core.js'), 'utf8');
+  const barSrc = fs.readFileSync(require('path').join(__dirname, '..', 'app', 'app-bar.js'), 'utf8');
+  check('notes is a bar module that cannot detach', coreSrc.includes("{ id: 'notes', label: 'Notes' }") && coreSrc.includes("notes: 'Notes'") && coreSrc.includes("BAR_FIXED_MODULES = ['notes']") && barSrc.includes('isBarFixedModule') && barSrc.includes('notes: state.notes') && barSrc.includes('Notes opens in the card, so it cannot detach into its own window.'));
 }
 
 /* ---------- small storage helper still works in tests ---------- */

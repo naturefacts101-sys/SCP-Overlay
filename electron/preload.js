@@ -105,6 +105,12 @@ contextBridge.exposeInMainWorld('overlay', {
     check: () => ipcRenderer.invoke('overlay:update-check'),
     download: () => ipcRenderer.invoke('overlay:update-download'),
     install: (options) => ipcRenderer.invoke('overlay:update-install', options && typeof options === 'object' ? options : {}),
+    setAutoCheck: (config) => {
+      const c = config && typeof config === 'object' ? config : {};
+      const raw = c.intervalMinutes;
+      const n = raw === null || raw === undefined || raw === '' ? NaN : Number(raw);
+      return ipcRenderer.invoke('overlay:update-auto', { enabled: c.enabled !== false, intervalMinutes: Number.isFinite(n) ? n : null });
+    },
     onStatus: (callback) => listen('overlay:update-status', callback),
   },
   onDisplayChange: (callback) => listen('overlay:display-changed', callback),

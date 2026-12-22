@@ -10,6 +10,10 @@ function isDetached(id) {
   return Boolean(settings.bar.detached[id]);
 }
 
+function isBarFixedModule(id) {
+  return typeof BAR_FIXED_MODULES !== 'undefined' && BAR_FIXED_MODULES.indexOf(id) >= 0;
+}
+
 function barModuleText(id) {
   const meta = MODULES.find((module) => module.id === id);
   const short = BAR_SHORT[id] || (meta ? meta.label : id);
@@ -28,7 +32,7 @@ function barModuleText(id) {
 function visibleBarModules() {
   const list = Array.isArray(settings.bar.modules) ? settings.bar.modules : [];
   if (settings.bar.hideIdle === false) return list.slice();
-  const snap = { timers: state.timers, alarms: state.alarms, stopwatch: sw, reminders: state.reminders, calc: state.calc, check: state.check };
+  const snap = { timers: state.timers, alarms: state.alarms, stopwatch: sw, reminders: state.reminders, calc: state.calc, check: state.check, notes: state.notes };
   return list.filter((id) => {
     if (settings.bar.open === id) return true;
     if (window.OverlayOverhaul && typeof OverlayOverhaul.moduleHasActivity === 'function') return OverlayOverhaul.moduleHasActivity(id, snap);
@@ -50,7 +54,9 @@ function renderBar() {
     btn.className = `bar-mod${active ? ' active' : ''}`;
     btn.dataset.module = id;
     btn.textContent = barModuleText(id);
-    btn.title = `${meta.label} — click to open, drag to reorder, drag off the bar to detach`;
+    btn.title = isBarFixedModule(id)
+      ? `${meta.label} — click to open, drag to reorder`
+      : `${meta.label} — click to open, drag to reorder, drag off the bar to detach`;
     btn.addEventListener('click', () => {
       if (barDragSuppress) return;
       openModule(id);
@@ -158,10 +164,14 @@ function renderBarEditor() {
     chip.className = 'bar-chip';
     const first = index === 0;
     const last = index === settings.bar.modules.length - 1;
-    chip.innerHTML = `<span>${esc(meta.label)}</span><button type="button" data-move="left" aria-label="Move ${esc(meta.label)} left" title="Move left"${first ? ' disabled' : ''}>‹</button><button type="button" data-move="right" aria-label="Move ${esc(meta.label)} right" title="Move right"${last ? ' disabled' : ''}>›</button><button type="button" data-detach aria-label="Detach ${esc(meta.label)}" title="Detach ${esc(meta.label)}">⤴</button><button type="button" data-remove aria-label="Remove ${esc(meta.label)}" title="Remove from the bar">×</button>`;
+    const detachBtn = isBarFixedModule(id)
+      ? ''
+      : `<button type="button" data-detach aria-label="Detach ${esc(meta.label)}" title="Detach ${esc(meta.label)}">⤴</button>`;
+    chip.innerHTML = `<span>${esc(meta.label)}</span><button type="button" data-move="left" aria-label="Move ${esc(meta.label)} left" title="Move left"${first ? ' disabled' : ''}>‹</button><button type="button" data-move="right" aria-label="Move ${esc(meta.label)} right" title="Move right"${last ? ' disabled' : ''}>›</button>${detachBtn}<button type="button" data-remove aria-label="Remove ${esc(meta.label)}" title="Remove from the bar">×</button>`;
     chip.querySelector('[data-move="left"]').addEventListener('click', () => moveBarModule(id, -1));
     chip.querySelector('[data-move="right"]').addEventListener('click', () => moveBarModule(id, 1));
-    chip.querySelector('[data-detach]').addEventListener('click', () => detachModule(id));
+    const detachEl = chip.querySelector('[data-detach]');
+    if (detachEl) detachEl.addEventListener('click', () => detachModule(id));
     chip.querySelector('[data-remove]').addEventListener('click', () => {
       settings.bar.modules = settings.bar.modules.filter((item) => item !== id);
       if (settings.bar.open === id) settings.bar.open = null;
@@ -381,7 +391,7 @@ function renderDetachButtons() {
   const host = $('detachButtons');
   if (!host) return;
   host.innerHTML = '';
-  MODULES.forEach((meta) => {
+  MODULES.filter((meta) => !isBarFixedModule(meta.id)).forEach((meta) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'bar-add';
@@ -437,6 +447,10 @@ function barHint(text) {
 
 async function detachModule(id, point, from) {
   if (!MODULES.some((module) => module.id === id)) return;
+  if (isBarFixedModule(id)) {
+    barHint('Notes opens in the card, so it cannot detach into its own window.');
+    return;
+  }
   if (!OVERLAY || !OVERLAY.detachModule) {
     barHint('Detached windows work in the desktop app only.');
     return;
@@ -655,6 +669,7 @@ function beginBarDrag(event, id) {
       ? moveEvent.clientY < rect.top - 28 || moveEvent.clientY > rect.bottom + 28 || moveEvent.clientX < rect.left - 80 || moveEvent.clientX > rect.right + 80
       : true;
     if (outside && Math.hypot(dx, dy) > 42) {
+      if (isBarFixedModule(id)) return;
       detaching = true;
       if (reordered) applyOrder(originalOrder);
       reordered = false;
@@ -776,6 +791,8 @@ function setBarCollapsed(collapsed) {
 function setBarEnabled(enabled) {
   settings.bar.enabled = Boolean(enabled);
   if (settings.bar.enabled && typeof notesUi !== 'undefined' && notesUi.big) closeNotesBig();
+  /* A "leave bar mode" hint makes no sense after bar mode is off. */
+  if (!settings.bar.enabled && typeof notesUi !== 'undefined' && typeof setNotesStatus === 'function' && /Leave bar mode/.test(notesUi.status || '')) setNotesStatus('', '');
   settings.bar.collapsed = settings.bar.enabled;
   settings.bar.open = null;
   save();

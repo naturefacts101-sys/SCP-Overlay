@@ -8,12 +8,19 @@
 
 const fs = require('fs');
 const os = require('os');
+const path = require('path');
+const Shared = require('../app/shared.js');
 
 const STATUS_CHANNEL = 'overlay:update-status';
 const STARTUP_CHECK_MS = 12000;
 const PROGRESS_GAP_MS = 250;
 const RELEASE_NOTE_LIMIT = 4000;
 const DISK_CACHE_MS = 10000;
+const PATH_LIMIT = 260;
+const UPDATE_DIR_NAME = 'overlay-study-tool-updater';
+const AUTO_CHECK_DEFAULT_MINUTES = Shared.UPDATE_AUTO_CHECK_DEFAULT_MINUTES;
+const AUTO_CHECK_MIN_MINUTES = Shared.UPDATE_AUTO_CHECK_MIN_MINUTES;
+const AUTO_CHECK_MAX_MINUTES = Shared.UPDATE_AUTO_CHECK_MAX_MINUTES;
 
 function cleanVersion(value) {
   const text = String(value == null ? '' : value).trim();
@@ -76,6 +83,51 @@ function releaseChannel(version) {
   return /-[0-9A-Za-z]/.test(String(version || '')) ? 'pre' : 'stable';
 }
 
+/* File path helpers. The update download folder follows electron-updater:
+   the app cache folder plus updaterCacheDirName from app-update.yml, then
+   a "pending" subfolder for the installer file. */
+function cleanPath(value) {
+  return String(value == null ? '' : value).trim().slice(0, PATH_LIMIT);
+}
+
+function appCacheBase(platform, env, homedir) {
+  const vars = env && typeof env === 'object' ? env : {};
+  let home = String(homedir || '');
+  if (!home) {
+    try {
+      home = typeof os.homedir === 'function' ? os.homedir() : '';
+    } catch (err) {
+      home = '';
+    }
+  }
+  if (platform === 'win32') return String(vars.LOCALAPPDATA || '') || path.join(home, 'AppData', 'Local');
+  if (platform === 'darwin') return path.join(home, 'Library', 'Caches');
+  return String(vars.XDG_CACHE_HOME || '') || path.join(home, '.cache');
+}
+
+function readUpdaterCacheDirName(resourcesPath) {
+  if (!resourcesPath) return '';
+  try {
+    const text = fs.readFileSync(path.join(String(resourcesPath), 'app-update.yml'), 'utf8');
+    const match = /^updaterCacheDirName:\s*['"]?([A-Za-z0-9._-]{1,80})['"]?\s*$/m.exec(text);
+    const name = match ? match[1] : '';
+    return name && !name.startsWith('.') ? name : '';
+  } catch (err) {
+    return '';
+  }
+}
+
+function updateCacheDir(options) {
+  const o = options && typeof options === 'object' ? options : {};
+  const name = readUpdaterCacheDirName(o.resourcesPath) || UPDATE_DIR_NAME;
+  const base = appCacheBase(o.platform || process.platform, o.env || process.env, o.homedir);
+  return cleanPath(base ? path.join(base, name) : '');
+}
+
+function normalizeAutoCheckMinutes(value) {
+  return Shared.normalizeUpdateAutoCheckMinutes(value);
+}
+
 function diskSpace(dir) {
   try {
     if (!dir || typeof fs.statfsSync !== 'function') return null;
@@ -105,13 +157,33 @@ function createUpdater(options) {
   const log = typeof opts.log === 'function' ? opts.log : () => {};
   const load = typeof opts.loadAutoUpdater === 'function' ? opts.loadAutoUpdater : loadElectronUpdater;
   const current = cleanVersion(app && typeof app.getVersion === 'function' ? app.getVersion() : '') || '0.0.0';
+  const timers = opts.timers && typeof opts.timers === 'object' ? opts.timers : null;
+  const setTimer = timers && typeof timers.setTimeout === 'function' ? timers.setTimeout : setTimeout;
+  const clearTimer = timers && typeof timers.clearTimeout === 'function' ? timers.clearTimeout : clearTimeout;
+  const setRepeat = timers && typeof timers.setInterval === 'function' ? timers.setInterval : setInterval;
+  const clearRepeat = timers && typeof timers.clearInterval === 'function' ? timers.clearInterval : clearInterval;
 
-  let dataDir = '';
-  try {
-    if (app && typeof app.getPath === 'function') dataDir = String(app.getPath('userData') || '').slice(0, 260);
-  } catch (err) {
-    dataDir = '';
+  function appPath(key) {
+    try {
+      return app && typeof app.getPath === 'function' ? String(app.getPath(key) || '').trim() : '';
+    } catch (err) {
+      return '';
+    }
   }
+  const dataDir = cleanPath(appPath('userData'));
+  const exeFull = appPath('exe');
+  const exePath = cleanPath(exeFull);
+  const installDir = exeFull ? cleanPath(path.dirname(exeFull)) : '';
+  const backupsDir = dataDir ? cleanPath(path.join(dataDir, 'backups')) : '';
+  const mediaDir = dataDir ? cleanPath(path.join(dataDir, 'media')) : '';
+  const logFile = dataDir ? cleanPath(path.join(dataDir, 'overlay-errors.log')) : '';
+  const updateCache = updateCacheDir({
+    platform: opts.platform || process.platform,
+    env: opts.env || process.env,
+    homedir: opts.homedir,
+    resourcesPath: opts.resourcesPath !== undefined ? opts.resourcesPath : process.resourcesPath,
+  });
+  const updateDir = updateCache ? cleanPath(path.join(updateCache, 'pending')) : '';
   let diskCache = { at: 0, freeBytes: null };
   function freeBytesNow() {
     if (diskCache.freeBytes != null && Date.now() - diskCache.at < DISK_CACHE_MS) return diskCache.freeBytes;
@@ -130,6 +202,10 @@ function createUpdater(options) {
   let updater = null;
   let wired = false;
   let startupTimer = null;
+  let intervalTimer = null;
+  let checkedOnce = false;
+  let autoEnabled = true;
+  let autoMinutes = AUTO_CHECK_DEFAULT_MINUTES;
   let lastProgressAt = 0;
   let installRequested = false;
   const info = {
@@ -171,6 +247,14 @@ function createUpdater(options) {
       releaseNotes: info.releaseNotes,
       channel: info.channel || releaseChannel(info.latest || info.current),
       dataDir,
+      backupsDir,
+      mediaDir,
+      logFile,
+      exePath,
+      installDir,
+      updateDir,
+      updateFile: updateDir && info.latest ? cleanPath(path.join(updateDir, `Overlay-Setup-${info.latest}.exe`)) : '',
+      autoCheck: { enabled: autoEnabled, intervalMinutes: autoMinutes, startupPending: Boolean(startupTimer) },
       freeBytes: info.state === 'disabled' ? null : freeBytesNow(),
       build: {
         version: info.current,
@@ -325,6 +409,7 @@ function createUpdater(options) {
   }
 
   async function check() {
+    checkedOnce = true;
     const up = ensure();
     if (!up) return { ok: false, error: info.message || 'disabled', status: snapshot() };
     if (info.state === 'checking' || info.state === 'downloading' || info.state === 'downloaded') {
@@ -383,22 +468,57 @@ function createUpdater(options) {
     return { ok: true, status: snapshot() };
   }
 
+  function clearStartupTimer() {
+    if (startupTimer != null) clearTimer(startupTimer);
+    startupTimer = null;
+  }
+
+  function clearIntervalTimer() {
+    if (intervalTimer != null) clearRepeat(intervalTimer);
+    intervalTimer = null;
+  }
+
   function scheduleStartupCheck(delayMs) {
-    clearTimeout(startupTimer);
+    clearStartupTimer();
     const wait = Number.isFinite(Number(delayMs)) ? Math.max(0, Number(delayMs)) : STARTUP_CHECK_MS;
-    startupTimer = setTimeout(() => {
+    startupTimer = setTimer(() => {
       startupTimer = null;
       check();
     }, wait);
     if (startupTimer && typeof startupTimer.unref === 'function') startupTimer.unref();
   }
 
-  function destroy() {
-    clearTimeout(startupTimer);
-    startupTimer = null;
+  /* Auto check setting from the Update panel. enabled: false stops all timed
+     checks. The first check runs 12 seconds after start; later checks run at
+     the chosen interval (15 minutes to 7 days). A change of interval does not
+     add a new startup check after the first check has run. */
+  function setAutoCheck(options) {
+    const o = options && typeof options === 'object' ? options : {};
+    autoEnabled = !(o.enabled === false || o.enabled === 0 || o.enabled === 'false' || o.enabled === '0');
+    autoMinutes = normalizeAutoCheckMinutes(o.intervalMinutes);
+    clearIntervalTimer();
+    if (!autoEnabled || gate()) {
+      clearStartupTimer();
+    } else if (!startupTimer && !checkedOnce) {
+      /* Keep a start check that the app already scheduled, so the first check
+         stays 12 seconds after app start instead of restarting on page load. */
+      scheduleStartupCheck(STARTUP_CHECK_MS);
+    }
+    if (autoEnabled && !gate()) {
+      intervalTimer = setRepeat(() => {
+        check();
+      }, autoMinutes * 60000);
+      if (intervalTimer && typeof intervalTimer.unref === 'function') intervalTimer.unref();
+    }
+    return snapshot();
   }
 
-  return { status, check, download, install, scheduleStartupCheck, destroy, snapshot };
+  function destroy() {
+    clearStartupTimer();
+    clearIntervalTimer();
+  }
+
+  return { status, check, download, install, scheduleStartupCheck, setAutoCheck, destroy, snapshot };
 }
 
 module.exports = {
@@ -411,6 +531,16 @@ module.exports = {
   releaseFileSize,
   releaseChannel,
   diskSpace,
+  cleanPath,
+  appCacheBase,
+  readUpdaterCacheDirName,
+  updateCacheDir,
+  normalizeAutoCheckMinutes,
   STATUS_CHANNEL,
   STARTUP_CHECK_MS,
+  PATH_LIMIT,
+  UPDATE_DIR_NAME,
+  AUTO_CHECK_DEFAULT_MINUTES,
+  AUTO_CHECK_MIN_MINUTES,
+  AUTO_CHECK_MAX_MINUTES,
 };

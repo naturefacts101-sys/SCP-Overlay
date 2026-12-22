@@ -110,7 +110,7 @@ const fakeElectron = {
     on: (ev, cb) => appEvents.on(ev, cb),
     quit: () => { quitCalled = true; },
     setName: () => {},
-    getPath: () => path.join(TMP, 'userData'),
+    getPath: (key) => (key === 'exe' ? path.join(TMP, 'Programs', 'Overlay', 'Overlay.exe') : path.join(TMP, 'userData')),
     getVersion: () => '2.8.0',
     isPackaged: true,
     requestSingleInstanceLock: () => true,
@@ -281,6 +281,12 @@ const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
   check('preload rejects null drag points on bar drag', lastCall().channel === 'overlay:bar-drag-start' && lastCall().args[0].label === 'Timer' && lastCall().args[0].point === null, lastCall());
   preloadApi.barDragMove({ x: '10', y: '20' });
   check('preload passes finite drag points', JSON.stringify(lastCall().args[0]) === JSON.stringify({ x: 10, y: 20 }), lastCall());
+  preloadApi.updates.setAutoCheck({ enabled: true, intervalMinutes: 30 });
+  check('preload passes the auto check setting to main', lastCall().channel === 'overlay:update-auto' && lastCall().args[0].enabled === true && lastCall().args[0].intervalMinutes === 30, lastCall());
+  preloadApi.updates.setAutoCheck({ enabled: false, intervalMinutes: 'bad' });
+  check('preload cleans the auto check payload', lastCall().args[0].enabled === false && lastCall().args[0].intervalMinutes === null, lastCall());
+  preloadApi.updates.setAutoCheck({ enabled: true });
+  check('preload leaves a missing auto check interval empty', lastCall().args[0].enabled === true && lastCall().args[0].intervalMinutes === null, lastCall());
   const exposedKeys = new Set(Object.keys(preloadApi));
   const missingKeys = new Set();
   fs.readdirSync(path.join(process.cwd(), 'app')).filter((f) => f.endsWith('.js')).forEach((file) => {
@@ -289,7 +295,7 @@ const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
       if (!exposedKeys.has(match[1])) missingKeys.add(`${file}:${match[1]}`);
     }
     for (const match of text.matchAll(/\bOVERLAY\.updates\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
-      if (!['status', 'check', 'download', 'install', 'onStatus'].includes(match[1])) missingKeys.add(`${file}:updates.${match[1]}`);
+      if (!['status', 'check', 'download', 'install', 'setAutoCheck', 'onStatus'].includes(match[1])) missingKeys.add(`${file}:updates.${match[1]}`);
     }
   });
   check('every OVERLAY method used by the app exists in preload', missingKeys.size === 0, Array.from(missingKeys));
@@ -1016,6 +1022,14 @@ const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
   delete process.env.PORTABLE_EXECUTABLE_FILE;
   up = await invoke('overlay:update-status');
   check('update status returns to idle when the gate is off', up.status.state === 'idle', up);
+  up = await invoke('overlay:update-auto', { enabled: true, intervalMinutes: 30 });
+  check(
+    'auto check setting reaches the updater and reports file paths',
+    up && up.ok === true && up.status.backupsDir === path.join(TMP, 'userData', 'backups') && up.status.mediaDir === path.join(TMP, 'userData', 'media') && up.status.logFile === path.join(TMP, 'userData', 'overlay-errors.log') && up.status.exePath === path.join(TMP, 'Programs', 'Overlay', 'Overlay.exe') && up.status.installDir === path.join(TMP, 'Programs', 'Overlay') && /[\\/]pending$/.test(up.status.updateDir) && up.status.autoCheck.enabled === true && up.status.autoCheck.intervalMinutes === 30,
+    up && up.status
+  );
+  up = await invoke('overlay:update-auto', { enabled: false });
+  check('auto check can be turned off from the page', up && up.ok === true && up.status.state === 'idle', up && up.status);
 
   // ---- Splash fallback paths ----
   const clearWindows = () => FakeWindow.all.forEach((w) => { if (!w.destroyed) w.destroy(); });

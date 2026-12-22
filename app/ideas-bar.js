@@ -25,7 +25,7 @@
   const UNDO_KEY = 'bar_order_undo';
   const UNDO_TTL = 20000;
   const DEFAULT_PREFS = { singleRow: false, autoClose: true, autoCloseSec: 15, peekEdge: true, snapDrag: true };
-  const SHORT = { timer: 'Timer', alarm: 'Alarm', stopwatch: 'Watch', reminders: 'Remind', calc: 'Calc', check: 'Lists', savedcheck: 'Saved' };
+  const SHORT = { timer: 'Timer', alarm: 'Alarm', stopwatch: 'Watch', reminders: 'Remind', calc: 'Calc', check: 'Lists', savedcheck: 'Saved', notes: 'Notes' };
 
   /* ---------- small pure helpers ---------- */
 
@@ -196,6 +196,16 @@
     return n > 0 ? `${label} · ${n}` : label;
   }
 
+  function notesCount(notes) {
+    return Array.isArray(notes) ? notes.length : 0;
+  }
+
+  function notesChipText(notes, short) {
+    const label = short || SHORT.notes;
+    const n = notesCount(notes);
+    return n > 0 ? `${label} · ${n}` : label;
+  }
+
   function timerChipState(timers, nowMs) {
     const now = Number(nowMs);
     const running = (Array.isArray(timers) ? timers : []).filter((t) => t && t.running);
@@ -306,19 +316,30 @@
       return Object.assign(base, { text: `${short} · ${n}`, full: `Saved lists: ${n} saved.`, aria: `Saved lists: ${n} saved.` });
     }
 
+    if (id === 'notes') {
+      const text = notesChipText(c.notes, short);
+      const n = notesCount(c.notes);
+      if (!n) return Object.assign(base, { text, full: 'Notes: no notes yet.', aria: 'Notes, no notes yet.' });
+      const noun = n === 1 ? 'note' : 'notes';
+      const full = `Notes: ${n} ${noun}.`;
+      return Object.assign(base, { text, full, aria: full });
+    }
+
     return base;
   }
 
   function chipAriaLabel(state) {
     const st = state || {};
     const full = String(st.full || st.text || 'Bar module').replace(/\.?$/, '.');
-    return `${full} Click to open. Drag to reorder, or drag off the bar to detach.`;
+    const tail = st.id === 'notes' ? 'Click to open. Drag to reorder.' : 'Click to open. Drag to reorder, or drag off the bar to detach.';
+    return `${full} ${tail}`;
   }
 
   function chipTooltip(state) {
     const st = state || {};
     const full = String(st.full || st.text || 'Bar module').replace(/\.?$/, '');
-    return `${full} — click to open, drag to reorder, drag off the bar to detach`;
+    const tail = st.id === 'notes' ? ' — click to open, drag to reorder' : ' — click to open, drag to reorder, drag off the bar to detach';
+    return `${full}${tail}`;
   }
 
   function truncateChip(label, max) {
@@ -529,6 +550,7 @@
     calc: '<rect x="5" y="3.4" width="14" height="17.2" rx="1.8"/><path d="M8 7.4h8M8.4 11.6h.2M12 11.6h.2M15.6 11.6h.6M8.4 15.2h.2M12 15.2h.2M15.6 15.2h.6M8.4 18.4h.2M12 18.4h.2M15.6 18.4h.6"/>',
     check: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M7.8 12.2l2.8 2.8 5.6-6.2"/>',
     savedcheck: '<path d="M8.2 6.4h11M8.2 12h11M8.2 17.6h11M4.2 6.4h.2M4.2 12h.2M4.2 17.6h.2"/>',
+    notes: '<path d="M6 3.8h8.6l3.4 3.4v13H6z"/><path d="M14.6 3.8v3.4H18M9 11h6M9 14.4h6M9 17.8h4"/>',
   };
 
   function barIconSvg(id) {
@@ -557,6 +579,8 @@
     calcChipText,
     savedListsCount,
     savedListsChipText,
+    notesCount,
+    notesChipText,
     timerChipState,
     timerChipText,
     dueReminderFallback,
@@ -657,6 +681,7 @@
       dueCount,
       calc: st.calc,
       check: st.check || {},
+      notes: st.notes || [],
       tools: window.Tools || null,
       alarmApi,
       alarmSide,

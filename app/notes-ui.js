@@ -65,6 +65,9 @@ function firstNoteImageId(note) {
 
 function renderNotes() {
   document.body.classList.toggle('nt-compact', Boolean(settings.notes && settings.notes.cardDensity === 'compact'));
+  /* A card folder page is always view-only, so it also hides the notes tools bar. */
+  const cardReadPage = !notesUi.big && Boolean((notesUi.activeNoteId && noteCardReadOnly()) || notesUi.activeFolderPageId);
+  document.body.classList.toggle('nt-card-read', cardReadPage);
   const count = $('noteCount');
   if (count) count.textContent = String(state.notes.length);
   if (!notesUi.big) renderCardNotes();
@@ -221,6 +224,17 @@ function chipSelectValue(btn) {
   return raw;
 }
 
+function closeCardNotePage() {
+  notesUi.activeNoteId = null;
+  notesUi.activeFolderPageId = null;
+  notesUi.webView = false;
+  notesUi.lineEdit = null;
+  notesUi.pendingHtml = null;
+  notesUi.status = '';
+  noteNavReset();
+  renderNotes();
+}
+
 function renderCardNotes() {
   const host = $('notesCardHost');
   if (!host) return;
@@ -228,6 +242,11 @@ function renderCardNotes() {
   if (active) {
     host.innerHTML = '';
     buildNoteEditor(host, active, { big: false });
+    return;
+  }
+  const pageFolder = notesUi.activeFolderPageId ? folderById(notesUi.activeFolderPageId) : null;
+  if (pageFolder) {
+    renderCardFolderPage(host, pageFolder);
     return;
   }
   host.innerHTML = `
@@ -1087,32 +1106,33 @@ function renderBigNotes() {
 
 /* ---------- Folder page (disambiguation) ---------- */
 
-function folderPageNoteHtml(note) {
+function folderPageNoteHtml(note, opts) {
   const path = folderPathOfNote(note);
+  const actions = !(opts && opts.actions === false);
   return `<div class="nt-fp-note-row">
     <button class="nt-fp-note" type="button" data-fp-note="${esc(note.id)}" title="Open note">
       <span class="nt-fp-note-title">${note.pinned ? '★ ' : ''}${note.locked ? '▣ ' : ''}${esc(noteTitle(note))}</span>
       <span class="nt-fp-note-snip">${esc(noteSnippet(note))}</span>
       <span class="nt-fp-note-meta">${path ? `${esc(path)} · ` : ''}${esc(noteDate(note.updatedAt))}${note.locked ? ' · Saved' : ''}</span>
-    </button>
+    </button>${
+      actions
+        ? `
     <span class="nt-fp-note-acts">
       <button class="nt-icon-btn" type="button" data-fp-dup="${esc(note.id)}" title="Duplicate note" aria-label="Duplicate note">⧉</button>
       <button class="nt-icon-btn danger" type="button" data-fp-del="${esc(note.id)}" title="${note.locked ? 'Unlock the note before you delete it' : 'Delete note'}" aria-label="Delete note" ${note.locked ? 'disabled' : ''}>×</button>
-    </span>
+    </span>`
+        : ''
+    }
   </div>`;
 }
 
-function folderPageNotesHtml(notes) {
-  return `<div class="nt-fp-list">${notes.map(folderPageNoteHtml).join('')}</div>`;
+function folderPageNotesHtml(notes, opts) {
+  return `<div class="nt-fp-list">${notes.map((note) => folderPageNoteHtml(note, opts)).join('')}</div>`;
 }
 
-/* The folder page lists every note in this folder and its subfolders. */
-function renderFolderPage(main, folder) {
-  const direct = sortedNotes(state.notes.filter((note) => note.folderId === folder.id));
-  const children = folderChildren(folder.id);
-  const total = direct.length + children.reduce((sum, child) => sum + folderNoteCount(child.id), 0);
+function folderCrumbsHtml(folder) {
   const pathIds = folderPathIds(folder.id);
-  const crumbs = pathIds
+  return pathIds
     .map((id, index) => {
       const item = folderById(id);
       if (!item) return '';
@@ -1120,11 +1140,17 @@ function renderFolderPage(main, folder) {
       return `<button class="nt-fp-crumb" type="button" data-fp-folder="${esc(item.id)}" title="Open the folder page for ${esc(item.name)}">${esc(item.name)}</button><span class="nt-fp-crumb-sep" aria-hidden="true">/</span>`;
     })
     .join('');
+}
+
+function folderPageSectionsHtml(folder, opts) {
+  const options = opts && typeof opts === 'object' ? opts : {};
+  const direct = sortedNotes(state.notes.filter((note) => note.folderId === folder.id));
+  const children = folderChildren(folder.id);
   const sections = [];
   if (direct.length) {
     sections.push(`<section class="nt-fp-section" data-fp-section="direct">
       <div class="nt-fp-section-head"><span class="nt-fp-section-title">In this folder</span><span class="nt-fp-count">${direct.length}</span></div>
-      ${folderPageNotesHtml(direct)}
+      ${folderPageNotesHtml(direct, options)}
     </section>`);
   }
   children.forEach((child) => {
@@ -1135,26 +1161,22 @@ function renderFolderPage(main, folder) {
           <span class="nt-fp-child-name">${esc(child.name)}</span><span class="nt-fp-count">${childNotes.length}</span><span class="nt-fp-child-go">Folder page →</span>
         </button>
       </div>
-      ${childNotes.length ? folderPageNotesHtml(childNotes) : '<p class="nt-fp-empty">No notes in this subfolder yet.</p>'}
+      ${childNotes.length ? folderPageNotesHtml(childNotes, options) : '<p class="nt-fp-empty">No notes in this subfolder yet.</p>'}
     </section>`);
   });
   if (!direct.length && !children.length) {
-    sections.push('<p class="nt-fp-empty">No notes in this folder yet. Press + New note here to make one.</p>');
+    sections.push(`<p class="nt-fp-empty">${esc(options.emptyText || 'No notes in this folder yet. Press + New note here to make one.')}</p>`);
   }
-  const folderDot = folder.color ? `<span class="nt-fp-dot" style="background:${esc(folder.color)}" aria-hidden="true"></span>` : '';
-  main.innerHTML = `<div class="nt-folder-page" data-role="folderPage" data-folder-page-id="${esc(folder.id)}">
-    <div class="nt-nav-back-row"><button class="btn slim nt-nav-back" type="button" data-role="navBack" data-ed="navBack" hidden></button></div>
-    <div class="nt-fp-crumbs">${crumbs}</div>
-    <div class="nt-fp-head">
-      <div class="nt-fp-badge">Folder page · Disambiguation</div>
-      <h2 class="nt-fp-title">${folderDot}${esc(folder.name)}</h2>
-      <p class="nt-fp-sub">${total} ${total === 1 ? 'note' : 'notes'} ${children.length ? 'in this folder and its subfolders' : 'in this folder'}. Link to this page from a note with Insert link → Folder page, or type [[folder:${esc(folder.name)}|words]].</p>
-      <div class="nt-fp-actions"><button class="btn primary" type="button" data-fp-new>+ New note here</button><button class="btn" type="button" data-fp-export title="Export this folder and its subfolders as Markdown or ZIP">Export folder…</button><button class="btn" type="button" data-fp-color title="Pick a colour for this folder">Colour…</button></div>
-    </div>
-    ${sections.join('')}
-  </div>`;
+  return sections.join('');
+}
+
+function bindFolderPageEvents(main, folder) {
   const back = main.querySelector('[data-role="navBack"]');
   if (back) back.addEventListener('click', () => noteNavBack());
+  const listBtn = main.querySelector('[data-fp-list]');
+  if (listBtn) listBtn.addEventListener('click', () => closeCardNotePage());
+  const bigBtn = main.querySelector('[data-fp-big]');
+  if (bigBtn) bigBtn.addEventListener('click', () => openFolderPageBig(folder));
   const newBtn = main.querySelector('[data-fp-new]');
   if (newBtn) newBtn.addEventListener('click', () => createNote(folder.id));
   const exportBtn = main.querySelector('[data-fp-export]');
@@ -1183,6 +1205,73 @@ function renderFolderPage(main, folder) {
   updateBackPills();
 }
 
+/* The folder page lists every note in this folder and its subfolders. */
+function renderFolderPage(main, folder) {
+  const direct = state.notes.filter((note) => note.folderId === folder.id);
+  const children = folderChildren(folder.id);
+  const total = direct.length + children.reduce((sum, child) => sum + folderNoteCount(child.id), 0);
+  const folderDot = folder.color ? `<span class="nt-fp-dot" style="background:${esc(folder.color)}" aria-hidden="true"></span>` : '';
+  main.innerHTML = `<div class="nt-folder-page" data-role="folderPage" data-folder-page-id="${esc(folder.id)}">
+    <div class="nt-nav-back-row"><button class="btn slim nt-nav-back" type="button" data-role="navBack" data-ed="navBack" hidden></button></div>
+    <div class="nt-fp-crumbs">${folderCrumbsHtml(folder)}</div>
+    <div class="nt-fp-head">
+      <div class="nt-fp-badge">Folder page · Disambiguation</div>
+      <h2 class="nt-fp-title">${folderDot}${esc(folder.name)}</h2>
+      <p class="nt-fp-sub">${total} ${total === 1 ? 'note' : 'notes'} ${children.length ? 'in this folder and its subfolders' : 'in this folder'}. Link to this page from a note with Insert link → Folder page, or type [[folder:${esc(folder.name)}|words]].</p>
+      <div class="nt-fp-actions"><button class="btn primary" type="button" data-fp-new>+ New note here</button><button class="btn" type="button" data-fp-export title="Export this folder and its subfolders as Markdown or ZIP">Export folder…</button><button class="btn" type="button" data-fp-color title="Pick a colour for this folder">Colour…</button></div>
+    </div>
+    ${folderPageSectionsHtml(folder)}
+  </div>`;
+  bindFolderPageEvents(main, folder);
+}
+
+/* Card folder page: the same list, shaped like a read-only note. */
+function renderCardFolderPage(host, folder) {
+  const direct = state.notes.filter((note) => note.folderId === folder.id);
+  const children = folderChildren(folder.id);
+  const total = direct.length + children.reduce((sum, child) => sum + folderNoteCount(child.id), 0);
+  const folderDot = folder.color ? `<span class="nt-fp-dot" style="background:${esc(folder.color)}" aria-hidden="true"></span>` : '';
+  const summary = `${total} ${total === 1 ? 'note' : 'notes'} ${children.length ? 'in this folder and its subfolders' : 'in this folder'}. Click a note to read it.`;
+  host.innerHTML = `<div class="nt-editor nt-card-note nt-card-fp${noteCardReadOnly() ? ' locked' : ''}" data-role="cardFolderPage" data-folder-page-id="${esc(folder.id)}">
+    <div class="nt-nav-back-row"><button class="btn slim nt-nav-back" type="button" data-role="navBack" data-ed="navBack" hidden></button></div>
+    <div class="nt-ed-head">
+      <button class="btn nt-back-btn" type="button" data-fp-list>‹ Notes</button>
+      <div class="nt-title-static" data-role="titleStatic">${folderDot}${esc(folder.name)}</div>
+      <div class="nt-ed-actions">
+        <button class="btn primary" type="button" data-fp-big title="Open this folder page in Big view to add notes or change the folder">Big view</button>
+      </div>
+    </div>
+    <div class="nt-ed-meta">
+      <span class="nt-fp-crumbs nt-card-fp-crumbs">${folderCrumbsHtml(folder)}</span>
+      <span>${total} ${total === 1 ? 'note' : 'notes'}</span>
+      <span class="nt-fp-badge">Folder page · Disambiguation</span>
+    </div>
+    <div class="nt-work">
+      <div class="nt-canvas">
+        <p class="nt-fp-sub">${esc(summary)}</p>
+        ${folderPageSectionsHtml(folder, { actions: false, emptyText: 'No notes in this folder yet. Open Big view to add notes.' })}
+        <p class="nt-ed-foot">Folder page. Link to this page from a note with Insert link → Folder page, or type [[folder:${esc(folder.name)}|words]].</p>
+        <p class="nt-status" data-role="edStatus">${esc(notesUi.status)}</p>
+      </div>
+    </div>
+  </div>`;
+  bindFolderPageEvents(host, folder);
+}
+
+async function openFolderPageBig(folder) {
+  if (!folder) return;
+  if (settings.bar && settings.bar.enabled && settings.bar.collapsed) {
+    setNotesStatus('Leave bar mode to open the Big view.', '');
+    return;
+  }
+  notesUi.activeNoteId = null;
+  notesUi.activeFolderPageId = folder.id;
+  notesUi.activeFolderId = folder.id;
+  notesUi.lineEdit = null;
+  notesUi.pendingHtml = null;
+  await openNotesBig(true);
+}
+
 function openInternalPageNote(id) {
   openInternalTarget('note', id);
 }
@@ -1191,7 +1280,7 @@ function openInternalPageNote(id) {
 
 function startLineEdit(note, blockId, line) {
   const block = findBlockById(note.blocks, blockId);
-  if (!block || block.type !== 'text' || note.locked) return;
+  if (!block || block.type !== 'text' || noteIsReadOnly(note)) return;
   const lines = String(block.text || '').replace(/\r\n?/g, '\n').split('\n');
   const at = clamp(Number(line) || 0, 0, lines.length - 1);
   notesUi.lineEdit = { noteId: note.id, blockId, line: at, selStart: lines[at].length, selEnd: lines[at].length };
@@ -1238,15 +1327,17 @@ function scrollToOutlineHeading(blockId, line) {
 function buildNoteEditor(host, note, opts) {
   const big = Boolean(opts && opts.big);
   const locked = Boolean(note.locked);
+  const cardRead = !big && noteCardReadOnly();
+  const readOnly = locked || cardRead;
   const root = document.createElement('div');
-  root.className = `nt-editor${locked ? ' locked' : ''}`;
+  root.className = `nt-editor${readOnly ? ' locked' : ''}${cardRead ? ' nt-card-read' : ''}`;
   root.dataset.noteId = note.id;
   root.dataset.role = 'noteEditor';
   const shownTitle = noteTitle(note);
-  const titleHtml = locked
+  const titleHtml = readOnly
     ? `<div class="nt-title-static" data-role="titleStatic">${esc(shownTitle)}</div>`
     : `<input class="nt-title-input" type="text" maxlength="120" value="${esc(note.title || '')}" placeholder="${esc(shownTitle === 'Untitled note' ? 'Note title' : shownTitle)}" aria-label="Note title" data-role="titleInput" />`;
-  const folderChips = locked
+  const folderChips = readOnly
     ? `<span class="nt-ed-folder-static">Folder: ${esc(note.folderId && folderById(note.folderId) ? folderPath(note.folderId) : 'No folder')}</span>`
     : `<div class="nt-ed-folder" data-role="editorFolderChips"><span class="nt-ed-folder-label">Folder</span>${folderChipsHtml('editor', note.folderId || '')}</div>`;
   const outline = big && typeof NotesMd.outlineFromBlocks === 'function' ? NotesMd.outlineFromBlocks(note.blocks) : [];
@@ -1258,7 +1349,7 @@ function buildNoteEditor(host, note, opts) {
         )
         .join('')}</ol></nav>`
     : '';
-  const toolbarHtml = locked
+  const toolbarHtml = readOnly
     ? ''
     : `
     <div class="nt-toolbar" data-role="toolbar" role="toolbar" aria-label="Formatting">
@@ -1297,7 +1388,12 @@ function buildNoteEditor(host, note, opts) {
       ${big ? '' : '<button class="btn nt-back-btn" type="button" data-ed="back">‹ Notes</button>'}
       ${titleHtml}
       <div class="nt-ed-actions">
-        <button class="btn nt-remind-btn" type="button" data-ed="remind" title="Add a reminder for tomorrow at 09:00">Remind</button>
+        ${
+          cardRead
+            ? `<button class="nt-icon-btn${note.pinned ? ' on' : ''}" type="button" data-ed="pin" title="${note.pinned ? 'Unpin' : 'Pin to top'}" aria-label="Pin note">${note.pinned ? '★' : '☆'}</button>
+        ${locked ? '<span class="nt-locked-badge" title="Saved and locked">▣ Saved</span>' : ''}
+        <button class="btn primary" type="button" data-ed="editBig" title="Open this note in Big view to edit it">Edit in Big view</button>`
+            : `<button class="btn nt-remind-btn" type="button" data-ed="remind" title="Add a reminder for tomorrow at 09:00">Remind</button>
         <button class="btn nt-export-btn" type="button" data-ed="export" title="Export this note as Markdown, plain text, or a ZIP bundle">Export…</button>
         <button class="btn nt-dup-btn" type="button" data-ed="duplicate" title="Make a copy of this note">⧉ Copy</button>
         <button class="nt-icon-btn${note.pinned ? ' on' : ''}" type="button" data-ed="pin" title="${note.pinned ? 'Unpin' : 'Pin to top'}" aria-label="Pin note">${note.pinned ? '★' : '☆'}</button>
@@ -1306,17 +1402,21 @@ function buildNoteEditor(host, note, opts) {
           locked
             ? '<span class="nt-locked-badge" title="Saved and locked">▣ Saved</span><button class="btn primary" type="button" data-ed="lock">Unlock</button>'
             : '<button class="btn primary" type="button" data-ed="lock" title="Save and lock: links open with one click and edits stop">Save &amp; lock</button>'
+        }`
         }
       </div>
     </div>
     <div class="nt-ed-meta">
       ${folderChips}
-      <span data-role="saveState">Autosaved</span>
+      ${cardRead ? '' : '<span data-role="saveState">Autosaved</span>'}
       <span data-role="wordCount" title="Words in the title and body">${esc(wordCountLabel(note))}</span>
       <span data-role="readability" title="Flesch Reading Ease of the note text">${esc(typeof readabilityLabel === 'function' ? readabilityLabel(note) : '')}</span>
       <span data-role="imageSize" title="Total size of images in this note">Images: …</span>
       <span>Edited ${esc(noteDate(note.updatedAt))}</span>
-      <span class="nt-ed-meta-acts">
+      ${
+        cardRead
+          ? ''
+          : `<span class="nt-ed-meta-acts">
         <button class="btn slim" type="button" data-ed="history" title="Earlier versions of this note">History</button>
         <button class="btn slim" type="button" data-ed="sendTasks" title="Create a checklist from the - [ ] task lines in this note">Send tasks</button>
         <button class="btn slim" type="button" data-ed="copyMd" title="Copy this whole note as Markdown">Copy MD</button>
@@ -1325,47 +1425,62 @@ function buildNoteEditor(host, note, opts) {
         <button class="btn slim" type="button" data-ed="aliases" title="Other names that [[wiki links]] can use for this note">Aliases</button>
         <button class="btn slim" type="button" data-ed="merge" title="${locked ? 'Unlock this note before merging it' : 'Add this note to the end of another note'}" ${locked ? 'disabled' : ''}>Merge…</button>
         <button class="btn slim" type="button" data-ed="split" title="${locked ? 'Unlock this note before splitting it' : 'Split this note at the cursor into a new note'}" ${locked ? 'disabled' : ''}>Split here</button>
-      </span>
+      </span>`
+      }
     </div>
     ${toolbarHtml}
     ${outlineHtml}
     <div class="nt-work">
-      ${locked ? '' : '<aside class="nt-rail" data-role="rail" aria-label="Add blocks"></aside>'}
+      ${readOnly ? '' : '<aside class="nt-rail" data-role="rail" aria-label="Add blocks"></aside>'}
       <div class="nt-canvas">
         <div class="nt-blocks" data-role="blocks" data-cpath="[]"></div>
-        ${locked ? '<p class="nt-ed-foot">This note is saved and locked. Links open with one click. Press Unlock to edit.</p>' : ''}
+        ${
+          cardRead
+            ? `<p class="nt-ed-foot">${locked ? 'This note is saved and locked. Links open with one click.' : 'Read-only card view. Use Edit in Big view to change this note.'}</p>`
+            : locked
+            ? '<p class="nt-ed-foot">This note is saved and locked. Links open with one click. Press Unlock to edit.</p>'
+            : ''
+        }
         <p class="nt-status" data-role="edStatus">${esc(notesUi.status)}</p>
       </div>
     </div>`;
   const blocksHost = root.querySelector('[data-role="blocks"]');
-  renderBlockList(note, blocksHost, [], 0, locked);
-  if (!locked) fillChipRail(root, note);
+  renderBlockList(note, blocksHost, [], 0, readOnly);
+  if (!readOnly) fillChipRail(root, note);
   host.innerHTML = '';
   host.append(root);
-  bindNoteEditor(root, note, big);
+  bindNoteEditor(root, note, big, readOnly);
   syncNoteToolbar(root, note);
   if (window.OverlayIdeasNotes && typeof window.OverlayIdeasNotes.updateImageSize === 'function') {
     window.OverlayIdeasNotes.updateImageSize(root, note);
   }
 }
 
-function bindNoteEditor(root, note, big) {
+/* Open a note from the read-only card in the Big view editor. */
+function editNoteInBigView(note) {
+  if (!note) return;
+  if (settings.bar && settings.bar.enabled && settings.bar.collapsed) {
+    setNotesStatus('Leave bar mode, then press Edit in Big view to write in this note.', '');
+    return;
+  }
+  notesUi.activeFolderPageId = null;
+  notesUi.activeNoteId = note.id;
+  notesUi.webView = false;
+  notesUi.lineEdit = null;
+  notesUi.pendingHtml = null;
+  rememberBigNoteId(note.id);
+  openNotesBig(true);
+}
+
+function bindNoteEditor(root, note, big, readOnly) {
   const navBack = root.querySelector('[data-role="navBack"]');
   if (navBack) navBack.addEventListener('click', () => noteNavBack());
   if (!big) {
     const back = root.querySelector('[data-ed="back"]');
-    if (back) {
-      back.addEventListener('click', () => {
-        notesUi.activeNoteId = null;
-        notesUi.activeFolderPageId = null;
-        notesUi.lineEdit = null;
-        notesUi.pendingHtml = null;
-        notesUi.status = '';
-        noteNavReset();
-        renderNotes();
-      });
-    }
+    if (back) back.addEventListener('click', () => closeCardNotePage());
   }
+  const editBigBtn = root.querySelector('[data-ed="editBig"]');
+  if (editBigBtn) editBigBtn.addEventListener('click', () => editNoteInBigView(note));
   const titleInput = root.querySelector('[data-role="titleInput"]');
   if (titleInput) {
     titleInput.addEventListener('input', () => {
@@ -1382,7 +1497,7 @@ function bindNoteEditor(root, note, big) {
         event.preventDefault();
         /* Enter in the title moves into the first text block. */
         const first = Array.isArray(note.blocks) ? note.blocks.find((item) => item && item.type === 'text') : null;
-        if (first && !note.locked) startLineEdit(note, first.id, 0);
+        if (first && !readOnly) startLineEdit(note, first.id, 0);
         else titleInput.blur();
       }
     });
@@ -1506,11 +1621,11 @@ function bindNoteEditor(root, note, big) {
   const folderChipHost = root.querySelector('[data-role="editorFolderChips"]');
   if (folderChipHost) {
     folderChipHost.addEventListener('keydown', (event) => {
-      if (!note.locked && !event.ctrlKey && !event.metaKey && !event.altKey && moveChipFocus(folderChipHost, event.key)) {
+      if (!readOnly && !event.ctrlKey && !event.metaKey && !event.altKey && moveChipFocus(folderChipHost, event.key)) {
         event.preventDefault();
         return;
       }
-      if (note.locked || event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return;
+      if (readOnly || event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return;
       const btn = event.target.closest('[data-chip-select]');
       if (!btn || !folderChipHost.contains(btn)) return;
       const clickedFolder = folderById(chipSelectValue(btn));
@@ -1519,7 +1634,7 @@ function bindNoteEditor(root, note, big) {
       openFolderPage(clickedFolder.id, { pushBack: true });
     });
     folderChipHost.addEventListener('click', (event) => {
-      if (note.locked) return;
+      if (readOnly) return;
       const addBtn = event.target.closest('[data-chip-add]');
       if (addBtn && folderChipHost.contains(addBtn)) {
         event.preventDefault();
@@ -1569,7 +1684,7 @@ function bindNoteEditor(root, note, big) {
       event.preventDefault();
       const href = rawLink.getAttribute('href') || '';
       if (NotesMd.isHttpUrl(href)) {
-        if (note.locked || event.ctrlKey || event.metaKey) {
+        if (readOnly || event.ctrlKey || event.metaKey) {
           Promise.resolve(openNoteWebLink(href, 'default')).then((opened) => {
             if (!opened) return;
             notesUi.webBack = { noteId: note.id };
@@ -1588,7 +1703,7 @@ function bindNoteEditor(root, note, big) {
       handleNoteLinkClick(note, link, event);
       return;
     }
-    if (note.locked) return;
+    if (readOnly) return;
     if (event.target.closest('button, select, input, textarea, .nt-block-bar')) return;
     const raw = event.target.closest('.nt-raw-static');
     if (raw) {
@@ -1607,7 +1722,7 @@ function bindNoteEditor(root, note, big) {
     const types = event.dataTransfer && event.dataTransfer.types ? Array.from(event.dataTransfer.types) : [];
     const fileDrag = types.includes('Files');
     if (fileDrag && window.__ovDropHint) window.__ovDropHint.hide();
-    if (note.locked) {
+    if (readOnly) {
       /* Still stop the window from opening a dropped file on a saved note. */
       if (fileDrag) {
         event.preventDefault();
@@ -1659,7 +1774,7 @@ function bindNoteEditor(root, note, big) {
     const files = event.dataTransfer && event.dataTransfer.files ? Array.from(event.dataTransfer.files) : [];
     const types = event.dataTransfer && event.dataTransfer.types ? Array.from(event.dataTransfer.types) : [];
     if (window.__ovDropHint) window.__ovDropHint.hide();
-    if (note.locked) {
+    if (readOnly) {
       if (files.length || types.includes('Files')) {
         event.preventDefault();
         event.stopPropagation();

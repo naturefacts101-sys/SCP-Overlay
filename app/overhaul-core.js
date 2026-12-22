@@ -582,6 +582,8 @@
     }
     if (id === 'check') return list(s.check && s.check.lists).some((l) => l && (list(l.items).length || list(l.nodes).length));
     if (id === 'savedcheck') return list(s.check && s.check.saved).length > 0;
+    /* The Notes chip is also the way to reach Notes, so it is never idle. */
+    if (id === 'notes') return true;
     return true;
   }
 

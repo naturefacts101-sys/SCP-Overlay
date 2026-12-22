@@ -41,7 +41,7 @@ ctx.window.localStorage = {
   removeItem(key) { delete this._data[key]; },
 };
 vm.createContext(ctx);
-['app/ideas-kit.js', 'app/ideas-update.js'].forEach((file) => {
+['app/shared.js', 'app/ideas-kit.js', 'app/ideas-update.js'].forEach((file) => {
   vm.runInContext(fs.readFileSync(file, 'utf8'), ctx, { filename: file });
 });
 const OI = ctx.window.OverlayIdeasKit;
@@ -164,15 +164,52 @@ check('install is blocked while an alert is open', U.installBlockMessage({ alert
 
 /* 20. Update preferences backup and restore */
 {
-  check('default prefs are safe', U.defaultPrefs().logFilter === 'all' && U.defaultPrefs().quietInstall === false && U.defaultPrefs().autoRetry === true && U.defaultPrefs().logClearedAt === 0);
+  check('default prefs are safe', U.defaultPrefs().logFilter === 'all' && U.defaultPrefs().quietInstall === false && U.defaultPrefs().autoRetry === true && U.defaultPrefs().autoCheck === true && U.defaultPrefs().autoCheckMinutes === 360 && U.defaultPrefs().logClearedAt === 0);
   const clean = U.sanitizePrefs({ logFilter: 'bogus', quietInstall: 'yes', autoRetry: 0, logClearedAt: -50, skipWatch: { version: '2.23.0', at: '123' }, skipToastAt: '300' });
   check('prefs sanitize bad values and keep good ones', clean.logFilter === 'all' && clean.quietInstall === false && clean.autoRetry === false && clean.logClearedAt === 0 && clean.skipWatch.version === '2.23.0' && clean.skipWatch.at === 123 && clean.skipToastAt === 300);
-  const pack = U.prefsPack({ logFilter: 'error', quietInstall: true, autoRetry: false });
+  const cleanAuto = U.sanitizePrefs({ autoCheck: 'no', autoCheckMinutes: 'bogus' });
+  check('auto check prefs sanitize bad values', cleanAuto.autoCheck === true && cleanAuto.autoCheckMinutes === 360 && U.sanitizePrefs({ autoCheck: 0, autoCheckMinutes: 5 }).autoCheck === false && U.sanitizePrefs({ autoCheckMinutes: 5 }).autoCheckMinutes === 15 && U.sanitizePrefs({ autoCheckMinutes: 99999 }).autoCheckMinutes === 10080 && U.sanitizePrefs({ autoCheckMinutes: 0 }).autoCheckMinutes === 360 && U.sanitizePrefs({ autoCheckMinutes: null }).autoCheckMinutes === 360);
+  const pack = U.prefsPack({ logFilter: 'error', quietInstall: true, autoRetry: false, autoCheck: false, autoCheckMinutes: 45 });
   const parsed = JSON.parse(pack);
-  check('prefs pack has format, version and the three settings', parsed.format === 'overlay-update-prefs' && parsed.version === 1 && parsed.prefs.logFilter === 'error' && parsed.prefs.quietInstall === true && parsed.prefs.autoRetry === false);
+  check('prefs pack has format, version and the settings', parsed.format === 'overlay-update-prefs' && parsed.version === 1 && parsed.prefs.logFilter === 'error' && parsed.prefs.quietInstall === true && parsed.prefs.autoRetry === false && parsed.prefs.autoCheck === false && parsed.prefs.autoCheckMinutes === 45);
   const round = U.parsePrefsPack(pack);
-  check('prefs pack round-trips', round.ok && round.prefs.logFilter === 'error' && round.prefs.quietInstall === true && round.prefs.autoRetry === false);
+  check('prefs pack round-trips', round.ok && round.prefs.logFilter === 'error' && round.prefs.quietInstall === true && round.prefs.autoRetry === false && round.prefs.autoCheck === false && round.prefs.autoCheckMinutes === 45);
+  const old = U.parsePrefsPack('{"format":"overlay-update-prefs","version":1,"prefs":{"quietInstall":true}}');
+  check('old prefs packs without auto check use the defaults', old.ok && old.prefs.autoCheck === true && old.prefs.autoCheckMinutes === 360);
   check('prefs import rejects bad files', U.parsePrefsPack('not json').ok === false && U.parsePrefsPack('{"format":"other"}').ok === false && U.parsePrefsPack('{"format":"overlay-update-prefs","version":2}').ok === false);
+}
+
+/* 22. Auto Check for Updates? */
+{
+  check('auto check intervals cover 15 minutes to 7 days', U.AUTO_CHECK_INTERVALS.join(',') === '15,30,60,180,360,720,1440,10080' && U.autoCheckIntervalLabel(15) === 'Every 15 minutes' && U.autoCheckIntervalLabel(60) === 'Every hour' && U.autoCheckIntervalLabel(360) === 'Every 6 hours' && U.autoCheckIntervalLabel(1440) === 'Every day' && U.autoCheckIntervalLabel(10080) === 'Every 7 days');
+  check('custom auto check minutes clamp to 15 through 10080', U.normalizeAutoCheckMinutes(45) === 45 && U.normalizeAutoCheckMinutes(5) === 15 && U.normalizeAutoCheckMinutes(99999) === 10080 && U.normalizeAutoCheckMinutes('bad') === 360 && U.normalizeAutoCheckMinutes(0) === 360 && U.normalizeAutoCheckMinutes(null) === 360 && U.normalizeAutoCheckMinutes('') === 360 && U.autoCheckIntervalText(45) === '45 minutes' && U.autoCheckIntervalText(90) === '90 minutes' && U.autoCheckIntervalText(180) === '3 hours');
+  check('auto check hint explains on, off and desktop-only', U.autoCheckHint(true, 360, true) === 'Overlay checks GitHub 12 seconds after it starts, then every 6 hours while it is open.' && U.autoCheckHint(false, 360, true) === 'Overlay checks GitHub only when you press Check for updates.' && U.autoCheckHint(true, 360, false) === 'Updates work in the installed desktop app only.');
+}
+
+/* 23. Where files are stored */
+{
+  const info = {
+    dataDir: 'C:\\Users\\me\\AppData\\Roaming\\Overlay',
+    backupsDir: 'C:\\Users\\me\\AppData\\Roaming\\Overlay\\backups',
+    mediaDir: 'C:\\Users\\me\\AppData\\Roaming\\Overlay\\media',
+    logFile: 'C:\\Users\\me\\AppData\\Roaming\\Overlay\\overlay-errors.log',
+    exePath: 'C:\\Users\\me\\AppData\\Local\\Programs\\Overlay\\Overlay.exe',
+    installDir: 'C:\\Users\\me\\AppData\\Local\\Programs\\Overlay',
+    updateDir: 'C:\\Users\\me\\AppData\\Local\\overlay-study-tool-updater\\pending',
+    updateFile: 'C:\\Users\\me\\AppData\\Local\\overlay-study-tool-updater\\pending\\Overlay-Setup-2.24.0.exe',
+    latest: '2.24.0',
+  };
+  const rows = U.storageLocations(info);
+  const paths = rows.map((r) => r.path);
+  check('file locations list every different path once', rows.length === 7 && new Set(paths).size === 7 && paths.includes(info.dataDir) && paths.includes(info.updateFile) && paths.includes(info.backupsDir) && paths.includes(info.mediaDir) && paths.includes(info.logFile) && paths.includes(info.exePath) && paths.includes(info.installDir));
+  check('file locations label the update file and the data folder', rows[0].labels.join('|') === 'Settings and app data' && rows[1].labels.join('|') === 'Update download' && rows[1].path === info.updateFile && rows[1].note.includes('Download update'));
+  const shared = U.storageLocations({ dataDir: 'C:\\Overlay', backupsDir: 'C:\\Overlay', mediaDir: 'C:\\Overlay' });
+  check('file locations merge items that share a path', shared.length === 1 && shared[0].labels.join('|') === 'Settings and app data|Backups|Note images');
+  const noFile = U.storageLocations({ updateDir: info.updateDir });
+  check('file locations use the update folder before a file name is known', noFile.length === 1 && noFile[0].path === info.updateDir && noFile[0].note.includes('folder'));
+  check('file locations fall back to an empty list without a desktop bridge', U.storageLocations({}).length === 0 && U.storageLocationsText({}).length === 0);
+  const copy = U.storageLocationsText(info);
+  check('file locations copy text has one labeled path per line', copy.split('\n').length === 7 && copy.includes(`Update download: ${info.updateFile}`) && copy.includes(`Settings and app data: ${info.dataDir}`));
 }
 
 /* 21. Raw status sanitising */
@@ -180,6 +217,8 @@ check('install is blocked while an alert is open', U.installBlockMessage({ alert
   const raw = U.sanitizeRawStatus({ state: 'downloading', current: 'v2.22.0', latest: 'v2.23.0', percent: 142, size: '84000000', speed: 1024, etaSeconds: 51, transferred: 2048, total: 4096, releaseDate: '2026-12-21T10:00:00Z', dataDir: 'x'.repeat(400), freeBytes: 'bad', build: { version: 'v2.23.0', electron: '32.3.3', chrome: '128', platform: 'win32', arch: 'x64' } });
   check('raw status cleans versions, percent and numbers', raw.current === '2.22.0' && raw.latest === '2.23.0' && raw.percent === 100 && raw.size === 84000000 && raw.speed === 1024 && raw.etaSeconds === 51 && raw.freeBytes === null);
   check('raw status caps the data folder path and build fields', raw.dataDir.length === 260 && raw.build.electron === '32.3.3' && raw.build.platform === 'win32' && U.sanitizeRawStatus(null).state === 'idle');
+  const rawPaths = U.sanitizeRawStatus({ backupsDir: 'b'.repeat(400), updateFile: ' C:\\x\\Overlay-Setup-2.24.0.exe ', updateDir: 'u', mediaDir: 'm', logFile: 'l', exePath: 'e', installDir: 'i' });
+  check('raw status caps every file path field', rawPaths.backupsDir.length === 260 && rawPaths.updateFile === 'C:\\x\\Overlay-Setup-2.24.0.exe' && rawPaths.updateDir === 'u' && rawPaths.mediaDir === 'm' && rawPaths.logFile === 'l' && rawPaths.exePath === 'e' && rawPaths.installDir === 'i');
   check('version cleaner accepts real versions and rejects junk', U.cleanVersionValue('v2.23.0') === '2.23.0' && U.cleanVersionValue('2.24.0-beta.1') === '2.24.0-beta.1' && U.cleanVersionValue('not a version') === '' && U.cleanVersionValue('') === '');
   check('log type labels cover every log type', U.LOG_TYPES.every((type) => typeof U.LOG_TYPE_LABELS[type] === 'string'));
 }
@@ -189,11 +228,37 @@ check('install is blocked while an alert is open', U.installBlockMessage({ alert
 const updaterMod = require(path.join(__dirname, '..', 'electron', 'updater.js'));
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+function makeFakeTimers() {
+  const timeouts = new Map();
+  const intervals = new Map();
+  let seq = 0;
+  return {
+    timeouts,
+    intervals,
+    setTimeout(fn, ms) { const id = ++seq; timeouts.set(id, { fn, ms }); return id; },
+    clearTimeout(id) { timeouts.delete(id); },
+    setInterval(fn, ms) { const id = ++seq; intervals.set(id, { fn, ms }); return id; },
+    clearInterval(id) { intervals.delete(id); },
+    fireTimeout(id) { const t = timeouts.get(id); timeouts.delete(id); if (t) t.fn(); },
+    fireInterval(id) { const t = intervals.get(id); if (t) t.fn(); },
+  };
+}
+
 check('cleanIsoDate keeps ISO dates and drops junk', updaterMod.cleanIsoDate('2026-12-21T10:00:00Z') === '2026-12-21T10:00:00.000Z' && updaterMod.cleanIsoDate('nope') === '' && updaterMod.cleanIsoDate(null) === '');
 check('plainReleaseNotes strips HTML and keeps text', updaterMod.plainReleaseNotes('<p>Hello <b>world</b></p><script>bad()</script>') === 'Hello world' && updaterMod.plainReleaseNotes([{ note: '<p>A</p>' }, { note: 'B' }]) === 'A\n\nB' && updaterMod.plainReleaseNotes('') === '');
 check('releaseFileSize takes the largest listed file', updaterMod.releaseFileSize({ files: [{ size: 1000 }, { size: 2400 }, { size: 'x' }] }) === 2400 && updaterMod.releaseFileSize({}) === 0 && updaterMod.releaseFileSize(null) === 0);
 check('releaseChannel spots pre-release suffixes', updaterMod.releaseChannel('2.23.0') === 'stable' && updaterMod.releaseChannel('2.24.0-beta.1') === 'pre' && updaterMod.releaseChannel('') === 'stable');
 check('diskSpace returns null for a missing folder', updaterMod.diskSpace('') === null && updaterMod.diskSpace('Z:/definitely/not/here') === null);
+check('updater auto check minutes clamp to 15 through 10080', updaterMod.normalizeAutoCheckMinutes(45) === 45 && updaterMod.normalizeAutoCheckMinutes(5) === 15 && updaterMod.normalizeAutoCheckMinutes(99999) === 10080 && updaterMod.normalizeAutoCheckMinutes('bad') === 360 && updaterMod.normalizeAutoCheckMinutes(0) === 360 && updaterMod.normalizeAutoCheckMinutes(null) === 360 && updaterMod.normalizeAutoCheckMinutes('') === 360);
+check('cache base follows the platform', updaterMod.appCacheBase('win32', { LOCALAPPDATA: '/local' }, '/home/me') === '/local' && updaterMod.appCacheBase('win32', {}, '/home/me') === '/home/me/AppData/Local' && updaterMod.appCacheBase('darwin', {}, '/Users/me') === '/Users/me/Library/Caches' && updaterMod.appCacheBase('linux', { XDG_CACHE_HOME: '/cache' }, '/home/me') === '/cache' && updaterMod.appCacheBase('linux', {}, '/home/me') === '/home/me/.cache');
+{
+  const ymlDir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'ov-upd-'));
+  fs.writeFileSync(path.join(ymlDir, 'app-update.yml'), 'provider: github\nupdaterCacheDirName: custom-updater\nreleaseType: release\n');
+  check('update cache folder follows app-update.yml', updaterMod.readUpdaterCacheDirName(ymlDir) === 'custom-updater' && updaterMod.updateCacheDir({ platform: 'linux', env: { XDG_CACHE_HOME: '/cache' }, homedir: '/home/me', resourcesPath: ymlDir }) === '/cache/custom-updater' && updaterMod.updateCacheDir({ platform: 'linux', env: { XDG_CACHE_HOME: '/cache' }, homedir: '/home/me', resourcesPath: '/missing' }) === '/cache/overlay-study-tool-updater' && updaterMod.readUpdaterCacheDirName('/missing') === '');
+  fs.writeFileSync(path.join(ymlDir, 'app-update.yml'), 'provider: github\nupdaterCacheDirName: ..\n');
+  check('update cache folder name rejects dot names', updaterMod.readUpdaterCacheDirName(ymlDir) === '' && updaterMod.updateCacheDir({ platform: 'linux', env: { XDG_CACHE_HOME: '/cache' }, homedir: '/home/me', resourcesPath: ymlDir }) === '/cache/overlay-study-tool-updater');
+  fs.rmSync(ymlDir, { recursive: true, force: true });
+}
 
 async function updaterChecks() {
   class FakeUpdater extends EventEmitter {
@@ -246,6 +311,82 @@ async function updaterChecks() {
   const disabled = updaterMod.createUpdater({ app: fakeApp, isPackaged: () => false, portable: () => false, loadAutoUpdater: () => fake2, send: () => {} });
   const offSnap = disabled.status();
   check('disabled snapshot leaves free disk space empty', offSnap.state === 'disabled' && offSnap.freeBytes === null);
+
+  /* File paths in the snapshot. */
+  const pathApp = {
+    getVersion: () => '2.24.0',
+    isPackaged: true,
+    getPath: (key) => ({ userData: '/userdata/Overlay', exe: '/apps/Overlay/Overlay.exe' }[key] || ''),
+  };
+  const quietTimers = { setTimeout: () => 0, clearTimeout: () => {}, setInterval: () => 0, clearInterval: () => {} };
+  const pathUpdater = updaterMod.createUpdater({ app: pathApp, isPackaged: () => true, portable: () => false, loadAutoUpdater: () => new FakeUpdater(), send: () => {}, platform: 'linux', env: { XDG_CACHE_HOME: '/cache' }, homedir: '/home/me', resourcesPath: '/missing', timers: quietTimers });
+  let pathSnap = pathUpdater.snapshot();
+  check('snapshot lists every file location', pathSnap.dataDir === '/userdata/Overlay' && pathSnap.backupsDir === '/userdata/Overlay/backups' && pathSnap.mediaDir === '/userdata/Overlay/media' && pathSnap.logFile === '/userdata/Overlay/overlay-errors.log' && pathSnap.exePath === '/apps/Overlay/Overlay.exe' && pathSnap.installDir === '/apps/Overlay' && pathSnap.updateDir === '/cache/overlay-study-tool-updater/pending' && pathSnap.updateFile === '', pathSnap);
+  check('snapshot shows the auto check state and a long exe path keeps its folder', pathSnap.autoCheck && pathSnap.autoCheck.enabled === true && pathSnap.autoCheck.intervalMinutes === 360 && pathSnap.autoCheck.startupPending === false);
+  const longExe = '/' + 'a'.repeat(250) + '/Overlay/Overlay.exe';
+  const longApp = { getVersion: () => '2.24.0', isPackaged: true, getPath: (key) => (key === 'exe' ? longExe : '/userdata/Overlay') };
+  const longSnap = updaterMod.createUpdater({ app: longApp, isPackaged: () => true, portable: () => false, loadAutoUpdater: () => new FakeUpdater(), send: () => {}, timers: quietTimers }).snapshot();
+  check('a long exe path keeps its real folder', longSnap.installDir === path.dirname(longExe) && longSnap.exePath.length <= 260, { installDir: longSnap.installDir });
+
+  /* Auto Check for Updates? timer plan. */
+  const fakeTimers = makeFakeTimers();
+  const autoFake = new FakeUpdater();
+  let autoChecks = 0;
+  autoFake.checkForUpdates = () => {
+    autoChecks += 1;
+    autoFake.emit('update-not-available', { version: '2.24.0' });
+    return Promise.resolve(null);
+  };
+  const autoUpdater = updaterMod.createUpdater({ app: pathApp, isPackaged: () => true, portable: () => false, loadAutoUpdater: () => autoFake, send: () => {}, platform: 'linux', env: { XDG_CACHE_HOME: '/cache' }, homedir: '/home/me', resourcesPath: '/missing', timers: fakeTimers });
+  autoUpdater.setAutoCheck({ enabled: true, intervalMinutes: 60 });
+  check('auto check on schedules the 12 s start check and the interval', fakeTimers.timeouts.size === 1 && Array.from(fakeTimers.timeouts.values())[0].ms === 12000 && fakeTimers.intervals.size === 1 && Array.from(fakeTimers.intervals.values())[0].ms === 3600000, { t: Array.from(fakeTimers.timeouts.values()), i: Array.from(fakeTimers.intervals.values()) });
+  pathSnap = autoUpdater.snapshot();
+  check('auto check state reports on, 60 minutes and a pending start check', pathSnap.autoCheck.enabled === true && pathSnap.autoCheck.intervalMinutes === 60 && pathSnap.autoCheck.startupPending === true, pathSnap.autoCheck);
+  fakeTimers.fireTimeout(Array.from(fakeTimers.timeouts.keys())[0]);
+  await sleep(5);
+  pathSnap = autoUpdater.snapshot();
+  check('the start check runs once and marks the version current', autoChecks === 1 && pathSnap.state === 'latest' && pathSnap.autoCheck.startupPending === false, { autoChecks, state: pathSnap.state, auto: pathSnap.autoCheck });
+  autoUpdater.setAutoCheck({ enabled: true, intervalMinutes: 15 });
+  check('changing the interval keeps one interval and adds no new start check', fakeTimers.timeouts.size === 0 && fakeTimers.intervals.size === 1 && Array.from(fakeTimers.intervals.values())[0].ms === 900000);
+  autoFake.emit('update-available', { version: '2.25.0', files: [{ size: 1000 }] });
+  pathSnap = autoUpdater.snapshot();
+  check('snapshot names the pending installer for a known version', pathSnap.updateFile === '/cache/overlay-study-tool-updater/pending/Overlay-Setup-2.25.0.exe', pathSnap.updateFile);
+  fakeTimers.fireInterval(Array.from(fakeTimers.intervals.keys())[0]);
+  await sleep(5);
+  check('the interval timer runs another check', autoChecks >= 2, autoChecks);
+  autoUpdater.setAutoCheck({ enabled: false });
+  check('auto check off clears both timers', fakeTimers.timeouts.size === 0 && fakeTimers.intervals.size === 0);
+  autoUpdater.destroy();
+  check('destroy clears auto check timers', fakeTimers.timeouts.size === 0 && fakeTimers.intervals.size === 0);
+
+  const fakeTimers2 = makeFakeTimers();
+  const autoUpdater2 = updaterMod.createUpdater({ app: pathApp, isPackaged: () => true, portable: () => false, loadAutoUpdater: () => new FakeUpdater(), send: () => {}, timers: fakeTimers2 });
+  autoUpdater2.setAutoCheck({ enabled: true, intervalMinutes: 99999 });
+  check('auto check clamps long intervals to 7 days', Array.from(fakeTimers2.intervals.values())[0].ms === 10080 * 60000 && fakeTimers2.timeouts.size === 1);
+  autoUpdater2.setAutoCheck({ enabled: false });
+  check('auto check off before the start check cancels it', fakeTimers2.timeouts.size === 0 && fakeTimers2.intervals.size === 0);
+  autoUpdater2.setAutoCheck({ enabled: true, intervalMinutes: 30 });
+  check('auto check on after it was off schedules the start check again', fakeTimers2.timeouts.size === 1 && Array.from(fakeTimers2.timeouts.values())[0].ms === 12000 && Array.from(fakeTimers2.intervals.values())[0].ms === 1800000);
+  autoUpdater2.setAutoCheck({ enabled: true, intervalMinutes: 1 });
+  check('auto check clamps short intervals to 15 minutes', Array.from(fakeTimers2.intervals.values())[0].ms === 900000);
+  autoUpdater2.destroy();
+  check('destroy clears timers on the second updater', fakeTimers2.timeouts.size === 0 && fakeTimers2.intervals.size === 0);
+
+  /* The page binding must not restart the start check that the app scheduled. */
+  const fakeTimers3 = makeFakeTimers();
+  const keepUpdater = updaterMod.createUpdater({ app: pathApp, isPackaged: () => true, portable: () => false, loadAutoUpdater: () => new FakeUpdater(), send: () => {}, timers: fakeTimers3 });
+  keepUpdater.scheduleStartupCheck();
+  const firstStartId = Array.from(fakeTimers3.timeouts.keys())[0];
+  keepUpdater.setAutoCheck({ enabled: true, intervalMinutes: 60 });
+  check('binding auto check keeps the pending start check timer', fakeTimers3.timeouts.size === 1 && fakeTimers3.timeouts.has(firstStartId) && Array.from(fakeTimers3.timeouts.values())[0].ms === 12000 && fakeTimers3.intervals.size === 1 && keepUpdater.snapshot().autoCheck.startupPending === true);
+  keepUpdater.setAutoCheck({ enabled: false });
+  check('turning auto check off cancels the app start check', fakeTimers3.timeouts.size === 0 && fakeTimers3.intervals.size === 0 && keepUpdater.snapshot().autoCheck.startupPending === false);
+  keepUpdater.destroy();
+
+  const devTimerLog = makeFakeTimers();
+  const devAuto = updaterMod.createUpdater({ app: pathApp, isPackaged: () => false, portable: () => false, loadAutoUpdater: () => new FakeUpdater(), send: () => {}, timers: devTimerLog });
+  devAuto.setAutoCheck({ enabled: true, intervalMinutes: 30 });
+  check('auto check schedules nothing when updates are off', devTimerLog.timeouts.size === 0 && devTimerLog.intervals.size === 0 && devAuto.status().state === 'disabled');
 }
 
 updaterChecks()
