@@ -3382,6 +3382,15 @@ body.nt-resizing-side {
   justify-content: flex-end;
 }
 
+/* Let the action row shrink inside the head so its buttons wrap onto more
+   rows in a narrow card (for example at the 380 px window width) instead of
+   pushing the last button past the right edge. */
+.nt-ed-head > .nt-ed-actions {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .nt-ed-actions .nt-del-btn {
   color: #ffb3b3;
   border-color: rgba(224, 85, 85, 0.45);

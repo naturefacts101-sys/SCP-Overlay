@@ -10,6 +10,7 @@ const { createAlerts } = require('./alerts');
 const { createBackups } = require('./backups');
 const { createGhost } = require('./ghost');
 const { createMedia } = require('./media');
+const { createFullscreenWatcher } = require('./fullscreen');
 const { createUpdater, STATUS_CHANNEL: UPDATE_CHANNEL } = require('./updater');
 
 let win = null;
@@ -102,7 +103,7 @@ function exportDefaultPath(name) {
   return base;
 }
 
-/* Backup export names carry the app version: overlay-backup-2.23.0-2026-12-21.json. */
+/* Backup export names carry the app version: overlay-backup-2.23.1-2026-12-22.json. */
 function backupExportName(requested) {
   const version = typeof app.getVersion === 'function' ? String(app.getVersion() || '').replace(/[^0-9A-Za-z.+-]/g, '') : '';
   const day = new Date().toISOString().slice(0, 10);
@@ -510,7 +511,7 @@ function createWindow() {
   win.on('close', (event) => {
     if (quitting || !tray) return;
     event.preventDefault();
-    win.hide();
+    hideByUser();
   });
 
   ['show', 'hide', 'minimize', 'restore'].forEach((eventName) => {
@@ -771,93 +772,32 @@ function snapMainWindow(zone) {
 
 let autoRestoreHover = true;
 let windowMode = 'card';
-let otherFullscreen = false;
 let fullscreenAutoActive = false;
 let fullscreenAutoSuppressed = false;
-let fullscreenDetector = null;
+/* The watcher ignores our own windows, the shell and maximized windows, and
+   needs two "not fullscreen" readings in a row before it reports the end, so
+   a short menu or dialog over the fullscreen app does not bring the overlay
+   back. */
+const fullscreenWatcher = createFullscreenWatcher({
+  spawn,
+  platform: process.platform,
+  appPid: process.pid,
+  settleTicks: 2,
+  onChange: (on) => {
+    /* The fullscreen app ended: allow the action again and let pollAuto restore. */
+    if (!on) fullscreenAutoSuppressed = false;
+  },
+});
 
 /* ---------- Another app in fullscreen (Windows only, best effort) ---------- */
 
 function stopFullscreenDetector() {
-  const child = fullscreenDetector;
-  fullscreenDetector = null;
-  otherFullscreen = false;
+  fullscreenWatcher.stop();
   fullscreenAutoSuppressed = false;
-  if (!child) return;
-  try {
-    child.kill();
-  } catch (err) {
-    /* already gone */
-  }
 }
 
 function startFullscreenDetector() {
-  if (fullscreenDetector || process.platform !== 'win32') return;
-  if (typeof spawn !== 'function') return;
-  const script = [
-    'Add-Type @"',
-    'using System;',
-    'using System.Runtime.InteropServices;',
-    'public class OvFullscreen {',
-    '  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }',
-    '  [StructLayout(LayoutKind.Sequential)] public struct MONITORINFO { public int cbSize; public RECT rcMonitor; public RECT rcWork; public uint dwFlags; }',
-    '  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();',
-    '  [DllImport("user32.dll")] public static extern IntPtr GetDesktopWindow();',
-    '  [DllImport("user32.dll")] public static extern IntPtr GetShellWindow();',
-    '  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT r);',
-    '  [DllImport("user32.dll")] public static extern IntPtr MonitorFromWindow(IntPtr hWnd, uint flags);',
-    '  [DllImport("user32.dll")] public static extern bool GetMonitorInfo(IntPtr hMon, ref MONITORINFO mi);',
-    '  public static int Check() {',
-    '    IntPtr h = GetForegroundWindow();',
-    '    if (h == IntPtr.Zero || h == GetDesktopWindow() || h == GetShellWindow()) return 0;',
-    '    RECT r; if (!GetWindowRect(h, out r)) return 0;',
-    '    IntPtr mon = MonitorFromWindow(h, 2);',
-    '    MONITORINFO mi = new MONITORINFO();',
-    '    mi.cbSize = Marshal.SizeOf(typeof(MONITORINFO));',
-    '    if (!GetMonitorInfo(mon, ref mi)) return 0;',
-    '    RECT m = mi.rcMonitor;',
-    '    return (r.Left <= m.Left && r.Top <= m.Top && r.Right >= m.Right && r.Bottom >= m.Bottom) ? 1 : 0;',
-    '  }',
-    '}',
-    '"@',
-    'while ($true) { [Console]::Out.WriteLine([OvFullscreen]::Check()); [Console]::Out.Flush(); Start-Sleep -Milliseconds 1000 }',
-  ].join('\n');
-  try {
-    const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script], {
-      windowsHide: true,
-      stdio: ['ignore', 'pipe', 'ignore'],
-    });
-    fullscreenDetector = child;
-    let buf = '';
-    if (child.stdout && typeof child.stdout.on === 'function') {
-      child.stdout.on('data', (chunk) => {
-        buf += String(chunk || '');
-        const lines = buf.split(/\r?\n/);
-        buf = lines.pop() || '';
-        lines.forEach((line) => {
-          const value = line.trim();
-          if (value === '1') otherFullscreen = true;
-          else if (value === '0') {
-            if (otherFullscreen) fullscreenAutoSuppressed = false;
-            otherFullscreen = false;
-          }
-        });
-      });
-    }
-    if (typeof child.on === 'function') {
-      child.on('error', () => {
-        otherFullscreen = false;
-        if (fullscreenDetector === child) fullscreenDetector = null;
-      });
-      child.on('exit', () => {
-        otherFullscreen = false;
-        if (fullscreenDetector === child) fullscreenDetector = null;
-      });
-    }
-  } catch (err) {
-    otherFullscreen = false;
-    fullscreenDetector = null;
-  }
+  fullscreenWatcher.start();
 }
 
 function syncFullscreenDetector() {
@@ -931,7 +871,7 @@ function applyAutoAction() {
 
 function restoreHover() {
   if (!win || win.isDestroyed()) return;
-  if (otherFullscreen) fullscreenAutoSuppressed = true;
+  if (fullscreenWatcher.isOther()) fullscreenAutoSuppressed = true;
   fullscreenAutoActive = false;
   autoActive = null;
   win.setOpacity(Math.min(1, Math.max(0.1, Number(autoBaseOpacity) || 1)));
@@ -944,7 +884,7 @@ function restoreFull() {
   clearTimeout(autoHideTimer);
   clearAutoLeave();
   autoArmed = false;
-  if (otherFullscreen) fullscreenAutoSuppressed = true;
+  if (fullscreenWatcher.isOther()) fullscreenAutoSuppressed = true;
   fullscreenAutoActive = false;
   const wasActive = Boolean(autoActive);
   autoActive = null;
@@ -980,7 +920,7 @@ function pollAuto() {
   const profile = activeFocusProfile();
   const point = screen.getCursorScreenPoint();
   const inside = pointInside(win.getBounds(), point);
-  const fullscreenOn = otherFullscreen && !fullScreenOn && profile.fullscreenAct !== false;
+  const fullscreenOn = fullscreenWatcher.isOther() && !fullScreenOn && profile.fullscreenAct !== false;
   if (!fullscreenOn && fullscreenAutoSuppressed) fullscreenAutoSuppressed = false;
   /* Another app is fullscreen: act at once, even if the pointer is over Overlay. */
   if (fullscreenOn && !fullscreenAutoSuppressed) {
@@ -1047,10 +987,33 @@ function autoPause(on) {
 
 /* ---------- Tray ---------- */
 
+/* Hide the overlay because the user asked for it (the × menu's Run in
+   background, or the close path). A focus hide that is still waiting on its
+   1.4 s timer stops here, so a later fullscreen change does not bring the
+   hidden overlay back on its own. */
+function hideByUser() {
+  clearTimeout(autoHideTimer);
+  ghost.hide();
+  if (!win || win.isDestroyed()) return;
+  const wasActive = Boolean(autoActive);
+  autoActive = null;
+  autoArmed = false;
+  fullscreenAutoActive = false;
+  if (fullscreenWatcher.isOther()) fullscreenAutoSuppressed = true;
+  if (wasActive) {
+    /* overlay:restore and second-instance show the window without restoreFull(),
+       so put the look and the clicks back here. */
+    win.setOpacity(1);
+    win.setIgnoreMouseEvents(false);
+  }
+  win.hide();
+  if (wasActive) sendAutoState();
+}
+
 function toggleWindow() {
   if (!win || win.isDestroyed()) return;
   if (win.isVisible() && !win.isMinimized() && !autoActive) {
-    win.hide();
+    hideByUser();
   } else {
     restoreFull();
   }
@@ -1950,10 +1913,7 @@ ipcMain.on('overlay:quit', () => {
   quitting = true;
   app.quit();
 });
-ipcMain.on('overlay:hide', () => {
-  ghost.hide();
-  if (win && !win.isDestroyed()) win.hide();
-});
+ipcMain.on('overlay:hide', () => hideByUser());
 ipcMain.on('overlay:hide-now', () => {
   clearTimeout(autoHideTimer);
   ghost.hide();

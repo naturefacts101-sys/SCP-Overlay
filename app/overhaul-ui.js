@@ -22,7 +22,7 @@
     return node;
   };
   const fmtBytes = (n) => OH.humanSize(n);
-  const APP_VERSION_FALLBACK = '2.23.0';
+  const APP_VERSION_FALLBACK = '2.23.1';
   let dndState = false;
   let dndUntilMs = 0;
   let dndTicker = 0;

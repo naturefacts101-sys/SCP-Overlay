@@ -30,7 +30,7 @@
   const K = 'appwide';
   const MAX_TAB_HISTORY = 20;
   const TOAST_WINDOW_MS = 5000;
-  const VERSION_FALLBACK = '2.23.0';
+  const VERSION_FALLBACK = '2.23.1';
   const TIMER_FROM_ITEM_MS = 25 * 60000;
 
   const AW = {};
@@ -169,12 +169,21 @@
     return String(window.OVERLAY_VERSION || window.APP_VERSION || VERSION_FALLBACK);
   }
 
+  function minorOf(version) {
+    const m = /^(\d+)\.(\d+)\./.exec(String(version || ''));
+    return m ? `${Number(m[1])}.${Number(m[2])}` : '';
+  }
+
   function whatsNewDecision(input) {
     const o = input && typeof input === 'object' ? input : {};
     const current = String(o.current || VERSION_FALLBACK);
     const stored = o.stored ? String(o.stored) : '';
     if (stored === current) return { show: false, store: stored };
     if (!stored && !o.wasSaved) return { show: false, store: current };
+    /* A patch release (2.23.0 -> 2.23.1) has no new round to announce, so the
+       What's new card stays hidden; it still shows for a minor or major change. */
+    const storedMinor = minorOf(stored);
+    if (storedMinor && storedMinor === minorOf(current)) return { show: false, store: current };
     return { show: true, store: current };
   }
 

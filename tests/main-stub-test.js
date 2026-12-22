@@ -428,6 +428,14 @@ const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
   await sleep(1300);
   check('auto paused stays visible', win.opacity === 1 && win.ignoreMouse === false, { op: win.opacity, im: win.ignoreMouse });
   send('overlay:auto-pause', false);
+  /* Hiding by hand stops focus, so a later fullscreen change cannot bring it back. */
+  await invoke('overlay:auto', { card: { action: 'dim', delayMs: 500, dimMode: 'to', dimTo: 0.3, dimBy: 0.5, dimRestore: true }, bar: { action: 'off', delayMs: 500, dimMode: 'to', dimTo: 0.3, dimBy: 0.5, dimRestore: true }, baseOpacity: 1 });
+  testAuto = await invoke('overlay:auto-test');
+  send('overlay:hide');
+  const hideState = lastSent(win, 'overlay:auto-state');
+  check('hiding by hand stops focus, clears the dim look and reports idle', testAuto.active === 'dim' && win.visible === false && win.opacity === 1 && win.ignoreMouse === false && Boolean(hideState) && hideState.active === null, { testAuto, visible: win.visible, op: win.opacity, im: win.ignoreMouse, hideState });
+  send('overlay:restore');
+  check('a plain restore after hiding by hand shows the overlay full and clickable', win.visible === true && win.opacity === 1 && win.ignoreMouse === false, { visible: win.visible, op: win.opacity, im: win.ignoreMouse });
   await invoke('overlay:auto', { card: { action: 'off', delayMs: 500 }, bar: { action: 'off', delayMs: 500 } });
 
   // ---- Alert helpers ----

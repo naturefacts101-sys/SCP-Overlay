@@ -424,7 +424,7 @@
     } catch (err) {
       /* fall through */
     }
-    return '2.23.0';
+    return '2.23.1';
   }
 
   function maybeVersionBackup() {

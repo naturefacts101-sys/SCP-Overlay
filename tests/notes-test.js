@@ -536,6 +536,17 @@ const check = (name, cond, detail) => {
   fs.rmSync(tmp, { recursive: true, force: true });
 })();
 
+/* ---------- Editor lock button label ---------- */
+{
+  const uiFile = path.join(__dirname, '..', 'app', 'notes-ui.js');
+  const uiSrc = fs.readFileSync(uiFile, 'utf8');
+  check('unlocked note button says Save & lock, not just Save', uiSrc.includes('title="Save and lock: links open with one click and edits stop">Save &amp; lock</button>'), uiSrc.length);
+  check('locked note button says Unlock', uiSrc.includes('data-ed="lock">Unlock</button>'));
+  const cssSrc = fs.readFileSync(path.join(__dirname, '..', 'app', 'notes.css'), 'utf8');
+  const shrinkRule = /\.nt-ed-head > \.nt-ed-actions \{\s*flex: 0 1 auto;\s*min-width: 0;\s*max-width: 100%;\s*\}/;
+  check('editor action row can shrink and wrap in a narrow card', shrinkRule.test(cssSrc));
+}
+
 const failed = results.filter((r) => !r.ok);
 console.log('NOTES TESTS: ' + (results.length - failed.length) + '/' + results.length + ' passed');
 failed.forEach((r) => console.log('FAIL: ' + r.name + ' :: ' + JSON.stringify(r.detail)));

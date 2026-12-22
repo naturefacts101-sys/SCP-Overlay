@@ -1305,7 +1305,7 @@ function buildNoteEditor(host, note, opts) {
         ${
           locked
             ? '<span class="nt-locked-badge" title="Saved and locked">▣ Saved</span><button class="btn primary" type="button" data-ed="lock">Unlock</button>'
-            : '<button class="btn primary" type="button" data-ed="lock" title="Save and lock: links open with one click and edits stop">Save</button>'
+            : '<button class="btn primary" type="button" data-ed="lock" title="Save and lock: links open with one click and edits stop">Save &amp; lock</button>'
         }
       </div>
     </div>
