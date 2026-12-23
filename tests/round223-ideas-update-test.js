@@ -212,6 +212,57 @@ check('install is blocked while an alert is open', U.installBlockMessage({ alert
   check('file locations copy text has one labeled path per line', copy.split('\n').length === 7 && copy.includes(`Update download: ${info.updateFile}`) && copy.includes(`Settings and app data: ${info.dataDir}`));
 }
 
+/* 24. Migrate data */
+{
+  check(
+    'migrate errors give simple text for each refused folder',
+    U.migrateErrorText('same').includes('Pick a different folder') &&
+      U.migrateErrorText('inside').includes('not inside') &&
+      U.migrateErrorText('contains').includes('not contain') &&
+      U.migrateErrorText('cache').includes('update download folder') &&
+      U.migrateErrorText('install').includes('program folder') &&
+      U.migrateErrorText('not-empty').includes('empty folder') &&
+      U.migrateErrorText('no-space').includes('free space') &&
+      U.migrateErrorText('write').includes('cannot write') &&
+      U.migrateErrorText('pending').includes('waiting for a restart') &&
+      U.migrateErrorText('long').includes('too long') &&
+      U.migrateErrorText('missing').includes('Reconnect the drive') &&
+      U.migrateErrorText('link').includes('linked file or folder') &&
+      U.migrateErrorText('desktop').includes('installed desktop app') &&
+      U.migrateErrorText('copy').includes('could not move') &&
+      U.migrateErrorText('bogus').includes('could not move') &&
+      U.migrateErrorText('').includes('could not move')
+  );
+  const localIso = new Date(2026, 11, 23, 12, 0, 0).toISOString();
+  check('migrate dates show as a day', U.migrateDateText(localIso) === '2026-12-23' && U.migrateDateText('bad') === '' && U.migrateDateText('') === '' && U.migrateDateText(null) === '');
+  const locDefault = { dataLocation: { migrated: false, defaultDir: 'C:\\Users\\me\\AppData\\Roaming\\Overlay', movedAt: '', movedFrom: '', missingDir: '' } };
+  const locMoved = { dataLocation: { migrated: true, defaultDir: 'C:\\Users\\me\\AppData\\Roaming\\Overlay', movedAt: localIso, movedFrom: 'C:\\Users\\me\\AppData\\Roaming\\Overlay', missingDir: '' } };
+  const locMissing = { dataLocation: { migrated: false, defaultDir: 'C:\\Users\\me\\AppData\\Roaming\\Overlay', movedAt: localIso, movedFrom: 'D:\\Overlay', missingDir: 'D:\\Overlay' } };
+  check(
+    'migrate status names the default folder and the chosen folder',
+    U.migrateStatusText(locDefault, true) === 'Data is in the default folder.' &&
+      U.migrateStatusText(locMoved, true) === 'Data is in a folder you chose. Last moved 2026-12-23. Default folder: C:\\Users\\me\\AppData\\Roaming\\Overlay.' &&
+      U.migrateStatusText({ dataLocation: { migrated: true, movedAt: '' } }, true) === 'Data is in a folder you chose.' &&
+      U.migrateStatusText(locMoved, false) === 'Migration works in the installed desktop app only.' &&
+      U.migrateStatusText({}, true) === ''
+  );
+  check(
+    'migrate warns when the moved folder is missing',
+    U.migrateStatusText(locMissing, true) === 'Overlay is using the default folder.' &&
+      U.migrateMissingText(locMissing).includes('D:\\Overlay') &&
+      U.migrateMissingText(locMissing).includes('default folder') &&
+      U.migrateMissingText(locMissing).includes('Reconnect the drive') &&
+      U.migrateMissingText(locMissing).includes('Changes made now stay in the default folder') &&
+      !U.migrateMissingText(locMissing).includes('migrate') &&
+      U.migrateMissingText(locMoved) === '' &&
+      U.migrateMissingText(locDefault) === ''
+  );
+  const rawLoc = U.sanitizeRawStatus({ dataLocation: { migrated: 1, defaultDir: 'd'.repeat(400), movedAt: '2026-12-23T10:00:00Z', movedFrom: 'f'.repeat(400), missingDir: 'm'.repeat(400) } });
+  check('raw status cleans and caps the data location', rawLoc.dataLocation.migrated === false && rawLoc.dataLocation.defaultDir.length === 260 && rawLoc.dataLocation.movedAt === '2026-12-23T10:00:00Z' && rawLoc.dataLocation.movedFrom.length === 260 && rawLoc.dataLocation.missingDir.length === 260, rawLoc.dataLocation);
+  const rawLocTrue = U.sanitizeRawStatus({ dataLocation: { migrated: true, defaultDir: 'C:\\Overlay' } });
+  check('raw status keeps a true migrated flag and empty defaults', rawLocTrue.dataLocation.migrated === true && rawLocTrue.dataLocation.defaultDir === 'C:\\Overlay' && U.sanitizeRawStatus(null).dataLocation.migrated === false && U.sanitizeRawStatus(null).dataLocation.defaultDir === '' && U.sanitizeRawStatus(null).dataLocation.missingDir === '');
+}
+
 /* 21. Raw status sanitising */
 {
   const raw = U.sanitizeRawStatus({ state: 'downloading', current: 'v2.22.0', latest: 'v2.23.0', percent: 142, size: '84000000', speed: 1024, etaSeconds: 51, transferred: 2048, total: 4096, releaseDate: '2026-12-21T10:00:00Z', dataDir: 'x'.repeat(400), freeBytes: 'bad', build: { version: 'v2.23.0', electron: '32.3.3', chrome: '128', platform: 'win32', arch: 'x64' } });
@@ -257,6 +308,7 @@ check('cache base follows the platform', updaterMod.appCacheBase('win32', { LOCA
   check('update cache folder follows app-update.yml', updaterMod.readUpdaterCacheDirName(ymlDir) === 'custom-updater' && updaterMod.updateCacheDir({ platform: 'linux', env: { XDG_CACHE_HOME: '/cache' }, homedir: '/home/me', resourcesPath: ymlDir }) === path.join('/cache', 'custom-updater') && updaterMod.updateCacheDir({ platform: 'linux', env: { XDG_CACHE_HOME: '/cache' }, homedir: '/home/me', resourcesPath: '/missing' }) === path.join('/cache', 'overlay-study-tool-updater') && updaterMod.readUpdaterCacheDirName('/missing') === '');
   fs.writeFileSync(path.join(ymlDir, 'app-update.yml'), 'provider: github\nupdaterCacheDirName: ..\n');
   check('update cache folder name rejects dot names', updaterMod.readUpdaterCacheDirName(ymlDir) === '' && updaterMod.updateCacheDir({ platform: 'linux', env: { XDG_CACHE_HOME: '/cache' }, homedir: '/home/me', resourcesPath: ymlDir }) === path.join('/cache', 'overlay-study-tool-updater'));
+  check('update cache folder can use a chosen base', updaterMod.updateCacheDir({ base: '/moved/update-cache', resourcesPath: '/missing' }) === path.join('/moved/update-cache', 'overlay-study-tool-updater') && updaterMod.updateCacheDir({ base: '  ', platform: 'linux', env: { XDG_CACHE_HOME: '/cache' }, homedir: '/home/me', resourcesPath: '/missing' }) === path.join('/cache', 'overlay-study-tool-updater'));
   fs.rmSync(ymlDir, { recursive: true, force: true });
 }
 
@@ -387,6 +439,50 @@ async function updaterChecks() {
   const devAuto = updaterMod.createUpdater({ app: pathApp, isPackaged: () => false, portable: () => false, loadAutoUpdater: () => new FakeUpdater(), send: () => {}, timers: devTimerLog });
   devAuto.setAutoCheck({ enabled: true, intervalMinutes: 30 });
   check('auto check schedules nothing when updates are off', devTimerLog.timeouts.size === 0 && devTimerLog.intervals.size === 0 && devAuto.status().state === 'disabled');
+
+  /* Data move: the update download folder and the data location in the snapshot. */
+  const movedYml = fs.mkdtempSync(path.join(require('os').tmpdir(), 'ov-upd-move-'));
+  fs.writeFileSync(path.join(movedYml, 'app-update.yml'), 'provider: github\nupdaterCacheDirName: custom-updater\n');
+  const movedBase = path.join('/moved/Overlay', 'update-cache');
+  const movedFake = new FakeUpdater();
+  movedFake.app = {};
+  const movedUpdater = updaterMod.createUpdater({
+    app: pathApp,
+    isPackaged: () => true,
+    portable: () => false,
+    loadAutoUpdater: () => movedFake,
+    send: () => {},
+    platform: 'linux',
+    env: { XDG_CACHE_HOME: '/cache' },
+    homedir: '/home/me',
+    resourcesPath: movedYml,
+    timers: quietTimers,
+    updateCacheBase: movedBase,
+    dataLocation: { migrated: true, defaultDir: '/userdata/Overlay', movedAt: '2026-12-23T10:00:00Z', movedFrom: '/userdata/Overlay', missingDir: '' },
+  });
+  let movedSnap = movedUpdater.snapshot();
+  check(
+    'a moved data folder puts the update download in the chosen folder',
+    movedSnap.updateDir === path.join(movedBase, 'custom-updater', 'pending') &&
+      movedSnap.dataLocation.migrated === true &&
+      movedSnap.dataLocation.defaultDir === '/userdata/Overlay' &&
+      movedSnap.dataLocation.movedAt === '2026-12-23T10:00:00.000Z' &&
+      movedSnap.dataLocation.movedFrom === '/userdata/Overlay' &&
+      movedSnap.dataLocation.missingDir === '',
+    movedSnap
+  );
+  check('the update cache base is not applied before the updater loads', movedFake.app.baseCachePath === undefined);
+  await movedUpdater.status();
+  check('the updater adapter uses the chosen cache base', movedFake.app.baseCachePath === movedBase, movedFake.app.baseCachePath);
+  movedFake.emit('update-available', { version: '2.25.0' });
+  movedSnap = movedUpdater.snapshot();
+  check('the pending installer path follows the chosen folder', movedSnap.updateFile === path.join(movedBase, 'custom-updater', 'pending', 'Overlay-Setup-2.25.0.exe'), movedSnap.updateFile);
+  const plainFake = new FakeUpdater();
+  plainFake.app = {};
+  const plainUpdater = updaterMod.createUpdater({ app: pathApp, isPackaged: () => true, portable: () => false, loadAutoUpdater: () => plainFake, send: () => {}, platform: 'linux', env: { XDG_CACHE_HOME: '/cache' }, homedir: '/home/me', resourcesPath: '/missing', timers: quietTimers });
+  const plainSnap = plainUpdater.status();
+  check('a default data location has no move details and leaves the cache base alone', plainSnap.dataLocation.migrated === false && plainSnap.dataLocation.defaultDir === '' && plainSnap.dataLocation.movedAt === '' && plainSnap.dataLocation.missingDir === '' && plainSnap.updateDir === path.join('/cache', 'overlay-study-tool-updater', 'pending') && plainFake.app.baseCachePath === undefined, { dataLocation: plainSnap.dataLocation, updateDir: plainSnap.updateDir, base: plainFake.app.baseCachePath });
+  fs.rmSync(movedYml, { recursive: true, force: true });
 }
 
 updaterChecks()

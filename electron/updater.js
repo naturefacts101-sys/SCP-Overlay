@@ -117,11 +117,13 @@ function readUpdaterCacheDirName(resourcesPath) {
   }
 }
 
+/* base: a cache folder chosen by a data move. When it is empty, the cache
+   folder follows electron-updater (app cache folder plus the yml name). */
 function updateCacheDir(options) {
   const o = options && typeof options === 'object' ? options : {};
   const name = readUpdaterCacheDirName(o.resourcesPath) || UPDATE_DIR_NAME;
-  const base = appCacheBase(o.platform || process.platform, o.env || process.env, o.homedir);
-  return cleanPath(base ? path.join(base, name) : '');
+  const base = String(o.base == null ? '' : o.base).trim().slice(0, 1000) || appCacheBase(o.platform || process.platform, o.env || process.env, o.homedir);
+  return base ? path.join(base, name) : '';
 }
 
 function normalizeAutoCheckMinutes(value) {
@@ -177,13 +179,18 @@ function createUpdater(options) {
   const backupsDir = dataDir ? cleanPath(path.join(dataDir, 'backups')) : '';
   const mediaDir = dataDir ? cleanPath(path.join(dataDir, 'media')) : '';
   const logFile = dataDir ? cleanPath(path.join(dataDir, 'overlay-errors.log')) : '';
+  /* Set when the data was moved to a chosen folder: electron-updater must
+     download into that folder too (update-cache\<cache name>\pending). */
+  const updateCacheBase = String(opts.updateCacheBase == null ? '' : opts.updateCacheBase).trim().slice(0, 1000);
   const updateCache = updateCacheDir({
     platform: opts.platform || process.platform,
     env: opts.env || process.env,
     homedir: opts.homedir,
     resourcesPath: opts.resourcesPath !== undefined ? opts.resourcesPath : process.resourcesPath,
+    base: updateCacheBase,
   });
   const updateDir = updateCache ? cleanPath(path.join(updateCache, 'pending')) : '';
+  const dataLoc = opts.dataLocation && typeof opts.dataLocation === 'object' ? opts.dataLocation : {};
   let diskCache = { at: 0, freeBytes: null };
   function freeBytesNow() {
     if (diskCache.freeBytes != null && Date.now() - diskCache.at < DISK_CACHE_MS) return diskCache.freeBytes;
@@ -254,6 +261,13 @@ function createUpdater(options) {
       installDir,
       updateDir,
       updateFile: updateDir && info.latest ? cleanPath(path.join(updateDir, `Overlay-Setup-${info.latest}.exe`)) : '',
+      dataLocation: {
+        migrated: dataLoc.migrated === true,
+        defaultDir: cleanPath(dataLoc.defaultDir),
+        movedAt: cleanIsoDate(dataLoc.movedAt),
+        movedFrom: cleanPath(dataLoc.movedFrom),
+        missingDir: cleanPath(dataLoc.missingDir),
+      },
       autoCheck: { enabled: autoEnabled, intervalMinutes: autoMinutes, startupPending: Boolean(startupTimer) },
       freeBytes: info.state === 'disabled' ? null : freeBytesNow(),
       build: {
@@ -300,6 +314,22 @@ function createUpdater(options) {
       log({ where, message });
     } catch (logErr) {
       /* logging must never stop an update */
+    }
+  }
+
+  /* electron-updater takes its download folder from the app adapter's
+     baseCachePath getter (the app cache folder plus updaterCacheDirName).
+     A moved data folder sets its own base on the adapter instance before the
+     first download, so the installer lands in <chosen folder>\update-cache. */
+  function applyCacheBase(instance) {
+    if (!updateCacheBase || !instance || !instance.app || typeof instance.app !== 'object') return;
+    try {
+      Object.defineProperty(instance.app, 'baseCachePath', {
+        get: () => updateCacheBase,
+        configurable: true,
+      });
+    } catch (err) {
+      recordError('update-cache', err);
     }
   }
 
@@ -390,6 +420,7 @@ function createUpdater(options) {
       return null;
     }
     updater = found;
+    applyCacheBase(updater);
     try {
       wire(updater);
     } catch (err) {

@@ -21,6 +21,8 @@ The installed app checks GitHub Releases 12 seconds after it starts. When a new 
 
 **Settings → Update → Where files are stored** lists each file location on this PC: the Overlay program, the install folder, settings and app data, backups, note images, the error log and the update download. Items with the same path are grouped; items with a different path get their own row. **Copy file locations** copies the list as text.
 
+**Settings → Update → Migrate data** moves settings and app data, backups, note images, the error log and update downloads to a folder you choose, for example on drive D:. Pick an empty folder or make a new one. Overlay restarts, copies the files, checks the copies and removes the old files after a full copy. The Overlay program stays where it is. Pick another folder later to move the data again. After a move, the Update panel shows **Move back to default folder** to put the data back. The status line shows the default folder path.
+
 The 2.20.0 installer and older do not have the updater. Install 2.21.0 or newer once by hand. After that, updates come from the app.
 
 ## Windows SmartScreen warning
@@ -62,7 +64,7 @@ To build locally on Windows:
 
 ## Data and privacy
 
-Overlay keeps your data on this PC in `%APPDATA%\Overlay`: settings, notes, timers, reminders and saved lists, plus the `backups` folder, the `media` folder for note images and `overlay-errors.log`. The installed program is usually in `%LOCALAPPDATA%\Programs\Overlay`; you can pick another folder in the installer. An update installer is downloaded to `%LOCALAPPDATA%\overlay-study-tool-updater\pending` (the folder name comes from `updaterCacheDirName` in `app-update.yml`). Exports (backups, CSV/JSON, reminders and update settings) go to the folder you pick in the save dialog. The only network request is the update check and download from GitHub Releases. There is no account and no telemetry.
+Overlay keeps your data on this PC in `%APPDATA%\Overlay`: settings, notes, timers, reminders and saved lists, plus the `backups` folder, the `media` folder for note images and `overlay-errors.log`. The installed program is usually in `%LOCALAPPDATA%\Programs\Overlay`; you can pick another folder in the installer. An update installer is downloaded to `%LOCALAPPDATA%\overlay-study-tool-updater\pending` (the folder name comes from `updaterCacheDirName` in `app-update.yml`). **Migrate data** moves the data folder and the update download folder to a folder you choose; the default folder then keeps a small `data-location.json` file that points to the new folder, and update downloads go to `<chosen folder>\update-cache`. Exports (backups, CSV/JSON, reminders and update settings) go to the folder you pick in the save dialog. The only network request is the update check and download from GitHub Releases. There is no account and no telemetry.
 
 ## Licenses and notices
 

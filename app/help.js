@@ -515,6 +515,7 @@
             ['Latest on GitHub', 'The newest version GitHub reports. It shows "Not checked yet" until a check runs.'],
             ['Auto Check for Updates?', 'Turn the automatic check on or off. When it is on, the installed desktop app checks GitHub 12 seconds after it starts, then at the chosen interval. The interval can be 15 minutes to 7 days, or a custom number of minutes.'],
             ['Where files are stored', 'Lists the path of the Overlay program, the install folder, settings and app data, backups, note images, the error log and the update download. Items with a different path get their own row.'],
+            ['Migrate data', 'Moves settings and app data, backups, note images, the error log and update downloads to a folder you choose, then restarts Overlay. Pick an empty folder or make a new one. The old files are removed after a full copy. The overlay program stays where it is. After a move, click Move back to default folder to put the data back.'],
             ['Portable app', 'The portable .exe does not update itself. Get a new installer from the Releases page.'],
           ],
         },

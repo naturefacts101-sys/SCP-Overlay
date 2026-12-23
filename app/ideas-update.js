@@ -294,6 +294,13 @@
       installDir: cleanText(s.installDir, 260),
       updateDir: cleanText(s.updateDir, 260),
       updateFile: cleanText(s.updateFile, 260),
+      dataLocation: {
+        migrated: Boolean(s.dataLocation && s.dataLocation.migrated === true),
+        defaultDir: cleanText(s.dataLocation && s.dataLocation.defaultDir, 260),
+        movedAt: cleanText(s.dataLocation && s.dataLocation.movedAt, 40),
+        movedFrom: cleanText(s.dataLocation && s.dataLocation.movedFrom, 260),
+        missingDir: cleanText(s.dataLocation && s.dataLocation.missingDir, 260),
+      },
       freeBytes: Number.isFinite(Number(s.freeBytes)) && Number(s.freeBytes) > 0 ? Math.round(Number(s.freeBytes)) : null,
       build: {
         version: cleanText(build.version, 32).replace(/^v/i, ''),
@@ -339,6 +346,58 @@
     return storageLocations(rawInfo)
       .map((row) => `${row.labels.join(' · ')}: ${row.path}${row.note ? ` (${row.note})` : ''}`)
       .join('\n');
+  }
+
+  /* Migrate data. The main process moves the data on the next start; these
+     helpers name the state and the error text for the Update panel. */
+  const MIGRATE_ERRORS = {
+    relative: 'Pick a full folder path.',
+    long: 'That folder path is too long. Pick a shorter folder path.',
+    same: 'That is the folder Overlay uses now. Pick a different folder.',
+    inside: 'Pick a folder that is not inside the folder Overlay uses now.',
+    contains: 'Pick a folder that does not contain the folder Overlay uses now.',
+    cache: 'Pick a folder that is not the Overlay update download folder.',
+    install: 'Pick a folder that is not the Overlay program folder.',
+    root: 'Pick a folder, not a whole drive.',
+    'not-dir': 'That path is a file. Pick a folder.',
+    'not-empty': 'Pick an empty folder, or make a new folder.',
+    'no-space': 'There is not enough free space on that drive.',
+    write: 'Overlay cannot write to that folder. Pick another folder.',
+    pending: 'A move is already waiting for a restart.',
+    missing: 'The moved data folder was not found. Reconnect the drive and restart Overlay.',
+    link: 'Overlay cannot move a linked file or folder in the data folder. Remove the link and try again.',
+    dialog: 'The folder picker did not open. Try again.',
+    desktop: 'Migration works in the installed desktop app only.',
+  };
+
+  function migrateErrorText(code) {
+    const key = String(code == null ? '' : code);
+    return MIGRATE_ERRORS[key] || 'Overlay could not move the data. It still uses the old folder.';
+  }
+
+  function migrateDateText(iso) {
+    const time = Date.parse(String(iso || ''));
+    if (!Number.isFinite(time)) return '';
+    const d = new Date(time);
+    return `${d.getFullYear()}-${OI.pad2(d.getMonth() + 1)}-${OI.pad2(d.getDate())}`;
+  }
+
+  function migrateStatusText(rawInfo, hasBridge) {
+    if (!hasBridge) return 'Migration works in the installed desktop app only.';
+    const loc = sanitizeRawStatus(rawInfo).dataLocation;
+    if (loc.missingDir) return 'Overlay is using the default folder.';
+    if (loc.migrated) {
+      const when = migrateDateText(loc.movedAt);
+      const back = loc.defaultDir ? ` Default folder: ${loc.defaultDir}.` : '';
+      return `${when ? `Data is in a folder you chose. Last moved ${when}.` : 'Data is in a folder you chose.'}${back}`;
+    }
+    return loc.defaultDir ? 'Data is in the default folder.' : '';
+  }
+
+  function migrateMissingText(rawInfo) {
+    const loc = sanitizeRawStatus(rawInfo).dataLocation;
+    if (!loc.missingDir) return '';
+    return `The moved data folder was not found: ${loc.missingDir}. Overlay is using the default folder. Reconnect the drive, then restart Overlay to use your moved data. Changes made now stay in the default folder.`;
   }
 
   function progressLine(info) {
@@ -514,6 +573,10 @@
     autoCheckHint,
     storageLocations,
     storageLocationsText,
+    migrateErrorText,
+    migrateDateText,
+    migrateStatusText,
+    migrateMissingText,
     releaseChannel,
     channelLabel,
     releaseAge,
@@ -582,6 +645,10 @@
   let lastDomState = '';
   let pendingCheck = false;
   let installBusy = false;
+  let migrateBusy = false;
+  let migrateMoving = false;
+  let migrateNotice = '';
+  let migrateNoticeBad = false;
   let retry = { used: false, running: false, timer: 0, dueAt: 0 };
   let lastStatusFetch = 0;
   let tickCount = 0;
@@ -719,6 +786,85 @@
     if (copyBtn) copyBtn.disabled = !rows.length;
   }
 
+  function syncMigrateUi() {
+    const bridged = hasBridge();
+    const api = updateBridge();
+    const loc = sanitizeRawStatus(rawInfo).dataLocation;
+    const missing = Boolean(loc.missingDir);
+    const canMigrate = Boolean(bridged && api && typeof api.migrate === 'function') && !missing;
+    const btn = $('oi-update-migrate-btn');
+    if (btn) btn.disabled = !canMigrate || migrateBusy || migrateMoving;
+    const backBtn = $('oi-update-migrate-back');
+    if (backBtn) {
+      backBtn.hidden = !bridged || !loc.migrated || missing;
+      backBtn.disabled = !canMigrate || migrateBusy || migrateMoving;
+    }
+    const status = $('oi-update-migrate-status');
+    if (status) {
+      const text = migrateBusy ? 'Choose a folder for Overlay data…' : migrateStatusText(rawInfo, bridged);
+      if (status.textContent !== text) status.textContent = text;
+    }
+    const warn = $('oi-update-migrate-warn');
+    if (warn) {
+      const missing = migrateNotice ? '' : migrateMissingText(rawInfo);
+      const text = migrateNotice || missing;
+      const bad = migrateNotice ? migrateNoticeBad : Boolean(missing);
+      if (warn.textContent !== text) warn.textContent = text;
+      if (warn.hidden !== !text) warn.hidden = !text;
+      if (warn.classList.contains('oi-update-warn') !== bad) warn.classList.toggle('oi-update-warn', bad);
+    }
+  }
+
+  function startMigrate(toDefault) {
+    const b = updateBridge();
+    if (!b || typeof b.migrate !== 'function') {
+      OI.toast(migrateErrorText('desktop'), '');
+      return;
+    }
+    const back = toDefault === true;
+    const loc = sanitizeRawStatus(rawInfo).dataLocation;
+    if (loc.missingDir && !back) return;
+    if (migrateBusy || migrateMoving) return;
+    migrateBusy = true;
+    migrateNotice = '';
+    migrateNoticeBad = false;
+    syncMigrateUi();
+    let reply = null;
+    try {
+      reply = back ? b.migrate({ toDefault: true }) : b.migrate();
+    } catch (err) {
+      reply = null;
+    }
+    Promise.resolve(reply)
+      .then((res) => {
+        migrateBusy = false;
+        if (res && res.ok === true) {
+          migrateMoving = true;
+          const where = cleanText(res.target, 260) || (back ? 'the default folder' : 'the new folder');
+          migrateNotice = `${back ? 'Moving data back to' : 'Moving data to'} ${where}. Overlay will restart now.`;
+          migrateNoticeBad = false;
+          OI.toast(back ? 'Overlay will restart and move the data back.' : 'Overlay will restart and move the data.', 'good');
+          syncAll();
+          return;
+        }
+        if (res && res.canceled) {
+          syncAll();
+          return;
+        }
+        migrateNotice = migrateErrorText(res && res.error ? res.error : 'failed');
+        migrateNoticeBad = true;
+        OI.toast(migrateNotice, 'bad');
+        syncAll();
+      })
+      .catch(() => {
+        migrateBusy = false;
+        migrateNotice = migrateErrorText('failed');
+        migrateNoticeBad = true;
+        OI.toast(migrateNotice, 'bad');
+        syncAll();
+      });
+  }
+
   function downloadFile(name, text, mime) {
     try {
       const blob = new Blob([text], { type: mime || 'application/json' });
@@ -794,6 +940,16 @@
         <div class="oi-update-pathlist" id="oi-update-pathlist"></div>
         <p class="oi-note" id="oi-update-paths-note"></p>
         <div class="oi-row"><button class="oi-btn" id="oi-update-copypaths" type="button">Copy file locations</button></div>
+      </div>
+      <div class="oi-update-migrate" id="oi-update-migrate">
+        <div class="oi-title">Migrate data</div>
+        <p class="oi-note">Moves settings and app data, backups, note images, error log and update downloads to a folder you choose. Overlay restarts to finish the move. The Overlay program stays where it is.</p>
+        <div class="oi-row">
+          <button class="oi-btn" id="oi-update-migrate-btn" type="button">Migrate data…</button>
+          <button class="oi-btn" id="oi-update-migrate-back" type="button" hidden>Move back to default folder</button>
+        </div>
+        <p class="oi-note" id="oi-update-migrate-status" role="status"></p>
+        <p class="oi-note" id="oi-update-migrate-warn" hidden></p>
       </div>
       <details class="oi-update-notes" id="oi-update-aboutbox">
         <summary>About Overlay</summary>
@@ -880,6 +1036,10 @@
         OI.copy(text).then((ok) => OI.toast(ok ? 'File locations copied.' : 'Could not copy the file locations.', ok ? 'good' : 'bad'));
       });
     }
+    const migrateBtn = $('oi-update-migrate-btn');
+    if (migrateBtn) migrateBtn.addEventListener('click', () => startMigrate(false));
+    const migrateBackBtn = $('oi-update-migrate-back');
+    if (migrateBackBtn) migrateBackBtn.addEventListener('click', () => startMigrate(true));
     const quiet = $('oi-update-quiet');
     if (quiet) {
       quiet.checked = prefs.quietInstall;
@@ -1207,6 +1367,7 @@
     if (auto && auto.checked !== prefs.autoRetry) auto.checked = prefs.autoRetry;
     syncAutoCheckUi();
     renderStorageLocations();
+    syncMigrateUi();
 
     updateSkipReminder();
   }

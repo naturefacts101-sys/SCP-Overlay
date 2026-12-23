@@ -105,6 +105,7 @@ contextBridge.exposeInMainWorld('overlay', {
     check: () => ipcRenderer.invoke('overlay:update-check'),
     download: () => ipcRenderer.invoke('overlay:update-download'),
     install: (options) => ipcRenderer.invoke('overlay:update-install', options && typeof options === 'object' ? options : {}),
+    migrate: (options) => ipcRenderer.invoke('overlay:update-migrate', { toDefault: Boolean(options && typeof options === 'object' && options.toDefault === true) }),
     setAutoCheck: (config) => {
       const c = config && typeof config === 'object' ? config : {};
       const raw = c.intervalMinutes;

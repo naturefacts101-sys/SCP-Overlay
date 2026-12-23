@@ -95,6 +95,20 @@
   margin-top: 1px;
 }
 
+.oi-update-migrate {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line-soft, #1b2026);
+}
+
+.oi-update-migrate .oi-note {
+  margin: 4px 0 0;
+}
+
+.oi-update-migrate .oi-row {
+  margin-top: 4px;
+}
+
 .oi-update-opts {
   margin-top: 6px;
 }

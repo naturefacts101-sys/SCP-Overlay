@@ -11,7 +11,51 @@ const { createBackups } = require('./backups');
 const { createGhost } = require('./ghost');
 const { createMedia } = require('./media');
 const { createFullscreenWatcher } = require('./fullscreen');
-const { createUpdater, STATUS_CHANNEL: UPDATE_CHANNEL } = require('./updater');
+const { createUpdater, STATUS_CHANNEL: UPDATE_CHANNEL, appCacheBase, readUpdaterCacheDirName, UPDATE_DIR_NAME } = require('./updater');
+const DataMove = require('./data-move');
+
+app.setName('Overlay');
+
+/* Data folder. userData is the default. A folder chosen in Settings → Update →
+   Migrate data is kept in data-location.json in the default folder. A pending
+   move runs here, before Electron opens the window, so this start already
+   uses the chosen folder. */
+function safeAppPath(key) {
+  try {
+    return String(app.getPath(key) || '').trim();
+  } catch (err) {
+    return '';
+  }
+}
+const defaultDataDir = DataMove.cleanPath(safeAppPath('userData'));
+const defaultCacheBase = appCacheBase(process.platform, process.env);
+const updaterCacheName = readUpdaterCacheDirName(process.resourcesPath) || UPDATE_DIR_NAME;
+const appExeFull = safeAppPath('exe');
+const appInstallDir = appExeFull ? path.dirname(appExeFull) : '';
+const dataStart = DataMove.applyPendingMigration({
+  platform: process.platform,
+  defaultDataDir,
+  defaultCacheBase,
+  cacheName: updaterCacheName,
+  installDir: appInstallDir,
+});
+const dataLocation = dataStart.location;
+let migrationFailure = dataStart.failure;
+if (dataLocation.dataDir && !DataMove.samePath(dataLocation.dataDir, defaultDataDir, process.platform)) {
+  try {
+    app.setPath('userData', dataLocation.dataDir);
+    /* Chromium keeps localStorage and its caches in sessionData, which follows
+       userData by default. Set it too, before app ready, so the moved folder
+       holds all settings. */
+    try {
+      app.setPath('sessionData', dataLocation.dataDir);
+    } catch (err) {
+      /* older Electron: sessionData follows userData */
+    }
+  } catch (err) {
+    console.warn('Could not use the moved data folder.', err);
+  }
+}
 
 let win = null;
 let splash = null;
@@ -81,6 +125,14 @@ const updater = createUpdater({
   log: (entry) => {
     if (backups) backups.appendLog('updater', entry);
   },
+  updateCacheBase: dataLocation.migrated ? dataLocation.cacheBase : '',
+  dataLocation: {
+    migrated: dataLocation.migrated,
+    defaultDir: defaultDataDir,
+    movedAt: dataLocation.movedAt,
+    movedFrom: dataLocation.movedFrom,
+    missingDir: dataLocation.missingDir,
+  },
 });
 let lastAutoState = '';
 let notesViewOpen = false;
@@ -103,7 +155,7 @@ function exportDefaultPath(name) {
   return base;
 }
 
-/* Backup export names carry the app version: overlay-backup-2.24.0-2026-12-22.json. */
+/* Backup export names carry the app version: overlay-backup-2.25.0-2026-12-23.json. */
 function backupExportName(requested) {
   const version = typeof app.getVersion === 'function' ? String(app.getVersion() || '').replace(/[^0-9A-Za-z.+-]/g, '') : '';
   const day = new Date().toISOString().slice(0, 10);
@@ -1744,6 +1796,127 @@ ipcMain.handle('overlay:update-download', () => updater.download());
 ipcMain.handle('overlay:update-install', (_event, options) => updater.install(options && typeof options === 'object' ? options : {}));
 ipcMain.handle('overlay:update-auto', (_event, config) => ({ ok: true, status: updater.setAutoCheck(config && typeof config === 'object' ? config : {}) }));
 
+/* ---------- Data move (Update panel) ---------- */
+
+/* Close the app, then open it again. The next start runs the move before the
+   window opens. app.quit() lets the page save its state first. */
+function finishDataMove() {
+  try {
+    if (typeof app.relaunch === 'function') app.relaunch();
+  } catch (err) {
+    /* quit still runs */
+  }
+  app.quit();
+}
+
+function showMigrationFailure() {
+  const failure = migrationFailure;
+  migrationFailure = null;
+  if (!failure) return;
+  try {
+    if (backups) backups.appendLog('data', { where: 'migration', message: `Data move failed (${failure.code}): ${failure.message || ''}`.slice(0, 300) });
+  } catch (err) {
+    /* logging must never stop the app */
+  }
+  if (typeof dialog.showMessageBox !== 'function') return;
+  const owner = win && !win.isDestroyed() ? win : null;
+  const options = {
+    type: 'error',
+    title: 'Overlay data move failed',
+    message: 'Overlay could not move your data to the new folder.',
+    detail: `Overlay still uses the old folder.${failure.target ? ` New folder: ${failure.target}` : ''}`,
+    buttons: ['OK'],
+    noLink: true,
+  };
+  try {
+    const reply = owner ? dialog.showMessageBox(owner, options) : dialog.showMessageBox(options);
+    if (reply && typeof reply.catch === 'function') reply.catch(() => {});
+  } catch (err) {
+    /* the window may have closed */
+  }
+}
+
+ipcMain.handle('overlay:update-migrate', async (_event, options) => {
+  const toDefault = Boolean(options && typeof options === 'object' && options.toDefault === true);
+  const owner = win && !win.isDestroyed() ? win : null;
+  const currentDataDir = dataLocation.dataDir || DataMove.cleanPath(safeAppPath('userData'));
+  if (!currentDataDir) return { ok: false, error: 'write' };
+  /* The moved folder is not there (for example, the drive is unplugged). Do not
+     replace the pointer: the data on the drive must stay reachable. */
+  if (dataLocation.missingDir) return { ok: false, error: 'missing' };
+  if (DataMove.readPlan(currentDataDir)) return { ok: false, error: 'pending' };
+  const currentCacheBase = dataLocation.cacheBase || defaultCacheBase;
+  const currentCacheDir = currentCacheBase ? path.join(currentCacheBase, updaterCacheName) : '';
+  let pickedTarget = '';
+  if (toDefault) {
+    if (!dataLocation.migrated) return { ok: false, error: 'same' };
+    pickedTarget = defaultDataDir;
+  } else {
+    const pickOptions = {
+      title: 'Choose a folder for Overlay data',
+      defaultPath: path.dirname(currentDataDir),
+      properties: ['openDirectory', 'createDirectory'],
+    };
+    let picked = null;
+    try {
+      picked = owner ? await dialog.showOpenDialog(owner, pickOptions) : await dialog.showOpenDialog(pickOptions);
+    } catch (err) {
+      return { ok: false, error: 'dialog' };
+    }
+    if (!picked || picked.canceled || !Array.isArray(picked.filePaths) || !picked.filePaths.length) return { ok: false, canceled: true };
+    pickedTarget = picked.filePaths[0];
+  }
+  const check = DataMove.validateTarget(pickedTarget, {
+    currentDataDir,
+    defaultDataDir,
+    installDir: appInstallDir,
+    currentCacheDir,
+    platform: process.platform,
+  });
+  if (!check.ok) return { ok: false, error: check.error };
+  const target = check.target;
+  if (typeof dialog.showMessageBox === 'function') {
+    const back = toDefault || check.reset;
+    const confirmOptions = back
+      ? {
+          type: 'question',
+          title: 'Move Overlay data back',
+          message: 'Move all Overlay data back to the default folder?',
+          detail: `Overlay copies settings and app data, backups, note images, error log and update downloads back to:\n${target}\n\nOverlay restarts and then uses the default folder. The old files are removed after a full copy. Old leftovers in the default folder are replaced. The Overlay program stays where it is.`,
+          buttons: ['Move back and restart', 'Cancel'],
+          defaultId: 0,
+          cancelId: 1,
+          noLink: true,
+        }
+      : {
+          type: 'question',
+          title: 'Migrate Overlay data',
+          message: 'Move all Overlay data to this folder?',
+          detail: `Overlay copies settings and app data, backups, note images, error log and update downloads to:\n${target}\n\nOverlay restarts and then uses the new folder. The old files are removed after a full copy. The Overlay program stays where it is.`,
+          buttons: ['Migrate and restart', 'Cancel'],
+          defaultId: 0,
+          cancelId: 1,
+          noLink: true,
+        };
+    let answer = null;
+    try {
+      answer = owner ? await dialog.showMessageBox(owner, confirmOptions) : await dialog.showMessageBox(confirmOptions);
+    } catch (err) {
+      return { ok: false, error: 'dialog' };
+    }
+    if (!answer || Number(answer.response) !== 0) return { ok: false, canceled: true };
+  }
+  const ready = DataMove.preparePlan({
+    currentDataDir,
+    target,
+    currentCacheBase,
+    cacheName: updaterCacheName,
+  });
+  if (!ready.ok) return { ok: false, error: ready.error };
+  setTimeout(finishDataMove, 400);
+  return { ok: true, target, restarting: true };
+});
+
 /* ---------- 2.23 add-on bridges ---------- */
 
 ipcMain.handle('overlay:snap-window', (_event, zone) => snapMainWindow(zone));
@@ -2269,8 +2442,6 @@ ipcMain.handle('overlay:save-ics', async (_event, payload) => {
 
 /* ---------- App lifecycle ---------- */
 
-app.setName('Overlay');
-
 /* No page may open a new window or leave the app's own files. */
 app.on('web-contents-created', (_event, contents) => {
   contents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -2311,6 +2482,7 @@ if (!singleInstance) {
     backups.appendLog('app', { where: 'startup', message: `Overlay ${typeof app.getVersion === 'function' ? app.getVersion() : ''} started.` });
     installAppMenu();
     createWindow();
+    if (migrationFailure && win) win.once('ready-to-show', () => setTimeout(showMigrationFailure, 1100));
     createTray();
     updater.scheduleStartupCheck();
     registerStopwatchHotkey('Control+Alt+S');

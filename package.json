@@ -1,14 +1,14 @@
 {
   "name": "overlay-study-tool",
   "productName": "Overlay",
-  "version": "2.24.0",
+  "version": "2.25.0",
   "private": true,
   "description": "A floating study and reminder overlay for your desktop.",
   "main": "electron/main.js",
   "author": "Overlay",
   "scripts": {
     "start": "electron .",
-    "test": "node tests/overhaul-test.js && node tests/tools-test.js && node tests/notes-test.js && node tests/backups-test.js && node tests/main-stub-test.js && node tests/round223-time-test.js && node tests/round223-tools-test.js && node tests/round223-notes-test.js && node tests/round223-shell-test.js && node tests/round223-backups-stats-test.js && node tests/round223-ideas-timer-test.js && node tests/round223-ideas-stopwatch-test.js && node tests/round223-ideas-alarm-test.js && node tests/round223-ideas-reminders-test.js && node tests/round223-ideas-calc-test.js && node tests/round223-ideas-checklist-test.js && node tests/round223-ideas-savedlists-test.js && node tests/round223-ideas-notes-test.js && node tests/round223-ideas-study-test.js && node tests/round223-ideas-sound-test.js && node tests/round223-ideas-alerts-test.js && node tests/round223-ideas-ui-test.js && node tests/round223-ideas-update-test.js && node tests/round223-ideas-focus-test.js && node tests/round223-fullscreen-test.js && node tests/round223-ideas-bar-test.js && node tests/round223-ideas-backups-test.js && node tests/round223-ideas-stats-test.js && node tests/round223-ideas-appwide-test.js && node tests/round223-ideas-pack-test.js",
+    "test": "node tests/overhaul-test.js && node tests/tools-test.js && node tests/notes-test.js && node tests/backups-test.js && node tests/main-stub-test.js && node tests/data-move-test.js && node tests/round223-time-test.js && node tests/round223-tools-test.js && node tests/round223-notes-test.js && node tests/round223-shell-test.js && node tests/round223-backups-stats-test.js && node tests/round223-ideas-timer-test.js && node tests/round223-ideas-stopwatch-test.js && node tests/round223-ideas-alarm-test.js && node tests/round223-ideas-reminders-test.js && node tests/round223-ideas-calc-test.js && node tests/round223-ideas-checklist-test.js && node tests/round223-ideas-savedlists-test.js && node tests/round223-ideas-notes-test.js && node tests/round223-ideas-study-test.js && node tests/round223-ideas-sound-test.js && node tests/round223-ideas-alerts-test.js && node tests/round223-ideas-ui-test.js && node tests/round223-ideas-update-test.js && node tests/round223-ideas-focus-test.js && node tests/round223-fullscreen-test.js && node tests/round223-ideas-bar-test.js && node tests/round223-ideas-backups-test.js && node tests/round223-ideas-stats-test.js && node tests/round223-ideas-appwide-test.js && node tests/round223-ideas-pack-test.js",
     "pack": "electron-builder --dir",
     "dist": "electron-builder --win",
     "dist:nosign": "electron-builder --win --config.win.signAndEditExecutable=false",

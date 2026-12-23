@@ -21,7 +21,7 @@ const displays = [
   { id: 2, label: 'Right', bounds: { x: 1920, y: 0, width: 1280, height: 1024 }, workArea: { x: 1920, y: 0, width: 1280, height: 984 } },
 ];
 const cursor = { x: 960, y: 520 };
-const settings = { idle: 0, saveDialog: null, openDialog: null, reducedMotion: false };
+const settings = { idle: 0, saveDialog: null, openDialog: null, messageBox: null, lastMessageBox: null, lastOpenOptions: null, openCalls: 0, relaunched: 0, reducedMotion: false };
 /* A real 1x1 transparent PNG, so media saves pass the magic-byte check. */
 const PNG_B64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const PNG_URL = `data:image/png;base64,${PNG_B64}`;
@@ -109,8 +109,10 @@ const fakeElectron = {
     whenReady: () => Promise.resolve(),
     on: (ev, cb) => appEvents.on(ev, cb),
     quit: () => { quitCalled = true; },
+    relaunch: () => { settings.relaunched += 1; },
     setName: () => {},
     getPath: (key) => (key === 'exe' ? path.join(TMP, 'Programs', 'Overlay', 'Overlay.exe') : path.join(TMP, 'userData')),
+    setPath: () => {},
     getVersion: () => '2.8.0',
     isPackaged: true,
     requestSingleInstanceLock: () => true,
@@ -150,7 +152,15 @@ const fakeElectron = {
       settings.lastSaveOptions = options || owner;
       return settings.saveDialog;
     },
-    showOpenDialog: async () => settings.openDialog,
+    showOpenDialog: async (owner, options) => {
+      settings.lastOpenOptions = options || owner;
+      settings.openCalls += 1;
+      return settings.openDialog;
+    },
+    showMessageBox: async (owner, options) => {
+      settings.lastMessageBox = options || owner;
+      return settings.messageBox || { response: 1 };
+    },
   },
   shell: {
     openPath: async () => '',
@@ -287,6 +297,10 @@ const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
   check('preload cleans the auto check payload', lastCall().args[0].enabled === false && lastCall().args[0].intervalMinutes === null, lastCall());
   preloadApi.updates.setAutoCheck({ enabled: true });
   check('preload leaves a missing auto check interval empty', lastCall().args[0].enabled === true && lastCall().args[0].intervalMinutes === null, lastCall());
+  preloadApi.updates.migrate();
+  check('preload asks main to migrate the data', lastCall().channel === 'overlay:update-migrate' && lastCall().args.length === 1 && lastCall().args[0].toDefault === false, lastCall());
+  preloadApi.updates.migrate({ toDefault: true });
+  check('preload can ask main to move the data back', lastCall().channel === 'overlay:update-migrate' && lastCall().args.length === 1 && lastCall().args[0].toDefault === true, lastCall());
   const exposedKeys = new Set(Object.keys(preloadApi));
   const missingKeys = new Set();
   fs.readdirSync(path.join(process.cwd(), 'app')).filter((f) => f.endsWith('.js')).forEach((file) => {
@@ -295,7 +309,7 @@ const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
       if (!exposedKeys.has(match[1])) missingKeys.add(`${file}:${match[1]}`);
     }
     for (const match of text.matchAll(/\bOVERLAY\.updates\.([A-Za-z_][A-Za-z0-9_]*)/g)) {
-      if (!['status', 'check', 'download', 'install', 'setAutoCheck', 'onStatus'].includes(match[1])) missingKeys.add(`${file}:updates.${match[1]}`);
+      if (!['status', 'check', 'download', 'install', 'migrate', 'setAutoCheck', 'onStatus'].includes(match[1])) missingKeys.add(`${file}:updates.${match[1]}`);
     }
   });
   check('every OVERLAY method used by the app exists in preload', missingKeys.size === 0, Array.from(missingKeys));
@@ -1030,6 +1044,62 @@ const center = (b) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
   );
   up = await invoke('overlay:update-auto', { enabled: false });
   check('auto check can be turned off from the page', up && up.ok === true && up.status.state === 'idle', up && up.status);
+  const locStatus = await invoke('overlay:update-status');
+  check(
+    'update status lists the default data location',
+    locStatus && locStatus.status.dataLocation && locStatus.status.dataLocation.migrated === false && locStatus.status.dataLocation.defaultDir === path.join(TMP, 'userData') && locStatus.status.dataLocation.movedAt === '' && locStatus.status.dataLocation.movedFrom === '' && locStatus.status.dataLocation.missingDir === '',
+    locStatus && locStatus.status.dataLocation
+  );
+
+  /* ---- Migrate data (Update panel) ---- */
+  const migrateBase = path.join(TMP, 'migrate');
+  fs.mkdirSync(migrateBase, { recursive: true });
+  const dataDirNow = path.join(TMP, 'userData');
+  const planFile = path.join(dataDirNow, 'migrate-plan.json');
+  settings.messageBox = { response: 0 };
+
+  settings.openDialog = { canceled: true, filePaths: [] };
+  let mig = await invoke('overlay:update-migrate');
+  check('migrate stops when the folder picker is canceled', mig.ok === false && mig.canceled === true && !fs.existsSync(planFile) && settings.lastOpenOptions && settings.lastOpenOptions.properties.includes('openDirectory'), { mig, opts: settings.lastOpenOptions });
+
+  settings.openDialog = { canceled: false, filePaths: [dataDirNow] };
+  mig = await invoke('overlay:update-migrate');
+  check('migrate refuses the folder already in use', mig.ok === false && mig.error === 'same' && !fs.existsSync(planFile), mig);
+
+  const insideDir = path.join(dataDirNow, 'inner');
+  settings.openDialog = { canceled: false, filePaths: [insideDir] };
+  mig = await invoke('overlay:update-migrate');
+  check('migrate refuses a folder inside the data folder', mig.ok === false && mig.error === 'inside' && !fs.existsSync(insideDir), mig);
+
+  const fullDir = path.join(migrateBase, 'full');
+  fs.mkdirSync(fullDir, { recursive: true });
+  fs.writeFileSync(path.join(fullDir, 'keep.txt'), 'x', 'utf8');
+  settings.openDialog = { canceled: false, filePaths: [fullDir] };
+  mig = await invoke('overlay:update-migrate');
+  check('migrate refuses a folder that is not empty', mig.ok === false && mig.error === 'not-empty' && !fs.existsSync(planFile), mig);
+
+  const cancelDir = path.join(migrateBase, 'cancel');
+  fs.mkdirSync(cancelDir, { recursive: true });
+  settings.openDialog = { canceled: false, filePaths: [cancelDir] };
+  settings.messageBox = { response: 1 };
+  mig = await invoke('overlay:update-migrate');
+  check('migrate stops when the user cancels the confirm box', mig.ok === false && mig.canceled === true && !fs.existsSync(planFile) && settings.lastMessageBox && settings.lastMessageBox.buttons[0] === 'Migrate and restart' && settings.lastMessageBox.detail.includes(cancelDir) && settings.relaunched === 0, { mig, box: settings.lastMessageBox, relaunched: settings.relaunched });
+
+  const goodDir = path.join(migrateBase, 'moved');
+  settings.openDialog = { canceled: false, filePaths: [goodDir] };
+  settings.messageBox = { response: 0 };
+  const beforeRelaunch = settings.relaunched;
+  mig = await invoke('overlay:update-migrate');
+  const planNow = fs.existsSync(planFile) ? JSON.parse(fs.readFileSync(planFile, 'utf8')) : null;
+  check('migrate writes the plan and restarts', mig.ok === true && mig.restarting === true && mig.target === goodDir && planNow && planNow.format === 'overlay-data-move-plan' && planNow.dataDir === goodDir && settings.lastMessageBox && settings.lastMessageBox.detail.includes(goodDir), { mig, planNow, box: settings.lastMessageBox });
+  mig = await invoke('overlay:update-migrate');
+  check('migrate refuses a second move while one is waiting', mig.ok === false && mig.error === 'pending', mig);
+  await sleep(480);
+  check('migrate relaunches the app after the plan is saved', settings.relaunched === beforeRelaunch + 1, settings.relaunched);
+  fs.rmSync(planFile, { force: true });
+  const openBeforeBack = settings.openCalls;
+  mig = await invoke('overlay:update-migrate', { toDefault: true });
+  check('migrate back is refused when the data is already in the default folder', mig.ok === false && mig.error === 'same' && !fs.existsSync(planFile) && settings.openCalls === openBeforeBack, mig);
 
   // ---- Splash fallback paths ----
   const clearWindows = () => FakeWindow.all.forEach((w) => { if (!w.destroyed) w.destroy(); });
