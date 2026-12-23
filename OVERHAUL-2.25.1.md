@@ -71,3 +71,52 @@ Fixes applied and re-checked:
 Left as is: the version still lives in six places (planned for 2.26, item 4),
 and the Update panel still has two writers and a second observer without a
 self-write guard (it does not loop today; planned for 2.26, item 3).
+
+## Release result
+
+- Release: [v2.25.1](https://github.com/naturefacts101-sys/SCP-Overlay/releases/tag/v2.25.1),
+  release id `494258543`, published 2026-12-23T08:38:26Z.
+- Git: release commit `38c09c6aaa8303139eade4563d68504166134552` on
+  `main` (tree `59efe56e2a9bdcd32b5e3435e824b27f15356a36`), annotated tag
+  object `4c6aa69c4f1c5a7fb10a89e9a23de2d3c22b5d34` (`v2.25.1`). Sync
+  workflow run `51288152991` applied the release tree to `main`.
+- Release workflow run `51288303042` (tag `v2.25.1`): success. The `windows`
+  job passed the tag/version check, `npm ci`, `npm test` and build/publish.
+- Assets (downloaded and compared with the GitHub SHA-256 digests):
+
+| File | Bytes | SHA-256 |
+|---|---:|---|
+| `Overlay-Setup-2.25.1.exe` | 81,033,437 | `f192c1eba0760a882b3e75cec2fabc363269f3fe62cc7f5e96c1c6e3ba4a4734` |
+| `Overlay-Portable-2.25.1.exe` | 80,796,439 | `37ff7f3d60f9c6ea07c94dab75016dcf4a3f44ef4e1bf07968e0a70b2324e2da` |
+| `Overlay-Setup-2.25.1.exe.blockmap` | 86,408 | `ddf4df101d92a4b5a89d31c649e0a1aef2f6fff4b18725a68a9188ed66243fb2` |
+| `latest.yml` | 345 | `845a1bacdee253feb29c099af234b3658cf4606a9a11a845102ca6ae7c090bd1` |
+
+- `latest.yml`: version `2.25.1`, path `Overlay-Setup-2.25.1.exe`, size
+  81,033,437, releaseDate `2026-12-23T08:38:32.058Z`. The size and SHA-512
+  (`GecmuU5FV1NO6x6/b/NNjlsF8SqJqlScjx2k1cr6xvLpcE6zzI7Gjh1byqQ4qsBjHue01/EjQb8+xiZVR3gvog==`)
+  match the downloaded Setup exe.
+- Installer: extracted with `7zip-bin` `7za`: 74 files, 282,932,937 bytes;
+  `resources/app-update.yml` names `naturefacts101-sys/SCP-Overlay`, provider
+  `github`, releaseType `release`; `resources/app.asar` is 5,219,465 bytes and
+  extracts to 352 files.
+- Packed app (`@electron/asar` extract): `package.json` version `2.25.1`,
+  main `electron/main.js`. `app/ideas-update.js` has `watchUpdateHost` and
+  `setHidden('oi-update-migrate-back', ...)`; the three version fallbacks read
+  `2.25.1`; no `2.25.0` fallback remains. `app/` (85 files) and `electron/`
+  (12 files) match the `v2.25.1` tree after CRLF normalization; only
+  `app/assets/.gitkeep` is not packed.
+- jsdom 24 smoke on the extracted `app.asar` page: plain and bridge runs ready
+  in 2,452 ms and 2,480 ms, 4 presets, 4 urgency options, Migrate status text
+  for each mode, 0 page errors.
+- `electron-updater` 6.8.11 feed harness (Windows stub, live GitHub feed,
+  packaged `app-update.yml`): from `2.25.0` it emits `update-available` 2.25.1
+  (`Overlay-Setup-2.25.1.exe`, 81,033,437 bytes, same SHA-512); from `2.25.1`
+  it emits `update-not-available`. No error logs.
+- v2.25.0 release page: the **Known issue in 2.25.0** warning stays at the top
+  and now points to 2.25.1 as the fixed build.
+- Issue #1: closed as completed with a comment that links the release and
+  lists the checks.
+
+Not checked: a real Electron window on Windows (including a real Chromium
+`MutationObserver`), an in-place update from an installed 2.25.0 (the frozen
+app cannot run its updater), code signing and SmartScreen.
