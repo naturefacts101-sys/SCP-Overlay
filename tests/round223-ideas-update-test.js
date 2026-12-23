@@ -261,6 +261,74 @@ check('install is blocked while an alert is open', U.installBlockMessage({ alert
   check('raw status cleans and caps the data location', rawLoc.dataLocation.migrated === false && rawLoc.dataLocation.defaultDir.length === 260 && rawLoc.dataLocation.movedAt === '2026-12-23T10:00:00Z' && rawLoc.dataLocation.movedFrom.length === 260 && rawLoc.dataLocation.missingDir.length === 260, rawLoc.dataLocation);
   const rawLocTrue = U.sanitizeRawStatus({ dataLocation: { migrated: true, defaultDir: 'C:\\Overlay' } });
   check('raw status keeps a true migrated flag and empty defaults', rawLocTrue.dataLocation.migrated === true && rawLocTrue.dataLocation.defaultDir === 'C:\\Overlay' && U.sanitizeRawStatus(null).dataLocation.migrated === false && U.sanitizeRawStatus(null).dataLocation.defaultDir === '' && U.sanitizeRawStatus(null).dataLocation.missingDir === '');
+
+  /* The Update observer must not call syncAll again for writes syncAll makes
+     itself. A same-value attribute write still sends a mutation record, so a
+     connected observer would loop in microtasks and freeze the page. */
+  class FakeObserver {
+    constructor(cb) {
+      this.cb = cb;
+      this.observing = false;
+      this.options = null;
+      this.host = null;
+    }
+    observe(host, options) {
+      this.host = host;
+      this.options = options;
+      this.observing = true;
+    }
+    disconnect() {
+      this.observing = false;
+    }
+    fire() {
+      if (this.observing) this.cb([], this);
+    }
+  }
+  check('update observer helper needs a host and an observer', U.watchUpdateHost(null, () => {}, FakeObserver) === null && U.watchUpdateHost({}, () => {}, null) === null);
+  {
+    const host = { id: 'ovUpdateHost' };
+    let calls = 0;
+    let observer = null;
+    let sawDisconnected = false;
+    observer = U.watchUpdateHost(
+      host,
+      () => {
+        calls += 1;
+        sawDisconnected = observer.observing === false;
+        observer.fire();
+        if (calls > 5) throw new Error('sync loop');
+      },
+      FakeObserver
+    );
+    check('update observer watches the host for hidden and state changes', observer.observing === true && observer.host === host && observer.options.attributes === true && observer.options.subtree === true && observer.options.attributeFilter.join(',') === 'data-update-state,hidden', observer.options);
+    observer.fire();
+    check('update observer syncs once and re-observes after its own writes', calls === 1 && sawDisconnected === true && observer.observing === true, { calls, sawDisconnected, observing: observer.observing });
+    observer.disconnect();
+    observer.fire();
+    check('update observer does not sync while disconnected', calls === 1, calls);
+  }
+  {
+    const host = { id: 'ovUpdateHost' };
+    let calls = 0;
+    let observer = null;
+    observer = U.watchUpdateHost(
+      host,
+      () => {
+        calls += 1;
+        if (calls === 1) throw new Error('sync failed');
+      },
+      FakeObserver
+    );
+    let threw = false;
+    try {
+      observer.fire();
+    } catch (err) {
+      threw = true;
+    }
+    check('update observer re-observes when syncAll throws', threw === true && observer.observing === true && calls === 1, { threw, observing: observer.observing, calls });
+    observer.fire();
+    check('update observer keeps working after a sync error', calls === 2 && observer.observing === true, { calls, observing: observer.observing });
+  }
 }
 
 /* 21. Raw status sanitising */

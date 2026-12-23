@@ -118,7 +118,7 @@ check('whats new shows after a version change', (() => { const d = A.whatsNewDec
 check('whats new hides for the same version', (() => { const d = A.whatsNewDecision({ stored: '2.22.0', current: '2.22.0', wasSaved: true }); return d.show === false && d.store === '2.22.0'; })());
 check('whats new hides on a first install', (() => { const d = A.whatsNewDecision({ stored: '', current: '2.22.0', wasSaved: false }); return d.show === false && d.store === '2.22.0'; })());
 check('whats new shows for an existing install with no version yet', (() => { const d = A.whatsNewDecision({ stored: '', current: '2.22.0', wasSaved: true }); return d.show === true && d.store === '2.22.0'; })());
-check('whats new defaults to the 2.25.0 fallback', (() => { const d = A.whatsNewDecision(); return d.show === false && d.store === '2.25.0'; })());
+check('whats new defaults to the 2.25.1 fallback', (() => { const d = A.whatsNewDecision(); return d.show === false && d.store === '2.25.1'; })());
 check('whats new stays hidden for a patch release', (() => { const d = A.whatsNewDecision({ stored: '2.25.0', current: '2.25.1', wasSaved: true }); return d.show === false && d.store === '2.25.1'; })());
 check('whats new shows across minor releases with a patch bump', (() => { const d = A.whatsNewDecision({ stored: '2.24.1', current: '2.25.0', wasSaved: true }); return d.show === true && d.store === '2.25.0'; })());
 check('whats new shows again for junk or missing stored versions', (() => { const a = A.whatsNewDecision({ stored: 'v2.24.0', current: '2.25.0', wasSaved: true }); const b = A.whatsNewDecision({ stored: '2.24', current: '2.25.0', wasSaved: true }); return a.show === true && b.show === true; })());

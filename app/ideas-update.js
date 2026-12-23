@@ -553,6 +553,29 @@
     return /^\d{1,4}(\.\d{1,4}){0,3}([-+][A-Za-z0-9.-]{1,16})?$/.test(text) ? text : '';
   }
 
+  /* The Update host observer calls syncAll, which writes text, hidden flags
+     and rows inside the observed host. Same-value attribute writes still
+     queue a mutation, so a callback that stays connected would call itself
+     again in a microtask loop and freeze the page. Disconnect during syncAll
+     and re-observe after it, even when syncAll throws. */
+  function watchUpdateHost(host, syncAll, Observer) {
+    const Ctor = Observer || (typeof MutationObserver === 'function' ? MutationObserver : null);
+    if (!host || !Ctor) return null;
+    const options = { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['data-update-state', 'hidden'] };
+    let observer = null;
+    observer = new Ctor(() => {
+      if (!observer) return;
+      observer.disconnect();
+      try {
+        syncAll();
+      } finally {
+        if (observer) observer.observe(host, options);
+      }
+    });
+    observer.observe(host, options);
+    return observer;
+  }
+
   Object.assign(U, {
     AUTO_RETRY_MS,
     WEEK_MS,
@@ -608,6 +631,7 @@
     prefsPack,
     parsePrefsPack,
     cleanVersionValue,
+    watchUpdateHost,
   });
   window.OverlayIdeasUpdate = U;
 
@@ -792,12 +816,16 @@
     const loc = sanitizeRawStatus(rawInfo).dataLocation;
     const missing = Boolean(loc.missingDir);
     const canMigrate = Boolean(bridged && api && typeof api.migrate === 'function') && !missing;
+    const locked = !canMigrate || migrateBusy || migrateMoving;
     const btn = $('oi-update-migrate-btn');
-    if (btn) btn.disabled = !canMigrate || migrateBusy || migrateMoving;
+    if (btn && btn.disabled !== locked) btn.disabled = locked;
     const backBtn = $('oi-update-migrate-back');
     if (backBtn) {
-      backBtn.hidden = !bridged || !loc.migrated || missing;
-      backBtn.disabled = !canMigrate || migrateBusy || migrateMoving;
+      /* Write hidden only when it changes. A same-value hidden write still
+         sends a mutation record to the observer below, so writing it on every
+         sync would loop in microtasks and freeze the page. */
+      setHidden('oi-update-migrate-back', !bridged || !loc.migrated || missing);
+      if (backBtn.disabled !== locked) backBtn.disabled = locked;
     }
     const status = $('oi-update-migrate-status');
     if (status) {
@@ -1631,10 +1659,7 @@
     bindBridge();
     document.addEventListener('click', onClickCapture, true);
     const host = $('ovUpdateHost') || $('panel-update');
-    if (host && typeof MutationObserver === 'function') {
-      const mo = new MutationObserver(() => syncAll());
-      mo.observe(host, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['data-update-state', 'hidden'] });
-    }
+    if (host && typeof MutationObserver === 'function') watchUpdateHost(host, syncAll);
     const panel = $('panel-update');
     if (panel && typeof MutationObserver === 'function') {
       const po = new MutationObserver(() => {

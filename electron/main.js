@@ -155,7 +155,7 @@ function exportDefaultPath(name) {
   return base;
 }
 
-/* Backup export names carry the app version: overlay-backup-2.25.0-2026-12-23.json. */
+/* Backup export names carry the app version: overlay-backup-2.25.1-2026-12-23.json. */
 function backupExportName(requested) {
   const version = typeof app.getVersion === 'function' ? String(app.getVersion() || '').replace(/[^0-9A-Za-z.+-]/g, '') : '';
   const day = new Date().toISOString().slice(0, 10);

@@ -30,7 +30,7 @@
   const K = 'appwide';
   const MAX_TAB_HISTORY = 20;
   const TOAST_WINDOW_MS = 5000;
-  const VERSION_FALLBACK = '2.25.0';
+  const VERSION_FALLBACK = '2.25.1';
   const TIMER_FROM_ITEM_MS = 25 * 60000;
 
   const AW = {};
