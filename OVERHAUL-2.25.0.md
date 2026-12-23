@@ -46,7 +46,11 @@ Date: 2026-12-23. Base: Overlay 2.24.0 (`main` at `a4ab467`, tag `v2.24.0`). Ver
 | `electron-updater` 6.8.11 harness (real package, temporary check) | `baseCachePath` override works: default base → `<chosen>/update-cache/overlay-study-tool-updater/pending`; `userDataPath` = new userData |
 | DOM harness (jsdom 24, temporary check) | 8/8 checks: default state, migrate click (notice, toast, disabled buttons), moved state (back button, status with default folder), back click (`{ toDefault: true }`, notice, toast), link error, missing folder (warning, disabled button, hidden back button, click does nothing), no bridge |
 | Browser preview (earlier Migrate build) | Migrate block showed with its states; no horizontal overflow at 330 px |
-| Release workflow (Windows, tag `v2.25.0`) | see Release result |
+| Sync run `51249640282` (sync-2250) | success; `main` moved from `a4ab467` to `e1982e7` |
+| Release workflow run `51249714163` (Windows, tag `v2.25.0` → `e1982e7`) | success: tag matches `package.json`, `npm test` passes on Windows, build and publish pass |
+| Release assets vs GitHub digests | all 4 SHA-256 values match; `latest.yml` SHA-512 matches the Setup exe |
+| Installer extraction (`7za`, `@electron/asar`) | 74 files; `resources/app-update.yml` and `resources/app.asar`; packed `package.json` version `2.25.0`; `electron/data-move.js`, Migrate data code and 2.25.0 fallbacks present |
+| `electron-updater` 6.8.11 `NsisUpdater` harness (live GitHub release, win32 stub, current `2.24.0`) | `update-available 2.25.0`, file `Overlay-Setup-2.25.0.exe`, size 81,032,865, SHA-512 matches; from `2.25.0`: `update-not-available` (download and install not run) |
 
 Not checked here: a real Electron window on Windows, the real folder picker and confirm dialogs, a real restart and move, a real move back, locked files during removal, an unplugged drive, a real update download into the moved cache, very large data folders, code signing, SmartScreen and an in-place update. This VM is Linux and cannot run the Windows build.
 
@@ -64,4 +68,22 @@ Left as is: the move orchestration in `main.js` plus `data-move.js` instead of a
 
 ## Release result
 
-Pending.
+- **Release:** Overlay 2.25.0, release id `494024346`, published 2026-12-23T04:46:00Z: https://github.com/naturefacts101-sys/SCP-Overlay/releases/tag/v2.25.0 (name `2.25.0`, not a draft or prerelease; latest release). The release body was set to the 2.25.0 notes (summary, highlights, download list, SHA-256 table, check results and docs links) at 2026-12-23T04:51:01Z.
+- **Tag:** annotated tag object `25d68b1d7ca991d60941a136c86eab0b42b99ebd` (`v2.25.0`, tagger Overlay, 2026-12-23T04:44:41Z) → commit `e1982e756ef8c3ca9f9a6730781d54783cb0496d` on `main` (tree `8630100bff40d770bbcab60f465d33c5bee762a4`, same tree as the local release commit `65d424439081426a68548aa0b32be7b232bb9a44`).
+- **Sync run:** `51249640282` (sync-2250): success (04:44:16Z → 04:44:31Z). `main` moved from `a4ab467` (2.24.0 release notes) to `e1982e7` (release commit, 18 files; the temporary sync workflow was removed in the same commit).
+- **Release workflow:** run `51249714163` (run 9): success, 2026-12-23T04:44:46Z → 04:46:17Z. The `windows` job ran 04:44:50Z → 04:46:17Z. Steps: checkout, Node 20, tag matches `package.json`, `npm ci`, `npm test`, "Build, sign and publish the release" all passed.
+- **Release files** (bytes and SHA-256, all match the GitHub asset digests):
+
+| File | Bytes | SHA-256 |
+|---|---:|---|
+| `Overlay-Setup-2.25.0.exe` | 81,032,865 | `16f93df658b82fb4a2d54e603923d666e62ac41252b1c4648bd20a82b4fd914a` |
+| `Overlay-Portable-2.25.0.exe` | 80,795,872 | `d5ac58339146d41d29a72defc7525ea15ff24e41cd5888e954b87787b9012db8` |
+| `Overlay-Setup-2.25.0.exe.blockmap` | 86,437 | `460671be2c9aea89e6c480c86ccff72fdff37a678dcb31546572538e87cc4de3` |
+| `latest.yml` | 345 | `3b9b20625abe97ebbe7f0b7f6a5ff6b5585a53c3b487b3c0db2dce35ed92df08` |
+
+- **`latest.yml`:** `version: 2.25.0`, `path: Overlay-Setup-2.25.0.exe`, `size: 81032865`, `releaseDate: 2026-12-23T04:46:05.866Z`, `sha512: sWlcOCrGpCqS/aB7XjaJlYgOz4t+QvvvctDLxfe93b94iT44ZckedZJYc9F8P5lOBy2YqnnG5jKBKOxGgd3J3Q==`; this equals the base64 SHA-512 of the downloaded Setup exe, and the size matches too.
+- **Installer extraction:** `7za` extracted `Overlay-Setup-2.25.0.exe` (74 files, 282,931,789 bytes unpacked). `resources/app-update.yml` has `owner: naturefacts101-sys`, `repo: SCP-Overlay`, `provider: github`, `releaseType: release`, `updaterCacheDirName: overlay-study-tool-updater`. `resources/app.asar` (5,218,317 bytes, 404 files) has `package.json` version `2.25.0`, main `electron/main.js`, `electron/data-move.js`, the Migrate data code in `electron/main.js`, `electron/updater.js` and `app/ideas-update.js`, and the `2.25.0` fallbacks in `app/ideas-appwide.js`, `app/ideas-backups.js` and `app/overhaul-ui.js` (no `2.24.0` fallback left).
+- **Updater check:** `electron-updater` 6.8.11 `NsisUpdater` harness (extracted `resources`, win32 platform stub, Node https shim in place of Electron `net`, live GitHub release): from `2.24.0` it emitted `update-available 2.25.0`, file `Overlay-Setup-2.25.0.exe`, size 81,032,865, the same SHA-512 and release date `2026-12-23T04:46:05.866Z`; from `2.25.0` it emitted `update-not-available 2.25.0`. Download and install were not run.
+- **Release body:** updated with the 2.25.0 notes, download list and SHA-256 table.
+
+Not checked: a real Windows install or update, SmartScreen, code signing, the real Electron window, the real folder picker and confirm dialogs, a real restart and move or move back, locked files during removal, an unplugged drive, a real update download into the moved cache, and very large data folders. This VM is Linux and cannot run the Windows build.
